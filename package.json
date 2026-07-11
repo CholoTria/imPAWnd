@@ -1,0 +1,30 @@
+{
+  "name": "impawnd",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon server/index.js",
+    "build:css": "npx @tailwindcss/cli -i client/src/css/tailwind.css -o client/src/css/output.css",
+    "watch:css": "npx @tailwindcss/cli -i client/src/css/tailwind.css -o client/src/css/output.css --watch"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.110.2",
+    "cloudinary": "^2.10.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "nodemailer": "^9.0.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.2",
+    "@tailwindcss/postcss": "^4.3.2",
+    "nodemon": "^3.1.14",
+    "tailwindcss": "^4.3.2"
+  }
+}
