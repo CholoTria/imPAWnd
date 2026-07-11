@@ -37,6 +37,7 @@ create table verifications (
     check (verification_status in ('pending', 'rejected', 'verified')),
   verification_method text not null
     check (verification_method in ('self-upload', 'in-person')),
+  rejection_reason text,
   verified_at timestamptz,
   verified_by uuid references users(user_id)
 );
