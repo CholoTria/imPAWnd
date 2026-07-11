@@ -10,10 +10,12 @@ create table users (
   house_number text,
   street text,
   barangay text check (barangay in (
-    'Barangay 1', 'Barangay 2', 'Barangay 3'  -- replace with your actual list
+    'Apollo', 'Bagong Paraiso', 'Balut', 'Bayan', 'Calero', 'Centro I', 'Centro II', 'Dona', 'Kabalutan', 'Kaparangan',
+    'Maria Fe', 'Masantol', 'Mulawin', 'Pag-asa', 'Paking-Carbonero', 'Palihan', 'Pantalan Bago', 'Pantalan Luma', 'Parang Parang', 'Puksuan',
+    'Sibul', 'Silahis', 'Tagumpay', 'Tala', 'Talimundoc', 'Tapulao', 'Tenejero', 'Tugatog', 'Wawa'
   )),
   role text not null default 'User' check (role in (
-    'User', 'Caretaker', 'Dog Catcher', 'Admin'
+    'Resdent', 'Caretaker', 'Dog Catcher', 'Admin'
   )),
   created_at timestamptz not null default now()
 );
