@@ -3,7 +3,6 @@ create table users (
   given_name text not null,
   middle_name text,
   last_name text not null,
-  sex text check (sex in ('Male', 'Female')),
   email text unique not null,
   email_verified boolean not null default false,
   phone_number text,
