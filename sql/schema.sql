@@ -13,8 +13,13 @@ create table users (
     'Maria Fe', 'Masantol', 'Mulawin', 'Pag-asa', 'Paking-Carbonero', 'Palihan', 'Pantalan Bago', 'Pantalan Luma', 'Parang Parang', 'Puksuan',
     'Sibul', 'Silahis', 'Tagumpay', 'Tala', 'Talimundoc', 'Tapulao', 'Tenejero', 'Tugatog', 'Wawa'
   )),
+<<<<<<< Updated upstream
   role text not null default 'User' check (role in (
     'Resdent', 'Caretaker', 'Dog Catcher', 'Admin'
+=======
+  role text not null default 'Resident' check (role in (
+    'Resident', 'Caretaker', 'Dog Catcher', 'Admin'
+>>>>>>> Stashed changes
   )),
   created_at timestamptz not null default now()
 );

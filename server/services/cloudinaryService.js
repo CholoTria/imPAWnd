@@ -1,0 +1,52 @@
+const cloudinary = require('cloudinary').v2;
+const { Readable } = require('stream');
+require('dotenv').config();
+
+/**
+ * Upload a file buffer to a specific Cloudinary environment.
+ * @param {Buffer} buffer - File buffer from multer memoryStorage
+ * @param {string} folder - Cloudinary folder name (e.g. 'id_uploads')
+ * @param {object} credentials - { cloud_name, api_key, api_secret }
+ * @returns {Promise<string>} - Secure URL of the uploaded file
+ */
+async function uploadToCloudinary(buffer, folder, credentials) {
+  // Temporarily reconfigure cloudinary with the given credentials
+  cloudinary.config({
+    cloud_name: credentials.cloud_name,
+    api_key: credentials.api_key,
+    api_secret: credentials.api_secret,
+    secure: true,
+  });
+
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      { folder, resource_type: 'image' },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result.secure_url);
+      }
+    );
+
+    // Convert buffer to readable stream and pipe into Cloudinary upload stream
+    const readable = new Readable();
+    readable.push(buffer);
+    readable.push(null);
+    readable.pipe(uploadStream);
+  });
+}
+
+/**
+ * Upload an ID photo (front or back) to the ID-dedicated Cloudinary account.
+ * @param {Buffer} buffer
+ * @param {string} subfolder - e.g. 'front' or 'back'
+ * @returns {Promise<string>}
+ */
+async function uploadIDImage(buffer, subfolder = 'id_uploads') {
+  return uploadToCloudinary(buffer, subfolder, {
+    cloud_name: process.env.CLOUDINARY_ID_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_ID_API_KEY,
+    api_secret: process.env.CLOUDINARY_ID_API_SECRET,
+  });
+}
+
+module.exports = { uploadIDImage };
