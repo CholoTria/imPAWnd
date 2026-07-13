@@ -204,11 +204,13 @@ async function getStatus(req, res) {
   try {
     const { data: verification, error: verificationError } = await supabaseAdmin
       .from('verifications')
-      .select('verification_status, rejection_reason')
+      .select('verification_id, verification_status, rejection_reason, id_type, id_picture_front_url, id_picture_back_url, submitted_at')
       .eq('user_id', req.user.user_id)
       .order('submitted_at', { ascending: false })
       .limit(1)
       .maybeSingle();
+
+    if (verificationError) throw verificationError;
 
     return res.json({
       email_verified: req.user.email_verified,
@@ -241,30 +243,7 @@ async function verifyEmail(req, res) {
 
     if (error) throw error;
 
-    // Return a nice success screen
-    return res.send(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>Email Verified — imPAWnd</title>
-        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-        <style>body { font-family: 'Inter', sans-serif; }</style>
-      </head>
-      <body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
-        <div class="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-100 shadow-xl text-center">
-          <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl">
-            ✓
-          </div>
-          <h1 class="text-2xl font-extrabold text-slate-900 mb-2">Email Verified!</h1>
-          <p class="text-slate-500 text-sm mb-6">Your email address has been successfully verified. You can now access your dashboard.</p>
-          <a href="/login.html" class="inline-block w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 transition-all">
-            Go to Login
-          </a>
-        </div>
-      </body>
-      </html>
-    `);
+    return res.redirect('/login.html?email_verified=1');
   } catch (err) {
     console.error('[verifyEmail] error:', err);
     return res.status(500).send('<h1>Verification failed</h1><p>An unexpected error occurred during email verification.</p>');
@@ -374,4 +353,68 @@ async function updateProfile(req, res) {
   }
 }
 
-module.exports = { register, login, logout, getStatus, verifyEmail, resendVerification, getProfile, updateProfile };
+/**
+ * POST /api/auth/reapply-verification
+ * Allows a resident with a rejected verification to resubmit ID type and photos.
+ */
+async function reapplyVerification(req, res) {
+  try {
+    const userId = req.user.user_id;
+    const { id_type } = req.body;
+
+    if (!id_type) {
+      return res.status(400).json({ error: 'Government ID type is required.' });
+    }
+
+    if (!req.files || !req.files.id_front || !req.files.id_back) {
+      return res.status(400).json({ error: 'Both ID front and back photos are required.' });
+    }
+
+    const { data: verification, error: fetchErr } = await supabaseAdmin
+      .from('verifications')
+      .select('verification_id, verification_status')
+      .eq('user_id', userId)
+      .order('submitted_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (fetchErr) throw fetchErr;
+
+    if (!verification || verification.verification_status !== 'rejected') {
+      return res.status(400).json({ error: 'You can only reapply after your verification has been rejected.' });
+    }
+
+    let idFrontUrl, idBackUrl;
+    try {
+      [idFrontUrl, idBackUrl] = await Promise.all([
+        uploadIDImage(req.files.id_front[0].buffer, 'id_uploads/front'),
+        uploadIDImage(req.files.id_back[0].buffer, 'id_uploads/back'),
+      ]);
+    } catch (uploadError) {
+      return res.status(500).json({ error: 'Failed to upload ID photos. Please try again.' });
+    }
+
+    const { error: updateErr } = await supabaseAdmin
+      .from('verifications')
+      .update({
+        id_type,
+        id_picture_front_url: idFrontUrl,
+        id_picture_back_url: idBackUrl,
+        verification_status: 'pending',
+        rejection_reason: null,
+        verified_at: null,
+        verified_by: null,
+        submitted_at: new Date().toISOString(),
+      })
+      .eq('verification_id', verification.verification_id);
+
+    if (updateErr) throw updateErr;
+
+    return res.json({ message: 'Verification resubmitted successfully. Please wait for admin review.' });
+  } catch (err) {
+    console.error('[reapplyVerification] error:', err);
+    return res.status(500).json({ error: err.message || 'Failed to resubmit verification.' });
+  }
+}
+
+module.exports = { register, login, logout, getStatus, verifyEmail, resendVerification, getProfile, updateProfile, reapplyVerification };

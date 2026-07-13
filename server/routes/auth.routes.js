@@ -1,6 +1,6 @@
 const express = require('express');
 const multer = require('multer');
-const { register, login, logout, getStatus, verifyEmail, resendVerification, getProfile, updateProfile } = require('../controllers/authController');
+const { register, login, logout, getStatus, verifyEmail, resendVerification, getProfile, updateProfile, reapplyVerification } = require('../controllers/authController');
 const authMiddleware = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -48,5 +48,16 @@ router.get('/me', authMiddleware, getProfile);
 
 // PATCH /api/auth/me - Update user profile
 router.patch('/me', authMiddleware, updateProfile);
+
+// POST /api/auth/reapply-verification - Resubmit ID after rejection
+router.post(
+  '/reapply-verification',
+  authMiddleware,
+  upload.fields([
+    { name: 'id_front', maxCount: 1 },
+    { name: 'id_back', maxCount: 1 },
+  ]),
+  reapplyVerification
+);
 
 module.exports = router;

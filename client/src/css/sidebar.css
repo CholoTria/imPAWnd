@@ -1,0 +1,75 @@
+/* Collapsible sidebar — shared across dashboard pages */
+#app-sidebar,
+#sidebar {
+  transition: width 0.25s ease;
+  position: relative;
+  overflow: visible;
+}
+
+#app-sidebar.sidebar-collapsed,
+#sidebar.sidebar-collapsed {
+  width: 4.5rem !important;
+}
+
+#app-sidebar.sidebar-collapsed .sidebar-label,
+#sidebar.sidebar-collapsed .sidebar-label,
+#app-sidebar.sidebar-collapsed .sidebar-brand-text,
+#sidebar.sidebar-collapsed .sidebar-brand-text,
+#app-sidebar.sidebar-collapsed .sidebar-user-info,
+#sidebar.sidebar-collapsed .sidebar-user-info,
+#app-sidebar.sidebar-collapsed .sidebar-section-label,
+#sidebar.sidebar-collapsed .sidebar-section-label {
+  display: none;
+}
+
+#app-sidebar.sidebar-collapsed .sidebar-logo-row,
+#sidebar.sidebar-collapsed .sidebar-logo-row {
+  justify-content: center;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+#app-sidebar.sidebar-collapsed .sidebar-nav-item,
+#sidebar.sidebar-collapsed .sidebar-nav-item {
+  justify-content: center;
+  gap: 0;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+#app-sidebar.sidebar-collapsed .sidebar-user-card,
+#sidebar.sidebar-collapsed .sidebar-user-card {
+  justify-content: center;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+#app-sidebar.sidebar-collapsed .sidebar-notif-badge,
+#sidebar.sidebar-collapsed .sidebar-notif-badge {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  margin-left: 0;
+  padding: 0.125rem 0.25rem;
+  font-size: 0.5rem;
+  line-height: 1;
+}
+
+#app-sidebar.sidebar-collapsed .sidebar-nav-item,
+#sidebar.sidebar-collapsed .sidebar-nav-item {
+  position: relative;
+}
+
+#sidebar-toggle .toggle-icon-collapsed {
+  display: none;
+}
+
+#app-sidebar.sidebar-collapsed #sidebar-toggle .toggle-icon-expanded,
+#sidebar.sidebar-collapsed #sidebar-toggle .toggle-icon-expanded {
+  display: none;
+}
+
+#app-sidebar.sidebar-collapsed #sidebar-toggle .toggle-icon-collapsed,
+#sidebar.sidebar-collapsed #sidebar-toggle .toggle-icon-collapsed {
+  display: block;
+}

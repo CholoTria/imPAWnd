@@ -69,13 +69,69 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Restrict phone number to digits only
+  // Password strength meter
+  const strengthBar = document.getElementById('password-strength-bar');
+  const strengthLabel = document.getElementById('password-strength-label');
+
+  function getPasswordStrength(password) {
+    if (!password) return { label: 'Enter a password', color: '#e2e8f0', width: '0%' };
+    let score = 0;
+    if (password.length >= 8) score++;
+    if (password.length >= 12) score++;
+    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+    if (/\d/.test(password)) score++;
+    if (/[^a-zA-Z0-9]/.test(password)) score++;
+    if (score <= 2) return { label: 'Weak — add numbers, symbols, or mixed case', color: '#ef4444', width: '25%' };
+    if (score === 3) return { label: 'Fair — getting better', color: '#f59e0b', width: '50%' };
+    if (score === 4) return { label: 'Good password', color: '#3b82f6', width: '75%' };
+    return { label: 'Strong password', color: '#10b981', width: '100%' };
+  }
+
+  if (passwordInput && strengthBar && strengthLabel) {
+    passwordInput.addEventListener('input', () => {
+      const s = getPasswordStrength(passwordInput.value);
+      strengthBar.style.width = s.width;
+      strengthBar.style.backgroundColor = s.color;
+      strengthLabel.textContent = s.label;
+      strengthLabel.style.color = s.width === '0%' ? '#64748b' : s.color;
+    });
+  }
+
   const phoneInput = document.getElementById('phone_number');
   if (phoneInput) {
     phoneInput.addEventListener('input', (e) => {
       // Remove any non-digits
       e.target.value = e.target.value.replace(/\D/g, '');
     });
+  }
+
+  function showIdPreview(zone, file) {
+    const preview = zone.querySelector('.id-preview');
+    if (!file || !preview) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      preview.src = e.target.result;
+      zone.classList.add('has-preview');
+      preview.onclick = ev => {
+        ev.stopPropagation();
+        if (typeof openImageLightbox === 'function') openImageLightbox(preview.src);
+      };
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearIdPreview(zone, fileNameSpan) {
+    const preview = zone.querySelector('.id-preview');
+    zone.classList.remove('has-preview');
+    if (preview) {
+      preview.removeAttribute('src');
+      preview.onclick = null;
+    }
+    if (fileNameSpan) {
+      fileNameSpan.textContent = 'No file chosen';
+      fileNameSpan.classList.add('text-slate-400');
+      fileNameSpan.classList.remove('text-blue-600', 'font-semibold');
+    }
   }
 
   // File Upload Drag and Drop Interactivity
@@ -86,7 +142,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const fileNameSpan = zone.querySelector('.file-name');
 
     // Trigger file select click when zone is clicked
-    zone.addEventListener('click', () => {
+    zone.addEventListener('click', (e) => {
+      if (e.target.closest('.id-preview')) return;
       fileInput.click();
     });
 
@@ -122,6 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (files.length > 0) {
         fileInput.files = files;
         updateFileNameDisplay(files[0].name, fileNameSpan);
+        showIdPreview(zone, files[0]);
       }
     });
 
@@ -130,10 +188,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const files = e.target.files;
       if (files.length > 0) {
         updateFileNameDisplay(files[0].name, fileNameSpan);
+        showIdPreview(zone, files[0]);
       } else {
-        fileNameSpan.textContent = 'No file chosen';
-        fileNameSpan.classList.add('text-slate-400');
-        fileNameSpan.classList.remove('text-blue-600', 'font-semibold');
+        clearIdPreview(zone, fileNameSpan);
       }
     });
   });
