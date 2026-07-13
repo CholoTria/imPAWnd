@@ -202,7 +202,19 @@ async function logout(req, res) {
  */
 async function getStatus(req, res) {
   try {
-    return res.json({ email_verified: req.user.email_verified });
+    const { data: verification, error: verificationError } = await supabaseAdmin
+      .from('verifications')
+      .select('verification_status, rejection_reason')
+      .eq('user_id', req.user.user_id)
+      .order('submitted_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    return res.json({
+      email_verified: req.user.email_verified,
+      user: req.user,
+      verification: verification || null
+    });
   } catch (err) {
     console.error('[getStatus] error:', err);
     return res.status(500).json({ error: 'Failed to retrieve status.' });
@@ -274,4 +286,92 @@ async function resendVerification(req, res) {
   }
 }
 
-module.exports = { register, login, logout, getStatus, verifyEmail, resendVerification };
+/**
+ * GET /api/auth/me
+ * Returns the full profile of the currently authenticated user.
+ */
+async function getProfile(req, res) {
+  try {
+    const profile = req.user;
+    return res.json({
+      user: {
+        user_id: profile.user_id,
+        given_name: profile.given_name,
+        last_name: profile.last_name,
+        middle_name: profile.middle_name,
+        sex: profile.sex,
+        email: profile.email,
+        phone_number: profile.phone_number,
+        house_number: profile.house_number,
+        street: profile.street,
+        barangay: profile.barangay,
+        role: profile.role,
+        email_verified: profile.email_verified,
+        created_at: profile.created_at,
+        updated_at: profile.updated_at,
+      },
+    });
+  } catch (err) {
+    console.error('[getProfile] error:', err);
+    return res.status(500).json({ error: 'Failed to retrieve profile.' });
+  }
+}
+
+/**
+ * PATCH /api/auth/me
+ * Updates the profile of the currently authenticated user.
+ */
+async function updateProfile(req, res) {
+  try {
+    const userId = req.user.user_id;
+    const allowedFields = [
+      'given_name', 'last_name', 'middle_name', 'sex',
+      'phone_number', 'email', 'house_number', 'street', 'barangay'
+    ];
+
+    const updates = {};
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updates[field] = req.body[field];
+      }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ error: 'No valid fields to update.' });
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from('users')
+      .update(updates)
+      .eq('user_id', userId)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return res.json({
+      message: 'Profile updated successfully.',
+      user: {
+        user_id: data.user_id,
+        given_name: data.given_name,
+        last_name: data.last_name,
+        middle_name: data.middle_name,
+        sex: data.sex,
+        email: data.email,
+        phone_number: data.phone_number,
+        house_number: data.house_number,
+        street: data.street,
+        barangay: data.barangay,
+        role: data.role,
+        email_verified: data.email_verified,
+        created_at: data.created_at,
+        updated_at: data.updated_at,
+      },
+    });
+  } catch (err) {
+    console.error('[updateProfile] error:', err);
+    return res.status(500).json({ error: 'Failed to update profile.' });
+  }
+}
+
+module.exports = { register, login, logout, getStatus, verifyEmail, resendVerification, getProfile, updateProfile };

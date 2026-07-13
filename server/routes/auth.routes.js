@@ -1,6 +1,6 @@
 const express = require('express');
 const multer = require('multer');
-const { register, login, logout, getStatus, verifyEmail, resendVerification } = require('../controllers/authController');
+const { register, login, logout, getStatus, verifyEmail, resendVerification, getProfile, updateProfile } = require('../controllers/authController');
 const authMiddleware = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -42,5 +42,11 @@ router.get('/verify-email', verifyEmail);
 
 // POST /api/auth/resend-verification
 router.post('/resend-verification', authMiddleware, resendVerification);
+
+// GET /api/auth/me - Get full user profile
+router.get('/me', authMiddleware, getProfile);
+
+// PATCH /api/auth/me - Update user profile
+router.patch('/me', authMiddleware, updateProfile);
 
 module.exports = router;
