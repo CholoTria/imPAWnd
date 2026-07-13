@@ -50,9 +50,110 @@
 
     /* Leaflet map fill */
     #report-map { height: 100%; width: 100%; border-radius: 0.75rem; }
+
+    /* Toast Notifications */
+    #toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: all;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 320px;
+      max-width: 400px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+      border-left: 4px solid #3b82f6;
+      transform: translateX(calc(100% + 30px));
+      opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .toast.show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    .toast.hide {
+      transform: translateX(calc(100% + 30px));
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .toast.success { border-left-color: #10b981; }
+    .toast.error   { border-left-color: #ef4444; }
+    .toast.warning { border-left-color: #f59e0b; }
+    .toast.info    { border-left-color: #3b82f6; }
+    .toast-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+    .toast.success .toast-icon { background: #ecfdf5; color: #10b981; }
+    .toast.error   .toast-icon { background: #fef2f2; color: #ef4444; }
+    .toast.warning .toast-icon { background: #fffbeb; color: #f59e0b; }
+    .toast.info    .toast-icon { background: #eff6ff; color: #3b82f6; }
+    .toast-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: #0f172a;
+      line-height: 1.4;
+    }
+    .toast-msg {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.5;
+      margin-top: 2px;
+    }
+    .toast-close {
+      margin-left: auto;
+      flex-shrink: 0;
+      cursor: pointer;
+      color: #94a3b8;
+      background: none;
+      border: none;
+      font-size: 16px;
+      line-height: 1;
+      padding: 0 2px;
+      transition: color 0.15s;
+    }
+    .toast-close:hover { color: #475569; }
+    .toast-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      border-radius: 0 0 16px 16px;
+      animation: toast-shrink linear forwards;
+    }
+    .toast.success .toast-progress { background: #10b981; }
+    .toast.error   .toast-progress { background: #ef4444; }
+    .toast.warning .toast-progress { background: #f59e0b; }
+    .toast.info    .toast-progress { background: #3b82f6; }
+    @keyframes toast-shrink {
+      from { width: 100%; }
+      to   { width: 0%; }
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased flex h-screen overflow-hidden">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
 
   <!-- ═══════════════════════════════════════════════
        SIDEBAR
@@ -341,10 +442,65 @@
     </div>
   </div>
 
+  <!-- E-mail Verification Modal -->
+  <div id="email-verification-modal" class="hidden fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/45 backdrop-blur-[3px] p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-8 border border-slate-100 shadow-2xl text-center space-y-6">
+      <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto text-3xl font-extrabold animate-bounce">
+        📧
+      </div>
+      <div class="space-y-2">
+        <h2 class="text-2xl font-black text-slate-900 leading-tight">Please Verify E-mail Account</h2>
+        <p class="text-slate-500 text-sm leading-relaxed">
+          Your email account is used for password resets and notifications. Check your email and spam.
+        </p>
+      </div>
+      <div class="space-y-3">
+        <button id="verify-modal-btn" onclick="handleVerifyModalOkay()"
+          class="w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 transition-all">
+          Okay
+        </button>
+        <button id="resend-modal-btn" onclick="handleResendVerification()"
+          class="w-full text-xs text-blue-600 hover:text-blue-800 font-bold hover:underline transition-all">
+          Send Verification Email Again
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ══════════════════════════════════════════════
        JAVASCRIPT
   ═══════════════════════════════════════════════ -->
   <script>
+    // ── TOAST NOTIFICATIONS ───────────────────────
+    function showToast(type, title, message, duration = 4000) {
+      const icons = {
+        success: '✓',
+        error:   '✕',
+        warning: '⚠',
+        info:    'ℹ'
+      };
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `
+        <div class="toast-icon">${icons[type] || 'ℹ'}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="toast-title">${title}</div>
+          ${message ? `<div class="toast-msg">${message}</div>` : ''}
+        </div>
+        <button class="toast-close" onclick="this.closest('.toast').remove()">&times;</button>
+        <div class="toast-progress" style="animation-duration:${duration}ms"></div>
+      `;
+      container.appendChild(toast);
+      // Trigger slide-in
+      requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add('show')));
+      // Auto remove
+      setTimeout(() => {
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 350);
+      }, duration);
+    }
+
     // ── USER INFO FROM LOCALSTORAGE ───────────────
     const userData = JSON.parse(localStorage.getItem('user') || '{}');
     if (userData.name) {
@@ -353,6 +509,96 @@
       // Generate initials avatar
       const initials = userData.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
       document.getElementById('user-avatar-initials').textContent = initials;
+    }
+
+    // ── CHECK EMAIL VERIFICATION STATUS ───────────
+    async function checkEmailVerification() {
+      try {
+        const res = await fetch('/api/auth/status', {
+          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('access_token') }
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        
+        const modal = document.getElementById('email-verification-modal');
+        if (data.email_verified === false) {
+          modal.classList.remove('hidden');
+        } else {
+          modal.classList.add('hidden');
+        }
+      } catch (err) {
+        console.error('Failed to verify email status:', err);
+      }
+    }
+
+    // Run status check on load
+    checkEmailVerification();
+
+    // Verify modal "Okay" click handler
+    async function handleVerifyModalOkay() {
+      const btn = document.getElementById('verify-modal-btn');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+
+      try {
+        const res = await fetch('/api/auth/status', {
+          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('access_token') }
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+
+        if (data.email_verified === true) {
+          // Update localStorage
+          const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+          localUser.email_verified = true;
+          localStorage.setItem('user', JSON.stringify(localUser));
+
+          // Hide modal
+          document.getElementById('email-verification-modal').classList.add('hidden');
+          showToast('success', 'Email Verified!', 'Welcome to your dashboard. You can now submit reports.');
+        } else {
+          showToast('warning', 'Not Verified Yet', 'Please check your inbox and click "Verify Email Address" first.');
+        }
+      } catch (err) {
+        showToast('error', 'Connection Error', 'Failed to connect to the server. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    // Resend verification email click handler
+    async function handleResendVerification() {
+      const btn = document.getElementById('resend-modal-btn');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.innerHTML = `
+        <svg class="animate-spin h-3.5 w-3.5 text-blue-600 inline-block mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        Sending...
+      `;
+
+      try {
+        const res = await fetch('/api/auth/resend-verification', {
+          method: 'POST',
+          headers: { 
+            'Authorization': 'Bearer ' + localStorage.getItem('access_token'),
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (!res.ok) throw new Error();
+        
+        showToast('success', 'Verification Email Sent!', 'Please check your inbox and spam folder.');
+      } catch (err) {
+        showToast('error', 'Failed to Send', 'Could not resend verification email. Please try again later.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
     }
 
     // ── SIGN OUT ──────────────────────────────────
@@ -483,7 +729,7 @@
       e.preventDefault();
 
       if (!pinned) {
-        alert('Please pin the animal\'s location on the map before submitting.');
+        showToast('warning', 'Location Required', 'Please pin the animal\'s location on the map before submitting.');
         return;
       }
 
@@ -492,7 +738,7 @@
       const location   = document.getElementById('fetched_location').value.trim();
 
       if (!animalType || !behavior || !location) {
-        alert('Please fill in all required fields (Animal Type, Behavior, and Location).');
+        showToast('warning', 'Missing Fields', 'Please fill in Animal Type, Behavior, and Location before submitting.');
         return;
       }
 
@@ -531,10 +777,10 @@
           throw new Error(err.error || 'Submission failed.');
         }
 
-        alert('Report submitted successfully! Our team will respond shortly.');
-        window.location.href = 'my-reports.html';
+        showToast('success', 'Report Submitted!', 'Our team will respond shortly.');
+        setTimeout(() => window.location.href = 'my-reports.html', 1500);
       } catch (err) {
-        alert(err.message || 'An unexpected error occurred. Please try again.');
+        showToast('error', 'Submission Failed', err.message || 'An unexpected error occurred. Please try again.');
       } finally {
         btn.disabled = false;
         btn.innerHTML = originalHtml;

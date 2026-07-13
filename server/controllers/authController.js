@@ -1,5 +1,6 @@
 const { supabase, supabaseAdmin } = require('../config/supabaseAdmin');
 const { uploadIDImage } = require('../services/cloudinaryService');
+const { sendWelcomePendingEmail } = require('../services/mailerService');
 
 /**
  * POST /api/auth/register
@@ -106,14 +107,17 @@ async function register(req, res) {
       throw verificationError;
     }
 
-    // ── 6. Respond with success ────────────────────────────────────────────────
+    // ── 6. Send Verification Request Email ─────────────────────────────────────
+    await sendWelcomePendingEmail(email, given_name);
+
+    // ── 7. Respond with success ────────────────────────────────────────────────
     return res.status(201).json({
       message: 'Account created successfully. Please log in.',
     });
 
   } catch (err) {
     console.error('[register] Unhandled error:', err);
-    return res.status(500).json({ error: 'An unexpected error occurred. Please try again.' });
+    return res.status(500).json({ error: err.message || 'An unexpected error occurred. Please try again.' });
   }
 }
 
@@ -151,14 +155,7 @@ async function login(req, res) {
       return res.status(404).json({ error: 'User profile not found.' });
     }
 
-    // ── 3. Block login if account is not yet verified by admin ────────────────
-    if (profile.email_verified === false) {
-      return res.status(403).json({
-        error: 'Your account is pending verification. Please wait for admin approval before logging in.',
-      });
-    }
-
-    // ── 4. Return session and role ─────────────────────────────────────────────
+    // ── 3. Return session and role (Allow login; verified check will be handled in frontend) ────────────────
     return res.json({
       message: 'Login successful.',
       access_token: data.session.access_token,
@@ -199,4 +196,82 @@ async function logout(req, res) {
   }
 }
 
-module.exports = { register, login, logout };
+/**
+ * GET /api/auth/status
+ * Returns current verification status for the logged-in user.
+ */
+async function getStatus(req, res) {
+  try {
+    return res.json({ email_verified: req.user.email_verified });
+  } catch (err) {
+    console.error('[getStatus] error:', err);
+    return res.status(500).json({ error: 'Failed to retrieve status.' });
+  }
+}
+
+/**
+ * GET /api/auth/verify-email
+ * Links verification click directly to updating database entry.
+ */
+async function verifyEmail(req, res) {
+  try {
+    const { email } = req.query;
+
+    if (!email) {
+      return res.status(400).send('<h1>Verification failed</h1><p>Email parameter is missing.</p>');
+    }
+
+    // Update email_verified in public.users
+    const { error } = await supabaseAdmin
+      .from('users')
+      .update({ email_verified: true })
+      .eq('email', email);
+
+    if (error) throw error;
+
+    // Return a nice success screen
+    return res.send(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Email Verified — imPAWnd</title>
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+        <style>body { font-family: 'Inter', sans-serif; }</style>
+      </head>
+      <body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+        <div class="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-100 shadow-xl text-center">
+          <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl">
+            ✓
+          </div>
+          <h1 class="text-2xl font-extrabold text-slate-900 mb-2">Email Verified!</h1>
+          <p class="text-slate-500 text-sm mb-6">Your email address has been successfully verified. You can now access your dashboard.</p>
+          <a href="/login.html" class="inline-block w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 transition-all">
+            Go to Login
+          </a>
+        </div>
+      </body>
+      </html>
+    `);
+  } catch (err) {
+    console.error('[verifyEmail] error:', err);
+    return res.status(500).send('<h1>Verification failed</h1><p>An unexpected error occurred during email verification.</p>');
+  }
+}
+
+/**
+ * POST /api/auth/resend-verification
+ * Resends the verification email to the logged-in resident.
+ */
+async function resendVerification(req, res) {
+  try {
+    const { email, given_name } = req.user;
+    await sendWelcomePendingEmail(email, given_name);
+    return res.json({ message: 'Verification email resent successfully.' });
+  } catch (err) {
+    console.error('[resendVerification] error:', err);
+    return res.status(500).json({ error: 'Failed to resend verification email.' });
+  }
+}
+
+module.exports = { register, login, logout, getStatus, verifyEmail, resendVerification };

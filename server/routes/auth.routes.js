@@ -1,6 +1,7 @@
 const express = require('express');
 const multer = require('multer');
-const { register, login, logout } = require('../controllers/authController');
+const { register, login, logout, getStatus, verifyEmail, resendVerification } = require('../controllers/authController');
+const authMiddleware = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
@@ -32,5 +33,14 @@ router.post('/login', login);
 
 // POST /api/auth/logout
 router.post('/logout', logout);
+
+// GET /api/auth/status
+router.get('/status', authMiddleware, getStatus);
+
+// GET /api/auth/verify-email
+router.get('/verify-email', verifyEmail);
+
+// POST /api/auth/resend-verification
+router.post('/resend-verification', authMiddleware, resendVerification);
 
 module.exports = router;

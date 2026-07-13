@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management — imPAWnd Admin</title>
+  <meta name="description" content="Admin panel for managing user accounts, permissions, and verification requests on the imPAWnd platform.">
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+
+    html { scroll-behavior: smooth; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Sidebar active link glow */
+    .sidebar-link.active {
+      background: rgba(59,130,246,0.15);
+      color: #3b82f6;
+      font-weight: 600;
+    }
+
+    /* Modal overlay fade-in */
+    .modal-overlay {
+      transition: opacity 0.2s ease;
+    }
+
+    /* Table row hover */
+    .table-row:hover { background: #f8fafc; }
+
+    /* Badge styles */
+    .badge-admin    { background:#dbeafe; color:#1d4ed8; }
+    .badge-resident { background:#dcfce7; color:#16a34a; }
+    .badge-catcher  { background:#fef3c7; color:#d97706; }
+    .badge-caretaker{ background:#f3e8ff; color:#7c3aed; }
+    .badge-pending  { background:#fef9c3; color:#ca8a04; }
+    .badge-verified { background:#dcfce7; color:#16a34a; }
+    .badge-rejected { background:#fee2e2; color:#dc2626; }
+
+    /* Status dot */
+    .dot-active  { background:#22c55e; }
+    .dot-inactive{ background:#ef4444; }
+    .dot-pending { background:#f59e0b; }
+
+    /* Smooth sidebar transitions */
+    #sidebar { transition: width 0.25s ease; }
+
+    /* Animated counter */
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .stat-value { animation: countUp 0.5s ease forwards; }
+
+    /* Modal entrance */
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-box { animation: modalIn 0.2s ease forwards; }
+
+    /* Pulse indicator */
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .pulse { animation: pulse-dot 1.5s ease-in-out infinite; }
+
+    /* Image preview hover */
+    .id-img:hover { transform: scale(1.03); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+    .id-img { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex overflow-hidden">
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SIDEBAR
+  ════════════════════════════════════════════════════════════════════════ -->
+  <aside id="sidebar" class="flex-shrink-0 w-64 bg-gradient-to-b from-blue-900 via-blue-800 to-indigo-900 text-white flex flex-col min-h-screen shadow-2xl z-30">
+
+    <!-- Logo -->
+    <div class="px-5 py-5 flex items-center space-x-3 border-b border-white/10">
+      <div class="w-9 h-9 rounded-full overflow-hidden bg-white/90 flex-shrink-0 shadow-md border-2 border-white/30">
+        <img src="../../src/assets/logo.jpg" alt="imPAWnd Seal" class="w-full h-full object-contain">
+      </div>
+      <div>
+        <p class="text-lg font-extrabold tracking-tight leading-none">imPAWnd</p>
+        <p class="text-[10px] text-blue-300 font-medium tracking-wide mt-0.5">Admin Panel</p>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+
+      <!-- Main -->
+      <p class="px-3 pt-1 pb-2 text-[10px] font-bold text-blue-300/70 uppercase tracking-widest">Main</p>
+
+      <a href="#" id="nav-home" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span>Home</span>
+      </a>
+
+      <a href="#" id="nav-reports" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+        <span>Report Management</span>
+      </a>
+
+      <a href="#" id="nav-pound" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+        </svg>
+        <span>Pound Management</span>
+      </a>
+
+      <a href="#" id="nav-analytics" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span>Reports</span>
+      </a>
+
+      <!-- System -->
+      <p class="px-3 pt-5 pb-2 text-[10px] font-bold text-blue-300/70 uppercase tracking-widest">System</p>
+
+      <a href="#" id="nav-users" class="sidebar-link active flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+        <span>User Management</span>
+      </a>
+    </nav>
+
+    <!-- Admin Footer -->
+    <div class="px-4 py-4 border-t border-white/10 flex items-center space-x-3">
+      <div class="w-8 h-8 rounded-full bg-blue-400/30 border border-blue-300/30 flex items-center justify-center flex-shrink-0 text-sm font-bold text-white">
+        A
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold text-white truncate" id="admin-name">Alex Johnson</p>
+        <p class="text-[11px] text-blue-300/70 truncate" id="admin-role">Administrator</p>
+      </div>
+      <button title="Logout" onclick="handleLogout()" class="p-1.5 rounded-lg hover:bg-white/10 text-blue-300 hover:text-white transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MAIN CONTENT
+  ════════════════════════════════════════════════════════════════════════ -->
+  <main class="flex-1 flex flex-col min-h-screen overflow-y-auto">
+
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-sm border-b border-slate-200/70 px-8 py-4 flex items-center justify-between shadow-sm">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900">User Management</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Manage system access, permissions, and security roles across the platform.</p>
+      </div>
+      <button id="btn-add-user" onclick="openCreateModal()"
+        class="inline-flex items-center space-x-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-md shadow-blue-500/20 hover:shadow-blue-500/30 hover:-translate-y-0.5 transition-all duration-200">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        <span>Add New User</span>
+      </button>
+    </header>
+
+    <!-- Page Body -->
+    <div class="flex-1 px-8 py-6 space-y-6">
+
+      <!-- ── Stats Cards ─────────────────────────────────────────── -->
+      <div class="grid grid-cols-2 gap-5">
+        <!-- Total Users -->
+        <div class="bg-white rounded-2xl px-6 py-5 border border-slate-200/70 shadow-sm flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 flex-shrink-0">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Total Users</p>
+            <p class="text-3xl font-extrabold text-slate-900 stat-value" id="stat-total">
+              <span class="inline-block w-16 h-8 bg-slate-200 rounded-lg animate-pulse"></span>
+            </p>
+            <p id="stat-total-growth" class="text-xs text-emerald-600 font-semibold mt-0.5">
+              <span class="inline-block w-24 h-3 bg-slate-100 rounded animate-pulse"></span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Verification Requests -->
+        <div class="bg-white rounded-2xl px-6 py-5 border border-slate-200/70 shadow-sm flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 flex-shrink-0">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Verification Requests</p>
+            <p class="text-3xl font-extrabold text-slate-900 stat-value" id="stat-verif">
+              <span class="inline-block w-16 h-8 bg-slate-200 rounded-lg animate-pulse"></span>
+            </p>
+            <p class="text-xs text-amber-600 font-semibold mt-0.5 flex items-center space-x-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 pulse inline-block"></span>
+              <span>Awaiting review</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Verified Accounts Table ─────────────────────────────── -->
+      <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
+        <!-- Table Header -->
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">Verified Accounts</h2>
+          <div class="flex items-center space-x-3">
+            <!-- Search -->
+            <div class="relative">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input id="search-verified" type="text" placeholder="Search by name, email or role…"
+                class="pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 w-64 transition-all duration-200">
+            </div>
+            <button class="px-3 py-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl border border-blue-100 transition-colors">
+              All Roles ▾
+            </button>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-100">
+                <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">User</th>
+                <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Role</th>
+                <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Details</th>
+              </tr>
+            </thead>
+            <tbody id="verified-tbody">
+              <!-- Rows injected by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="px-6 py-3 border-t border-slate-100 flex items-center justify-between">
+          <p class="text-xs text-slate-500" id="verified-showing">Showing 1–6 of 1,284 users</p>
+          <div class="flex items-center space-x-1" id="verified-pagination"></div>
+        </div>
+      </div>
+
+      <!-- ── Verification Requests Table ─────────────────────────── -->
+      <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
+        <!-- Table Header -->
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">Verification Requests</h2>
+          <div class="flex items-center space-x-3">
+            <div class="relative">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input id="search-requests" type="text" placeholder="Search by name, email or role…"
+                class="pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 w-64 transition-all duration-200">
+            </div>
+            <button class="px-3 py-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl border border-blue-100 transition-colors">
+              All Roles ▾
+            </button>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-100">
+                <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">User</th>
+                <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Role</th>
+                <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Action</th>
+              </tr>
+            </thead>
+            <tbody id="requests-tbody">
+              <!-- Rows injected by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="px-6 py-3 border-t border-slate-100 flex items-center justify-between">
+          <p class="text-xs text-slate-500" id="requests-showing">Showing 1–6 of 432 requests</p>
+          <div class="flex items-center space-x-1" id="requests-pagination"></div>
+        </div>
+      </div>
+
+    </div><!-- /page body -->
+  </main>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MODAL: CREATE ACCOUNT
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="modal-create" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="modal-overlay absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="closeModal('modal-create')"></div>
+    <div class="modal-box relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl z-10 overflow-hidden">
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Create Account</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Please fill in your details to get started.</p>
+        </div>
+        <button onclick="closeModal('modal-create')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="px-6 py-5 overflow-y-auto max-h-[70vh]">
+        <form id="create-account-form" onsubmit="submitCreateAccount(event)" novalidate>
+          <div class="grid grid-cols-3 gap-4 mb-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">First Name <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <input name="given_name" type="text" placeholder="Juan" required
+                  class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Middle Name</label>
+              <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <input name="middle_name" type="text" placeholder="Dela Cruz"
+                  class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Last Name <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <input name="last_name" type="text" placeholder="Santos" required
+                  class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all">
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 mb-4">
+            <div class="col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email Address <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                <input name="email" type="email" placeholder="juan@example.com" required
+                  class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Phone Number <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                <input name="phone_number" type="tel" placeholder="+63 123-456-7890" required
+                  class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all">
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 mb-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">House Number <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <input name="house_number" type="text" placeholder="123" required
+                  class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Street <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+                <input name="street" type="text" placeholder="Magsaysay St." required
+                  class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Barangay <span class="text-red-500">*</span></label>
+              <select name="barangay" required
+                class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all text-slate-700">
+                <option value="">Select barangay</option>
+                <option value="Apollo">Apollo</option>
+                <option value="Bagong Paraiso">Bagong Paraiso</option>
+                <option value="Balut">Balut</option>
+                <option value="Bayan">Bayan</option>
+                <option value="Calero">Calero</option>
+                <option value="Centro I">Centro I</option>
+                <option value="Centro II">Centro II</option>
+                <option value="Doña">Doña</option>
+                <option value="Kabalutan">Kabalutan</option>
+                <option value="Kaparangan">Kaparangan</option>
+                <option value="Maria Fe">Maria Fe</option>
+                <option value="Masantol">Masantol</option>
+                <option value="Mulawin">Mulawin</option>
+                <option value="Pag-asa">Pag-asa</option>
+                <option value="Palo Alto">Palo Alto</option>
+                <option value="Pantalan Bago">Pantalan Bago</option>
+                <option value="Pantalan Luma">Pantalan Luma</option>
+                <option value="Paraiso">Paraiso</option>
+                <option value="Pukugo">Pukugo</option>
+                <option value="Sibul">Sibul</option>
+                <option value="Silahis">Silahis</option>
+                <option value="Tagumpay">Tagumpay</option>
+                <option value="Tala">Tala</option>
+                <option value="Talimundoc">Talimundoc</option>
+                <option value="Tenejero">Tenejero</option>
+                <option value="Tugatog">Tugatog</option>
+                <option value="Wawa">Wawa</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Sex <span class="text-red-500">*</span></label>
+              <select name="sex" required
+                class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all text-slate-700">
+                <option value="">Select sex</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">User Role <span class="text-red-500">*</span></label>
+              <select name="role" required
+                class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all text-slate-700">
+                <option value="">Select role</option>
+                <option value="Admin">Admin</option>
+                <option value="Resident">Resident</option>
+                <option value="Dog Catcher">Dog Catcher</option>
+                <option value="Caretaker">Caretaker</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Password <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              <input name="password" id="create-password" type="password" placeholder="••••••••" required minlength="8"
+                class="w-full pl-9 pr-10 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all">
+              <button type="button" onclick="togglePassword('create-password','eye-create')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+                <svg id="eye-create" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Password must be at least 8 characters long.</p>
+          </div>
+
+          <!-- Error / Success message area -->
+          <div id="create-msg" class="hidden mb-4 px-4 py-3 rounded-xl text-sm font-medium"></div>
+
+          <button type="submit" id="create-submit-btn"
+            class="w-full py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold rounded-xl shadow-md shadow-blue-500/20 hover:shadow-blue-500/30 transition-all duration-200 flex items-center justify-center space-x-2">
+            <span>Create Account</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MODAL: USER DETAILS
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="modal-details" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="modal-overlay absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="closeModal('modal-details')"></div>
+    <div class="modal-box relative bg-white rounded-2xl shadow-2xl w-full max-w-lg z-10 overflow-hidden">
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">User Details</h3>
+        <button onclick="closeModal('modal-details')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="px-6 py-5 space-y-5">
+        <div class="grid grid-cols-3 gap-4">
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">First Name</p>
+            <div class="flex items-center space-x-2">
+              <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <span id="d-given-name" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Middle Name</p>
+            <div class="flex items-center space-x-2">
+              <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <span id="d-middle-name" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Last Name</p>
+            <div class="flex items-center space-x-2">
+              <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <span id="d-last-name" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <div class="col-span-2">
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Email Address</p>
+            <div class="flex items-center space-x-2">
+              <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              <span id="d-email" class="text-sm font-semibold text-slate-800 break-all">—</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Phone Number</p>
+            <div class="flex items-center space-x-2">
+              <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+              <span id="d-phone" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Sex</p>
+            <div class="flex items-center space-x-2">
+              <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <span id="d-sex" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">House Number</p>
+            <div class="flex items-center space-x-2">
+              <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              <span id="d-house" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Street</p>
+            <div class="flex items-center space-x-2">
+              <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+              <span id="d-street" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Barangay</p>
+            <div class="flex items-center space-x-2">
+              <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+              <span id="d-barangay" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">User Role</p>
+            <div class="flex items-center space-x-2">
+              <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <span id="d-role" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 pt-1">
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Verification Status</p>
+            <span id="d-vstatus" class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">—</span>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Verification Method</p>
+            <span id="d-vmethod" class="text-sm font-semibold text-slate-800">—</span>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Verified by</p>
+            <span id="d-vby" class="text-sm font-semibold text-slate-800">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MODAL: VERIFICATION REQUEST
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="modal-verif" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="modal-overlay absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="closeModal('modal-verif')"></div>
+    <div class="modal-box relative bg-white rounded-2xl shadow-2xl w-full max-w-lg z-10 overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
+        <h3 class="text-lg font-bold text-slate-900">Verification Request</h3>
+        <button onclick="closeModal('modal-verif')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="overflow-y-auto flex-1 px-6 py-5 space-y-4">
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">First Name</p>
+            <div class="flex items-center space-x-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <span id="v-given" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Middle Name</p>
+            <div class="flex items-center space-x-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <span id="v-middle" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Last Name</p>
+            <div class="flex items-center space-x-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <span id="v-last" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Email Address</p>
+            <div class="flex items-center space-x-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              <span id="v-email" class="text-sm font-semibold text-slate-800 break-all">—</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Sex</p>
+            <div class="flex items-center space-x-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <span id="v-sex" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Phone Number</p>
+            <div class="flex items-center space-x-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+              <span id="v-phone" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Street</p>
+            <div class="flex items-center space-x-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+              <span id="v-street" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Barangay</p>
+            <div class="flex items-center space-x-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+              <span id="v-barangay" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">User Role</p>
+            <div class="flex items-center space-x-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <span id="v-role" class="text-sm font-semibold text-slate-800">—</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Verification Status</p>
+            <span id="v-vstatus" class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700">—</span>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1">Verification Method</p>
+            <span id="v-vmethod" class="text-sm font-semibold text-slate-800">—</span>
+          </div>
+        </div>
+
+        <!-- Valid ID section -->
+        <div class="pt-1">
+          <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-2">Valid ID Scan</p>
+          <div class="flex items-center space-x-2 mb-3">
+            <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/></svg>
+            <span id="v-idtype" class="text-sm font-semibold text-slate-800">National ID</span>
+          </div>
+
+          <!-- ID Images -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <p class="text-[11px] text-slate-400 font-medium mb-1.5">Front</p>
+              <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 aspect-[3/2] id-img group" id="v-img-front-container"
+                style="cursor: zoom-in"
+                title="Preview ID"
+                onclick="openImagePreview(this.querySelector('img').src)">
+                <img id="v-img-front" src="" alt="ID Front" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105">
+                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-all duration-200 flex items-center justify-center">
+                  <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-white/90 rounded-full p-2 shadow-lg">
+                    <svg class="w-5 h-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0zM11 8v3m0 0v3m0-3h3m-3 0H8"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400 font-medium mb-1.5">Back</p>
+              <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 aspect-[3/2] id-img group" id="v-img-back-container"
+                style="cursor: zoom-in"
+                title="Preview ID"
+                onclick="openImagePreview(this.querySelector('img').src)">
+                <img id="v-img-back" src="" alt="ID Back" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105">
+                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-all duration-200 flex items-center justify-center">
+                  <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-white/90 rounded-full p-2 shadow-lg">
+                    <svg class="w-5 h-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0zM11 8v3m0 0v3m0-3h3m-3 0H8"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Remark if any -->
+          <p id="v-remark" class="hidden mt-2 text-xs text-slate-500 italic"></p>
+        </div>
+
+        <!-- Rejection Reason Selector -->
+        <div class="border-t border-slate-100 pt-3">
+          <label for="rejection-reason-select" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Rejection Reason (If Rejecting)</label>
+          <div class="relative">
+            <select id="rejection-reason-select" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all text-slate-700">
+              <option value="Blurry ID">Blurry ID</option>
+              <option value="Invalid ID Type">Invalid ID Type</option>
+              <option value="Name Mismatch">Name Mismatch</option>
+              <option value="Expired ID">Expired ID</option>
+              <option value="Incomplete Details">Incomplete Details</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-end space-x-3 flex-shrink-0">
+        <button id="btn-reject" onclick="handleVerification('reject')"
+          class="px-5 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-red-50 hover:text-red-600 border border-slate-200 hover:border-red-200 rounded-xl transition-all duration-200">
+          Reject
+        </button>
+        <button id="btn-accept" onclick="handleVerification('accept')"
+          class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md shadow-blue-500/20 hover:shadow-blue-500/30 transition-all duration-200">
+          Accept
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       IMAGE PREVIEW LIGHTBOX
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="lightbox" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-6 bg-black/80 backdrop-blur-sm" onclick="closeLightbox()">
+    <!-- Close / Minimize Button -->
+    <button onclick="closeLightbox(); event.stopPropagation();"
+      class="absolute top-5 right-5 z-10 flex items-center space-x-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-3 py-2 rounded-xl backdrop-blur-sm transition-all duration-200 group"
+      title="Close preview">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+      <span>Close</span>
+    </button>
+
+    <!-- ESC hint -->
+    <span class="absolute bottom-5 left-1/2 -translate-x-1/2 text-white/40 text-xs font-medium tracking-widest select-none">
+      Press <kbd class="px-1.5 py-0.5 bg-white/10 rounded text-white/60 text-[10px] font-mono">ESC</kbd> or click outside to close
+    </span>
+
+    <!-- Image (stop propagation so clicking image itself doesn't close) -->
+    <img id="lightbox-img" src="" alt="ID Preview"
+      class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl object-contain transition-transform duration-200 hover:scale-[1.02]"
+      style="cursor: zoom-out"
+      title="Click outside or press ESC to close"
+      onclick="event.stopPropagation()">
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       TOAST NOTIFICATION
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-[70] flex items-center space-x-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold text-white max-w-sm transition-all duration-300">
+    <svg id="toast-icon" class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"></svg>
+    <span id="toast-msg"></span>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       JAVASCRIPT
+  ════════════════════════════════════════════════════════════════════════ -->
+  <script>
+    // ─── Global State & Configuration ─────────────────────────────────────────────
+    const token = localStorage.getItem('access_token');
+    
+    // Redirect if unauthorized
+    if (!token) {
+      console.warn('No access token found. Redirecting to login.');
+      window.location.href = '../login.html';
+    }
+
+    const API_HEADERS = {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    };
+
+    // ─── Fallback Mock Data ────────────────────────────────────────────────────────
+    const MOCK_VERIFIED = [
+      { id: '1', name: 'John Donovan',    email: 'jdonovan@example.com',   role: 'Admin',      status: 'Verified', given: 'John',    middle: 'Carlos',   last: 'Donovan',    phone: '+63 123-456-7890', sex: 'Male',   house: '12', street: 'Magsaysay St.', barangay: 'Bayan',    vstatus: 'Verified', vmethod: 'Self-Uploaded', vby: 'Alex Johnson' },
+      { id: '2', name: 'Sarah Richards',  email: 'srichard@example.com',   role: 'Caretaker',  status: 'Verified', given: 'Sarah',   middle: 'Ann',      last: 'Richards',   phone: '+63 123-456-7890', sex: 'Female', house: '45', street: 'Rizal Ave.', barangay: 'Wawa',      vstatus: 'Verified', vmethod: 'Self-Uploaded', vby: 'Alex Johnson' },
+      { id: '3', name: 'Marcus King',     email: 'mking@example.com',      role: 'Resident',   status: 'Unverified',  given: 'Marcus',  middle: 'Roy',      last: 'King',       phone: '+63 123-456-7890', sex: 'Male',   house: '77', street: 'San Jose St.', barangay: 'Mabuco',   vstatus: 'Verified', vmethod: 'Self-Uploaded', vby: 'Alex Johnson' },
+      { id: '4', name: 'Anna Lopez',      email: 'alopez@example.com',     role: 'Resident',   status: 'Verified', given: 'Anna',    middle: 'Marie',    last: 'Lopez',      phone: '+63 123-456-7890', sex: 'Female', house: '3',  street: 'Blumentritt St.', barangay: 'Calero', vstatus: 'Verified', vmethod: 'Self-Uploaded', vby: 'Alex Johnson' },
+      { id: '5', name: 'John Dyenver',    email: 'jdyenver@example.com',   role: 'Resident',   status: 'Verified', given: 'John',    middle: 'Paul',     last: 'Dyenver',    phone: '+63 123-456-7890', sex: 'Male',   house: '9',  street: 'Burgos St.', barangay: 'Bayan',      vstatus: 'Verified', vmethod: 'Self-Uploaded', vby: 'Alex Johnson' },
+      { id: '6', name: 'Sarah Richards',  email: 'srichards2@example.com', role: 'Resident',   status: 'Verified', given: 'Sarah',   middle: 'Joy',      last: 'Richards',   phone: '+63 123-456-7890', sex: 'Female', house: '21', street: 'Del Pilar St.', barangay: 'Talisay', vstatus: 'Verified', vmethod: 'Self-Uploaded', vby: 'Alex Johnson' },
+      { id: '7', name: 'Marcus King Jr.', email: 'mkingj@example.com',     role: 'Dog Catcher',status: 'Verified', given: 'Marcus',  middle: 'Jr.',      last: 'King',       phone: '+63 123-456-7890', sex: 'Male',   house: '55', street: 'Luna St.', barangay: 'Bayan',        vstatus: 'Verified', vmethod: 'Self-Uploaded', vby: 'Alex Johnson' },
+    ];
+
+    const PLACEHOLDER_ID_FRONT = 'https://placehold.co/420x270/e2e8f0/94a3b8?text=ID+Front';
+    const PLACEHOLDER_ID_BACK  = 'https://placehold.co/420x270/e2e8f0/94a3b8?text=ID+Back';
+
+    const MOCK_REQUESTS = [];
+
+    let verifiedPage    = 1;
+    let requestsPage    = 1;
+    const PAGE_SIZE     = 6;
+    let currentVerifRow = null; // currently opened verification request
+
+    // ─── Role Badge Helper ────────────────────────────────────────────────────────
+    function roleBadge(role) {
+      const map = {
+        'Admin':       'badge-admin',
+        'Resident':    'badge-resident',
+        'Dog Catcher': 'badge-catcher',
+        'Caretaker':   'badge-caretaker',
+      };
+      const cls = map[role] || 'badge-resident';
+      return `<span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full ${cls}">${role}</span>`;
+    }
+
+    function statusDot(status) {
+      const lower = (status || '').toLowerCase();
+      let label = 'Unverified';
+      let dotClass = 'dot-pending';
+
+      if (lower === 'verified' || lower === 'active') {
+        label = 'Verified';
+        dotClass = 'dot-active';
+      } else if (lower === 'rejected') {
+        label = 'Rejected';
+        dotClass = 'dot-inactive';
+      }
+
+      return `<span class="flex items-center space-x-1.5">
+        <span class="w-2 h-2 rounded-full ${dotClass}"></span>
+        <span class="text-xs font-semibold text-slate-600">${label}</span>
+      </span>`;
+    }
+
+    function verifBadge(vstatus) {
+      const lower = (vstatus || '').toLowerCase();
+      const map = {
+        'unverified': 'badge-pending',
+        'pending':    'badge-pending',
+        'verified':   'badge-verified',
+        'approved':   'badge-verified',
+        'rejected':   'badge-rejected',
+      };
+      const labelMap = {
+        'unverified': 'Unverified',
+        'pending':    'Pending',
+        'verified':   'Verified',
+        'approved':   'Verified',
+        'rejected':   'Rejected',
+      };
+      const cls = map[lower] || 'badge-pending';
+      const label = labelMap[lower] || vstatus || 'Pending';
+      return `<span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full ${cls}">${label}</span>`;
+    }
+
+    // ─── Color from string (for avatar) ──────────────────────────────────────────
+    function stringToColor(str) {
+      const palette = ['#3b82f6','#8b5cf6','#10b981','#f59e0b','#ef4444','#06b6d4','#ec4899','#14b8a6'];
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      return palette[Math.abs(hash) % palette.length];
+    }
+
+    // ─── Load Stats ────────────────────────────────────────────────────────────────
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/admin/stats', { headers: API_HEADERS });
+        if (!res.ok) throw new Error('API failed');
+        const data = await res.json();
+        
+        document.getElementById('stat-total').textContent = (data.totalUsers || 0).toLocaleString();
+        document.getElementById('stat-verif').textContent = (data.pendingVerifications || 0).toLocaleString();
+        document.getElementById('stat-total-growth').textContent = `↑ +${data.newUsersThisWeek || 0} this week`;
+      } catch (err) {
+        console.warn('Using fallback data for stats count');
+        document.getElementById('stat-total').textContent = MOCK_VERIFIED.length.toLocaleString();
+        document.getElementById('stat-verif').textContent = MOCK_REQUESTS.length.toLocaleString();
+        document.getElementById('stat-total-growth').textContent = '↑ +12 this week';
+      }
+    }
+
+    // ─── Load Verified Users ───────────────────────────────────────────────────────
+    async function fetchVerifiedUsers() {
+      const searchVal = document.getElementById('search-verified').value.trim();
+      const tbody     = document.getElementById('verified-tbody');
+      const showEl    = document.getElementById('verified-showing');
+      const pagEl     = document.getElementById('verified-pagination');
+
+      try {
+        const queryParams = new URLSearchParams({
+          page: verifiedPage,
+          limit: PAGE_SIZE,
+          search: searchVal
+        });
+
+        const res = await fetch(`/api/admin/users?${queryParams}`, { headers: API_HEADERS });
+        if (!res.ok) throw new Error('API failed');
+        
+        const data = await res.json();
+        const users = data.users || [];
+        const total = data.total || 0;
+        const pages = Math.ceil(total / PAGE_SIZE);
+
+        if (users.length === 0 && searchVal === '') {
+          // If database is completely empty, fallback to mock data
+          throw new Error('Database empty');
+        }
+
+        tbody.innerHTML = users.map(u => {
+          const fullName = `${u.given_name} ${u.last_name}`;
+          const uObj = {
+            id: u.user_id,
+            name: fullName,
+            email: u.email,
+            role: u.role,
+            status: u.email_verified ? 'Verified' : 'Unverified',
+            given: u.given_name,
+            middle: u.middle_name,
+            last: u.last_name,
+            phone: u.phone_number,
+            sex: u.sex,
+            house: u.house_number,
+            street: u.street,
+            barangay: u.barangay,
+            vstatus: u.email_verified ? 'Verified' : 'Unverified',
+            vmethod: 'System Record',
+            vby: 'Admin Panel'
+          };
+
+          return `
+            <tr class="table-row border-b border-slate-50 transition-colors cursor-default">
+              <td class="px-6 py-3.5">
+                <div class="flex items-center space-x-3">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0"
+                    style="background: ${stringToColor(fullName)}">
+                    ${fullName.charAt(0)}
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold text-slate-800 leading-snug">${fullName}</p>
+                    <p class="text-xs text-slate-400">${u.email}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-4 py-3.5">${roleBadge(u.role)}</td>
+              <td class="px-4 py-3.5">${statusDot(uObj.status)}</td>
+              <td class="px-4 py-3.5">
+                <button onclick='openDetailsModal(${JSON.stringify(uObj)})'
+                  class="px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-100 hover:border-blue-200 transition-all duration-150">
+                  View Details
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        const startIdx = (verifiedPage - 1) * PAGE_SIZE;
+        showEl.textContent = `Showing ${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, total)} of ${total.toLocaleString()} users`;
+        renderPagination(pagEl, verifiedPage, pages, (p) => { verifiedPage = p; fetchVerifiedUsers(); });
+
+      } catch (err) {
+        console.warn('Falling back to mock verified users data');
+        // Filter mock data
+        let filtered = MOCK_VERIFIED;
+        if (searchVal) {
+          const q = searchVal.toLowerCase();
+          filtered = MOCK_VERIFIED.filter(u => 
+            u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.role.toLowerCase().includes(q)
+          );
+        }
+
+        const total = filtered.length;
+        const start = (verifiedPage - 1) * PAGE_SIZE;
+        const slice = filtered.slice(start, start + PAGE_SIZE);
+        const pages = Math.ceil(total / PAGE_SIZE);
+
+        tbody.innerHTML = slice.map(u => `
+          <tr class="table-row border-b border-slate-50 transition-colors cursor-default">
+            <td class="px-6 py-3.5">
+              <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0"
+                  style="background: ${stringToColor(u.name)}">
+                  ${u.name.charAt(0)}
+                </div>
+                <div>
+                  <p class="text-sm font-semibold text-slate-800 leading-snug">${u.name}</p>
+                  <p class="text-xs text-slate-400">${u.email}</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3.5">${roleBadge(u.role)}</td>
+            <td class="px-4 py-3.5">${statusDot(u.status)}</td>
+            <td class="px-4 py-3.5">
+              <button onclick='openDetailsModal(${JSON.stringify(u)})'
+                class="px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-100 hover:border-blue-200 transition-all duration-150">
+                View Details
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+        showEl.textContent = `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, total)} of ${total.toLocaleString()} users`;
+        renderPagination(pagEl, verifiedPage, pages, (p) => { verifiedPage = p; fetchVerifiedUsers(); });
+      }
+    }
+
+    // ─── Load Verification Requests ────────────────────────────────────────────────
+    async function fetchVerificationRequests() {
+      const searchVal = document.getElementById('search-requests').value.trim();
+      const tbody     = document.getElementById('requests-tbody');
+      const showEl    = document.getElementById('requests-showing');
+      const pagEl     = document.getElementById('requests-pagination');
+
+      try {
+        const queryParams = new URLSearchParams({
+          page: requestsPage,
+          limit: PAGE_SIZE,
+          status: 'pending',
+          search: searchVal
+        });
+
+        const res = await fetch(`/api/admin/verifications?${queryParams}`, { headers: API_HEADERS });
+        if (!res.ok) throw new Error('API failed');
+
+        const data = await res.json();
+        const requests = data.requests || [];
+        const total = data.total || 0;
+        const pages = Math.ceil(total / PAGE_SIZE);
+
+        if (requests.length === 0 && searchVal === '') {
+          throw new Error('No pending verifications');
+        }
+
+        tbody.innerHTML = requests.map(r => {
+          const u = r.user || {};
+          const fullName = `${u.given_name} ${u.last_name}`;
+          const rObj = {
+            id: r.verification_id,
+            name: fullName,
+            email: u.email,
+            role: u.role,
+            vstatus: r.verification_status,
+            given: u.given_name,
+            middle: u.middle_name,
+            last: u.last_name,
+            phone: u.phone_number,
+            sex: u.sex,
+            street: u.street,
+            barangay: u.barangay,
+            vmethod: r.verification_method,
+            idtype: r.id_type,
+            imgFront: r.id_picture_front_url || PLACEHOLDER_ID_FRONT,
+            imgBack: r.id_picture_back_url || PLACEHOLDER_ID_BACK
+          };
+
+          return `
+            <tr class="table-row border-b border-slate-50 transition-colors cursor-default">
+              <td class="px-6 py-3.5">
+                <div class="flex items-center space-x-3">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0"
+                    style="background: ${stringToColor(fullName)}">
+                    ${fullName.charAt(0)}
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold text-slate-800 leading-snug">${fullName}</p>
+                    <p class="text-xs text-slate-400">${u.email}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-4 py-3.5">${roleBadge(u.role)}</td>
+              <td class="px-4 py-3.5">${verifBadge(r.verification_status)}</td>
+              <td class="px-4 py-3.5">
+                <button onclick='openVerifModal(${JSON.stringify(rObj)})'
+                  class="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm shadow-blue-500/20 transition-all duration-150">
+                  View Request
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        const startIdx = (requestsPage - 1) * PAGE_SIZE;
+        showEl.textContent = `Showing ${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, total)} of ${total.toLocaleString()} requests`;
+        renderPagination(pagEl, requestsPage, pages, (p) => { requestsPage = p; fetchVerificationRequests(); });
+
+      } catch (err) {
+        console.warn('Falling back to mock verification requests');
+        let filtered = MOCK_REQUESTS;
+        if (searchVal) {
+          const q = searchVal.toLowerCase();
+          filtered = MOCK_REQUESTS.filter(r =>
+            r.name.toLowerCase().includes(q) || r.email.toLowerCase().includes(q) || r.role.toLowerCase().includes(q)
+          );
+        }
+
+        const total = filtered.length;
+        const start = (requestsPage - 1) * PAGE_SIZE;
+        const slice = filtered.slice(start, start + PAGE_SIZE);
+        const pages = Math.ceil(total / PAGE_SIZE);
+
+        tbody.innerHTML = slice.map(u => `
+          <tr class="table-row border-b border-slate-50 transition-colors cursor-default">
+            <td class="px-6 py-3.5">
+              <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0"
+                  style="background: ${stringToColor(u.name)}">
+                  ${u.name.charAt(0)}
+                </div>
+                <div>
+                  <p class="text-sm font-semibold text-slate-800 leading-snug">${u.name}</p>
+                  <p class="text-xs text-slate-400">${u.email}</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3.5">${roleBadge(u.role)}</td>
+            <td class="px-4 py-3.5">${verifBadge(u.vstatus)}</td>
+            <td class="px-4 py-3.5">
+              <button onclick='openVerifModal(${JSON.stringify(u)})'
+                class="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm shadow-blue-500/20 transition-all duration-150">
+                View Request
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+        showEl.textContent = `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, total)} of ${total.toLocaleString()} requests`;
+        renderPagination(pagEl, requestsPage, pages, (p) => { requestsPage = p; fetchVerificationRequests(); });
+      }
+    }
+
+    function renderPagination(container, current, total, onPage) {
+      let btns = '';
+      btns += `<button onclick="(${onPage.toString()})(${current > 1 ? current - 1 : 1})"
+        class="px-3 py-1.5 text-xs font-semibold rounded-lg border ${current === 1 ? 'text-slate-300 border-slate-100 cursor-not-allowed' : 'text-slate-600 border-slate-200 hover:bg-slate-50 transition-colors'}">
+        Prev
+      </button>`;
+
+      const start = Math.max(1, current - 1);
+      const end   = Math.min(total, start + 2);
+      for (let i = start; i <= end; i++) {
+        btns += `<button onclick="(${onPage.toString()})(${i})"
+          class="w-8 h-8 text-xs font-semibold rounded-lg border transition-colors ${i === current ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-500/20' : 'text-slate-600 border-slate-200 hover:bg-slate-50'}">
+          ${i}
+        </button>`;
+      }
+
+      btns += `<button onclick="(${onPage.toString()})(${current < total ? current + 1 : total})"
+        class="px-3 py-1.5 text-xs font-semibold rounded-lg border ${current === total ? 'text-slate-300 border-slate-100 cursor-not-allowed' : 'text-slate-600 border-slate-200 hover:bg-slate-50 transition-colors'}">
+        Next
+      </button>`;
+
+      container.innerHTML = btns;
+    }
+
+    // ─── Modal Controls ───────────────────────────────────────────────────────────
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function openCreateModal() { openModal('modal-create'); }
+
+    function openDetailsModal(user) {
+      const labelMap = {
+        'unverified': 'Unverified',
+        'pending':    'Pending',
+        'verified':   'Verified',
+        'approved':   'Verified',
+        'rejected':   'Rejected',
+      };
+      const lowerStatus = (user.vstatus || '').toLowerCase();
+      const formattedStatus = labelMap[lowerStatus] || user.vstatus || 'Pending';
+
+      document.getElementById('d-given-name').textContent  = user.given   || '—';
+      document.getElementById('d-middle-name').textContent = user.middle  || '—';
+      document.getElementById('d-last-name').textContent   = user.last    || '—';
+      document.getElementById('d-email').textContent       = user.email   || '—';
+      document.getElementById('d-phone').textContent       = user.phone   || '—';
+      document.getElementById('d-sex').textContent         = user.sex     || '—';
+      document.getElementById('d-house').textContent       = user.house   || '—';
+      document.getElementById('d-street').textContent      = user.street  || '—';
+      document.getElementById('d-barangay').textContent    = user.barangay|| '—';
+      document.getElementById('d-role').textContent        = user.role    || '—';
+      document.getElementById('d-vstatus').textContent     = formattedStatus;
+      document.getElementById('d-vmethod').textContent     = user.vmethod || '—';
+      document.getElementById('d-vby').textContent         = user.vby     || '—';
+
+      const vsBadge = document.getElementById('d-vstatus');
+      vsBadge.className = 'inline-block text-xs font-bold px-2.5 py-1 rounded-full ';
+      if (lowerStatus === 'verified' || lowerStatus === 'approved') vsBadge.className += 'bg-emerald-100 text-emerald-700';
+      else if (lowerStatus === 'rejected') vsBadge.className += 'bg-red-100 text-red-700';
+      else vsBadge.className += 'bg-amber-100 text-amber-700';
+
+      openModal('modal-details');
+    }
+
+    function openVerifModal(user) {
+      const labelMap = {
+        'unverified': 'Unverified',
+        'pending':    'Pending',
+        'verified':   'Verified',
+        'approved':   'Verified',
+        'rejected':   'Rejected',
+      };
+      const lowerStatus = (user.vstatus || '').toLowerCase();
+      const formattedStatus = labelMap[lowerStatus] || user.vstatus || 'Pending';
+
+      currentVerifRow = user;
+      document.getElementById('v-given').textContent    = user.given    || '—';
+      document.getElementById('v-middle').textContent   = user.middle   || '—';
+      document.getElementById('v-last').textContent     = user.last     || '—';
+      document.getElementById('v-email').textContent    = user.email    || '—';
+      document.getElementById('v-phone').textContent    = user.phone    || '—';
+      document.getElementById('v-sex').textContent      = user.sex      || '—';
+      document.getElementById('v-street').textContent   = user.street   || '—';
+      document.getElementById('v-barangay').textContent = user.barangay || '—';
+      document.getElementById('v-role').textContent     = user.role     || '—';
+      document.getElementById('v-idtype').textContent   = user.idtype   || 'National ID';
+      document.getElementById('v-vmethod').textContent  = user.vmethod  || '—';
+
+      const vsBadge = document.getElementById('v-vstatus');
+      vsBadge.textContent = formattedStatus;
+      vsBadge.className = 'inline-block text-xs font-bold px-2.5 py-1 rounded-full ';
+      if (lowerStatus === 'verified' || lowerStatus === 'approved') vsBadge.className += 'bg-emerald-100 text-emerald-700';
+      else if (lowerStatus === 'rejected') vsBadge.className += 'bg-red-100 text-red-700';
+      else vsBadge.className += 'bg-amber-100 text-amber-700';
+
+      document.getElementById('v-img-front').src = user.imgFront || PLACEHOLDER_ID_FRONT;
+      document.getElementById('v-img-back').src  = user.imgBack  || PLACEHOLDER_ID_BACK;
+
+      openModal('modal-verif');
+    }
+
+    // ─── Verification Action ──────────────────────────────────────────────────────
+    async function handleVerification(action) {
+      if (!currentVerifRow) return;
+      const id = currentVerifRow.id;
+      const rejectionReason = document.getElementById('rejection-reason-select').value;
+
+      try {
+        // If id is numeric, it is mock data. Skip backend API and handle locally.
+        if (isNaN(id)) {
+          const res = await fetch(`/api/admin/verifications/${id}/resolve`, {
+            method: 'POST',
+            headers: API_HEADERS,
+            body: JSON.stringify({
+              action: action === 'accept' ? 'approve' : 'reject',
+              rejection_reason: action === 'reject' ? rejectionReason : null
+            })
+          });
+
+          if (!res.ok) {
+            const data = await res.json();
+            throw new Error(data.error || 'Failed to update request status.');
+          }
+          
+          showToast('success', `Verification request has been ${action === 'accept' ? 'accepted' : 'rejected'}.`);
+        } else {
+          // Local fallback simulation
+          if (action === 'accept') {
+            showToast('success', `${currentVerifRow.name}'s account has been verified.`);
+          } else {
+            showToast('error', `${currentVerifRow.name}'s verification request was rejected. Reason: ${rejectionReason}`);
+          }
+        }
+      } catch (err) {
+        showToast('error', err.message || 'Operation failed. Please try again.');
+      }
+
+      // Refresh data
+      await loadStats();
+      await fetchVerifiedUsers();
+      await fetchVerificationRequests();
+      closeModal('modal-verif');
+      currentVerifRow = null;
+    }
+
+    // ─── Create Account Form Submit ────────────────────────────────────────────────
+    async function submitCreateAccount(e) {
+      e.preventDefault();
+      const form    = e.target;
+      const btn     = document.getElementById('create-submit-btn');
+      const data    = Object.fromEntries(new FormData(form).entries());
+
+      if (!data.given_name || !data.last_name || !data.email || !data.password || !data.role || !data.sex) {
+        showCreateMsg('error', 'Please fill in all required fields.');
+        return;
+      }
+      if (data.password.length < 8) {
+        showCreateMsg('error', 'Password must be at least 8 characters.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Creating…</span>';
+
+      try {
+        const res = await fetch('/api/admin/users/create', {
+          method: 'POST',
+          headers: API_HEADERS,
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to create user.');
+
+        showToast('success', 'User account created successfully!');
+        form.reset();
+        closeModal('modal-create');
+      } catch (err) {
+        showCreateMsg('error', err.message || 'Failed to create user. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Create Account</span><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>';
+      }
+
+      await loadStats();
+      await fetchVerifiedUsers();
+    }
+
+    function showCreateMsg(type, msg) {
+      const el = document.getElementById('create-msg');
+      el.className = `mb-4 px-4 py-3 rounded-xl text-sm font-medium ${type === 'error' ? 'bg-red-50 text-red-600 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 5000);
+    }
+
+    function togglePassword(inputId) {
+      const input = document.getElementById(inputId);
+      input.type  = input.type === 'password' ? 'text' : 'password';
+    }
+
+    // ─── Image Lightbox ────────────────────────────────────────────────────────────
+    function openImagePreview(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.remove('hidden');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.add('hidden');
+    }
+
+    // ─── Toast ────────────────────────────────────────────────────────────────────
+    function showToast(type, msg) {
+      const toast = document.getElementById('toast');
+      const icon  = document.getElementById('toast-icon');
+      const text  = document.getElementById('toast-msg');
+
+      if (type === 'success') {
+        toast.className = 'fixed bottom-6 right-6 z-[70] flex items-center space-x-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold text-white max-w-sm bg-emerald-600';
+        icon.innerHTML  = '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>';
+      } else {
+        toast.className = 'fixed bottom-6 right-6 z-[70] flex items-center space-x-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold text-white max-w-sm bg-red-600';
+        icon.innerHTML  = '<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>';
+      }
+
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    // ─── Search / Filter ──────────────────────────────────────────────────────────
+    document.getElementById('search-verified').addEventListener('input', function() {
+      verifiedPage = 1;
+      fetchVerifiedUsers();
+    });
+
+    document.getElementById('search-requests').addEventListener('input', function() {
+      requestsPage = 1;
+      fetchVerificationRequests();
+    });
+
+    // ─── Logout ────────────────────────────────────────────────────────────────────
+    function handleLogout() {
+      if (confirm('Are you sure you want to log out?')) {
+        showToast('success', 'Logged out successfully.');
+        localStorage.clear();
+        sessionStorage.clear();
+        setTimeout(() => { window.location.href = '../login.html'; }, 1200);
+      }
+    }
+
+    // ─── Keyboard: close modal on Escape ──────────────────────────────────────────
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        ['modal-create','modal-details','modal-verif','lightbox'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el.classList.contains('hidden')) {
+            if (id === 'lightbox') closeLightbox();
+            else closeModal(id);
+          }
+        });
+      }
+    });
+
+    // ─── Init ─────────────────────────────────────────────────────────────────────
+    loadStats();
+    fetchVerifiedUsers();
+    fetchVerificationRequests();
+
+    // Load admin name from session if available
+    try {
+      const user = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
+      if (user.name) document.getElementById('admin-name').textContent = user.name;
+      if (user.role) document.getElementById('admin-role').textContent = user.role;
+    } catch(_) {}
+  </script>
+</body>
+</html>

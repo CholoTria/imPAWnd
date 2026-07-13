@@ -1,0 +1,72 @@
+const fs = require('fs');
+const path = require('path');
+const transporter = require('../config/mailerConfig');
+
+/**
+ * Generic function to send email using an HTML template
+ * @param {Object} options
+ * @param {string} options.to - Recipient email address
+ * @param {string} options.subject - Email subject line
+ * @param {string} options.templateName - Name of the html file under templates/ (without extension)
+ * @param {Object} options.context - Variables to replace inside the template (e.g. { name: 'John' })
+ */
+async function sendMail({ to, subject, templateName, context }) {
+  try {
+    const templatePath = path.join(__dirname, '../templates', `${templateName}.html`);
+    
+    // Check if template file exists
+    if (!fs.existsSync(templatePath)) {
+      throw new Error(`Email template not found: ${templateName}`);
+    }
+
+    let html = fs.readFileSync(templatePath, 'utf8');
+
+    // Replace template variables wrapped in double curly braces, e.g. {{name}}
+    if (context) {
+      for (const key in context) {
+        const regex = new RegExp(`{{${key}}}`, 'g');
+        html = html.replace(regex, context[key] || '');
+      }
+    }
+
+    const mailOptions = {
+      from: `"imPAWnd Support" <${process.env.SMTP_USER}>`,
+      to,
+      subject,
+      html,
+    };
+
+    const info = await transporter.sendMail(mailOptions);
+    console.log(`[MailerService] Email sent successfully to ${to} (Message ID: ${info.messageId})`);
+    return info;
+  } catch (error) {
+    console.error(`[MailerService] Error sending mail to ${to} using template ${templateName}:`, error);
+    // Suppress error so that auth workflows don't crash if SMTP credentials aren't configured yet
+    return null;
+  }
+}
+
+/**
+ * Send welcome/pending email when a resident registers
+ */
+async function sendWelcomePendingEmail(email, givenName) {
+  const origin = process.env.BASE_URL || 'http://localhost:3000';
+  const verifyUrl = `${origin}/api/auth/verify-email?email=${encodeURIComponent(email)}`;
+
+  return sendMail({
+    to: email,
+    subject: 'Welcome to imPAWnd — Please Verify Your Email',
+    templateName: 'verify-email',
+    context: {
+      name: givenName,
+      email: email,
+      verifyUrl: verifyUrl,
+      year: new Date().getFullYear().toString()
+    }
+  });
+}
+
+module.exports = {
+  sendMail,
+  sendWelcomePendingEmail
+};

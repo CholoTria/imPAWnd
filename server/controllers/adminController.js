@@ -1,0 +1,309 @@
+const { supabaseAdmin } = require('../config/supabaseAdmin');
+
+/**
+ * GET /api/admin/users
+ * Retrieve list of registered users.
+ * Supports filtering by role, search (name/email), and pagination.
+ */
+async function getUsers(req, res) {
+  try {
+    const { role, search, page = 1, limit = 10 } = req.query;
+
+    let query = supabaseAdmin
+      .from('users')
+      .select('*', { count: 'exact' })
+      .eq('email_verified', true); // Only show verified accounts
+
+    // Filter by role if specified
+    if (role) {
+      query = query.eq('role', role);
+    }
+
+    // Apply search filter if specified
+    if (search) {
+      const q = `%${search}%`;
+      query = query.or(`given_name.ilike.${q},last_name.ilike.${q},email.ilike.${q}`);
+    }
+
+    // Pagination
+    const pageNum = parseInt(page, 10) || 1;
+    const limitNum = parseInt(limit, 10) || 10;
+    const from = (pageNum - 1) * limitNum;
+    const to = from + limitNum - 1;
+    query = query.range(from, to).order('created_at', { ascending: false });
+
+    const { data, count, error } = await query;
+
+    if (error) throw error;
+
+    return res.json({
+      users: data,
+      total: count,
+      page: parseInt(page),
+      limit: parseInt(limit),
+    });
+  } catch (err) {
+    console.error('[getUsers] error:', err);
+    return res.status(500).json({ error: 'Failed to retrieve users.' });
+  }
+}
+
+/**
+ * GET /api/admin/verifications
+ * Retrieve list of user verification requests.
+ * Can filter by status (pending, verified, rejected).
+ */
+async function getVerificationRequests(req, res) {
+  try {
+    const { status = 'pending', search, page = 1, limit = 10 } = req.query;
+
+    // Join with users table to get name, email, etc.
+    let query = supabaseAdmin
+      .from('verifications')
+      .select(`
+        *,
+        user:users!verifications_user_id_fkey(*)
+      `, { count: 'exact' })
+      .eq('verification_status', status);
+
+    // Apply search filter if specified (searches user profile)
+    if (search) {
+      // Note: Filter child records in supabase requires inner joins or filtering post-fetch,
+      // or we can select users and filter by verifications. Since verifications table is simple,
+      // we'll filter on user fields. In standard PostgREST:
+      const q = `%${search}%`;
+      // We can use a raw filter or query
+      query = query.or(`users.given_name.ilike.${q},users.last_name.ilike.${q},users.email.ilike.${q}`);
+    }
+
+    const pageNum = parseInt(page, 10) || 1;
+    const limitNum = parseInt(limit, 10) || 10;
+    const from = (pageNum - 1) * limitNum;
+    const to = from + limitNum - 1;
+    query = query.range(from, to).order('submitted_at', { ascending: false });
+
+    const { data, count, error } = await query;
+
+    if (error) throw error;
+
+    return res.json({
+      requests: data,
+      total: count,
+      page: parseInt(page),
+      limit: parseInt(limit),
+    });
+  } catch (err) {
+    console.error('[getVerificationRequests] error:', err);
+    return res.status(500).json({ error: 'Failed to retrieve verification requests.' });
+  }
+}
+
+/**
+ * POST /api/admin/verifications/:id/resolve
+ * Approve or reject a user's verification request.
+ */
+async function resolveVerification(req, res) {
+  try {
+    const { id } = req.params; // verification_id
+    const { action, rejection_reason } = req.body; // 'approve' or 'reject'
+    const adminId = req.user.user_id;
+
+    if (!id || !action || !['approve', 'reject'].includes(action)) {
+      return res.status(400).json({ error: 'Valid action (approve or reject) is required.' });
+    }
+
+    // 1. Fetch the verification record
+    const { data: verification, error: fetchErr } = await supabaseAdmin
+      .from('verifications')
+      .select('*')
+      .eq('verification_id', id)
+      .single();
+
+    if (fetchErr || !verification) {
+      return res.status(404).json({ error: 'Verification request not found.' });
+    }
+
+    if (verification.verification_status !== 'pending') {
+      return res.status(400).json({ error: `This request has already been ${verification.verification_status}.` });
+    }
+
+    const status = action === 'approve' ? 'verified' : 'rejected';
+
+    // 2. Start transaction-like updates
+    // Update verification record
+    const { error: updateVerifErr } = await supabaseAdmin
+      .from('verifications')
+      .update({
+        verification_status: status,
+        rejection_reason: status === 'rejected' ? (rejection_reason || 'Information mismatch') : null,
+        verified_at: new Date().toISOString(),
+        verified_by: adminId,
+      })
+      .eq('verification_id', id);
+
+    if (updateVerifErr) throw updateVerifErr;
+
+    // 3. If approved, verify user's email so they can log in
+    if (action === 'approve') {
+      const { error: updateUserErr } = await supabaseAdmin
+        .from('users')
+        .update({ email_verified: true })
+        .eq('user_id', verification.user_id);
+
+      if (updateUserErr) throw updateUserErr;
+    }
+
+    return res.json({
+      message: `Verification request has been successfully ${status}.`,
+    });
+
+  } catch (err) {
+    console.error('[resolveVerification] error:', err);
+    return res.status(500).json({ error: 'Failed to resolve verification request.' });
+  }
+}
+
+/**
+ * POST /api/admin/users/create
+ * Direct user creation by admin. Accounts are pre-verified.
+ */
+async function createUser(req, res) {
+  try {
+    const {
+      given_name,
+      last_name,
+      middle_name,
+      sex,
+      email,
+      password,
+      phone_number,
+      house_number,
+      street,
+      barangay,
+      role,
+    } = req.body;
+
+    // Validate fields
+    if (!given_name || !last_name || !sex || !email || !password || !role) {
+      return res.status(400).json({ error: 'First name, last name, sex, email, password, and role are required.' });
+    }
+
+    // 1. Create in Supabase auth
+    const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    });
+
+    if (authError) {
+      if (authError.message.toLowerCase().includes('already registered') ||
+          authError.message.toLowerCase().includes('already exists')) {
+        return res.status(409).json({ error: 'An account with this email already exists.' });
+      }
+      throw authError;
+    }
+
+    const userId = authData.user.id;
+
+    // 2. Create profile
+    const { error: profileError } = await supabaseAdmin
+      .from('users')
+      .insert({
+        user_id: userId,
+        given_name,
+        last_name,
+        middle_name: middle_name || null,
+        sex,
+        email,
+        phone_number: phone_number || null,
+        house_number: house_number || null,
+        street: street || null,
+        barangay: barangay || null,
+        role: role,
+        email_verified: true, // admin created is pre-verified
+      });
+
+    if (profileError) {
+      // rollback
+      await supabaseAdmin.auth.admin.deleteUser(userId);
+      throw profileError;
+    }
+
+    // 3. Create a verification record for record-keeping
+    const { error: verificationError } = await supabaseAdmin
+      .from('verifications')
+      .insert({
+        user_id: userId,
+        id_type: 'National ID', // default or custom
+        verification_status: 'verified',
+        verification_method: 'in-person', // admin added
+        verified_at: new Date().toISOString(),
+        verified_by: req.user.user_id,
+      });
+
+    if (verificationError) {
+      console.warn('Failed to insert verification log for admin-created user:', verificationError);
+    }
+
+    return res.status(201).json({
+      message: 'Account created successfully.',
+      user: {
+        id: userId,
+        name: `${given_name} ${last_name}`,
+        email,
+        role,
+      }
+    });
+
+  } catch (err) {
+    console.error('[createUser] error:', err);
+    return res.status(500).json({ error: 'Failed to create user account.' });
+  }
+}
+
+/**
+ * GET /api/admin/stats
+ * Get admin dashboard / user management stats.
+ */
+async function getStats(req, res) {
+  try {
+    const { count: totalUsers, error: err1 } = await supabaseAdmin
+      .from('users')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('email_verified', true); // Only count verified users
+
+    const { count: pendingVerifs, error: err2 } = await supabaseAdmin
+      .from('verifications')
+      .select('verification_id', { count: 'exact', head: true })
+      .eq('verification_status', 'pending');
+
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+
+    const { count: newUsers, error: err3 } = await supabaseAdmin
+      .from('users')
+      .select('user_id', { count: 'exact', head: true })
+      .gte('created_at', oneWeekAgo.toISOString());
+
+    if (err1) throw err1;
+    if (err2) throw err2;
+    if (err3) throw err3;
+
+    return res.json({
+      totalUsers: totalUsers || 0,
+      pendingVerifications: pendingVerifs || 0,
+      newUsersThisWeek: newUsers || 0,
+    });
+  } catch (err) {
+    console.error('[getStats] error:', err);
+    return res.status(500).json({ error: 'Failed to load stats.' });
+  }
+}
+
+module.exports = {
+  getUsers,
+  getVerificationRequests,
+  resolveVerification,
+  createUser,
+  getStats,
+};
