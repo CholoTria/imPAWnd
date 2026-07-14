@@ -257,7 +257,7 @@
   <div class="flex-1 flex flex-col overflow-hidden">
 
     <!-- Scrollable form area -->
-    <main class="flex-1 overflow-y-auto p-6 lg:p-8 pb-28">
+    <main class="flex-1 overflow-y-auto p-6 lg:p-8 pb-4">
 
       <!-- Page Header -->
       <div class="mb-6">
@@ -415,43 +415,26 @@
                      class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white transition-all" />
             </div>
           </div>
+
+          <!-- Action Buttons (below location section) -->
+          <div class="flex items-center justify-end space-x-3">
+            <button type="button" id="cancel-btn"
+                    class="px-6 py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-800 border border-slate-200 hover:border-slate-300 rounded-xl bg-white transition-all">
+              Cancel
+            </button>
+            <button type="submit" form="report-form" id="submit-btn"
+                    class="flex items-center space-x-2 px-7 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-md shadow-blue-200 transition-all">
+              <span>Submit Report</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </button>
+          </div>
         </div>
 
       </form>
     </main>
 
-    <!-- ══════════════════════════════════════════════
-         STICKY FOOTER BAR
-    ═══════════════════════════════════════════════ -->
-    <div class="flex-shrink-0 bg-white border-t border-slate-200 px-6 lg:px-8 py-4 flex items-center justify-between shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
-      <!-- Confidential Notice -->
-      <div class="flex items-start space-x-3">
-        <div class="mt-0.5 w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center flex-shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-          </svg>
-        </div>
-        <div>
-          <p class="text-sm font-bold text-slate-700">Confidential Submission</p>
-          <p class="text-xs text-slate-400 mt-0.5">Your report will be handled with utmost confidentiality by the Municipal Agriculture Office admins.</p>
-        </div>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="flex items-center space-x-3 flex-shrink-0 ml-6">
-        <button type="button" id="cancel-btn"
-                class="px-6 py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-800 border border-slate-200 hover:border-slate-300 rounded-xl bg-white transition-all">
-          Cancel
-        </button>
-        <button type="submit" form="report-form" id="submit-btn"
-                class="flex items-center space-x-2 px-7 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-md shadow-blue-200 transition-all">
-          <span>Submit Report</span>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-          </svg>
-        </button>
-      </div>
-    </div>
   </div>
 
   <!-- E-mail Verification Modal -->

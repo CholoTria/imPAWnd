@@ -115,11 +115,10 @@
     .id-upload-zone img { width: 100%; height: 160px; object-fit: cover; }
     .id-upload-zone .upload-hint { font-size: 0.75rem; color: #64748b; padding: 1rem; text-align: center; }
 
-    /* Verification modal modes */
+/* Verification modal modes */
     #details-modal-box:not([data-mode="rejected"]) .id-type-dropdown-wrap,
     #details-modal-box:not([data-mode="rejected"]) .id-img-upload,
-    #details-modal-box:not([data-mode="rejected"]) .rejection-block,
-    #details-modal-box:not([data-mode="rejected"]) #details-modal-footer { display: none !important; }
+    #details-modal-box:not([data-mode="rejected"]) .rejection-block { display: none !important; }
 
     #details-modal-box:not([data-mode="pending"]):not([data-mode="verified"]) .id-img-view { display: none !important; }
 
@@ -132,12 +131,10 @@
     #details-modal-box[data-mode="rejected"] .id-type-dropdown-wrap { display: flex !important; }
     #details-modal-box[data-mode="rejected"] .id-img-upload { display: flex !important; }
     #details-modal-box[data-mode="rejected"] .rejection-block { display: block !important; }
-    #details-modal-box[data-mode="rejected"] #details-modal-footer { display: flex !important; }
+#details-modal-box[data-mode="rejected"] #modal-submit-reapply { display: inline-flex !important; }
 
-    #details-modal-box[data-mode="pending"] #modal-id-images-section,
-    #details-modal-box[data-mode="verified"] #modal-id-images-section,
-    #details-modal-box[data-mode="rejected"] #modal-id-images-section { display: grid !important; }
-    #details-modal-box[data-mode="default"] #modal-id-images-section { display: none !important; }
+    /* Hide submit button by default, show only in rejected mode */
+    #modal-submit-reapply { display: none; }
 
     /* Reapply button visibility */
     #btn-reapply { display: none; }
@@ -363,12 +360,6 @@
               <span class="text-[9px] font-bold uppercase tracking-wider mt-2 text-emerald-700 leading-tight">Reports<br>Resolved</span>
             </div>
           </div>
-
-          <!-- Change Password (static) -->
-          <button type="button" id="btn-change-password"
-                  class="w-full px-4 py-3.5 bg-blue-900 hover:bg-blue-950 text-white text-xs font-bold rounded-full shadow-sm transition-colors leading-snug">
-            Change Password
-          </button>
         </div>
       </div>
 
@@ -559,8 +550,12 @@
           </div>
         </div>
 
-        <!-- Footer (rejected only) -->
-        <div id="details-modal-footer" class="px-8 py-5 border-t border-slate-100 justify-end">
+        <!-- Footer (always visible) -->
+        <div id="details-modal-footer" class="px-8 py-5 border-t border-slate-100 flex items-center justify-end gap-3">
+          <button id="btn-change-password-modal" type="button"
+                  class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-lg border border-slate-200 transition-colors">
+            Change Password
+          </button>
           <button id="modal-submit-reapply" type="button"
                   class="px-10 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg shadow-md shadow-blue-500/20 transition-all">
             Submit
@@ -677,11 +672,50 @@
             Save Changes
           </button>
         </div>
-      </div>
+</div>
     </div>
   </div>
 
   <!-- ═══════════════════════════════════════════
+       CHANGE PASSWORD MODAL
+  ════════════════════════════════════════════════ -->
+  <div id="change-password-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div class="fixed inset-0 bg-black/40 backdrop-blur-sm" id="change-password-modal-overlay" onclick="closeChangePasswordModal()"></div>
+      <div class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden modal-box">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+          <h3 class="text-lg font-extrabold text-slate-900">Change Password</h3>
+          <button id="close-change-password-modal" type="button" onclick="closeChangePasswordModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <form id="change-password-form" class="p-6 space-y-5">
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-slate-500 uppercase">Current Password <span class="text-rose-500">*</span></label>
+            <input type="password" id="current-password" name="current_password" required
+                   class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 outline-none text-sm transition-all">
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-slate-500 uppercase">New Password <span class="text-rose-500">*</span></label>
+            <input type="password" id="new-password" name="new_password" required minlength="8"
+                   class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 outline-none text-sm transition-all">
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-slate-500 uppercase">Confirm New Password <span class="text-rose-500">*</span></label>
+            <input type="password" id="confirm-password" name="confirm_password" required
+                   class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 outline-none text-sm transition-all">
+          </div>
+          <p class="text-xs text-slate-500 text-center">Password must be at least 8 characters.</p>
+        </form>
+        <div class="flex gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50">
+          <button id="cancel-change-password-btn" type="button" onclick="closeChangePasswordModal()" class="flex-1 px-5 py-2.5 text-sm font-semibold text-slate-600 border border-slate-300 hover:bg-white rounded-xl transition-colors">Cancel</button>
+          <button id="save-change-password-btn" type="button" class="flex-1 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-md shadow-blue-500/25 hover:-translate-y-0.5 transition-all">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
        SCRIPTS & INTEGRATION
   ════════════════════════════════════════════════ -->
   <script>
@@ -1136,72 +1170,57 @@
       populateEditForm(profileData);
       $('edit-modal').classList.remove('hidden');
     }
-    function closeEditModal() {
+function closeEditModal() {
       $('edit-modal').classList.add('hidden');
     }
 
-    /* ─── Save Profile Updates ────────────────────────── */
-    async function saveProfile() {
-      const btn = $('save-profile-btn');
+    /* ─── Change Password Modal ─────────────────────────── */
+    function openChangePasswordModal() {
+      $('change-password-form').reset();
+      $('change-password-modal').classList.remove('hidden');
+    }
+    function closeChangePasswordModal() {
+      $('change-password-modal').classList.add('hidden');
+    }
+
+    async function handleChangePassword() {
+      const btn = $('save-change-password-btn');
       const originalText = btn.textContent;
+      const currentPassword = $('current-password').value;
+      const newPassword = $('new-password').value;
+      const confirmPassword = $('confirm-password').value;
+
+      if (newPassword !== confirmPassword) {
+        showToast('New passwords do not match.', 'error');
+        return;
+      }
+      if (newPassword.length < 8) {
+        showToast('New password must be at least 8 characters.', 'error');
+        return;
+      }
+
       btn.textContent = 'Saving…';
       btn.disabled = true;
 
-      const updates = {
-        given_name:   $('edit-given-name').value.trim(),
-        last_name:    $('edit-last-name').value.trim(),
-        middle_name:  $('edit-middle-name').value.trim(),
-        sex:          $('edit-sex').value,
-        phone_number: $('edit-phone').value.trim(),
-        email:        $('edit-email').value.trim(),
-        house_number: $('edit-house').value.trim(),
-        street:       $('edit-street').value.trim(),
-        barangay:     $('edit-barangay').value,
-      };
-
       try {
         const token = localStorage.getItem('access_token');
-        const res = await fetch('/api/auth/me', {
-          method: 'PATCH',
+        const res = await fetch('/api/auth/change-password', {
+          method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + token
           },
-          body: JSON.stringify(updates)
+          body: JSON.stringify({ current_password: currentPassword, new_password: newPassword })
         });
 
-        if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.error || 'Failed to update profile');
-        }
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to change password');
 
-        const { user } = await res.json();
-        profileData = {
-          given_name: user.given_name,
-          middle_name: user.middle_name,
-          last_name: user.last_name,
-          sex: user.sex,
-          email: user.email,
-          phone_number: user.phone_number,
-          house_number: user.house_number,
-          street: user.street,
-          barangay: user.barangay,
-          is_verified: user.email_verified,
-          id_status: profileData.id_status,
-          verification: profileData.verification,
-        };
-        populateProfile(profileData);
-
-        const localUser = JSON.parse(localStorage.getItem('user') || '{}');
-        localUser.name = `${user.given_name} ${user.last_name}`;
-        localUser.email = user.email;
-        localStorage.setItem('user', JSON.stringify(localUser));
-
-        closeEditModal();
-        showToast('Profile updated successfully!', 'success');
+        showToast(result.message || 'Password changed successfully.', 'success');
+        closeChangePasswordModal();
       } catch (err) {
-        console.error('Failed to save profile:', err);
-        showToast(err.message || 'Failed to save changes. Please try again.', 'error');
+        console.error('Change password error:', err);
+        showToast(err.message || 'Failed to change password. Please try again.', 'error');
       } finally {
         btn.textContent = originalText;
         btn.disabled = false;
@@ -1231,6 +1250,7 @@
       $('close-details-modal')?.addEventListener('click', closeDetailsModal);
       $('details-modal-overlay')?.addEventListener('click', closeDetailsModal);
       $('modal-submit-reapply')?.addEventListener('click', submitReapplication);
+      $('btn-change-password-modal')?.addEventListener('click', openChangePasswordModal);
 
       setupIdUploadZone('front');
       setupIdUploadZone('back');
@@ -1240,6 +1260,12 @@
       $('cancel-edit-btn')?.addEventListener('click', closeEditModal);
 
       $('save-profile-btn')?.addEventListener('click', saveProfile);
+
+      // Change password modal
+      $('close-change-password-modal')?.addEventListener('click', closeChangePasswordModal);
+      $('change-password-modal-overlay')?.addEventListener('click', closeChangePasswordModal);
+      $('cancel-change-password-btn')?.addEventListener('click', closeChangePasswordModal);
+      $('save-change-password-btn')?.addEventListener('click', handleChangePassword);
     });
   </script>
   <script src="../../src/js/email-verified-modal.js"></script>
