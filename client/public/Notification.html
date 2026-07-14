@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>imPAWnd - Notifications</title>
+    <!-- Google Fonts & FontAwesome for Clean Typography and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --sidebar-bg: #1e70bf;
+            --main-bg: #0b0f19;
+            --text-main: #ffffff;
+            --text-muted: #8e9cae;
+            --border-color: #1e293b;
+            --card-unread-bg: #ffffff;
+            --card-read-bg: #2d3139;
+            --badge-red: #cc2b2b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--main-bg);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR LAYOUT --- */
+        aside {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            padding-left: 8px;
+        }
+
+        .logo-placeholder {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .btn-report {
+            background-color: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 14px;
+            border-radius: 25px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-report:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active a {
+            background-color: white;
+            color: var(--sidebar-bg);
+            font-weight: 600;
+        }
+
+        .nav-item:not(.active) a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            background-color: rgba(255, 255, 255, 0.2);
+            margin: 20px 0;
+        }
+
+        /* User Profile Footer */
+        .user-profile {
+            background-color: rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar-placeholder {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #ccc;
+            background-image: url('https://via.placeholder.com/40'); /* Replace with actual avatar */
+            background-size: cover;
+        }
+
+        .user-info .name {
+            font-size: 14px;
+            font-weight: 600;
+            display: block;
+        }
+
+        .user-info .role {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* --- MAIN CONTENT AREA --- */
+        main {
+            flex-grow: 1;
+            padding: 40px 50px;
+            max-width: 1000px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e3a60; /* Darker navy/blue vibe */
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+            color: #3b82f6;
+        }
+
+        .action-link {
+            cursor: pointer;
+            text-decoration: none;
+            color: #3b82f6;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-link.settings {
+            color: var(--text-muted);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            gap: 28px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+        }
+
+        .tab {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+        }
+
+        .tab.active {
+            color: #3b82f6;
+        }
+
+        .tab-badge {
+            background-color: var(--badge-red);
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        /* --- NOTIFICATION CARDS --- */
+        .notification-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex-grow: 1;
+        }
+
+        .card {
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            gap: 16px;
+            position: relative;
+        }
+
+        /* Unread State Style */
+        .card.unread {
+            background-color: var(--card-unread-bg);
+            color: #1e293b;
+        }
+
+        /* Read State Style */
+        .card.read {
+            background-color: var(--card-read-bg);
+            color: #94a3b8;
+        }
+
+        .card.unread .card-title {
+            color: #0f172a;
+        }
+
+        .card.read .card-title {
+            color: #cbd5e1;
+        }
+
+        .card-icon-container {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+
+        .unread .card-icon-container.danger {
+            background-color: #fee2e2;
+            color: #ef4444;
+        }
+
+        .unread .card-icon-container.success {
+            background-color: #dcfce7;
+            color: #22c55e;
+        }
+
+        .read .card-icon-container {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #94a3b8;
+        }
+
+        .card-body {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 20px;
+        }
+
+        .card-header-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .alert-badge {
+            background-color: var(--badge-red);
+            color: white;
+            font-size: 9px;
+            text-transform: uppercase;
+            font-weight: 700;
+            padding: 3px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .card-description {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .unread .card-description {
+            color: #475569;
+        }
+
+        .card-meta {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        /* Red unread dot indicator */
+        .unread-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            position: absolute;
+            top: 24px;
+            right: 24px;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR NAV -->
+    <aside>
+        <div>
+            <div class="logo-section">
+                <div class="logo-placeholder">
+                    <i class="fa-solid fa-paw" style="color: #1e70bf;"></i>
+                </div>
+                <span class="logo-text">imPAWnd</span>
+            </div>
+
+            <div class="btn-report">
+                <i class="fa-solid fa-paw"></i> Report Stray Animal
+            </div>
+
+            <ul class="nav-links">
+                <li class="nav-item">
+                    <a href="#"><i class="fa-solid fa-house-chimney"></i> Impounded Dogs</a>
+                </li>
+                <li class="nav-item active">
+                    <a href="#"><i class="fa-regular fa-bell"></i> Notifications</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#"><i class="fa-regular fa-user"></i> Profile</a>
+                </li>
+            </ul>
+            
+            <div class="sidebar-divider"></div>
+            
+            <ul class="nav-links">
+                <li class="nav-item">
+                    <a href="#"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- User profile footer inside sidebar -->
+        <div class="user-profile">
+            <div class="avatar-placeholder"></div>
+            <div class="user-info">
+                <span class="name">Rizal Ali Tala</span>
+                <span class="role">Administrator</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN INTERFACE CONTENT -->
+    <main>
+        <div class="header-top">
+            <h1>Notifications</h1>
+            <div class="header-actions">
+                <a href="#" class="action-link"><i class="fa-solid fa-check"></i> Mark all as read</a>
+                <a href="#" class="action-link settings"><i class="fa-solid fa-gear"></i> Settings</a>
+            </div>
+        </div>
+        <p class="subtitle">Stay updated on pet registrations, community activities, and local safety.</p>
+
+        <!-- Main categories navigation tabs -->
+        <div class="tabs">
+            <a href="#" class="tab active">All</a>
+            <a href="#" class="tab">Personal</a>
+            <a href="#" class="tab">Events</a>
+            <a href="#" class="tab">Safety Alerts <span class="tab-badge">2</span></a>
+            <a href="#" class="tab">System Updates</a>
+        </div>
+
+        <!-- Feed List items -->
+        <div class="notification-list">
+            
+            <!-- Item 1 (Unread Alert) -->
+            <div class="card unread">
+                <div class="unread-dot"></div>
+                <div class="card-icon-container danger">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="card-body">
+                    <div class="header-row">
+                        <span class="card-title">Coyote Sighting Alert</span>
+                        <span class="alert-badge">High Alert</span>
+                    </div>
+                    <p class="card-description">A large coyote was spotted near Riverside Park trail entrance. Pet owners are advised to keep dogs on short leashes and avoid the area after dusk.</p>
+                    <div class="card-meta">2 hours ago • Safety Services</div>
+                </div>
+            </div>
+
+            <!-- Item 2 (Unread Status Update) -->
+            <div class="card unread">
+                <div class="unread-dot"></div>
+                <div class="card-icon-container success">
+                    <i class="fa-solid fa-paw"></i>
+                </div>
+                <div class="card-body">
+                    <span class="card-title">Dog Registration Approved</span>
+                    <p class="card-description">Good news! The renewal for 'Luna' (Tag #8821) has been processed successfully. Your digital license is now available in your profile.</p>
+                    <div class="card-meta">4 hours ago • Licensing Dept</div>
+                </div>
+            </div>
+
+            <!-- Item 3 (Read Maintenance Notice) -->
+            <div class="card read">
+                <div class="card-icon-container">
+                    <i class="fa-solid fa-gear"></i>
+                </div>
+                <div class="card-body">
+                    <span class="card-title">System Maintenance</span>
+                    <p class="card-description">The CivicCare Portal will be down for scheduled maintenance on Sunday, June 12th from 2:00 AM to 4:00 AM EST.</p>
+                    <div class="card-meta">Yesterday • IT Operations</div>
+                </div>
+            </div>
+
+            <!-- Item 4 (Read Interaction Thread) -->
+            <div class="card read">
+                <div class="card-icon-container">
+                    <i class="fa-regular fa-comment-dots"></i>
+                </div>
+                <div class="card-body">
+                    <span class="card-title">New Topic: Community Dog Park</span>
+                    <p class="card-description">Someone responded to your thread 'Shade solutions for the West End dog park'. Check out the new suggestions!</p>
+                    <div class="card-meta">2 days ago • Community Board</div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            © 2026 imPAWnd. All rights reserved.
+        </footer>
+    </main>
+
+</body>
+</html>

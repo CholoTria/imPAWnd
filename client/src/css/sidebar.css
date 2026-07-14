@@ -40,8 +40,32 @@
 #app-sidebar.sidebar-collapsed .sidebar-user-card,
 #sidebar.sidebar-collapsed .sidebar-user-card {
   justify-content: center;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Remove the wrapper's horizontal padding when collapsed so the avatar fits */
+#app-sidebar.sidebar-collapsed .sidebar-user-wrap,
+#sidebar.sidebar-collapsed .sidebar-user-wrap {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Keep the avatar a centered, perfectly round, fitting circle when collapsed */
+#app-sidebar.sidebar-collapsed .sidebar-user-card > div:first-child,
+#sidebar.sidebar-collapsed .sidebar-user-card > div:first-child {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#app-sidebar.sidebar-collapsed .sidebar-user-card > div:first-child img,
+#sidebar.sidebar-collapsed .sidebar-user-card > div:first-child img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 #app-sidebar.sidebar-collapsed .sidebar-notif-badge,
