@@ -123,7 +123,7 @@ async function resolveVerification(req, res) {
       return res.status(404).json({ error: 'Verification request not found.' });
     }
 
-    if (verification.verification_status !== 'pending') {
+    if (verification.verification_status !== 'pending' && verification.verification_status !== 'verified') {
       return res.status(400).json({ error: `This request has already been ${verification.verification_status}.` });
     }
 
@@ -143,16 +143,6 @@ async function resolveVerification(req, res) {
 
     if (updateVerifErr) throw updateVerifErr;
 
-    // 3. If approved, verify user's email so they can log in
-    if (action === 'approve') {
-      const { error: updateUserErr } = await supabaseAdmin
-        .from('users')
-        .update({ email_verified: true })
-        .eq('user_id', verification.user_id);
-
-      if (updateUserErr) throw updateUserErr;
-    }
-
     return res.json({
       message: `Verification request has been successfully ${status}.`,
     });
@@ -160,6 +150,57 @@ async function resolveVerification(req, res) {
   } catch (err) {
     console.error('[resolveVerification] error:', err);
     return res.status(500).json({ error: 'Failed to resolve verification request.' });
+  }
+}
+
+/**
+ * POST /api/admin/verifications/user/:userId/reject
+ * Rejects the latest verification for a user and unverifies their account.
+ */
+async function rejectUserVerification(req, res) {
+  try {
+    const { userId } = req.params;
+    const { rejection_reason } = req.body;
+    const adminId = req.user.user_id;
+
+    if (!userId) {
+      return res.status(400).json({ error: 'User ID is required.' });
+    }
+
+    const { data: verification, error: fetchErr } = await supabaseAdmin
+      .from('verifications')
+      .select('*')
+      .eq('user_id', userId)
+      .order('submitted_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (fetchErr) throw fetchErr;
+
+    if (!verification) {
+      return res.status(404).json({ error: 'No verification record found for this user.' });
+    }
+
+    if (verification.verification_status !== 'verified') {
+      return res.status(400).json({ error: 'Only verified users can be rejected from this action.' });
+    }
+
+    const { error: updateVerifErr } = await supabaseAdmin
+      .from('verifications')
+      .update({
+        verification_status: 'rejected',
+        rejection_reason: rejection_reason || 'Information mismatch',
+        verified_at: new Date().toISOString(),
+        verified_by: adminId,
+      })
+      .eq('verification_id', verification.verification_id);
+
+    if (updateVerifErr) throw updateVerifErr;
+
+    return res.json({ message: 'User verification has been rejected successfully.' });
+  } catch (err) {
+    console.error('[rejectUserVerification] error:', err);
+    return res.status(500).json({ error: 'Failed to reject user verification.' });
   }
 }
 
@@ -306,4 +347,5 @@ module.exports = {
   resolveVerification,
   createUser,
   getStats,
+  rejectUserVerification,
 };

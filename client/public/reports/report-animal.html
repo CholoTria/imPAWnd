@@ -437,35 +437,6 @@
 
   </div>
 
-  <!-- E-mail Verification Modal -->
-  <div id="email-verification-modal" class="hidden fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/45 backdrop-blur-[3px] p-4">
-    <div class="relative bg-white rounded-3xl max-w-md w-full p-8 border border-slate-100 shadow-2xl text-center space-y-6">
-      <button onclick="document.getElementById('email-verification-modal').classList.add('hidden')" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-        </svg>
-      </button>
-      <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto text-3xl font-extrabold animate-bounce">
-        📧
-      </div>
-      <div class="space-y-2">
-        <h2 class="text-2xl font-black text-slate-900 leading-tight">Please Verify E-mail Account</h2>
-        <p class="text-slate-500 text-sm leading-relaxed">
-          Your email account is used for password resets and notifications. Check your email and spam.
-        </p>
-      </div>
-      <div class="space-y-3">
-        <button id="verify-modal-btn" onclick="handleVerifyModalOkay()"
-          class="w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 transition-all">
-          Okay
-        </button>
-        <button id="resend-modal-btn" onclick="handleResendVerification()"
-          class="w-full text-xs text-blue-600 hover:text-blue-800 font-bold hover:underline transition-all">
-          Send Verification Email Again
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- ══════════════════════════════════════════════
        JAVASCRIPT
@@ -511,99 +482,11 @@
       document.getElementById('user-avatar-initials').textContent = initials;
     }
 
-    // ── CHECK EMAIL VERIFICATION STATUS ───────────
-    async function checkEmailVerification() {
-      try {
-        const res = await fetch('/api/auth/status', {
-          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('access_token') }
-        });
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        
-        const modal = document.getElementById('email-verification-modal');
-        if (data.email_verified === false) {
-          modal.classList.remove('hidden');
-        } else {
-          modal.classList.add('hidden');
-        }
-      } catch (err) {
-        console.error('Failed to verify email status:', err);
-      }
-    }
 
-    // Run status check on load
-    checkEmailVerification();
 
-    // Verify modal "Okay" click handler
-    async function handleVerifyModalOkay() {
-      const btn = document.getElementById('verify-modal-btn');
-      const originalText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'Checking...';
 
-      try {
-        const res = await fetch('/api/auth/status', {
-          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('access_token') }
-        });
-        if (!res.ok) throw new Error();
-        const data = await res.json();
 
-        if (data.email_verified === true) {
-          // Update localStorage
-          const localUser = JSON.parse(localStorage.getItem('user') || '{}');
-          localUser.email_verified = true;
-          localStorage.setItem('user', JSON.stringify(localUser));
 
-          // Hide modal
-          document.getElementById('email-verification-modal').classList.add('hidden');
-          if (typeof showEmailVerifiedSuccessModal === 'function') {
-            showEmailVerifiedSuccessModal();
-          } else {
-            showToast('success', 'Email Verified!', 'Welcome to your dashboard. You can now submit reports.');
-          }
-        } else {
-          showToast('warning', 'Not Verified Yet', 'Please check your inbox and click "Verify Email Address" first.');
-        }
-      } catch (err) {
-        showToast('error', 'Connection Error', 'Failed to connect to the server. Please try again.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = originalText;
-      }
-    }
-
-    // Resend verification email click handler
-    async function handleResendVerification() {
-      const btn = document.getElementById('resend-modal-btn');
-      const originalText = btn.textContent;
-      btn.disabled = true;
-      btn.innerHTML = `
-        <svg class="animate-spin h-3.5 w-3.5 text-blue-600 inline-block mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-        </svg>
-        Sending...
-      `;
-
-      try {
-        const res = await fetch('/api/auth/resend-verification', {
-          method: 'POST',
-          headers: { 
-            'Authorization': 'Bearer ' + localStorage.getItem('access_token'),
-            'Content-Type': 'application/json'
-          }
-        });
-        
-        if (!res.ok) throw new Error();
-        
-        showToast('success', 'Verification Email Sent!', 'Please check your inbox and spam folder.');
-      } catch (err) {
-        showToast('error', 'Failed to Send', 'Could not resend verification email. Please try again later.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = originalText;
-      }
-    }
 
     // ── SIGN OUT ──────────────────────────────────
     function handleSignOut() {
@@ -799,6 +682,7 @@
     });
   </script>
   <script src="../../src/js/email-verified-modal.js"></script>
+  <script src="../../src/js/email-verify-prompt.js"></script>
   <script src="../../src/js/sidebar.js"></script>
 </body>
 </html>

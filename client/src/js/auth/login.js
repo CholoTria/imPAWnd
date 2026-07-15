@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Redirect based on user role
         const role = result.user.role;
         if (role === 'Resident') {
-          window.location.href = 'reports/report-animal.html';
+          window.location.href = 'dashboard/user-dashboard.html';
         } else if (role === 'Admin' || role === 'admin') {
           window.location.href = 'admin/manage-users.html';
         } else {

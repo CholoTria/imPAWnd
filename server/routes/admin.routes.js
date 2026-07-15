@@ -6,7 +6,8 @@ const {
   getVerificationRequests,
   resolveVerification,
   createUser,
-  getStats
+  getStats,
+  rejectUserVerification
 } = require('../controllers/adminController');
 
 const router = express.Router();
@@ -26,6 +27,9 @@ router.get('/verifications', getVerificationRequests);
 
 // POST /api/admin/verifications/:id/resolve
 router.post('/verifications/:id/resolve', resolveVerification);
+
+// POST /api/admin/verifications/user/:userId/reject
+router.post('/verifications/user/:userId/reject', rejectUserVerification);
 
 // POST /api/admin/users/create
 router.post('/users/create', createUser);

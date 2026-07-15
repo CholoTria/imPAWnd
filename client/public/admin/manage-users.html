@@ -21,6 +21,7 @@
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    html { scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9; }
 
     /* Sidebar active link glow */
     .sidebar-link.active {
@@ -80,7 +81,7 @@
     .id-img { transition: transform 0.2s ease, box-shadow 0.2s ease; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex overflow-hidden">
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex">
 
   <!-- ═══════════════════════════════════════════════════════════════════
        SIDEBAR
@@ -247,7 +248,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-100">
+              <tr class="bg-slate-50 border-b border-slate-100 sticky top-0">
                 <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">User</th>
                 <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Role</th>
                 <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
@@ -290,7 +291,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-100">
+              <tr class="bg-slate-50 border-b border-slate-100 sticky top-0">
                 <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">User</th>
                 <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Role</th>
                 <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
@@ -596,6 +597,18 @@
           </div>
         </div>
       </div>
+
+      <!-- Action Buttons -->
+      <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-end space-x-3 flex-shrink-0">
+        <button id="d-btn-reject" onclick="handleRejectVerified()"
+          class="hidden px-5 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-red-50 hover:text-red-600 border border-slate-200 hover:border-red-200 rounded-xl transition-all duration-200">
+          Reject Verification
+        </button>
+        <button onclick="closeModal('modal-details')"
+          class="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-all duration-200">
+          Close
+        </button>
+      </div>
     </div>
   </div>
 
@@ -747,8 +760,16 @@
           <p id="v-remark" class="hidden mt-2 text-xs text-slate-500 italic"></p>
         </div>
 
+        <!-- Rejection Reason Display (for rejected requests) -->
+        <div id="rejection-reason-display" class="hidden border-t border-slate-100 pt-3">
+          <p class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Rejection Reason</p>
+          <div class="px-3.5 py-2.5 text-sm border border-red-200 rounded-xl bg-red-50 text-red-700 font-medium" id="v-rejection-reason-text">
+            —
+          </div>
+        </div>
+
         <!-- Rejection Reason Selector -->
-        <div class="border-t border-slate-100 pt-3">
+        <div id="rejection-reason-block" class="border-t border-slate-100 pt-3">
           <label for="rejection-reason-select" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Rejection Reason (If Rejecting)</label>
           <div class="relative">
             <select id="rejection-reason-select" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all text-slate-700">
@@ -852,6 +873,7 @@
     let requestsPage    = 1;
     const PAGE_SIZE     = 6;
     let currentVerifRow = null; // currently opened verification request
+    let currentDetailsRow = null; // currently opened user details
 
     // ─── Role Badge Helper ────────────────────────────────────────────────────────
     function roleBadge(role) {
@@ -1064,8 +1086,8 @@
 
       try {
         const queryParams = new URLSearchParams({
-          page: requestsPage,
-          limit: PAGE_SIZE,
+          page: 1,
+          limit: 100,
           status: 'pending',
           search: searchVal
         });
@@ -1073,16 +1095,35 @@
         const res = await fetch(`/api/admin/verifications?${queryParams}`, { headers: API_HEADERS });
         if (!res.ok) throw new Error('API failed');
 
-        const data = await res.json();
-        const requests = data.requests || [];
-        const total = data.total || 0;
-        const pages = Math.ceil(total / PAGE_SIZE);
+        const pendingData = await res.json();
+        let requests = pendingData.requests || [];
 
-        if (requests.length === 0 && searchVal === '') {
-          throw new Error('No pending verifications');
+        const rejectedQueryParams = new URLSearchParams({
+          page: 1,
+          limit: 100,
+          status: 'rejected',
+          search: searchVal
+        });
+
+        const rejectedRes = await fetch(`/api/admin/verifications?${rejectedQueryParams}`, { headers: API_HEADERS });
+        if (rejectedRes.ok) {
+          const rejectedData = await rejectedRes.json();
+          requests = requests.concat(rejectedData.requests || []);
         }
 
-        tbody.innerHTML = requests.map(r => {
+        requests.sort((a, b) => new Date(b.submitted_at) - new Date(a.submitted_at));
+
+        const total = requests.length;
+        const pages = Math.ceil(total / PAGE_SIZE);
+        const start = (requestsPage - 1) * PAGE_SIZE;
+        const end = start + PAGE_SIZE;
+        const slice = requests.slice(start, end);
+
+        if (slice.length === 0 && searchVal === '') {
+          throw new Error('No verification requests');
+        }
+
+        tbody.innerHTML = slice.map(r => {
           const u = r.user || {};
           const fullName = `${u.given_name} ${u.last_name}`;
           const rObj = {
@@ -1101,7 +1142,8 @@
             vmethod: r.verification_method,
             idtype: r.id_type,
             imgFront: r.id_picture_front_url || PLACEHOLDER_ID_FRONT,
-            imgBack: r.id_picture_back_url || PLACEHOLDER_ID_BACK
+            imgBack: r.id_picture_back_url || PLACEHOLDER_ID_BACK,
+            rejectionReason: r.rejection_reason
           };
 
           return `
@@ -1131,7 +1173,7 @@
         }).join('');
 
         const startIdx = (requestsPage - 1) * PAGE_SIZE;
-        showEl.textContent = `Showing ${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, total)} of ${total.toLocaleString()} requests`;
+        showEl.textContent = `Showing ${total > 0 ? startIdx + 1 : 0}–${Math.min(end, total)} of ${total.toLocaleString()} requests`;
         renderPagination(pagEl, requestsPage, pages, (p) => { requestsPage = p; fetchVerificationRequests(); });
 
       } catch (err) {
@@ -1218,6 +1260,7 @@
     function openCreateModal() { openModal('modal-create'); }
 
     function openDetailsModal(user) {
+      currentDetailsRow = user;
       const labelMap = {
         'unverified': 'Unverified',
         'pending':    'Pending',
@@ -1247,6 +1290,13 @@
       if (lowerStatus === 'verified' || lowerStatus === 'approved') vsBadge.className += 'bg-emerald-100 text-emerald-700';
       else if (lowerStatus === 'rejected') vsBadge.className += 'bg-red-100 text-red-700';
       else vsBadge.className += 'bg-amber-100 text-amber-700';
+
+      const btnReject = document.getElementById('d-btn-reject');
+      if (lowerStatus === 'verified' || lowerStatus === 'approved') {
+        btnReject.classList.remove('hidden');
+      } else {
+        btnReject.classList.add('hidden');
+      }
 
       openModal('modal-details');
     }
@@ -1285,6 +1335,35 @@
       document.getElementById('v-img-front').src = user.imgFront || PLACEHOLDER_ID_FRONT;
       document.getElementById('v-img-back').src  = user.imgBack  || PLACEHOLDER_ID_BACK;
 
+      const btnAccept = document.getElementById('btn-accept');
+      const btnReject = document.getElementById('btn-reject');
+      if (lowerStatus === 'verified' || lowerStatus === 'approved') {
+        btnAccept.classList.add('hidden');
+        btnReject.classList.remove('hidden');
+      } else if (lowerStatus === 'rejected') {
+        btnAccept.classList.add('hidden');
+        btnReject.classList.add('hidden');
+      } else {
+        btnAccept.classList.remove('hidden');
+        btnReject.classList.remove('hidden');
+      }
+
+      const rejectionBlock = document.getElementById('rejection-reason-block');
+      if (rejectionBlock) {
+        rejectionBlock.classList.toggle('hidden', lowerStatus === 'rejected');
+      }
+
+      const rejectionDisplay = document.getElementById('rejection-reason-display');
+      const rejectionText = document.getElementById('v-rejection-reason-text');
+      if (rejectionDisplay && rejectionText) {
+        if (lowerStatus === 'rejected') {
+          rejectionText.textContent = user.rejectionReason || 'Information mismatch';
+          rejectionDisplay.classList.remove('hidden');
+        } else {
+          rejectionDisplay.classList.add('hidden');
+        }
+      }
+
       openModal('modal-verif');
     }
 
@@ -1295,7 +1374,6 @@
       const rejectionReason = document.getElementById('rejection-reason-select').value;
 
       try {
-        // If id is numeric, it is mock data. Skip backend API and handle locally.
         if (isNaN(id)) {
           const res = await fetch(`/api/admin/verifications/${id}/resolve`, {
             method: 'POST',
@@ -1313,7 +1391,6 @@
           
           showToast('success', `Verification request has been ${action === 'accept' ? 'accepted' : 'rejected'}.`);
         } else {
-          // Local fallback simulation
           if (action === 'accept') {
             showToast('success', `${currentVerifRow.name}'s account has been verified.`);
           } else {
@@ -1324,12 +1401,39 @@
         showToast('error', err.message || 'Operation failed. Please try again.');
       }
 
-      // Refresh data
       await loadStats();
       await fetchVerifiedUsers();
       await fetchVerificationRequests();
       closeModal('modal-verif');
       currentVerifRow = null;
+    }
+
+    // ─── Reject Verified User ──────────────────────────────────────────────────────
+    async function handleRejectVerified() {
+      if (!currentDetailsRow) return;
+      const userId = currentDetailsRow.id;
+      const rejectionReason = 'Information mismatch';
+
+      try {
+        const res = await fetch(`/api/admin/verifications/user/${userId}/reject`, {
+          method: 'POST',
+          headers: API_HEADERS,
+          body: JSON.stringify({ rejection_reason: rejectionReason })
+        });
+
+        if (!res.ok) {
+          const data = await res.json();
+          throw new Error(data.error || 'Failed to reject verification.');
+        }
+
+        showToast('success', `${currentDetailsRow.name}'s verification has been rejected.`);
+        closeModal('modal-details');
+        await loadStats();
+        await fetchVerifiedUsers();
+        await fetchVerificationRequests();
+      } catch (err) {
+        showToast('error', err.message || 'Operation failed. Please try again.');
+      }
     }
 
     // ─── Create Account Form Submit ────────────────────────────────────────────────

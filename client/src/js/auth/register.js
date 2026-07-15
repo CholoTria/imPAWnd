@@ -193,6 +193,16 @@ document.addEventListener('DOMContentLoaded', () => {
         clearIdPreview(zone, fileNameSpan);
       }
     });
+
+    // Handle remove button click
+    const removeBtn = zone.querySelector('.remove-id-btn');
+    if (removeBtn) {
+      removeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.value = '';
+        clearIdPreview(zone, fileNameSpan);
+      });
+    }
   });
 
   function updateFileNameDisplay(name, spanElement) {
