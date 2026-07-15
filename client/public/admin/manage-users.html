@@ -758,13 +758,11 @@
 
           <!-- Remark if any -->
           <p id="v-remark" class="hidden mt-2 text-xs text-slate-500 italic"></p>
-        </div>
 
-        <!-- Rejection Reason Display (for rejected requests) -->
-        <div id="rejection-reason-display" class="hidden border-t border-slate-100 pt-3">
-          <p class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Rejection Reason</p>
-          <div class="px-3.5 py-2.5 text-sm border border-red-200 rounded-xl bg-red-50 text-red-700 font-medium" id="v-rejection-reason-text">
-            —
+          <!-- Rejection Reason Display -->
+          <div id="v-rejection-reason-display" class="hidden mt-3 p-3 bg-red-50 border border-red-100 rounded-xl">
+            <p class="text-xs font-semibold text-red-700 uppercase tracking-wide mb-1">Rejection Reason</p>
+            <p id="v-rejection-reason-text" class="text-sm text-red-800 font-medium">—</p>
           </div>
         </div>
 
@@ -1142,8 +1140,7 @@
             vmethod: r.verification_method,
             idtype: r.id_type,
             imgFront: r.id_picture_front_url || PLACEHOLDER_ID_FRONT,
-            imgBack: r.id_picture_back_url || PLACEHOLDER_ID_BACK,
-            rejectionReason: r.rejection_reason
+            imgBack: r.id_picture_back_url || PLACEHOLDER_ID_BACK
           };
 
           return `
@@ -1351,17 +1348,6 @@
       const rejectionBlock = document.getElementById('rejection-reason-block');
       if (rejectionBlock) {
         rejectionBlock.classList.toggle('hidden', lowerStatus === 'rejected');
-      }
-
-      const rejectionDisplay = document.getElementById('rejection-reason-display');
-      const rejectionText = document.getElementById('v-rejection-reason-text');
-      if (rejectionDisplay && rejectionText) {
-        if (lowerStatus === 'rejected') {
-          rejectionText.textContent = user.rejectionReason || 'Information mismatch';
-          rejectionDisplay.classList.remove('hidden');
-        } else {
-          rejectionDisplay.classList.add('hidden');
-        }
       }
 
       openModal('modal-verif');
