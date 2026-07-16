@@ -9,10 +9,10 @@ async function getUsers(req, res) {
   try {
     const { role, search, page = 1, limit = 10 } = req.query;
 
-    let query = supabaseAdmin
-      .from('users')
-      .select('*', { count: 'exact' })
-      .eq('id_verified', true); // Only show ID-verified accounts
+  let query = supabaseAdmin
+    .from('users')
+    .select('*', { count: 'exact' })
+    .eq('email_verified', true); // Only show email-verified accounts
 
     // Filter by role if specified
     if (role) {
@@ -143,11 +143,11 @@ async function resolveVerification(req, res) {
 
     if (updateVerifErr) throw updateVerifErr;
 
-    // 3. If approved, also set id_verified on the users table
+    // 3. If approved, also set email_verified on the users table
     if (status === 'verified') {
       const { error: updateUserErr } = await supabaseAdmin
         .from('users')
-        .update({ id_verified: true })
+        .update({ email_verified: true })
         .eq('user_id', verification.user_id);
 
       if (updateUserErr) throw updateUserErr;
@@ -207,10 +207,10 @@ async function rejectUserVerification(req, res) {
 
     if (updateVerifErr) throw updateVerifErr;
 
-    // Also reset id_verified on the users table when rejecting
+    // Also reset email_verified on the users table when rejecting
     const { error: updateUserErr } = await supabaseAdmin
       .from('users')
-      .update({ id_verified: false })
+      .update({ email_verified: false })
       .eq('user_id', userId);
 
     if (updateUserErr) throw updateUserErr;

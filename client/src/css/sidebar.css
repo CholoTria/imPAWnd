@@ -29,6 +29,12 @@
   padding-right: 0.75rem;
 }
 
+/* Ensure logo has no margin when collapsed for proper centering */
+#app-sidebar.sidebar-collapsed .sidebar-logo-row > div:first-child,
+#sidebar.sidebar-collapsed .sidebar-logo-row > div:first-child {
+  margin: 0;
+}
+
 #app-sidebar.sidebar-collapsed .sidebar-nav-item,
 #sidebar.sidebar-collapsed .sidebar-nav-item {
   justify-content: center;

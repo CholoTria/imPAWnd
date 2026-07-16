@@ -79,6 +79,72 @@
     /* Image preview hover */
     .id-img:hover { transform: scale(1.03); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
     .id-img { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+
+    /* Sidebar collapse/expand - icon only mode */
+    #sidebar.sidebar-collapsed {
+      width: 4rem; /* 64px - icon only width */
+      min-width: 4rem;
+      padding: 0;
+    }
+    #sidebar.sidebar-collapsed .sidebar-logo-row {
+      padding: 0.75rem;
+      justify-content: center;
+    }
+    #sidebar.sidebar-collapsed .sidebar-logo-row > div:last-child {
+      display: none;
+    }
+    #sidebar.sidebar-collapsed .sidebar-nav {
+      padding: 0;
+    }
+    #sidebar.sidebar-collapsed .sidebar-nav span,
+    #sidebar.sidebar-collapsed .sidebar-nav p,
+    #sidebar.sidebar-collapsed .sidebar-nav > div,
+    #sidebar.sidebar-collapsed .sidebar-nav > p {
+      display: none !important;
+    }
+    #sidebar.sidebar-collapsed .sidebar-nav .sidebar-link {
+      justify-content: center;
+      padding: 0.75rem;
+      min-height: 2.75rem;
+      margin: 0;
+    }
+    #sidebar.sidebar-collapsed .sidebar-nav .sidebar-link svg {
+      margin: 0;
+    }
+    #sidebar.sidebar-collapsed .sidebar-logo-row > div:first-child {
+      margin: 0;
+    }
+    #sidebar.sidebar-collapsed .sidebar-user-wrap {
+      padding: 0.75rem;
+      justify-content: center;
+    }
+    #sidebar.sidebar-collapsed .sidebar-user-wrap.space-x-3 > div {
+      margin-right: 0 !important;
+    }
+    #sidebar.sidebar-collapsed .sidebar-user-info {
+      display: none;
+    }
+    #sidebar.sidebar-collapsed .sidebar-user-wrap button {
+      display: none;
+    }
+    #sidebar.sidebar-collapsed #sidebar-toggle {
+      right: -14px;
+      left: auto;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    #sidebar.sidebar-collapsed .toggle-icon-expanded {
+      display: none;
+    }
+    #sidebar.sidebar-collapsed .toggle-icon-collapsed {
+      display: block;
+    }
+    #sidebar:not(.sidebar-collapsed) .toggle-icon-collapsed {
+      display: none;
+    }
+    .sidebar-transition {
+      transition: width 0.25s ease, padding 0.25s ease;
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex">
@@ -86,10 +152,21 @@
   <!-- ═══════════════════════════════════════════════════════════════════
        SIDEBAR
   ════════════════════════════════════════════════════════════════════════ -->
-  <aside id="sidebar" class="flex-shrink-0 w-64 bg-gradient-to-b from-blue-900 via-blue-800 to-indigo-900 text-white flex flex-col min-h-screen shadow-2xl z-30">
+  <aside id="sidebar" class="flex-shrink-0 w-64 bg-gradient-to-b from-blue-900 via-blue-800 to-indigo-900 text-white flex flex-col min-h-screen shadow-2xl z-30 sidebar-transition relative">
+
+    <!-- Collapse toggle -->
+    <button id="sidebar-toggle" type="button" aria-expanded="true" aria-label="Collapse sidebar"
+      class="absolute -right-3.5 top-4 z-40 w-7 h-7 bg-white border-2 border-slate-300 rounded-full shadow-lg flex items-center justify-center text-slate-600 hover:text-blue-600 hover:border-blue-400 hover:shadow-xl transition-all">
+      <svg class="toggle-icon-expanded w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+      <svg class="toggle-icon-collapsed w-3.5 h-3.5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+      </svg>
+    </button>
 
     <!-- Logo -->
-    <div class="px-5 py-5 flex items-center space-x-3 border-b border-white/10">
+    <div class="sidebar-logo-row flex items-center space-x-3 px-5 py-5">
       <div class="w-9 h-9 rounded-full overflow-hidden bg-white/90 flex-shrink-0 shadow-md border-2 border-white/30">
         <img src="../../src/assets/logo.jpg" alt="imPAWnd Seal" class="w-full h-full object-contain">
       </div>
@@ -100,7 +177,7 @@
     </div>
 
     <!-- Navigation -->
-    <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+    <nav class="sidebar-nav flex-1 px-3 py-5 space-y-1 overflow-y-auto">
 
       <!-- Main -->
       <p class="px-3 pt-1 pb-2 text-[10px] font-bold text-blue-300/70 uppercase tracking-widest">Main</p>
@@ -145,11 +222,11 @@
     </nav>
 
     <!-- Admin Footer -->
-    <div class="px-4 py-4 border-t border-white/10 flex items-center space-x-3">
+    <div class="sidebar-user-wrap px-4 py-4 border-t border-white/10 flex items-center space-x-3">
       <div class="w-8 h-8 rounded-full bg-blue-400/30 border border-blue-300/30 flex items-center justify-center flex-shrink-0 text-sm font-bold text-white">
         A
       </div>
-      <div class="flex-1 min-w-0">
+      <div class="sidebar-user-info flex-1 min-w-0">
         <p class="text-sm font-semibold text-white truncate" id="admin-name">Alex Johnson</p>
         <p class="text-[11px] text-blue-300/70 truncate" id="admin-role">Administrator</p>
       </div>
@@ -853,21 +930,8 @@
       'Content-Type': 'application/json'
     };
 
-    // ─── Fallback Mock Data ────────────────────────────────────────────────────────
-    const MOCK_VERIFIED = [
-      { id: '1', name: 'John Donovan',    email: 'jdonovan@example.com',   role: 'Admin',      status: 'Verified', given: 'John',    middle: 'Carlos',   last: 'Donovan',    phone: '+63 123-456-7890', sex: 'Male',   house: '12', street: 'Magsaysay St.', barangay: 'Bayan',    vstatus: 'Verified', vmethod: 'Self-Uploaded', vby: 'Alex Johnson' },
-      { id: '2', name: 'Sarah Richards',  email: 'srichard@example.com',   role: 'Caretaker',  status: 'Verified', given: 'Sarah',   middle: 'Ann',      last: 'Richards',   phone: '+63 123-456-7890', sex: 'Female', house: '45', street: 'Rizal Ave.', barangay: 'Wawa',      vstatus: 'Verified', vmethod: 'Self-Uploaded', vby: 'Alex Johnson' },
-      { id: '3', name: 'Marcus King',     email: 'mking@example.com',      role: 'Resident',   status: 'Unverified',  given: 'Marcus',  middle: 'Roy',      last: 'King',       phone: '+63 123-456-7890', sex: 'Male',   house: '77', street: 'San Jose St.', barangay: 'Mabuco',   vstatus: 'Verified', vmethod: 'Self-Uploaded', vby: 'Alex Johnson' },
-      { id: '4', name: 'Anna Lopez',      email: 'alopez@example.com',     role: 'Resident',   status: 'Verified', given: 'Anna',    middle: 'Marie',    last: 'Lopez',      phone: '+63 123-456-7890', sex: 'Female', house: '3',  street: 'Blumentritt St.', barangay: 'Calero', vstatus: 'Verified', vmethod: 'Self-Uploaded', vby: 'Alex Johnson' },
-      { id: '5', name: 'John Dyenver',    email: 'jdyenver@example.com',   role: 'Resident',   status: 'Verified', given: 'John',    middle: 'Paul',     last: 'Dyenver',    phone: '+63 123-456-7890', sex: 'Male',   house: '9',  street: 'Burgos St.', barangay: 'Bayan',      vstatus: 'Verified', vmethod: 'Self-Uploaded', vby: 'Alex Johnson' },
-      { id: '6', name: 'Sarah Richards',  email: 'srichards2@example.com', role: 'Resident',   status: 'Verified', given: 'Sarah',   middle: 'Joy',      last: 'Richards',   phone: '+63 123-456-7890', sex: 'Female', house: '21', street: 'Del Pilar St.', barangay: 'Talisay', vstatus: 'Verified', vmethod: 'Self-Uploaded', vby: 'Alex Johnson' },
-      { id: '7', name: 'Marcus King Jr.', email: 'mkingj@example.com',     role: 'Dog Catcher',status: 'Verified', given: 'Marcus',  middle: 'Jr.',      last: 'King',       phone: '+63 123-456-7890', sex: 'Male',   house: '55', street: 'Luna St.', barangay: 'Bayan',        vstatus: 'Verified', vmethod: 'Self-Uploaded', vby: 'Alex Johnson' },
-    ];
-
     const PLACEHOLDER_ID_FRONT = 'https://placehold.co/420x270/e2e8f0/94a3b8?text=ID+Front';
     const PLACEHOLDER_ID_BACK  = 'https://placehold.co/420x270/e2e8f0/94a3b8?text=ID+Back';
-
-    const MOCK_REQUESTS = [];
 
     let verifiedPage    = 1;
     let requestsPage    = 1;
@@ -946,10 +1010,10 @@
         document.getElementById('stat-verif').textContent = (data.pendingVerifications || 0).toLocaleString();
         document.getElementById('stat-total-growth').textContent = `↑ +${data.newUsersThisWeek || 0} this week`;
       } catch (err) {
-        console.warn('Using fallback data for stats count');
-        document.getElementById('stat-total').textContent = MOCK_VERIFIED.length.toLocaleString();
-        document.getElementById('stat-verif').textContent = MOCK_REQUESTS.length.toLocaleString();
-        document.getElementById('stat-total-growth').textContent = '↑ +12 this week';
+        console.error('Failed to load stats:', err);
+        document.getElementById('stat-total').textContent = '—';
+        document.getElementById('stat-verif').textContent = '—';
+        document.getElementById('stat-total-growth').textContent = 'Unable to load';
       }
     }
 
@@ -1038,48 +1102,10 @@
         renderPagination(pagEl, verifiedPage, pages, (p) => { verifiedPage = p; fetchVerifiedUsers(); });
 
       } catch (err) {
-        console.warn('Falling back to mock verified users data');
-        // Filter mock data
-        let filtered = MOCK_VERIFIED;
-        if (searchVal) {
-          const q = searchVal.toLowerCase();
-          filtered = MOCK_VERIFIED.filter(u => 
-            u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.role.toLowerCase().includes(q)
-          );
-        }
-
-        const total = filtered.length;
-        const start = (verifiedPage - 1) * PAGE_SIZE;
-        const slice = filtered.slice(start, start + PAGE_SIZE);
-        const pages = Math.ceil(total / PAGE_SIZE);
-
-        tbody.innerHTML = slice.map(u => `
-          <tr class="table-row border-b border-slate-50 transition-colors cursor-default">
-            <td class="px-6 py-3.5">
-              <div class="flex items-center space-x-3">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0"
-                  style="background: ${stringToColor(u.name)}">
-                  ${u.name.charAt(0)}
-                </div>
-                <div>
-                  <p class="text-sm font-semibold text-slate-800 leading-snug">${u.name}</p>
-                  <p class="text-xs text-slate-400">${u.email}</p>
-                </div>
-              </div>
-            </td>
-            <td class="px-4 py-3.5">${roleBadge(u.role)}</td>
-            <td class="px-4 py-3.5">${statusDot(u.status)}</td>
-            <td class="px-4 py-3.5">
-              <button onclick='openDetailsModal(${JSON.stringify(u)})'
-                class="px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-100 hover:border-blue-200 transition-all duration-150">
-                View Details
-              </button>
-            </td>
-          </tr>
-        `).join('');
-
-        showEl.textContent = `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, total)} of ${total.toLocaleString()} users`;
-        renderPagination(pagEl, verifiedPage, pages, (p) => { verifiedPage = p; fetchVerifiedUsers(); });
+        console.error('Failed to load verified users:', err);
+        tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-10 text-center text-red-500 text-sm font-medium">Failed to load users. Please refresh the page or contact support.</td></tr>';
+        showEl.textContent = 'Showing 0 of 0 users';
+        pagEl.innerHTML = '';
       }
     }
 
@@ -1125,8 +1151,11 @@
         const end = start + PAGE_SIZE;
         const slice = requests.slice(start, end);
 
-        if (slice.length === 0 && searchVal === '') {
-          throw new Error('No verification requests');
+        if (slice.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-10 text-center text-slate-400 text-sm">No verification requests found.</td></tr>';
+          showEl.textContent = `Showing 0–0 of ${total} requests`;
+          renderPagination(pagEl, requestsPage, pages, (p) => { requestsPage = p; fetchVerificationRequests(); });
+          return;
         }
 
         tbody.innerHTML = slice.map(r => {
@@ -1185,50 +1214,13 @@
         showEl.textContent = `Showing ${total > 0 ? startIdx + 1 : 0}–${Math.min(end, total)} of ${total.toLocaleString()} requests`;
         renderPagination(pagEl, requestsPage, pages, (p) => { requestsPage = p; fetchVerificationRequests(); });
 
-      } catch (err) {
-        console.warn('Falling back to mock verification requests');
-        let filtered = MOCK_REQUESTS;
-        if (searchVal) {
-          const q = searchVal.toLowerCase();
-          filtered = MOCK_REQUESTS.filter(r =>
-            r.name.toLowerCase().includes(q) || r.email.toLowerCase().includes(q) || r.role.toLowerCase().includes(q)
-          );
-        }
-
-        const total = filtered.length;
-        const start = (requestsPage - 1) * PAGE_SIZE;
-        const slice = filtered.slice(start, start + PAGE_SIZE);
-        const pages = Math.ceil(total / PAGE_SIZE);
-
-        tbody.innerHTML = slice.map(u => `
-          <tr class="table-row border-b border-slate-50 transition-colors cursor-default">
-            <td class="px-6 py-3.5">
-              <div class="flex items-center space-x-3">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0"
-                  style="background: ${stringToColor(u.name)}">
-                  ${u.name.charAt(0)}
-                </div>
-                <div>
-                  <p class="text-sm font-semibold text-slate-800 leading-snug">${u.name}</p>
-                  <p class="text-xs text-slate-400">${u.email}</p>
-                </div>
-              </div>
-            </td>
-            <td class="px-4 py-3.5">${roleBadge(u.role)}</td>
-            <td class="px-4 py-3.5">${verifBadge(u.vstatus)}</td>
-            <td class="px-4 py-3.5">
-              <button onclick='openVerifModal(${JSON.stringify(u)})'
-                class="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm shadow-blue-500/20 transition-all duration-150">
-                View Request
-              </button>
-            </td>
-          </tr>
-        `).join('');
-
-        showEl.textContent = `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, total)} of ${total.toLocaleString()} requests`;
-        renderPagination(pagEl, requestsPage, pages, (p) => { requestsPage = p; fetchVerificationRequests(); });
-      }
-    }
+       } catch (err) {
+         console.error('Failed to load verification requests:', err);
+         tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-10 text-center text-red-500 text-sm font-medium">Unable to load verification requests. Please try again later.</td></tr>';
+         showEl.textContent = 'Showing 0 of 0 requests';
+         pagEl.innerHTML = '';
+       }
+     }
 
     function renderPagination(container, current, total, onPage) {
       let btns = '';
@@ -1442,11 +1434,11 @@
       const data    = Object.fromEntries(new FormData(form).entries());
 
       if (!data.given_name || !data.last_name || !data.email || !data.password || !data.role || !data.sex) {
-        showCreateMsg('error', 'Please fill in all required fields.');
+        showToast('error', 'Please fill in all required fields.');
         return;
       }
       if (data.password.length < 8) {
-        showCreateMsg('error', 'Password must be at least 8 characters.');
+        showToast('error', 'Password must be at least 8 characters.');
         return;
       }
 
@@ -1466,78 +1458,12 @@
         showToast('success', 'User account created successfully!');
         form.reset();
         closeModal('modal-create');
-      } catch (err) {
-        showCreateMsg('error', err.message || 'Failed to create user. Please try again.');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<span>Create Account</span><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>';
-      }
-
-      await loadStats();
-      await fetchVerifiedUsers();
-    }
-
-    function showCreateMsg(type, msg) {
-      const el = document.getElementById('create-msg');
-      el.className = `mb-4 px-4 py-3 rounded-xl text-sm font-medium ${type === 'error' ? 'bg-red-50 text-red-600 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 5000);
-    }
-
-    function togglePassword(inputId) {
-      const input = document.getElementById(inputId);
-      input.type  = input.type === 'password' ? 'text' : 'password';
-    }
-
-    // ─── Image Lightbox ────────────────────────────────────────────────────────────
-    function openImagePreview(src) {
-      document.getElementById('lightbox-img').src = src;
-      document.getElementById('lightbox').classList.remove('hidden');
-    }
-    function closeLightbox() {
-      document.getElementById('lightbox').classList.add('hidden');
-    }
-
-    // ─── Toast ────────────────────────────────────────────────────────────────────
-    function showToast(type, msg) {
-      const toast = document.getElementById('toast');
-      const icon  = document.getElementById('toast-icon');
-      const text  = document.getElementById('toast-msg');
-
-      if (type === 'success') {
-        toast.className = 'fixed bottom-6 right-6 z-[70] flex items-center space-x-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold text-white max-w-sm bg-emerald-600';
-        icon.innerHTML  = '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>';
-      } else {
-        toast.className = 'fixed bottom-6 right-6 z-[70] flex items-center space-x-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold text-white max-w-sm bg-red-600';
-        icon.innerHTML  = '<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>';
-      }
-
-      text.textContent = msg;
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 3500);
-    }
-
-    // ─── Search / Filter ──────────────────────────────────────────────────────────
-    document.getElementById('search-verified').addEventListener('input', function() {
-      verifiedPage = 1;
-      fetchVerifiedUsers();
-    });
-
-    document.getElementById('search-requests').addEventListener('input', function() {
-      requestsPage = 1;
-      fetchVerificationRequests();
-    });
-
-    // ─── Logout ────────────────────────────────────────────────────────────────────
-    function handleLogout() {
-      if (confirm('Are you sure you want to log out?')) {
-        showToast('success', 'Logged out successfully.');
-        localStorage.clear();
-        sessionStorage.clear();
-        setTimeout(() => { window.location.href = '../login.html'; }, 1200);
-      }
-    }
+       } catch (err) {
+         showToast('error', err.message || 'Failed to create account. Please try again.');
+         btn.disabled = false;
+         btn.innerHTML = '<span>Create Account</span><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>';
+       }
+     }
 
     // ─── Keyboard: close modal on Escape ──────────────────────────────────────────
     document.addEventListener('keydown', function(e) {
@@ -1564,5 +1490,6 @@
       if (user.role) document.getElementById('admin-role').textContent = user.role;
     } catch(_) {}
   </script>
+  <script src="../../src/js/sidebar.js"></script>
 </body>
 </html>
