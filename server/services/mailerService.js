@@ -66,7 +66,25 @@ async function sendWelcomePendingEmail(email, givenName) {
   });
 }
 
+/**
+ * Send password reset email with reset link
+ */
+async function sendResetPasswordEmail(email, givenName, resetUrl) {
+  return sendMail({
+    to: email,
+    subject: 'Reset Your imPAWnd Password',
+    templateName: 'reset-password',
+    context: {
+      name: givenName,
+      email: email,
+      resetUrl: resetUrl,
+      year: new Date().getFullYear().toString()
+    }
+  });
+}
+
 module.exports = {
   sendMail,
-  sendWelcomePendingEmail
+  sendWelcomePendingEmail,
+  sendResetPasswordEmail
 };

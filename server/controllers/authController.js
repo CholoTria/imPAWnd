@@ -464,4 +464,125 @@ async function changePassword(req, res) {
   }
 }
 
-module.exports = { register, login, logout, getStatus, verifyEmail, resendVerification, getProfile, updateProfile, reapplyVerification, changePassword };
+/**
+ * POST /api/auth/forgot-password
+ * Sends a password reset email to the user.
+ * Always returns 200 to avoid leaking whether an account exists.
+ */
+async function forgotPassword(req, res) {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ error: 'Email is required.' });
+    }
+
+    // Normalize email
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Check if user exists in our users table
+    const { data: user, error: userError } = await supabaseAdmin
+      .from('users')
+      .select('user_id, given_name, email')
+      .eq('email', normalizedEmail)
+      .single();
+
+    // Always return success to avoid leaking whether an account exists
+    // (But log internally for debugging)
+    if (userError || !user) {
+      console.log(`[forgotPassword] No user found for email: ${normalizedEmail}`);
+      return res.json({ message: 'If an account exists, a password reset link has been sent.' });
+    }
+
+    // Generate password reset link using Supabase Admin
+    // Use generateLink for recovery type
+    const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
+      type: 'recovery',
+      email: normalizedEmail,
+      options: {
+        redirectTo: `${process.env.BASE_URL || 'http://localhost:3000'}/login.html`
+      }
+    });
+
+    if (linkError) {
+      console.error('[forgotPassword] generateLink error:', linkError);
+      throw linkError;
+    }
+
+    const resetUrl = linkData.properties?.action_link || linkData.action_link;
+
+    if (!resetUrl) {
+      console.error('[forgotPassword] No reset URL generated');
+      throw new Error('Failed to generate reset link');
+    }
+
+    // Send reset email using existing mailer service
+    const { sendMail } = require('../services/mailerService');
+    await sendMail({
+      to: user.email,
+      subject: 'Reset Your Password — imPAWnd',
+      templateName: 'reset-password',
+      context: {
+        name: user.given_name || 'User',
+        email: user.email,
+        resetUrl: resetUrl,
+        year: new Date().getFullYear().toString()
+      }
+    });
+
+    return res.json({ message: 'If an account exists, a password reset link has been sent.' });
+  } catch (err) {
+    console.error('[forgotPassword] error:', err);
+    return res.status(500).json({ error: 'Failed to send reset email. Please try again.' });
+  }
+}
+
+/**
+ * POST /api/auth/reset-password
+ * Resets the user's password using a recovery token from Supabase.
+ * The token is obtained from the recovery link sent via email.
+ */
+async function resetPassword(req, res) {
+  try {
+    const { token, new_password, confirm_password } = req.body;
+
+    if (!token || !new_password || !confirm_password) {
+      return res.status(400).json({ error: 'Token, new password, and confirm password are required.' });
+    }
+
+    if (new_password !== confirm_password) {
+      return res.status(400).json({ error: 'Passwords do not match.' });
+    }
+
+    if (new_password.length < 8) {
+      return res.status(400).json({ error: 'New password must be at least 8 characters long.' });
+    }
+
+    // Verify the recovery token (JWT) and get the user
+    const { data: userData, error: userError } = await supabaseAdmin.auth.getUser(token);
+
+    if (userError || !userData || !userData.user) {
+      console.error('[resetPassword] Invalid or expired token:', userError);
+      return res.status(400).json({ error: 'Invalid or expired reset token. Please request a new reset link.' });
+    }
+
+    const userId = userData.user.id;
+
+    // Update the password using Supabase Admin
+    const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+      password: new_password
+    });
+
+    if (updateError) {
+      console.error('[resetPassword] updateUserById error:', updateError);
+      throw updateError;
+    }
+
+    return res.json({ message: 'Password has been reset successfully. You can now log in with your new password.' });
+  } catch (err) {
+    console.error('[resetPassword] error:', err);
+    return res.status(500).json({ error: 'Failed to reset password. Please try again.' });
+  }
+}
+
+module.exports = { register, login, logout, getStatus, verifyEmail, resendVerification, getProfile, updateProfile, reapplyVerification, changePassword, forgotPassword, resetPassword };

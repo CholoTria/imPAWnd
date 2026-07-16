@@ -1,6 +1,6 @@
 const express = require('express');
 const multer = require('multer');
-const { register, login, logout, getStatus, verifyEmail, resendVerification, getProfile, updateProfile, reapplyVerification, changePassword } = require('../controllers/authController');
+const { register, login, logout, getStatus, verifyEmail, resendVerification, getProfile, updateProfile, reapplyVerification, changePassword, forgotPassword, resetPassword } = require('../controllers/authController');
 const authMiddleware = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -62,5 +62,11 @@ router.post(
 
 // POST /api/auth/change-password - Change user password
 router.post('/change-password', authMiddleware, changePassword);
+
+// POST /api/auth/forgot-password - Request password reset email
+router.post('/forgot-password', forgotPassword);
+
+// POST /api/auth/reset-password - Reset password using recovery token
+router.post('/reset-password', resetPassword);
 
 module.exports = router;

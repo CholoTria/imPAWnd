@@ -136,7 +136,10 @@
               <input type="checkbox" name="remember" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500/20 border-slate-300">
               <span class="font-medium">Remember me</span>
             </label>
-            <a href="#" class="font-semibold text-blue-600 hover:text-blue-700">Forgot password?</a>
+            <button type="button" id="forgot-password-link"
+                    class="font-semibold text-blue-600 hover:text-blue-700 transition-colors duration-150">
+              Forgot password?
+            </button>
           </div>
 
           <!-- Submit Button -->
@@ -153,9 +156,475 @@
       </div>
     </div>
   </div>
+  </div>
 
-  <!-- Include client JS for login behavior -->
-  <script src="../src/js/email-verified-modal.js"></script>
-  <script src="../src/js/auth/login.js"></script>
+  <!-- ═══════════════════════════════════════════
+       FORGOT PASSWORD MODAL
+  ════════════════════════════════════════════════ -->
+  <div id="forgot-password-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="forgot-password-title">
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div class="fixed inset-0 bg-black/40 backdrop-blur-sm" id="forgot-password-overlay"></div>
+      <div class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+          <h3 id="forgot-password-title" class="text-lg font-extrabold text-slate-900">Forgot Password</h3>
+          <button type="button" id="close-forgot-modal" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <form id="forgot-password-form" class="p-6 space-y-5">
+          <div id="forgot-message" class="text-sm text-emerald-600 hidden" role="status"></div>
+          <div class="space-y-1.5">
+            <label for="reset-email" class="text-xs font-bold text-slate-500 uppercase tracking-wider">Email Address <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.206"/>
+                </svg>
+              </span>
+              <input type="email" id="reset-email" name="email" required autocomplete="email"
+                     placeholder="you@example.com"
+                     class="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-sm">
+            </div>
+          </div>
+          <p id="forgot-error" class="text-sm text-rose-600 hidden" role="alert"></p>
+          <button type="submit" id="send-reset-btn"
+                  class="w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 hover:-translate-y-0.5 transition-all duration-200">
+            Send Reset Link
+          </button>
+        </form>
+        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex flex-col space-y-2">
+          <button type="button" id="back-to-login" class="w-full py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-800 border border-slate-200 hover:border-slate-300 rounded-xl bg-white transition-all">
+            Back to Login
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       RESET PASSWORD MODAL
+  ════════════════════════════════════════════════ -->
+  <div id="reset-password-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="reset-password-title">
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div class="fixed inset-0 bg-black/40 backdrop-blur-sm" id="reset-password-overlay"></div>
+      <div class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+          <h3 id="reset-password-title" class="text-lg font-extrabold text-slate-900">Reset Password</h3>
+          <button type="button" id="close-reset-modal" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <form id="reset-password-form" class="p-6 space-y-5">
+          <input type="hidden" id="reset-token" name="token">
+          <div class="space-y-1.5">
+            <label for="new-password" class="text-xs font-bold text-slate-500 uppercase tracking-wider">New Password <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              </span>
+              <input type="password" id="new-password" name="new_password" required minlength="8"
+                     placeholder="••••••••"
+                     class="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-sm">
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <label for="confirm-password" class="text-xs font-bold text-slate-500 uppercase tracking-wider">Confirm New Password <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              </span>
+              <input type="password" id="confirm-password" name="confirm_password" required
+                     placeholder="••••••••"
+                     class="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-sm">
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 text-center">Password must be at least 8 characters.</p>
+          <p id="reset-error" class="text-sm text-rose-600 hidden" role="alert"></p>
+          <p id="reset-success" class="text-sm text-emerald-600 hidden" role="status"></p>
+          <button type="submit" id="reset-submit-btn"
+                  class="w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 hover:-translate-y-0.5 transition-all duration-200">
+            Reset Password
+          </button>
+        </form>
+        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50">
+          <button type="button" id="back-to-login-from-reset" class="w-full py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-800 border border-slate-200 hover:border-slate-300 rounded-xl bg-white transition-all">
+            Back to Login
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       JAVASCRIPT
+  ════════════════════════════════════════════════ -->
+  <script>
+    (function() {
+      'use strict';
+
+      // ─── DOM references ───────────────────────────────────────────────────────
+      const loginForm           = document.getElementById('login-form');
+      const togglePasswordBtn   = document.getElementById('toggle-password');
+      const passwordInput       = document.getElementById('password');
+      const eyeOpenIcon         = document.getElementById('eye-open-icon');
+      const eyeClosedIcon       = document.getElementById('eye-closed-icon');
+      const forgotPasswordLink  = document.getElementById('forgot-password-link');
+
+      // Forgot Password Modal
+      const forgotModal         = document.getElementById('forgot-password-modal');
+      const closeForgotModal    = document.getElementById('close-forgot-modal');
+      const forgotOverlay       = document.getElementById('forgot-password-overlay');
+      const forgotForm          = document.getElementById('forgot-password-form');
+      const resetEmailInput     = document.getElementById('reset-email');
+      const forgotError         = document.getElementById('forgot-error');
+      const forgotMessage       = document.getElementById('forgot-message');
+      const sendResetBtn        = document.getElementById('send-reset-btn');
+      const backToLogin         = document.getElementById('back-to-login');
+
+      // Reset Password Modal
+      const resetModal          = document.getElementById('reset-password-modal');
+      const closeResetModal     = document.getElementById('close-reset-modal');
+      const resetOverlay        = document.getElementById('reset-password-overlay');
+      const resetForm           = document.getElementById('reset-password-form');
+      const resetTokenInput     = document.getElementById('reset-token');
+      const newPasswordInput    = document.getElementById('new-password');
+      const confirmPasswordInput= document.getElementById('confirm-password');
+      const resetError          = document.getElementById('reset-error');
+      const resetSuccess        = document.getElementById('reset-success');
+      const resetSubmitBtn      = document.getElementById('reset-submit-btn');
+      const backToLoginFromReset= document.getElementById('back-to-login-from-reset');
+
+      // ─── Utility functions ────────────────────────────────────────────────────
+
+      function showError(el, message) {
+        el.textContent = message;
+        el.classList.remove('hidden');
+      }
+
+      function hideError(el) {
+        el.classList.add('hidden');
+        el.textContent = '';
+      }
+
+      function showSuccess(el, message) {
+        el.textContent = message;
+        el.classList.remove('hidden');
+      }
+
+      function hideSuccess(el) {
+        el.classList.add('hidden');
+        el.textContent = '';
+      }
+
+      function setLoading(btn, loading) {
+        if (loading) {
+          // Save original text first time
+          if (!btn.dataset.originalText) {
+            btn.dataset.originalText = btn.textContent.trim();
+          }
+          btn.disabled = true;
+          btn.innerHTML = `<svg class="animate-spin -ml-1 mr-2 h-4 w-4 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Processing...`;
+        } else {
+          btn.disabled = false;
+          btn.innerHTML = btn.dataset.originalText || 'Submit';
+        }
+      }
+
+      // ─── Toggle Password Visibility ──────────────────────────────────────────
+      if (togglePasswordBtn) {
+        togglePasswordBtn.addEventListener('click', function() {
+          const isHidden = passwordInput.type === 'password';
+          passwordInput.type = isHidden ? 'text' : 'password';
+          eyeOpenIcon.classList.toggle('hidden', !isHidden);
+          eyeClosedIcon.classList.toggle('hidden', isHidden);
+        });
+      }
+
+      // ─── Modal helper functions ──────────────────────────────────────────────
+
+      function openForgotModal() {
+        forgotModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        resetEmailInput.value = '';
+        hideError(forgotError);
+        hideSuccess(forgotMessage);
+        setLoading(sendResetBtn, false);
+      }
+
+      function hideForgotModal() {
+        forgotModal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      function openResetModal(token) {
+        resetTokenInput.value = token || '';
+        newPasswordInput.value = '';
+        confirmPasswordInput.value = '';
+        hideError(resetError);
+        hideSuccess(resetSuccess);
+        setLoading(resetSubmitBtn, false);
+        resetModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function hideResetModal() {
+        resetModal.classList.add('hidden');
+        document.body.style.overflow = '';
+        // Clean URL parameters after closing
+        if (window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+
+      function closeAllModals() {
+        hideForgotModal();
+        hideResetModal();
+      }
+
+      // ─── Login Form Submission ─────────────────────────────────────────────
+      if (loginForm) {
+        loginForm.addEventListener('submit', async function(e) {
+          e.preventDefault();
+          const email = document.getElementById('email').value.trim();
+          const password = document.getElementById('password').value;
+
+          if (!email || !password) {
+            // Let the browser handle validation with required attributes
+            return;
+          }
+
+          const submitBtn = loginForm.querySelector('button[type="submit"]');
+          const originalText = submitBtn.textContent;
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = `<svg class="animate-spin -ml-1 mr-2 h-4 w-4 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Signing In...`;
+
+          try {
+            const response = await fetch('/api/auth/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, password })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+              alert(data.error || 'Login failed. Please check your credentials.');
+              submitBtn.disabled = false;
+              submitBtn.textContent = originalText;
+              return;
+            }
+
+            // Store tokens
+            localStorage.setItem('access_token', data.access_token);
+            localStorage.setItem('refresh_token', data.refresh_token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+
+            // Redirect based on role
+            const role = (data.user.role || '').toLowerCase();
+            if (role === 'admin' || role === 'staff') {
+              window.location.href = '/admin/manage-users.html';
+            } else {
+              window.location.href = '/dashboard/user-dashboard.html';
+            }
+
+          } catch (err) {
+            console.error('[login] Network error:', err);
+            alert('A network error occurred. Please check your connection and try again.');
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+          }
+        });
+      }
+
+      // ─── Forgot Password Link Click ──────────────────────────────────────────
+      if (forgotPasswordLink) {
+        forgotPasswordLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          openForgotModal();
+        });
+      }
+
+      // ─── Close Forgot Modal ──────────────────────────────────────────────────
+      if (closeForgotModal) {
+        closeForgotModal.addEventListener('click', hideForgotModal);
+      }
+      if (forgotOverlay) {
+        forgotOverlay.addEventListener('click', hideForgotModal);
+      }
+      if (backToLogin) {
+        backToLogin.addEventListener('click', hideForgotModal);
+      }
+
+      // ─── Close Reset Modal ───────────────────────────────────────────────────
+      if (closeResetModal) {
+        closeResetModal.addEventListener('click', hideResetModal);
+      }
+      if (resetOverlay) {
+        resetOverlay.addEventListener('click', hideResetModal);
+      }
+      if (backToLoginFromReset) {
+        backToLoginFromReset.addEventListener('click', function() {
+          hideResetModal();
+          // If there's a token in URL, clean it
+          if (window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        });
+      }
+
+      // ─── ESC key closes any open modal ───────────────────────────────────────
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          closeAllModals();
+        }
+      });
+
+      // ─── Forgot Password Form Submission ─────────────────────────────────────
+      if (forgotForm) {
+        forgotForm.addEventListener('submit', async function(e) {
+          e.preventDefault();
+          hideError(forgotError);
+          hideSuccess(forgotMessage);
+
+          const email = resetEmailInput.value.trim();
+          if (!email) {
+            showError(forgotError, 'Please enter your email address.');
+            return;
+          }
+
+          setLoading(sendResetBtn, true);
+
+          try {
+            const response = await fetch('/api/auth/forgot-password', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+              showError(forgotError, data.error || 'Failed to send reset link. Please try again.');
+              setLoading(sendResetBtn, false);
+              return;
+            }
+
+            // Success — always show the same message (don't leak whether account exists)
+            showSuccess(forgotMessage, 'If an account exists with this email, a password reset link has been sent. Please check your inbox and spam folder.');
+            resetEmailInput.value = '';
+            setLoading(sendResetBtn, false);
+
+          } catch (err) {
+            console.error('[forgotPassword] Network error:', err);
+            showError(forgotError, 'A network error occurred. Please check your connection and try again.');
+            setLoading(sendResetBtn, false);
+          }
+        });
+      }
+
+      // ─── Parse URL fragment for recovery token on page load ──────────────────
+      function parseRecoveryToken() {
+        // Supabase sends the recovery token in the URL fragment (hash)
+        // Format: #access_token=xxx&refresh_token=xxx&type=recovery&expires_in=3600
+        const hash = window.location.hash.substring(1);
+        if (!hash) return null;
+
+        const params = new URLSearchParams(hash);
+        const type = params.get('type');
+        const accessToken = params.get('access_token');
+        const refreshToken = params.get('refresh_token');
+
+        if (type === 'recovery' && accessToken) {
+          return { accessToken, refreshToken };
+        }
+        return null;
+      }
+
+      // ─── Attempt auto-show reset modal on page load ──────────────────────────
+      const recovery = parseRecoveryToken();
+      if (recovery) {
+        // Open the reset password modal with the access token
+        openResetModal(recovery.accessToken);
+
+        // Store refresh token in a data attribute for later use if needed
+        if (recovery.refreshToken) {
+          resetForm.dataset.refreshToken = recovery.refreshToken;
+        }
+      }
+
+      // ─── Reset Password Form Submission ──────────────────────────────────────
+      if (resetForm) {
+        resetForm.addEventListener('submit', async function(e) {
+          e.preventDefault();
+          hideError(resetError);
+          hideSuccess(resetSuccess);
+
+          const token = resetTokenInput.value.trim();
+          const newPassword = newPasswordInput.value;
+          const confirmPassword = confirmPasswordInput.value;
+
+          if (!token) {
+            showError(resetError, 'Reset token is missing. Please request a new password reset link.');
+            return;
+          }
+
+          if (!newPassword || newPassword.length < 8) {
+            showError(resetError, 'Password must be at least 8 characters long.');
+            return;
+          }
+
+          if (newPassword !== confirmPassword) {
+            showError(resetError, 'Passwords do not match.');
+            return;
+          }
+
+          setLoading(resetSubmitBtn, true);
+
+          try {
+            const response = await fetch('/api/auth/reset-password', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                token,
+                new_password: newPassword,
+                confirm_password: confirmPassword
+              })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+              showError(resetError, data.error || 'Failed to reset password. Please try again or request a new reset link.');
+              setLoading(resetSubmitBtn, false);
+              return;
+            }
+
+            // Success
+            showSuccess(resetSuccess, 'Password has been reset successfully! You can now log in with your new password.');
+            newPasswordInput.value = '';
+            confirmPasswordInput.value = '';
+            setLoading(resetSubmitBtn, false);
+
+            // Clean URL fragment
+            if (window.history.replaceState) {
+              window.history.replaceState({}, document.title, window.location.pathname);
+            }
+
+            // Auto-close after 3 seconds
+            setTimeout(function() {
+              hideResetModal();
+            }, 3000);
+
+          } catch (err) {
+            console.error('[resetPassword] Network error:', err);
+            showError(resetError, 'A network error occurred. Please check your connection and try again.');
+            setLoading(resetSubmitBtn, false);
+          }
+        });
+      }
+
+    })();
+  </script>
+
 </body>
 </html>

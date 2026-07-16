@@ -12,7 +12,7 @@ async function getUsers(req, res) {
     let query = supabaseAdmin
       .from('users')
       .select('*', { count: 'exact' })
-      .eq('email_verified', true); // Only show verified accounts
+      .eq('id_verified', true); // Only show ID-verified accounts
 
     // Filter by role if specified
     if (role) {
@@ -143,6 +143,16 @@ async function resolveVerification(req, res) {
 
     if (updateVerifErr) throw updateVerifErr;
 
+    // 3. If approved, also set id_verified on the users table
+    if (status === 'verified') {
+      const { error: updateUserErr } = await supabaseAdmin
+        .from('users')
+        .update({ id_verified: true })
+        .eq('user_id', verification.user_id);
+
+      if (updateUserErr) throw updateUserErr;
+    }
+
     return res.json({
       message: `Verification request has been successfully ${status}.`,
     });
@@ -196,6 +206,14 @@ async function rejectUserVerification(req, res) {
       .eq('verification_id', verification.verification_id);
 
     if (updateVerifErr) throw updateVerifErr;
+
+    // Also reset id_verified on the users table when rejecting
+    const { error: updateUserErr } = await supabaseAdmin
+      .from('users')
+      .update({ id_verified: false })
+      .eq('user_id', userId);
+
+    if (updateUserErr) throw updateUserErr;
 
     return res.json({ message: 'User verification has been rejected successfully.' });
   } catch (err) {

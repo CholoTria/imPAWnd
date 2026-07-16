@@ -43,3 +43,7 @@ ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('Resident', 'C
 
 -- 5. Alter table role default value to 'Resident'
 ALTER TABLE users ALTER COLUMN role SET DEFAULT 'Resident';
+
+
+-- 6. Add id_verified column to users table
+ALTER TABLE users ADD COLUMN IF NOT EXISTS id_verified boolean not null default false;
