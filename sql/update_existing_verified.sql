@@ -1,6 +1,6 @@
--- Update existing verified users: set id_verified = true for users who have verified ID records
-UPDATE users SET id_verified = true 
-WHERE user_id IN (
-  SELECT DISTINCT user_id FROM verifications 
-  WHERE verification_status = 'verified'
-);
+-- Update all existing users to id_verified = true
+-- This covers admins and any users created before the id_verified column was added
+UPDATE users SET id_verified = true;
+
+-- Alternative: If you only want to update specific roles, use:
+-- UPDATE users SET id_verified = true WHERE role IN ('Admin', 'Resident', 'Caretaker', 'Dog Catcher');

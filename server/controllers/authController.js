@@ -433,29 +433,33 @@ async function changePassword(req, res) {
       return res.status(400).json({ error: 'New password must be at least 8 characters long.' });
     }
 
-    // First verify the current password
-    const { data: user, error: userError } = await supabaseAdmin
-      .from('users')
-      .select('password')
-      .eq('user_id', req.user.user_id)
-      .single();
+    // Get the access token from the request
+    const authHeader = req.headers.authorization || '';
+    const accessToken = authHeader.replace('Bearer ', '');
 
-    if (userError) throw userError;
+    if (!accessToken) {
+      return res.status(401).json({ error: 'Authentication required.' });
+    }
 
-    // Compare passwords (in a real app, you'd use bcrypt.compare)
-    // For now, we'll assume passwords are stored hashed and compare hashes
-    // Note: In a real implementation, you'd need to hash the input and compare with stored hash
-    if (user.password !== current_password) {
+    // First verify the current password by attempting to sign in
+    const { data: signInData, error: signInError } = await supabaseAdmin.auth.signInWithPassword({
+      email: req.user.email,
+      password: current_password,
+    });
+
+    if (signInError || !signInData.user) {
       return res.status(400).json({ error: 'Current password is incorrect.' });
     }
 
-    // Update the password (in a real app, you'd hash this)
-    const { error: updateError } = await supabaseAdmin
-      .from('users')
-      .update({ password: new_password }) // TODO: Hash this password before storing
-      .eq('user_id', req.user.user_id);
+    // Update the password using the user's access token
+    const { error: updateError } = await supabase.auth.updateUser(accessToken, {
+      password: new_password
+    });
 
-    if (updateError) throw updateError;
+    if (updateError) {
+      console.error('[changePassword] Supabase update error:', updateError);
+      throw updateError;
+    }
 
     return res.json({ message: 'Password changed successfully.' });
   } catch (err) {

@@ -156,7 +156,7 @@
 <body class="bg-slate-100 text-slate-800 antialiased flex h-screen overflow-hidden">
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-6 right-6 z-50 space-y-3 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-6 right-6 z-[60] space-y-3 pointer-events-none"></div>
 
   <!-- ═══════════════════════════════════════════════
        SIDEBAR (Exact match to report-animal.html)
@@ -1291,6 +1291,54 @@ function closeEditModal() {
       $('cancel-edit-btn')?.addEventListener('click', closeEditModal);
 
       $('save-profile-btn')?.addEventListener('click', saveProfile);
+
+      // Save profile function
+      async function saveProfile() {
+        const btn = $('save-profile-btn');
+        const originalText = btn.textContent;
+        btn.textContent = 'Saving…';
+        btn.disabled = true;
+
+        try {
+          const token = localStorage.getItem('access_token');
+          const formData = {
+            given_name: $('edit-given-name').value,
+            last_name: $('edit-last-name').value,
+            middle_name: $('edit-middle-name').value,
+            sex: $('edit-sex').value,
+            phone_number: $('edit-phone').value,
+            email: $('edit-email').value,
+            house_number: $('edit-house').value,
+            street: $('edit-street').value,
+            barangay: $('edit-barangay').value,
+          };
+
+          const res = await fetch('/api/auth/me', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify(formData)
+          });
+
+          const result = await res.json();
+          if (!res.ok) throw new Error(result.error || 'Failed to update profile');
+
+          showToast('Profile updated successfully.', 'success');
+          closeEditModal();
+          
+          // Update local profile data
+          profileData = { ...profileData, ...formData };
+          populateProfile(profileData);
+        } catch (err) {
+          console.error('Save profile error:', err);
+          showToast(err.message || 'Failed to update profile. Please try again.', 'error');
+        } finally {
+          btn.textContent = originalText;
+          btn.disabled = false;
+        }
+      }
 
       // Change password modal
       $('close-change-password-modal')?.addEventListener('click', closeChangePasswordModal);
