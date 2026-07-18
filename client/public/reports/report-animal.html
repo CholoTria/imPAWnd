@@ -700,6 +700,8 @@
       label.textContent = 'Getting location...';
       if (!navigator.geolocation) {
         label.textContent = 'Geolocation not supported';
+        showToast('error', 'Not Supported', 'Your browser does not support geolocation.');
+        setTimeout(() => label.textContent = 'Use Precise Location', 2500);
         return;
       }
       navigator.geolocation.getCurrentPosition(
@@ -712,10 +714,29 @@
           markPinned();
           document.getElementById('location_source').value = 'current_location';
           label.textContent = 'Use Precise Location';
+          showToast('success', 'Location Found', 'Map updated to your current location.');
         },
-        () => {
-          label.textContent = 'Location access denied';
-          setTimeout(() => label.textContent = 'Use Precise Location', 2500);
+        (error) => {
+          let errorMessage = 'Location access denied';
+          switch (error.code) {
+            case error.PERMISSION_DENIED:
+              errorMessage = 'Location permission denied';
+              break;
+            case error.POSITION_UNAVAILABLE:
+              errorMessage = 'Location unavailable';
+              break;
+            case error.TIMEOUT:
+              errorMessage = 'Location request timed out';
+              break;
+          }
+          label.textContent = errorMessage;
+          showToast('error', 'Location Error', errorMessage + '. Please try again or select a barangay manually.');
+          setTimeout(() => label.textContent = 'Use Precise Location', 3000);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 0
         }
       );
     });
