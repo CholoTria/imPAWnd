@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const axios = require('axios');
 require('dotenv').config();
 
 const app = express();
@@ -63,6 +64,54 @@ app.use('/api/admin',      require('./routes/admin.routes'));
 // app.use('/api/routing',    require('./routes/routing.routes'));
 // app.use('/api/upload',     require('./routes/upload.routes'));
 
+// ─── Live Database Schema Endpoint for AI ─────────────────────────────────────
+app.get('/api/dev/schema', async (req, res) => {
+  try {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!supabaseUrl || !serviceRoleKey) {
+      return res.status(500).json({ error: "Missing Supabase URL or Service Role Key in your .env file." });
+    }
+
+    // This fetches the live blueprint directly from your Supabase cloud
+    const response = await axios.get(`${supabaseUrl}/rest/v1/`, {
+      headers: {
+        'apikey': serviceRoleKey,
+        'Authorization': `Bearer ${serviceRoleKey}`
+      }
+    });
+
+    res.json(response.data);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch live schema", details: error.message });
+  }
+});
+
+// ─── Live Users Endpoint for AI ─────────────────────────────────────────────
+app.get('/api/dev/users', async (req, res) => {
+  try {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!supabaseUrl || !serviceRoleKey) {
+      return res.status(500).json({ error: "Missing Supabase URL or Service Role Key in your .env file." });
+    }
+
+    // Fetch all users from the database
+    const response = await axios.get(`${supabaseUrl}/rest/v1/users?select=*`, {
+      headers: {
+        'apikey': serviceRoleKey,
+        'Authorization': `Bearer ${serviceRoleKey}`
+      }
+    });
+
+    res.json(response.data);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch users", details: error.message });
+  }
+});
+
 // ─── Catch-all: serve index.html for unknown routes ──────────────────────────
 app.get('/{*path}', (req, res) => {
   res.sendFile(path.join(__dirname, '../client/public/index.html'));
@@ -71,5 +120,7 @@ app.get('/{*path}', (req, res) => {
 // ─── Start Server ─────────────────────────────────────────────────────────────
 app.listen(PORT, () => {
   console.log(`\n🐾 imPAWnd server running at http://localhost:${PORT}`);
-  console.log(`   Health check: http://localhost:${PORT}/api/health\n`);
+  console.log(`   Health check: http://localhost:${PORT}/api/health`);
+  console.log(`   Schema endpoint: http://localhost:${PORT}/api/dev/schema`);
+  console.log(`   Users endpoint: http://localhost:${PORT}/api/dev/users\n`);
 });
