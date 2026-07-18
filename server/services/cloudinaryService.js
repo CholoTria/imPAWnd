@@ -49,4 +49,19 @@ async function uploadIDImage(buffer, subfolder = 'id_uploads') {
   });
 }
 
-module.exports = { uploadIDImage };
+/**
+ * Upload a report photo to Cloudinary.
+ * @param {Buffer} buffer
+ * @returns {Promise<string>}
+ */
+async function uploadReportImage(buffer) {
+  const credentials = {
+    cloud_name: process.env.CLOUDINARY_REPORTS_CLOUD_NAME || process.env.CLOUDINARY_ID_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_REPORTS_API_KEY || process.env.CLOUDINARY_ID_API_KEY,
+    api_secret: process.env.CLOUDINARY_REPORTS_API_SECRET || process.env.CLOUDINARY_ID_API_SECRET,
+  };
+  return uploadToCloudinary(buffer, 'report_uploads', credentials);
+}
+
+module.exports = { uploadIDImage, uploadReportImage };
+
