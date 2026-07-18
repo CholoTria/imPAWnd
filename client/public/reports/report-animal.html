@@ -772,6 +772,22 @@
         return;
       }
 
+      // Map reportType to values allowed by database check constraint: 'Loitering', 'Biting', 'Chasing'
+      let finalReportType = 'Loitering';
+      let behavioralNote = '';
+      if (reportType === 'Aggressive') {
+        finalReportType = 'Biting';
+      } else if (reportType === 'Following People') {
+        finalReportType = 'Chasing';
+      } else if (reportType === 'Loitering') {
+        finalReportType = 'Loitering';
+      } else {
+        finalReportType = 'Loitering';
+        behavioralNote = `[Behavior/Condition: ${reportType}] `;
+      }
+
+      const finalReason = behavioralNote + reason;
+
       const btn = document.getElementById('submit-btn');
       const originalHtml = btn.innerHTML;
       btn.disabled = true;
@@ -786,9 +802,9 @@
         const formData = new FormData();
         formData.append('animal_type', animalType);
         formData.append('number_of_animal', numAnimals);
-        formData.append('report_type', reportType);
+        formData.append('report_type', finalReportType);
         formData.append('primary_color', primaryColor);
-        formData.append('reason', reason);
+        formData.append('reason', finalReason);
         formData.append('location_description', locationDesc);
         formData.append('last_seen', lastSeen);
         formData.append('usual_time_seen', usualTimeSeen);
