@@ -9,10 +9,10 @@ async function getUsers(req, res) {
   try {
     const { role, search, page = 1, limit = 10 } = req.query;
 
-  let query = supabaseAdmin
-    .from('users')
-    .select('*', { count: 'exact' })
-    .eq('email_verified', true); // Only show email-verified accounts
+   let query = supabaseAdmin
+     .from('users')
+     .select('*', { count: 'exact' })
+     .eq('id_verified', true); // Only show ID-verified accounts
 
     // Filter by role if specified
     if (role) {
@@ -143,11 +143,11 @@ async function resolveVerification(req, res) {
 
     if (updateVerifErr) throw updateVerifErr;
 
-    // 3. If approved, also set email_verified on the users table
+    // 3. If approved, set id_verified on the users table
     if (status === 'verified') {
       const { error: updateUserErr } = await supabaseAdmin
         .from('users')
-        .update({ email_verified: true })
+        .update({ id_verified: true })
         .eq('user_id', verification.user_id);
 
       if (updateUserErr) throw updateUserErr;
@@ -207,10 +207,10 @@ async function rejectUserVerification(req, res) {
 
     if (updateVerifErr) throw updateVerifErr;
 
-    // Also reset email_verified on the users table when rejecting
+    // Also reset id_verified on the users table when rejecting
     const { error: updateUserErr } = await supabaseAdmin
       .from('users')
-      .update({ email_verified: false })
+      .update({ id_verified: false })
       .eq('user_id', userId);
 
     if (updateUserErr) throw updateUserErr;
@@ -280,6 +280,7 @@ async function createUser(req, res) {
         barangay: barangay || null,
         role: role,
         email_verified: true, // admin created is pre-verified
+        id_verified: true, // admin created is pre-verified
       });
 
     if (profileError) {
@@ -321,6 +322,65 @@ async function createUser(req, res) {
 }
 
 /**
+ * DELETE /api/admin/users/:userId
+ * Delete a user account by admin.
+ * Prevents admin from deleting their own account.
+ */
+async function deleteUser(req, res) {
+  try {
+    const { userId } = req.params;
+    const adminId = req.user.user_id;
+
+    if (!userId) {
+      return res.status(400).json({ error: 'User ID is required.' });
+    }
+
+    // Prevent admin from deleting their own account
+    if (userId === adminId) {
+      return res.status(400).json({ error: 'You cannot delete your own account.' });
+    }
+
+    // Check if user exists
+    const { data: user, error: fetchErr } = await supabaseAdmin
+      .from('users')
+      .select('user_id, email, given_name, last_name')
+      .eq('user_id', userId)
+      .single();
+
+    if (fetchErr || !user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    // Delete from Supabase Auth
+    const { error: authDeleteErr } = await supabaseAdmin.auth.admin.deleteUser(userId);
+
+    if (authDeleteErr) {
+      // If user doesn't exist in auth, they may have been already deleted
+      if (!authDeleteErr.message?.toLowerCase().includes('not found') && 
+          !authDeleteErr.message?.toLowerCase().includes('user not found')) {
+        throw authDeleteErr;
+      }
+    }
+
+    // Delete from users table (verifications will cascade delete due to FK constraint)
+    const { error: profileDeleteErr } = await supabaseAdmin
+      .from('users')
+      .delete()
+      .eq('user_id', userId);
+
+    if (profileDeleteErr) throw profileDeleteErr;
+
+    return res.json({
+      message: `User ${user.given_name} ${user.last_name} has been deleted successfully.`,
+    });
+
+  } catch (err) {
+    console.error('[deleteUser] error:', err);
+    return res.status(500).json({ error: 'Failed to delete user account.' });
+  }
+}
+
+/**
  * GET /api/admin/stats
  * Get admin dashboard / user management stats.
  */
@@ -329,7 +389,7 @@ async function getStats(req, res) {
     const { count: totalUsers, error: err1 } = await supabaseAdmin
       .from('users')
       .select('user_id', { count: 'exact', head: true })
-      .eq('email_verified', true); // Only count verified users
+      .eq('id_verified', true); // Only count ID-verified users
 
     const { count: pendingVerifs, error: err2 } = await supabaseAdmin
       .from('verifications')
@@ -366,4 +426,5 @@ module.exports = {
   createUser,
   getStats,
   rejectUserVerification,
+  deleteUser,
 };

@@ -1,43 +1,64 @@
-create table users (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  given_name text not null,
-  middle_name text,
-  last_name text not null,
-  email text unique not null,
-  email_verified boolean not null default false,
-  phone_number text,
-  house_number text,
-  street text,
-  barangay text check (barangay in (
-    'Apollo', 'Bagong Paraiso', 'Balut', 'Bayan', 'Calero', 'Centro I', 'Centro II', 'Dona', 'Kabalutan', 'Kaparangan',
-    'Maria Fe', 'Masantol', 'Mulawin', 'Pag-asa', 'Paking-Carbonero', 'Palihan', 'Pantalan Bago', 'Pantalan Luma', 'Parang Parang', 'Puksuan',
-    'Sibul', 'Silahis', 'Tagumpay', 'Tala', 'Talimundoc', 'Tapulao', 'Tenejero', 'Tugatog', 'Wawa'
-  )),
-  role text not null default 'Resident' check (role in (
-    'Resident', 'Caretaker', 'Dog Catcher', 'Admin'
-  )),
-  created_at timestamptz not null default now()
+-- ==========================================
+-- DATABASE SCHEMA FOR IMPAWND
+-- ==========================================
+
+-- 1. USERS TABLE
+CREATE TABLE users (
+    user_id UUID PRIMARY KEY,
+    email TEXT UNIQUE NOT NULL,
+    given_name TEXT,
+    middle_name TEXT,
+    last_name TEXT,
+    sex TEXT,
+    phone_number TEXT,
+    role TEXT,
+    email_verified BOOLEAN,
+    id_verified BOOLEAN,
+    house_number TEXT,
+    street TEXT,
+    barangay TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 2. INCIDENTS TABLE
+CREATE TABLE incidents (
+    incident_id UUID PRIMARY KEY,
+    status TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    verified_at TIMESTAMP WITH TIME ZONE,
+    resolved_at TIMESTAMP WITH TIME ZONE,
+    verified_by UUID REFERENCES users(user_id) ON DELETE SET NULL
+);
 
--- Verifications table
+-- 3. REPORTS TABLE
+CREATE TABLE reports (
+    report_id UUID PRIMARY KEY,
+    user_id UUID REFERENCES users(user_id) ON DELETE CASCADE,
+    incident_id UUID REFERENCES incidents(incident_id) ON DELETE SET NULL,
+    report_type TEXT,
+    animal_type TEXT,
+    number_of_animal INTEGER,
+    status TEXT,
+    reason TEXT,
+    location TEXT,
+    location_description TEXT,
+    picture_url TEXT,
+    last_seen TIMESTAMP WITH TIME ZONE,
+    usual_time_seen TEXT,
+    submitted_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
 
-create table verifications (
-  verification_id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references users(user_id) on delete cascade,
-  id_type text check (id_type in (
-    'National ID', 'Driver''s License', 'Postal ID',
-    'Senior Citizen ID', 'Voter''s ID', 'Barangay ID',
-    'School ID', 'Philhealth ID'
-  )),
-  id_picture_front_url text,
-  id_picture_back_url text,
-  submitted_at timestamptz not null default now(),
-  verification_status text not null default 'pending'
-    check (verification_status in ('pending', 'rejected', 'verified')),
-  verification_method text not null
-    check (verification_method in ('self-upload', 'in-person')),
-  rejection_reason text,
-  verified_at timestamptz,
-  verified_by uuid references users(user_id)
+-- 4. VERIFICATIONS TABLE
+CREATE TABLE verifications (
+    verification_id UUID PRIMARY KEY,
+    user_id UUID REFERENCES users(user_id) ON DELETE CASCADE,
+    id_type TEXT,
+    id_picture_front_url TEXT,
+    id_picture_back_url TEXT,
+    verification_status TEXT,
+    verification_method TEXT,
+    rejection_reason TEXT,
+    submitted_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    verified_at TIMESTAMP WITH TIME ZONE,
+    verified_by UUID REFERENCES users(user_id) ON DELETE SET NULL
 );

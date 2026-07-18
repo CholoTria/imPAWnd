@@ -7,7 +7,8 @@ const {
   resolveVerification,
   createUser,
   getStats,
-  rejectUserVerification
+  rejectUserVerification,
+  deleteUser
 } = require('../controllers/adminController');
 
 const router = express.Router();
@@ -33,5 +34,8 @@ router.post('/verifications/user/:userId/reject', rejectUserVerification);
 
 // POST /api/admin/users/create
 router.post('/users/create', createUser);
+
+// DELETE /api/admin/users/:userId
+router.delete('/users/:userId', deleteUser);
 
 module.exports = router;

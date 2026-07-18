@@ -679,6 +679,10 @@
 
       <!-- Action Buttons -->
       <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-end space-x-3 flex-shrink-0">
+        <button id="d-btn-delete" onclick="confirmDeleteUser(currentDetailsRow?.id, currentDetailsRow?.name)"
+          class="hidden px-5 py-2.5 text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-100 hover:border-red-200 rounded-xl transition-all duration-200">
+          Delete User
+        </button>
         <button id="d-btn-reject" onclick="handleRejectVerified()"
           class="hidden px-5 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-red-50 hover:text-red-600 border border-slate-200 hover:border-red-200 rounded-xl transition-all duration-200">
           Reject Verification
@@ -686,6 +690,51 @@
         <button onclick="closeModal('modal-details')"
           class="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-all duration-200">
           Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MODAL: DELETE CONFIRMATION
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="modal-delete" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="modal-overlay absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="closeModal('modal-delete')"></div>
+    <div class="modal-box relative bg-white rounded-2xl shadow-2xl w-full max-w-md z-10 overflow-hidden">
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Confirm Deletion</h3>
+        <button onclick="closeModal('modal-delete')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="px-6 py-5">
+        <div class="flex items-start space-x-3 mb-4">
+          <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-slate-800">Are you sure you want to delete this user?</p>
+            <p class="text-xs text-slate-500 mt-1">This action cannot be undone. All associated data will be permanently removed.</p>
+          </div>
+        </div>
+        <p id="delete-user-name" class="text-sm font-semibold text-slate-900 bg-slate-50 px-3 py-2 rounded-lg"></p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-end space-x-3">
+        <button onclick="closeModal('modal-delete')"
+          class="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-all duration-200">
+          Cancel
+        </button>
+        <button id="btn-confirm-delete" onclick="deleteUserAccount()"
+          class="px-5 py-2.5 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl shadow-md shadow-red-500/20 hover:shadow-red-500/30 transition-all duration-200">
+          Delete User
         </button>
       </div>
     </div>
@@ -999,6 +1048,51 @@
       return palette[Math.abs(hash) % palette.length];
     }
 
+    // ─── Toast Notification ───────────────────────────────────────────────────────
+    function showToast(type, message) {
+      const toast = document.getElementById('toast');
+      const toastIcon = document.getElementById('toast-icon');
+      const toastMsg = document.getElementById('toast-msg');
+      
+      if (!toast || !toastIcon || !toastMsg) return;
+      
+      // Set icon based on type
+      if (type === 'success') {
+        toastIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>';
+        toast.className = 'fixed bottom-6 right-6 z-[70] flex items-center space-x-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold text-white max-w-sm transition-all duration-300 bg-emerald-600';
+      } else {
+        toastIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>';
+        toast.className = 'fixed bottom-6 right-6 z-[70] flex items-center space-x-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold text-white max-w-sm transition-all duration-300 bg-red-600';
+      }
+      
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      
+      // Auto-hide after 3 seconds
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    // ─── Image Preview Lightbox ───────────────────────────────────────────────────
+    function openImagePreview(src) {
+      const lightbox = document.getElementById('lightbox');
+      const img = document.getElementById('lightbox-img');
+      if (lightbox && img) {
+        img.src = src;
+        lightbox.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeLightbox() {
+      const lightbox = document.getElementById('lightbox');
+      if (lightbox) {
+        lightbox.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
     // ─── Load Stats ────────────────────────────────────────────────────────────────
     async function loadStats() {
       try {
@@ -1070,32 +1164,32 @@
             vby: 'Admin Panel'
           };
 
-          return `
-            <tr class="table-row border-b border-slate-50 transition-colors cursor-default">
-              <td class="px-6 py-3.5">
-                <div class="flex items-center space-x-3">
-                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0"
-                    style="background: ${stringToColor(fullName)}">
-                    ${fullName.charAt(0)}
-                  </div>
-                  <div>
-                    <p class="text-sm font-semibold text-slate-800 leading-snug">${fullName}</p>
-                    <p class="text-xs text-slate-400">${u.email}</p>
-                  </div>
-                </div>
-              </td>
-              <td class="px-4 py-3.5">${roleBadge(u.role)}</td>
-              <td class="px-4 py-3.5">${statusDot(idVerified)}</td>
-              <td class="px-4 py-3.5">${statusDot(emailVerified)}</td>
-              <td class="px-4 py-3.5">
-                <button onclick='openDetailsModal(${JSON.stringify(uObj)})'
-                  class="px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-100 hover:border-blue-200 transition-all duration-150">
-                  View Details
-                </button>
-              </td>
-            </tr>
-          `;
-        }).join('');
+           return `
+             <tr class="table-row border-b border-slate-50 transition-colors cursor-default">
+               <td class="px-6 py-3.5">
+                 <div class="flex items-center space-x-3">
+                   <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0"
+                     style="background: ${stringToColor(fullName)}">
+                     ${fullName.charAt(0)}
+                   </div>
+                   <div>
+                     <p class="text-sm font-semibold text-slate-800 leading-snug">${fullName}</p>
+                     <p class="text-xs text-slate-400">${u.email}</p>
+                   </div>
+                 </div>
+               </td>
+               <td class="px-4 py-3.5">${roleBadge(u.role)}</td>
+               <td class="px-4 py-3.5">${statusDot(idVerified)}</td>
+               <td class="px-4 py-3.5">${statusDot(emailVerified)}</td>
+               <td class="px-4 py-3.5">
+                 <button onclick='openDetailsModal(${JSON.stringify(uObj)})'
+                   class="px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-100 hover:border-blue-200 transition-all duration-150">
+                   View Details
+                 </button>
+               </td>
+             </tr>
+           `;
+         }).join('');
 
         const startIdx = (verifiedPage - 1) * PAGE_SIZE;
         showEl.textContent = `Showing ${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, total)} of ${total.toLocaleString()} users`;
@@ -1293,10 +1387,13 @@
       else vsBadge.className += 'bg-amber-100 text-amber-700';
 
       const btnReject = document.getElementById('d-btn-reject');
+      const btnDelete = document.getElementById('d-btn-delete');
       if (lowerStatus === 'verified' || lowerStatus === 'approved') {
         btnReject.classList.remove('hidden');
+        btnDelete.classList.remove('hidden');
       } else {
         btnReject.classList.add('hidden');
+        btnDelete.classList.add('hidden');
       }
 
       openModal('modal-details');
@@ -1364,7 +1461,7 @@
       const rejectionReason = document.getElementById('rejection-reason-select').value;
 
       try {
-        if (isNaN(id)) {
+        if (id) {
           const res = await fetch(`/api/admin/verifications/${id}/resolve`, {
             method: 'POST',
             headers: API_HEADERS,
@@ -1387,15 +1484,16 @@
             showToast('error', `${currentVerifRow.name}'s verification request was rejected. Reason: ${rejectionReason}`);
           }
         }
+        
+        // Refresh data and close modal after successful action
+        await loadStats();
+        await fetchVerifiedUsers();
+        await fetchVerificationRequests();
+        closeModal('modal-verif');
+        currentVerifRow = null;
       } catch (err) {
         showToast('error', err.message || 'Operation failed. Please try again.');
       }
-
-      await loadStats();
-      await fetchVerifiedUsers();
-      await fetchVerificationRequests();
-      closeModal('modal-verif');
-      currentVerifRow = null;
     }
 
     // ─── Reject Verified User ──────────────────────────────────────────────────────
@@ -1423,6 +1521,44 @@
         await fetchVerificationRequests();
       } catch (err) {
         showToast('error', err.message || 'Operation failed. Please try again.');
+      }
+    }
+
+    // ─── Delete User Functions ─────────────────────────────────────────────────────
+    let userToDelete = null; // Store user info for deletion
+
+    function confirmDeleteUser(userId, userName) {
+      userToDelete = { id: userId, name: userName };
+      document.getElementById('delete-user-name').textContent = userName;
+      openModal('modal-delete');
+    }
+
+    async function deleteUserAccount() {
+      if (!userToDelete) return;
+
+      const btn = document.getElementById('btn-confirm-delete');
+      btn.disabled = true;
+      btn.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Deleting…</span>';
+
+      try {
+        const res = await fetch(`/api/admin/users/${userToDelete.id}`, {
+          method: 'DELETE',
+          headers: API_HEADERS
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to delete user.');
+
+        showToast('success', data.message || 'User deleted successfully.');
+        closeModal('modal-delete');
+        userToDelete = null;
+        await loadStats();
+        await fetchVerifiedUsers();
+        await fetchVerificationRequests();
+      } catch (err) {
+        showToast('error', err.message || 'Failed to delete user. Please try again.');
+        btn.disabled = false;
+        btn.innerHTML = 'Delete User';
       }
     }
 
@@ -1468,7 +1604,7 @@
     // ─── Keyboard: close modal on Escape ──────────────────────────────────────────
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
-        ['modal-create','modal-details','modal-verif','lightbox'].forEach(id => {
+        ['modal-create','modal-details','modal-verif','modal-delete','lightbox'].forEach(id => {
           const el = document.getElementById(id);
           if (!el.classList.contains('hidden')) {
             if (id === 'lightbox') closeLightbox();
@@ -1477,6 +1613,30 @@
         });
       }
     });
+
+    // ─── Logout Handler ───────────────────────────────────────────────────────────
+    async function handleLogout() {
+      try {
+        const res = await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: API_HEADERS
+        });
+        
+        // Clear local storage
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('user');
+        sessionStorage.removeItem('user');
+        
+        // Redirect to login
+        window.location.href = '../login.html';
+      } catch (err) {
+        // Still clear storage and redirect even if API fails
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('user');
+        sessionStorage.removeItem('user');
+        window.location.href = '../login.html';
+      }
+    }
 
     // ─── Init ─────────────────────────────────────────────────────────────────────
     loadStats();

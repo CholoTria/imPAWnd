@@ -147,7 +147,7 @@ async function login(req, res) {
     // ── 2. Fetch user profile from users table ─────────────────────────────────
     const { data: profile, error: profileError } = await supabaseAdmin
       .from('users')
-      .select('user_id, given_name, last_name, role, email_verified')
+      .select('user_id, given_name, last_name, role, email_verified, id_verified')
       .eq('user_id', data.user.id)
       .single();
 
@@ -165,6 +165,7 @@ async function login(req, res) {
         name: `${profile.given_name} ${profile.last_name}`,
         role: profile.role,
         email_verified: profile.email_verified,
+        id_verified: profile.id_verified,
       },
     });
 
@@ -214,6 +215,7 @@ async function getStatus(req, res) {
 
     return res.json({
       email_verified: req.user.email_verified,
+      id_verified: req.user.id_verified,
       user: req.user,
       verification: verification || null
     });
@@ -286,6 +288,7 @@ async function getProfile(req, res) {
         barangay: profile.barangay,
         role: profile.role,
         email_verified: profile.email_verified,
+        id_verified: profile.id_verified,
         created_at: profile.created_at,
         updated_at: profile.updated_at,
       },
@@ -343,6 +346,7 @@ async function updateProfile(req, res) {
         barangay: data.barangay,
         role: data.role,
         email_verified: data.email_verified,
+        id_verified: data.id_verified,
         created_at: data.created_at,
         updated_at: data.updated_at,
       },
