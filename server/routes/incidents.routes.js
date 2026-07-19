@@ -1,0 +1,29 @@
+const express = require('express');
+const authMiddleware = require('../middleware/authMiddleware');
+const roleMiddleware = require('../middleware/roleMiddleware');
+const {
+  getIncidents,
+  getIncidentById,
+  updateIncidentStatus,
+  linkReportToIncident
+} = require('../controllers/incidentsController');
+
+const router = express.Router();
+
+// Apply auth and admin role check on all incident routes
+router.use(authMiddleware);
+router.use(roleMiddleware('Admin'));
+
+// GET /api/incidents
+router.get('/', getIncidents);
+
+// GET /api/incidents/:id
+router.get('/:id', getIncidentById);
+
+// PUT /api/incidents/:id/status
+router.put('/:id/status', updateIncidentStatus);
+
+// POST /api/incidents/:id/link
+router.post('/:id/link', linkReportToIncident);
+
+module.exports = router;

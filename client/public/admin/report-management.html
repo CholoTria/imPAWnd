@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports Management — imPAWnd Admin</title>
+  <meta name="description" content="Admin panel for reviewing, verifying, and managing stray animal reports.">
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+
+    html { scroll-behavior: smooth; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    html { scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9; }
+
+    /* Sidebar active link glow */
+    .sidebar-link.active {
+      background: rgba(59,130,246,0.15);
+      color: #3b82f6;
+      font-weight: 600;
+    }
+
+    /* Modal overlay fade-in */
+    .modal-overlay {
+      transition: opacity 0.2s ease;
+    }
+
+    /* Table row hover */
+    .table-row:hover { background: #f8fafc; }
+
+    /* Badge styles */
+    .badge-critical { background:#fee2e2; color:#dc2626; }
+    .badge-high     { background:#ffedd5; color:#ea580c; }
+    .badge-medium   { background:#fef9c3; color:#ca8a04; }
+    .badge-low      { background:#f1f5f9; color:#475569; }
+
+    .badge-pending  { background:#f1f5f9; color:#475569; }
+    .badge-verified { background:#dcfce7; color:#16a34a; }
+    .badge-rejected { background:#fee2e2; color:#dc2626; }
+
+    /* Status dot */
+    .dot-active  { background:#22c55e; }
+    .dot-inactive{ background:#ef4444; }
+    .dot-pending { background:#94a3b8; }
+    .dot-verified { background:#22c55e; }
+    .dot-rejected { background:#ef4444; }
+
+    /* Smooth sidebar transitions */
+    #sidebar { transition: width 0.25s ease; }
+
+    /* Animated counter */
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .stat-value { animation: countUp 0.5s ease forwards; }
+
+    /* Pulse indicator */
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .pulse { animation: pulse-dot 1.5s ease-in-out infinite; }
+
+    /* Image preview hover */
+    .id-img:hover { transform: scale(1.03); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+    .id-img { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+
+    /* Sidebar collapse/expand - icon only mode */
+    #sidebar.sidebar-collapsed {
+      width: 4rem; /* 64px - icon only width */
+      min-width: 4rem;
+      padding: 0;
+    }
+    #sidebar.sidebar-collapsed .sidebar-logo-row {
+      padding: 0.75rem;
+      justify-content: center;
+    }
+    #sidebar.sidebar-collapsed .sidebar-logo-row > div:last-child {
+      display: none;
+    }
+    #sidebar.sidebar-collapsed .sidebar-nav {
+      padding: 0;
+    }
+    #sidebar.sidebar-collapsed .sidebar-nav span,
+    #sidebar.sidebar-collapsed .sidebar-nav p,
+    #sidebar.sidebar-collapsed .sidebar-nav > div,
+    #sidebar.sidebar-collapsed .sidebar-nav > p {
+      display: none !important;
+    }
+    #sidebar.sidebar-collapsed .sidebar-nav .sidebar-link {
+      justify-content: center;
+      padding: 0.75rem;
+      min-height: 2.75rem;
+      margin: 0;
+    }
+    #sidebar.sidebar-collapsed .sidebar-nav .sidebar-link svg {
+      margin: 0;
+    }
+    #sidebar.sidebar-collapsed .sidebar-logo-row > div:first-child {
+      margin: 0;
+    }
+    #sidebar.sidebar-collapsed .sidebar-user-wrap {
+      padding: 0.75rem;
+      justify-content: center;
+    }
+    #sidebar.sidebar-collapsed .sidebar-user-wrap.space-x-3 > div {
+      margin-right: 0 !important;
+    }
+    #sidebar.sidebar-collapsed .sidebar-user-info {
+      display: none;
+    }
+    #sidebar.sidebar-collapsed .sidebar-user-wrap button {
+      display: none;
+    }
+    #sidebar.sidebar-collapsed #sidebar-toggle {
+      right: -14px;
+      left: auto;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    #sidebar.sidebar-collapsed .toggle-icon-expanded {
+      display: none;
+    }
+    #sidebar.sidebar-collapsed .toggle-icon-collapsed {
+      display: block;
+    }
+    #sidebar:not(.sidebar-collapsed) .toggle-icon-collapsed {
+      display: none;
+    }
+    .sidebar-transition {
+      transition: width 0.25s ease, padding 0.25s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex">
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SIDEBAR
+  ════════════════════════════════════════════════════════════════════════ -->
+  <aside id="sidebar" class="flex-shrink-0 w-64 bg-gradient-to-b from-blue-900 via-blue-800 to-indigo-900 text-white flex flex-col min-h-screen shadow-2xl z-30 sidebar-transition relative">
+
+    <!-- Collapse toggle -->
+    <button id="sidebar-toggle" type="button" aria-expanded="true" aria-label="Collapse sidebar"
+      class="absolute -right-3.5 top-4 z-40 w-7 h-7 bg-white border-2 border-slate-300 rounded-full shadow-lg flex items-center justify-center text-slate-600 hover:text-blue-600 hover:border-blue-400 hover:shadow-xl transition-all">
+      <svg class="toggle-icon-expanded w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+      <svg class="toggle-icon-collapsed w-3.5 h-3.5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+      </svg>
+    </button>
+
+    <!-- Logo -->
+    <div class="sidebar-logo-row flex items-center space-x-3 px-5 py-5">
+      <div class="w-9 h-9 rounded-full overflow-hidden bg-white/90 flex-shrink-0 shadow-md border-2 border-white/30">
+        <img src="../../src/assets/logo.jpg" alt="imPAWnd Seal" class="w-full h-full object-contain">
+      </div>
+      <div>
+        <p class="text-lg font-extrabold tracking-tight leading-none">imPAWnd</p>
+        <p class="text-[10px] text-blue-300 font-medium tracking-wide mt-0.5">Admin Panel</p>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+
+      <!-- Main -->
+      <p class="px-3 pt-1 pb-2 text-[10px] font-bold text-blue-300/70 uppercase tracking-widest">Main</p>
+
+      <a href="#" id="nav-home" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span>Home</span>
+      </a>
+
+      <a href="report-management.html" id="nav-reports" class="sidebar-link active flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+        </svg>
+        <span>Report Management</span>
+      </a>
+
+      <a href="incident-management.html" id="nav-incidents" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+        <span>Incident Management</span>
+      </a>
+
+      <a href="#" id="nav-pound" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+        </svg>
+        <span>Pound Management</span>
+      </a>
+
+      <a href="#" id="nav-analytics" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span>Reports</span>
+      </a>
+
+      <!-- System -->
+      <p class="px-3 pt-5 pb-2 text-[10px] font-bold text-blue-300/70 uppercase tracking-widest">System</p>
+
+      <a href="manage-users.html" id="nav-users" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+        <span>User Management</span>
+      </a>
+    </nav>
+
+    <!-- Admin Footer -->
+    <div class="sidebar-user-wrap px-4 py-4 border-t border-white/10 flex items-center space-x-3">
+      <div class="w-8 h-8 rounded-full bg-blue-400/30 border border-blue-300/30 flex items-center justify-center flex-shrink-0 text-sm font-bold text-white">
+        A
+      </div>
+      <div class="sidebar-user-info flex-1 min-w-0">
+        <p class="text-sm font-semibold text-white truncate" id="admin-name">Alex Johnson</p>
+        <p class="text-[11px] text-blue-300/70 truncate" id="admin-role">Administrator</p>
+      </div>
+      <button title="Logout" onclick="handleLogout()" class="p-1.5 rounded-lg hover:bg-white/10 text-blue-300 hover:text-white transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MAIN CONTENT
+  ════════════════════════════════════════════════════════════════════════ -->
+  <main class="flex-1 flex flex-col min-h-screen overflow-y-auto">
+
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-sm border-b border-slate-200/70 px-8 py-4 flex items-center justify-between shadow-sm">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900" id="page-title">Reports Management</h1>
+        <p class="text-xs text-slate-500 mt-0.5" id="page-subtitle">Review and verify stray animal reports.</p>
+      </div>
+      <div class="flex items-center space-x-2" id="header-actions">
+        <!-- Optional contextual actions go here -->
+      </div>
+    </header>
+
+    <!-- Page Body -->
+    <div class="flex-1 px-8 py-6 space-y-6">
+
+      <!-- ================= LIST VIEW ================= -->
+      <div id="view-list" class="space-y-6">
+        
+        <!-- Stats Summary Card (Optional, for premium dashboard feel) -->
+        <div class="grid grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl px-6 py-5 border border-slate-200/70 shadow-sm flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 flex-shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Pending Reports</p>
+              <p class="text-2xl font-extrabold text-slate-900 stat-value" id="stat-pending">-</p>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl px-6 py-5 border border-slate-200/70 shadow-sm flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 flex-shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Verified Reports</p>
+              <p class="text-2xl font-extrabold text-slate-900 stat-value" id="stat-verified">-</p>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl px-6 py-5 border border-slate-200/70 shadow-sm flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-red-600 flex-shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Rejected Reports</p>
+              <p class="text-2xl font-extrabold text-slate-900 stat-value" id="stat-rejected">-</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
+          
+          <!-- Table Header / Filters -->
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
+            <h2 class="text-base font-bold text-slate-900">Reports Table</h2>
+            <div class="flex items-center space-x-3">
+              <!-- Search -->
+              <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input id="search-reports" type="text" placeholder="Search report details..." oninput="handleSearch()"
+                  class="pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 w-64 transition-all duration-200">
+              </div>
+              
+              <!-- Status Select -->
+              <select id="filter-status" onchange="handleFilterChange()"
+                class="px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all">
+                <option value="">All Status</option>
+                <option value="pending" selected>Pending</option>
+                <option value="verified">Verified</option>
+                <option value="rejected">Rejected</option>
+              </select>
+
+              <!-- Barangay Select -->
+              <select id="filter-barangay" onchange="handleFilterChange()"
+                class="px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all">
+                <option value="">All Barangays</option>
+                <option value="Apollo">Apollo</option>
+                <option value="Bagong Paraiso">Bagong Paraiso</option>
+                <option value="Balut">Balut</option>
+                <option value="Bayan">Bayan</option>
+                <option value="Calero">Calero</option>
+                <option value="Centro I">Centro I</option>
+                <option value="Centro II">Centro II</option>
+                <option value="Doña">Doña</option>
+                <option value="Kabalutan">Kabalutan</option>
+                <option value="Kaparangan">Kaparangan</option>
+                <option value="Maria Fe">Maria Fe</option>
+                <option value="Masantol">Masantol</option>
+                <option value="Mulawin">Mulawin</option>
+                <option value="Pag-asa">Pag-asa</option>
+                <option value="Palo Alto">Palo Alto</option>
+                <option value="Pantalan Bago">Pantalan Bago</option>
+                <option value="Pantalan Luma">Pantalan Luma</option>
+                <option value="Paraiso">Paraiso</option>
+                <option value="Pukgo">Pukgo</option>
+                <option value="Sibul">Sibul</option>
+                <option value="Silahis">Silahis</option>
+                <option value="Tagumpay">Tagumpay</option>
+                <option value="Tala">Tala</option>
+                <option value="Talimundoc">Talimundoc</option>
+                <option value="Tugatog">Tugatog</option>
+                <option value="Wawa">Wawa</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table Content -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  <th class="px-6 py-3.5">Report ID</th>
+                  <th class="px-6 py-3.5">Barangay</th>
+                  <th class="px-6 py-3.5">Report Type</th>
+                  <th class="px-6 py-3.5">Severity</th>
+                  <th class="px-6 py-3.5">Status</th>
+                  <th class="px-6 py-3.5">Date</th>
+                  <th class="px-6 py-3.5 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reports-tbody" class="divide-y divide-slate-100 text-slate-700">
+                <!-- Rows injected dynamically by JS -->
+                <tr>
+                  <td colspan="7" class="px-6 py-8 text-center text-slate-400">Loading reports...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Table Pagination Footer -->
+          <div class="px-6 py-3 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
+            <p class="text-xs text-slate-500 font-semibold" id="reports-showing">Showing 0 to 0 of 0 reports</p>
+            <div class="flex items-center space-x-1" id="reports-pagination">
+              <!-- Pagination controls injected by JS -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+
+      <!-- ================= DETAILS VIEW ================= -->
+      <div id="view-details" class="hidden space-y-6">
+        
+        <!-- Header: Back to list, report ID + Status, and Severity -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div class="flex items-center space-x-3">
+            <button onclick="showListView()" class="inline-flex items-center space-x-1.5 text-slate-600 hover:text-blue-900 font-bold transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+              </svg>
+              <span class="text-lg">Report Details</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-extrabold text-slate-900" id="detail-title">
+            Report ID: <span id="detail-rep-id" class="text-blue-900 font-bold">#REP1</span> 
+            Reported By: <span id="detail-reporter-name" class="font-semibold text-slate-800">Juan Dela Cruz</span>
+          </h2>
+          <span id="detail-severity-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider badge-critical">
+            CRITICAL
+          </span>
+        </div>
+
+        <!-- 2-Column Summary Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- Left Column: Picture and Case Summary -->
+          <div class="space-y-6">
+            <!-- Animal Picture -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex items-center justify-center">
+              <img id="detail-animal-img" src="" alt="Stray Animal Photo" class="w-full h-80 object-cover cursor-pointer id-img bg-slate-50" onclick="openLightbox(this.src)">
+            </div>
+
+            <!-- Case Summary Card -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+              <div class="flex items-center space-x-2.5 mb-4 text-blue-900 border-b border-slate-100 pb-2">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                </svg>
+                <h3 class="font-bold text-sm uppercase tracking-wider">Case Summary</h3>
+              </div>
+              <div class="grid grid-cols-2 gap-y-4 gap-x-6 text-sm">
+                <div>
+                  <p class="text-xs text-slate-400 font-bold uppercase">Type of Animal</p>
+                  <p class="font-semibold text-slate-800" id="detail-animal-type">Dog</p>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-400 font-bold uppercase">Number of Animal/s</p>
+                  <p class="font-semibold text-slate-800" id="detail-animal-count">1</p>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-400 font-bold uppercase">Color</p>
+                  <p class="font-semibold text-slate-800" id="detail-animal-color">White</p>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-400 font-bold uppercase">Type of Report</p>
+                  <p class="font-semibold text-slate-800" id="detail-report-type">Suspicion of Rabies</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Location, Time, Reason -->
+          <div class="space-y-6 flex flex-col justify-between">
+            <!-- Location Details Card -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex-1">
+              <div class="flex items-center space-x-2.5 mb-4 text-blue-900 border-b border-slate-100 pb-2">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <h3 class="font-bold text-sm uppercase tracking-wider">Location Details</h3>
+              </div>
+              <div class="space-y-3.5 text-sm">
+                <div>
+                  <p class="text-xs text-slate-400 font-bold uppercase">Barangay</p>
+                  <p class="font-bold text-slate-800 text-base" id="detail-barangay">Apollo</p>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-400 font-bold uppercase">Last Seen Location / Description</p>
+                  <p class="font-semibold text-slate-700" id="detail-location-desc">Near plaza</p>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-400 font-bold uppercase">Location Source</p>
+                  <p class="font-semibold text-slate-600" id="detail-location-source">current_location</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Time Card -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+              <div class="flex items-center space-x-2.5 mb-4 text-blue-900 border-b border-slate-100 pb-2">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <h3 class="font-bold text-sm uppercase tracking-wider">Time</h3>
+              </div>
+              <div class="grid grid-cols-2 gap-4 text-sm divide-x divide-slate-100">
+                <div class="pr-2">
+                  <p class="text-xs text-slate-400 font-bold uppercase">Last Seen</p>
+                  <p class="font-semibold text-slate-800 text-sm mt-0.5" id="detail-time-last-seen">11:59 AM</p>
+                </div>
+                <div class="pl-4">
+                  <p class="text-xs text-slate-400 font-bold uppercase">Usual Time Seen</p>
+                  <p class="font-semibold text-slate-800 text-sm mt-0.5" id="detail-time-usual-seen">Morning to Afternoon</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reason Card -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+              <div class="flex items-center space-x-2.5 mb-4 text-blue-900 border-b border-slate-100 pb-2">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                </svg>
+                <h3 class="font-bold text-sm uppercase tracking-wider">Reason</h3>
+              </div>
+              <p class="italic text-slate-600 text-sm" id="detail-reason-text">I think this dog has rabies.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Action Control Buttons -->
+        <div class="flex items-center justify-end space-x-4 border-t border-slate-200/60 pt-6" id="detail-actions-panel">
+          <button id="btn-reject" onclick="rejectSelectedReport()"
+            class="inline-flex items-center justify-center space-x-2 px-6 py-3 bg-white border-2 border-blue-900 text-blue-900 font-bold rounded-xl hover:bg-slate-50 focus:outline-none transition-colors">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+            <span>Reject</span>
+          </button>
+          <button id="btn-verify" onclick="verifySelectedReport()"
+            class="inline-flex items-center justify-center space-x-2 px-6 py-3 bg-blue-900 text-white font-bold rounded-xl hover:bg-blue-800 shadow-md shadow-blue-900/20 focus:outline-none transition-colors">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span>Verify</span>
+          </button>
+        </div>
+
+        <!-- Duplicate Check Table (Cross referencing) -->
+        <div class="space-y-4 pt-6 border-t border-slate-200/60">
+          <h3 class="text-lg font-bold text-slate-900">Already seen this animal? Link it to an existing incident.</h3>
+          
+          <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto font-sans">
+              <table class="w-full text-sm text-left">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    <th class="px-6 py-3.5">Reporter Name</th>
+                    <th class="px-6 py-3.5">Type of Animal</th>
+                    <th class="px-6 py-3.5">No. of Animal/s</th>
+                    <th class="px-6 py-3.5">Color</th>
+                    <th class="px-6 py-3.5">Barangay</th>
+                    <th class="px-6 py-3.5">Report Type</th>
+                    <th class="px-6 py-3.5 text-center">Details</th>
+                  </tr>
+                </thead>
+                <tbody id="crossref-tbody" class="divide-y divide-slate-100 text-slate-700">
+                  <!-- Dynamically populated duplicate check list -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div><!-- /page body -->
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       LIGHTBOX (FOR ZOOMING ANIMAL IMAGE)
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="lightbox" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onclick="closeLightbox()">
+    <button class="absolute top-4 right-4 text-white hover:text-slate-300 p-2 focus:outline-none" onclick="closeLightbox()">
+      <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+    <img id="lightbox-img" class="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl">
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       TOAST ALERTS
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-[70] flex items-center space-x-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold text-white max-w-sm transition-all duration-300">
+    <svg id="toast-icon" class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"></svg>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SCRIPTS
+  ════════════════════════════════════════════════════════════════════════ -->
+  <script>
+    const token = localStorage.getItem('access_token');
+    if (!token) {
+      window.location.href = '../login.html';
+    }
+
+    const API_HEADERS = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    };
+
+    // Client state
+    let reports = [];
+    let filteredReports = [];
+    let currentReport = null;
+    let currentPage = 1;
+    const limitPerPage = 6; // Display 6 records per page for the dashboard layout
+
+    // Load metrics
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/admin/reports', { headers: API_HEADERS });
+        if (!res.ok) throw new Error('Failed to load dashboard metrics.');
+        const data = await res.json();
+        
+        // Count statuses on client-side
+        const allReports = data.reports || [];
+        const pendingCount = allReports.filter(r => r.status === 'pending').length;
+        const verifiedCount = allReports.filter(r => r.status === 'verified').length;
+        const rejectedCount = allReports.filter(r => r.status === 'rejected').length;
+
+        document.getElementById('stat-pending').textContent = pendingCount;
+        document.getElementById('stat-verified').textContent = verifiedCount;
+        document.getElementById('stat-rejected').textContent = rejectedCount;
+      } catch (err) {
+        console.warn('Failed to load metrics:', err);
+      }
+    }
+
+    // Severity mapping
+    function getSeverity(reportType) {
+      const type = (reportType || '').toLowerCase();
+      if (type.includes('rabies') || type.includes('suspicion')) {
+        return { text: 'CRITICAL', class: 'badge-critical' };
+      } else if (type.includes('biting') || type.includes('bite') || type.includes('aggression')) {
+        return { text: 'HIGH', class: 'badge-high' };
+      } else if (type.includes('chasing') || type.includes('follow')) {
+        return { text: 'MEDIUM', class: 'badge-medium' };
+      } else {
+        return { text: 'LOW', class: 'badge-low' };
+      }
+    }
+
+    // Format dates to YYYY/MM/DD hh:mm AM/PM
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      let hh = d.getHours();
+      const min = String(d.getMinutes()).padStart(2, '0');
+      const ampm = hh >= 12 ? 'PM' : 'AM';
+      hh = hh % 12;
+      hh = hh ? hh : 12; // the hour '0' should be '12'
+      const hhStr = String(hh).padStart(2, '0');
+      return `${yyyy}/${mm}/${dd} ${hhStr}:${min} ${ampm}`;
+    }
+
+    // Fetch reports from API
+    async function fetchReports() {
+      try {
+        let url = `/api/admin/reports?page=1&limit=1000`; // Fetch all and filter/paginate locally to easily construct duplicate lists
+        const res = await fetch(url, { headers: API_HEADERS });
+        if (!res.ok) throw new Error('Could not fetch reports.');
+        
+        const data = await res.json();
+        reports = data.reports || [];
+        
+        applyLocalFiltering();
+      } catch (err) {
+        showToast('error', err.message || 'Error loading reports.');
+      }
+    }
+
+    function applyLocalFiltering() {
+      const statusFilter = document.getElementById('filter-status').value;
+      const barangayFilter = document.getElementById('filter-barangay').value;
+      const searchVal = document.getElementById('search-reports').value.toLowerCase();
+
+      filteredReports = reports.filter(r => {
+        // Status filter
+        if (statusFilter && r.status !== statusFilter) return false;
+        // Barangay filter
+        if (barangayFilter && r.barangay !== barangayFilter) return false;
+        // Search filter (searches ID, barangay, animal type, and reason)
+        if (searchVal) {
+          const shortId = `#REP-${r.report_id.slice(0, 5).toUpperCase()}`;
+          const matchId = shortId.toLowerCase().includes(searchVal);
+          const matchBarangay = (r.barangay || '').toLowerCase().includes(searchVal);
+          const matchAnimal = (r.animal_type || '').toLowerCase().includes(searchVal);
+          const matchType = (r.report_type || '').toLowerCase().includes(searchVal);
+          const matchReason = (r.reason || '').toLowerCase().includes(searchVal);
+          const matchReporter = r.user ? `${r.user.given_name} ${r.user.last_name}`.toLowerCase().includes(searchVal) : false;
+          
+          if (!matchId && !matchBarangay && !matchAnimal && !matchType && !matchReason && !matchReporter) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      renderReportsTable();
+    }
+
+    // Render primary table
+    function renderReportsTable() {
+      const tbody = document.getElementById('reports-tbody');
+      tbody.innerHTML = '';
+
+      if (filteredReports.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-slate-400">No reports found matching your criteria.</td></tr>`;
+        document.getElementById('reports-showing').textContent = 'Showing 0 to 0 of 0 reports';
+        document.getElementById('reports-pagination').innerHTML = '';
+        return;
+      }
+
+      // Pagination bounds
+      const totalRecords = filteredReports.length;
+      const totalPages = Math.ceil(totalRecords / limitPerPage);
+      if (currentPage > totalPages) currentPage = Math.max(1, totalPages);
+
+      const startIndex = (currentPage - 1) * limitPerPage;
+      const endIndex = Math.min(startIndex + limitPerPage, totalRecords);
+      const paginatedData = filteredReports.slice(startIndex, endIndex);
+
+      paginatedData.forEach(r => {
+        const shortId = `#REP-${r.report_id.slice(0, 5).toUpperCase()}`;
+        const severity = getSeverity(r.report_type);
+        
+        let statusBadge = '';
+        if (r.status === 'pending') {
+          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full dot-pending"></span><span class="text-xs text-slate-500 font-medium">Pending</span></span>`;
+        } else if (r.status === 'verified') {
+          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full dot-verified"></span><span class="text-xs text-emerald-600 font-semibold">Verified</span></span>`;
+        } else {
+          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full dot-rejected"></span><span class="text-xs text-rose-600 font-semibold">Rejected</span></span>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'table-row border-b border-slate-100 hover:bg-slate-50/50 transition-colors text-sm';
+        tr.innerHTML = `
+          <td class="px-6 py-4 font-bold text-blue-900">${shortId}</td>
+          <td class="px-6 py-4">${r.barangay || 'Unknown'}</td>
+          <td class="px-6 py-4 font-medium text-slate-700">${r.report_type || 'Loitering'}</td>
+          <td class="px-6 py-4">
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider ${severity.class}">${severity.text}</span>
+          </td>
+          <td class="px-6 py-4">${statusBadge}</td>
+          <td class="px-6 py-4 font-semibold text-slate-500 text-xs">${formatDate(r.submitted_at)}</td>
+          <td class="px-6 py-4 text-center">
+            <button onclick="openReportDetails('${r.report_id}')"
+              class="inline-flex items-center px-4 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold rounded-lg transition-colors cursor-pointer">
+              Details
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Update footer details
+      document.getElementById('reports-showing').textContent = `Showing ${startIndex + 1} to ${endIndex} of ${totalRecords} reports`;
+      renderPagination(totalPages);
+    }
+
+    // Render pagination controls
+    function renderPagination(totalPages) {
+      const container = document.getElementById('reports-pagination');
+      container.innerHTML = '';
+
+      if (totalPages <= 1) return;
+
+      // Prev Button
+      const prevBtn = document.createElement('button');
+      prevBtn.className = `p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors ${currentPage === 1 ? 'opacity-40 pointer-events-none' : ''}`;
+      prevBtn.innerHTML = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>`;
+      prevBtn.onclick = () => { if (currentPage > 1) { currentPage--; renderReportsTable(); } };
+      container.appendChild(prevBtn);
+
+      // Page numbers
+      for (let i = 1; i <= totalPages; i++) {
+        const pageBtn = document.createElement('button');
+        pageBtn.className = `w-8 h-8 rounded-lg text-xs font-bold transition-all ${currentPage === i ? 'bg-blue-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`;
+        pageBtn.textContent = i;
+        pageBtn.onclick = () => { currentPage = i; renderReportsTable(); };
+        container.appendChild(pageBtn);
+      }
+
+      // Next Button
+      const nextBtn = document.createElement('button');
+      nextBtn.className = `p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors ${currentPage === totalPages ? 'opacity-40 pointer-events-none' : ''}`;
+      nextBtn.innerHTML = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>`;
+      nextBtn.onclick = () => { if (currentPage < totalPages) { currentPage++; renderReportsTable(); } };
+      container.appendChild(nextBtn);
+    }
+
+    // Toggle to details view
+    function openReportDetails(reportId) {
+      currentReport = reports.find(r => r.report_id === reportId);
+      if (!currentReport) return;
+
+      document.getElementById('view-list').classList.add('hidden');
+      document.getElementById('view-details').classList.remove('hidden');
+
+      // Update page title/subtitle
+      document.getElementById('page-title').textContent = 'Report Details';
+      document.getElementById('page-subtitle').textContent = 'Review stray animal case files and confirm action.';
+
+      // Populate elements
+      const shortId = `#REP-${currentReport.report_id.slice(0, 5).toUpperCase()}`;
+      document.getElementById('detail-rep-id').textContent = shortId;
+      
+      const reporterName = currentReport.user ? `${currentReport.user.given_name} ${currentReport.user.last_name}` : 'Resident';
+      document.getElementById('detail-reporter-name').textContent = reporterName;
+
+      const severity = getSeverity(currentReport.report_type);
+      const badgeEl = document.getElementById('detail-severity-badge');
+      badgeEl.textContent = severity.text;
+      badgeEl.className = `px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${severity.class}`;
+
+      // Image
+      const imgEl = document.getElementById('detail-animal-img');
+      imgEl.src = currentReport.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=640'; // Fallback premium placeholder
+      
+      // Case Summary
+      document.getElementById('detail-animal-type').textContent = currentReport.animal_type || 'Stray';
+      document.getElementById('detail-animal-count').textContent = currentReport.number_of_animal || 1;
+      
+      // Color
+      document.getElementById('detail-animal-color').textContent = currentReport.color || '-';
+      document.getElementById('detail-report-type').textContent = currentReport.report_type || 'Loitering';
+
+      // Location
+      document.getElementById('detail-barangay').textContent = currentReport.barangay || 'Apollo';
+      document.getElementById('detail-location-desc').textContent = currentReport.location_description || 'No descriptive location provided.';
+      document.getElementById('detail-location-source').textContent = currentReport.location_source || 'current_location';
+
+      // Time
+      document.getElementById('detail-time-last-seen').textContent = formatDate(currentReport.last_seen) || 'Recently';
+      document.getElementById('detail-time-usual-seen').textContent = currentReport.usual_time_seen || 'Not specified';
+
+      // Reason
+      document.getElementById('detail-reason-text').textContent = currentReport.reason || 'No additional details provided.';
+
+      // Actions Panel visibility
+      const actionsPanel = document.getElementById('detail-actions-panel');
+      if (currentReport.status === 'pending') {
+        actionsPanel.classList.remove('hidden');
+      } else {
+        actionsPanel.classList.add('hidden'); // Hide controls if already verified/rejected
+      }
+
+      // Populate Duplicate Cross-reference table
+      populateCrossRefTable(currentReport);
+      
+      // Scroll to top of details view
+      window.scrollTo(0, 0);
+    }
+
+    // Populate duplicate crossref list
+    function populateCrossRefTable(mainReport) {
+      const tbody = document.getElementById('crossref-tbody');
+      tbody.innerHTML = '';
+
+      // Find other reports (exclude current)
+      const otherReports = reports.filter(r => r.report_id !== mainReport.report_id);
+
+      if (otherReports.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-6 text-center text-slate-400">No other reports available for verification cross-referencing.</td></tr>`;
+        return;
+      }
+
+      // Slice up to 4 other reports matching the mockup
+      const displayOthers = otherReports.slice(0, 4);
+
+      displayOthers.forEach(r => {
+        const name = r.user ? `${r.user.given_name} ${r.user.last_name}`.toUpperCase() : 'RESIDENT';
+        const color = r.color || '-';
+
+        let actionBtnHtml = `
+          <button onclick="openReportDetails('${r.report_id}')"
+            class="inline-flex items-center px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold rounded-lg transition-colors cursor-pointer">
+            Details
+          </button>
+        `;
+
+        // If the other report has an incident linked, and our current main report is not yet linked
+        if (r.incident_id && !mainReport.incident_id && mainReport.status === 'pending') {
+          actionBtnHtml += `
+            <button onclick="linkReportToIncident('${r.incident_id}')"
+              class="inline-flex items-center ml-2 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 text-xs font-bold rounded-lg transition-colors cursor-pointer">
+              Link
+            </button>
+          `;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'table-row border-b border-slate-100 hover:bg-slate-50/50 transition-colors text-sm';
+        tr.innerHTML = `
+          <td class="px-6 py-4 font-bold text-blue-900">${name}</td>
+          <td class="px-6 py-4">${r.animal_type || 'Dog'}</td>
+          <td class="px-6 py-4 text-center font-semibold text-slate-500">${r.number_of_animal || 1}</td>
+          <td class="px-6 py-4">${color}</td>
+          <td class="px-6 py-4 font-semibold text-slate-600">${r.barangay || 'Balut'}</td>
+          <td class="px-6 py-4 font-medium text-slate-700">${r.report_type || 'Loitering'}</td>
+          <td class="px-6 py-4 text-center">
+            ${actionBtnHtml}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Link a report to an existing incident
+    async function linkReportToIncident(incidentId) {
+      if (!currentReport) return;
+      try {
+        const res = await fetch(`/api/incidents/${incidentId}/link`, {
+          method: 'POST',
+          headers: API_HEADERS,
+          body: JSON.stringify({ reportId: currentReport.report_id })
+        });
+        if (!res.ok) throw new Error();
+        showToast('success', 'Report linked to incident successfully!');
+        
+        // Refresh and reload report details view
+        await fetchReports();
+        const updated = reports.find(r => r.report_id === currentReport.report_id);
+        if (updated) {
+          openReportDetails(updated.report_id);
+        }
+      } catch (err) {
+        showToast('error', 'Failed to link report to incident.');
+      }
+    }
+
+    // Switch back to list view
+    function showListView() {
+      document.getElementById('view-list').classList.remove('hidden');
+      document.getElementById('view-details').classList.add('hidden');
+      currentReport = null;
+
+      // Reset titles
+      document.getElementById('page-title').textContent = 'Reports Management';
+      document.getElementById('page-subtitle').textContent = 'Review and verify stray animal reports.';
+
+      fetchReports();
+      loadStats();
+    }
+
+    // Actions
+    async function verifySelectedReport() {
+      if (!currentReport) return;
+      const btn = document.getElementById('btn-verify');
+      const originalText = btn.innerHTML;
+      
+      btn.disabled = true;
+      btn.innerHTML = `<svg class="w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Verifying…</span>`;
+
+      try {
+        const res = await fetch(`/api/admin/reports/${currentReport.report_id}/verify`, {
+          method: 'POST',
+          headers: API_HEADERS
+        });
+        
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to verify report.');
+
+        showToast('success', 'Report verified successfully!');
+        
+        // Return to list after a short delay
+        setTimeout(() => {
+          showListView();
+        }, 1500);
+      } catch (err) {
+        showToast('error', err.message || 'Failed to verify report.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    }
+
+    async function rejectSelectedReport() {
+      if (!currentReport) return;
+      const btn = document.getElementById('btn-reject');
+      const originalText = btn.innerHTML;
+
+      btn.disabled = true;
+      btn.innerHTML = `<svg class="w-4 h-4 animate-spin text-blue-900" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Rejecting…</span>`;
+
+      try {
+        const res = await fetch(`/api/admin/reports/${currentReport.report_id}/reject`, {
+          method: 'POST',
+          headers: API_HEADERS
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to reject report.');
+
+        showToast('success', 'Report rejected successfully.');
+
+        // Return to list after a short delay
+        setTimeout(() => {
+          showListView();
+        }, 1500);
+      } catch (err) {
+        showToast('error', err.message || 'Failed to reject report.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    }
+
+    // Filter and search handlers
+    function handleFilterChange() {
+      currentPage = 1;
+      applyLocalFiltering();
+    }
+
+    function handleSearch() {
+      currentPage = 1;
+      applyLocalFiltering();
+    }
+
+    // ─── Image Zoom Lightbox ──────────────────────────────────────────────────────
+    function openLightbox(src) {
+      const lightbox = document.getElementById('lightbox');
+      const img = document.getElementById('lightbox-img');
+      if (lightbox && img) {
+        img.src = src;
+        lightbox.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeLightbox() {
+      const lightbox = document.getElementById('lightbox');
+      if (lightbox) {
+        lightbox.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    // Escape listener
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+      }
+    });
+
+    // Toast
+    function showToast(type, message) {
+      const toast = document.getElementById('toast');
+      const toastIcon = document.getElementById('toast-icon');
+      const toastMsg = document.getElementById('toast-msg');
+
+      if (!toast || !toastIcon || !toastMsg) return;
+
+      if (type === 'success') {
+        toastIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>';
+        toast.className = 'fixed bottom-6 right-6 z-[70] flex items-center space-x-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold text-white max-w-sm transition-all duration-300 bg-emerald-600';
+      } else {
+        toastIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>';
+        toast.className = 'fixed bottom-6 right-6 z-[70] flex items-center space-x-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold text-white max-w-sm transition-all duration-300 bg-red-600';
+      }
+
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    // Logout
+    async function handleLogout() {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST', headers: API_HEADERS });
+      } catch (_) {}
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('user');
+      sessionStorage.removeItem('user');
+      window.location.href = '../login.html';
+    }
+
+    // Init
+    loadStats();
+    fetchReports();
+
+    // Load admin user metadata
+    try {
+      const user = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
+      if (user.given_name && user.last_name) {
+        document.getElementById('admin-name').textContent = `${user.given_name} ${user.last_name}`;
+      }
+      if (user.role) {
+        document.getElementById('admin-role').textContent = user.role;
+      }
+    } catch (_) {}
+  </script>
+  <script src="../../src/js/sidebar.js"></script>
+</body>
+</html>

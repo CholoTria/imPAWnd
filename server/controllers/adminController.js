@@ -419,6 +419,190 @@ async function getStats(req, res) {
   }
 }
 
+/**
+ * GET /api/admin/reports
+ * Retrieve list of stray animal reports.
+ * Supports filtering by status, barangay, search, and pagination.
+ */
+async function getReports(req, res) {
+  try {
+    const { status, barangay, search, page = 1, limit = 10 } = req.query;
+
+    let query = supabaseAdmin
+      .from('reports')
+      .select(`
+        *,
+        user:users(given_name, last_name, email, phone_number)
+      `, { count: 'exact' });
+
+    // Filter by status if specified
+    if (status) {
+      if (status === 'verified') {
+        query = query.eq('status', 'pending').not('incident_id', 'is', null);
+      } else if (status === 'pending') {
+        query = query.eq('status', 'pending').is('incident_id', null);
+      } else {
+        query = query.eq('status', status);
+      }
+    }
+
+    // Filter by barangay if specified
+    if (barangay) {
+      query = query.eq('barangay', barangay);
+    }
+
+    // Apply search filter if specified
+    if (search) {
+      const q = `%${search}%`;
+      query = query.or(`animal_type.ilike.${q},report_type.ilike.${q},reason.ilike.${q},barangay.ilike.${q}`);
+    }
+
+    // Pagination and order by newest first
+    const pageNum = parseInt(page, 10) || 1;
+    const limitNum = parseInt(limit, 10) || 10;
+    const from = (pageNum - 1) * limitNum;
+    const to = from + limitNum - 1;
+    query = query.range(from, to).order('submitted_at', { ascending: false });
+
+    const { data, count, error } = await query;
+
+    if (error) throw error;
+
+    // Map database pending status to verified if linked to an incident
+    const mappedReports = (data || []).map(r => {
+      let mappedStatus = r.status;
+      if (r.status === 'pending' && r.incident_id) {
+        mappedStatus = 'verified';
+      }
+      return {
+        ...r,
+        status: mappedStatus
+      };
+    });
+
+    return res.json({
+      reports: mappedReports,
+      total: count,
+      page: pageNum,
+      limit: limitNum,
+    });
+  } catch (err) {
+    console.error('[getReports] error:', err);
+    return res.status(500).json({ error: 'Failed to retrieve reports.' });
+  }
+}
+
+/**
+ * POST /api/admin/reports/:id/verify
+ * Mark a report status as verified.
+ */
+async function verifyReport(req, res) {
+  try {
+    const { id } = req.params;
+    const adminId = req.user.user_id;
+
+    if (!id) {
+      return res.status(400).json({ error: 'Report ID is required.' });
+    }
+
+    // Fetch current report state first to avoid duplicate operations
+    const { data: currentReport, error: fetchErr } = await supabaseAdmin
+      .from('reports')
+      .select('status, incident_id')
+      .eq('report_id', id)
+      .maybeSingle();
+
+    if (fetchErr || !currentReport) {
+      return res.status(404).json({ error: 'Report not found.' });
+    }
+
+    if (currentReport.status === 'rejected') {
+      return res.status(400).json({ error: 'This report has already been rejected.' });
+    }
+
+    if (currentReport.incident_id) {
+      return res.status(400).json({ error: 'This report has already been verified.' });
+    }
+
+    // 1. Create a corresponding incident record in DB
+    const { data: incident, error: incidentError } = await supabaseAdmin
+      .from('incidents')
+      .insert({
+        status: 'in-progress',
+        verified_by: adminId,
+        verified_at: new Date().toISOString()
+      })
+      .select()
+      .single();
+
+    if (incidentError) {
+      console.error('[verifyReport] failed to create incident:', incidentError);
+      throw incidentError;
+    }
+
+    // 2. Link the report to the incident (maintains status = 'pending' in database)
+    const { data: report, error: reportError } = await supabaseAdmin
+      .from('reports')
+      .update({
+        incident_id: incident.incident_id
+      })
+      .eq('report_id', id)
+      .select()
+      .maybeSingle();
+
+    if (reportError) {
+      // Rollback incident creation
+      await supabaseAdmin.from('incidents').delete().eq('incident_id', incident.incident_id);
+      console.error('[verifyReport] failed to update report:', reportError);
+      throw reportError;
+    }
+
+    return res.json({
+      message: 'Report verified successfully.',
+      report: {
+        ...report,
+        status: 'verified'
+      },
+    });
+  } catch (err) {
+    console.error('[verifyReport] error:', err);
+    return res.status(500).json({ error: 'Failed to verify report.' });
+  }
+}
+
+/**
+ * POST /api/admin/reports/:id/reject
+ * Mark a report status as rejected.
+ */
+async function rejectReport(req, res) {
+  try {
+    const { id } = req.params;
+    if (!id) {
+      return res.status(400).json({ error: 'Report ID is required.' });
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from('reports')
+      .update({ status: 'rejected' })
+      .eq('report_id', id)
+      .select()
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) {
+      return res.status(404).json({ error: 'Report not found.' });
+    }
+
+    return res.json({
+      message: 'Report rejected successfully.',
+      report: data,
+    });
+  } catch (err) {
+    console.error('[rejectReport] error:', err);
+    return res.status(500).json({ error: 'Failed to reject report.' });
+  }
+}
+
 module.exports = {
   getUsers,
   getVerificationRequests,
@@ -427,4 +611,7 @@ module.exports = {
   getStats,
   rejectUserVerification,
   deleteUser,
+  getReports,
+  verifyReport,
+  rejectReport,
 };

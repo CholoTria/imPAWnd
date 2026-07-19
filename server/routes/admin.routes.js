@@ -8,7 +8,10 @@ const {
   createUser,
   getStats,
   rejectUserVerification,
-  deleteUser
+  deleteUser,
+  getReports,
+  verifyReport,
+  rejectReport
 } = require('../controllers/adminController');
 
 const router = express.Router();
@@ -37,5 +40,14 @@ router.post('/users/create', createUser);
 
 // DELETE /api/admin/users/:userId
 router.delete('/users/:userId', deleteUser);
+
+// GET /api/admin/reports
+router.get('/reports', getReports);
+
+// POST /api/admin/reports/:id/verify
+router.post('/reports/:id/verify', verifyReport);
+
+// POST /api/admin/reports/:id/reject
+router.post('/reports/:id/reject', rejectReport);
 
 module.exports = router;
