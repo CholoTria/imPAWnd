@@ -113,7 +113,7 @@
     top: 0;
     left: 0;
     height: 100dvh !important; /* Dynamic Viewport Height to account for mobile browser UI */
-    z-index: 50;
+    z-index: 1005 !important;
     width: 14rem !important; /* Decreased to 224px drawer width */
     transform: translateX(-100%) !important;
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -189,7 +189,7 @@
     background-color: rgba(15, 23, 42, 0.5);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
-    z-index: 40;
+    z-index: 1004 !important;
     opacity: 0;
     transition: opacity 0.3s ease;
     pointer-events: none;
