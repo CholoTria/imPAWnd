@@ -103,3 +103,101 @@
 #sidebar.sidebar-collapsed #sidebar-toggle .toggle-icon-collapsed {
   display: block;
 }
+
+/* ═══════════════════════════════════════════════
+   MOBILE RESPONSIVE NAVIGATION STYLES
+   ════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  #app-sidebar, #sidebar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    height: 100dvh !important; /* Dynamic Viewport Height to account for mobile browser UI */
+    z-index: 50;
+    width: 14rem !important; /* Decreased to 224px drawer width */
+    transform: translateX(-100%) !important;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex !important;
+    box-shadow: none;
+  }
+
+  #app-sidebar.mobile-open, #sidebar.mobile-open,
+  #app-sidebar.sidebar-collapsed.mobile-open, #sidebar.sidebar-collapsed.mobile-open {
+    transform: translateX(0) !important;
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Force the mobile sliding drawer to always render in full width on mobile viewports */
+  #app-sidebar.sidebar-collapsed, #sidebar.sidebar-collapsed {
+    width: 14rem !important;
+  }
+
+  /* Hide the desktop collapse chevron toggle arrow on mobile viewports */
+  #sidebar-toggle {
+    display: none !important;
+  }
+
+  /* Force display of labels and user details inside the mobile slide-out menu (even if collapsed on desktop) */
+  #app-sidebar .sidebar-label,
+  #sidebar .sidebar-label,
+  #app-sidebar .sidebar-brand-text,
+  #sidebar .sidebar-brand-text,
+  #app-sidebar .sidebar-user-info,
+  #sidebar .sidebar-user-info,
+  #app-sidebar.sidebar-collapsed .sidebar-label,
+  #sidebar.sidebar-collapsed .sidebar-label,
+  #app-sidebar.sidebar-collapsed .sidebar-brand-text,
+  #sidebar.sidebar-collapsed .sidebar-brand-text,
+  #app-sidebar.sidebar-collapsed .sidebar-user-info,
+  #sidebar.sidebar-collapsed .sidebar-user-info {
+    display: block !important;
+  }
+
+  #app-sidebar .sidebar-logo-row,
+  #sidebar .sidebar-logo-row,
+  #app-sidebar.sidebar-collapsed .sidebar-logo-row,
+  #sidebar.sidebar-collapsed .sidebar-logo-row {
+    justify-content: space-between !important;
+    padding-left: 1rem !important;
+    padding-right: 0.75rem !important; /* Move close button closer to the edge */
+  }
+
+  #app-sidebar .sidebar-nav-item,
+  #sidebar .sidebar-nav-item,
+  #app-sidebar.sidebar-collapsed .sidebar-nav-item,
+  #sidebar.sidebar-collapsed .sidebar-nav-item {
+    justify-content: flex-start !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    gap: 0.75rem !important;
+  }
+
+  /* Ensure user profile card at the bottom aligns left on mobile */
+  #app-sidebar .sidebar-user-card,
+  #sidebar .sidebar-user-card,
+  #app-sidebar.sidebar-collapsed .sidebar-user-card,
+  #sidebar.sidebar-collapsed .sidebar-user-card {
+    justify-content: flex-start !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+    gap: 0.75rem !important;
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 40;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .sidebar-backdrop.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+

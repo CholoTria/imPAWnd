@@ -15,7 +15,6 @@ async function submitReport(req, res) {
       location_description,
       last_seen,
       usual_time_seen,
-      location_source,
       barangay,
       latitude,
       longitude,
@@ -24,8 +23,8 @@ async function submitReport(req, res) {
     } = req.body;
 
     // Validate required fields
-    if (!animal_type || !report_type || !location_source) {
-      return res.status(400).json({ error: 'Animal Type, Type of Report, and Location Source are required.' });
+    if (!animal_type || !report_type) {
+      return res.status(400).json({ error: 'Animal Type and Type of Report are required.' });
     }
 
     // Process photo upload if exists
@@ -65,7 +64,6 @@ async function submitReport(req, res) {
         location_description: location_description || null,
         last_seen: last_seen || null,
         usual_time_seen: usual_time_seen || null,
-        location_source: location_source,
         barangay: barangay || null,
         latitude: parsedLat,
         longitude: parsedLng,

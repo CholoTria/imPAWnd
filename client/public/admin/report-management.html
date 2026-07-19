@@ -478,10 +478,7 @@
                   <p class="text-xs text-slate-400 font-bold uppercase">Last Seen Location / Description</p>
                   <p class="font-semibold text-slate-700" id="detail-location-desc">Near plaza</p>
                 </div>
-                <div>
-                  <p class="text-xs text-slate-400 font-bold uppercase">Location Source</p>
-                  <p class="font-semibold text-slate-600" id="detail-location-source">current_location</p>
-                </div>
+
               </div>
             </div>
 
@@ -836,7 +833,6 @@
       // Location
       document.getElementById('detail-barangay').textContent = currentReport.barangay || 'Apollo';
       document.getElementById('detail-location-desc').textContent = currentReport.location_description || 'No descriptive location provided.';
-      document.getElementById('detail-location-source').textContent = currentReport.location_source || 'current_location';
 
       // Time
       document.getElementById('detail-time-last-seen').textContent = formatDate(currentReport.last_seen) || 'Recently';
