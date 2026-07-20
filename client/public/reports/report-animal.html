@@ -584,7 +584,20 @@
     }
 
     // ── USER INFO FROM LOCALSTORAGE ───────────────
-    const userData = JSON.parse(localStorage.getItem('user') || '{}');
+    let userData = JSON.parse(localStorage.getItem('user') || '{}');
+    
+    // Fetch latest profile to ensure id_verified is up-to-date without requiring re-login
+    fetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('access_token') } })
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.user) {
+          userData.id_verified = data.user.id_verified;
+          // Optionally update other details if they changed
+          const updatedLocalUser = { ...userData, id_verified: data.user.id_verified };
+          localStorage.setItem('user', JSON.stringify(updatedLocalUser));
+        }
+      })
+      .catch(err => console.error('Failed to fetch latest profile', err));
     if (userData.name) {
       document.getElementById('sidebar-user-name').textContent = userData.name;
       document.getElementById('sidebar-user-role').textContent = userData.role || 'Resident';
