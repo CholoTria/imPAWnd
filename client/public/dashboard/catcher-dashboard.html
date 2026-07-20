@@ -587,6 +587,7 @@
       if (primaryReport.latitude && primaryReport.longitude) {
         drawOSRMRoute(primaryReport.latitude, primaryReport.longitude);
         showToast(`OSRM route drawn on map to Incident #${selectedIncident.incident_id}`);
+        animateSheetTo('collapsed'); // Collapse the sheet so map/route is visible
       } else {
         showToast('No coordinates available for this incident.');
       }
