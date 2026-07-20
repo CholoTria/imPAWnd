@@ -399,8 +399,16 @@
           }
         } else {
           // Populate Catcher Profile Info
-          document.getElementById('catcher-name').textContent = `${localUser.given_name || 'Alex'} ${localUser.last_name || 'Johnson'}`;
-          const initials = `${(localUser.given_name || 'A').charAt(0)}${(localUser.last_name || 'J').charAt(0)}`.toUpperCase();
+          let name = 'Dog Catcher';
+          let initials = 'DC';
+          if (localUser.name) {
+            name = localUser.name;
+            initials = localUser.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+          } else if (localUser.given_name) {
+            name = `${localUser.given_name} ${localUser.last_name || ''}`.trim();
+            initials = `${localUser.given_name.charAt(0)}${(localUser.last_name || '').charAt(0)}`.toUpperCase();
+          }
+          document.getElementById('catcher-name').textContent = name;
           document.getElementById('catcher-avatar').textContent = initials;
         }
       } catch (e) {
