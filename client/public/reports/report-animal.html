@@ -343,13 +343,18 @@
                 </svg>
               </div>
 
-              <!-- Preview image -->
-              <div id="photo-preview-container" class="hidden w-full max-w-sm mb-4">
+              <!-- Preview image with remove button -->
+              <div id="photo-preview-container" class="hidden w-full max-w-sm mb-4 relative group/preview">
                 <img id="photo-preview" src="#" alt="Preview" class="w-full h-auto max-h-72 object-contain rounded-lg border border-slate-200 shadow-sm" />
+                <button type="button" id="remove-photo-btn" class="absolute top-2 right-2 bg-rose-600 hover:bg-rose-700 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-md transition-colors focus:outline-none" title="Remove Photo">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
               </div>
 
-              <p class="text-lg font-bold text-slate-800 group-hover:text-blue-800 transition-colors">Upload Photo</p>
-              <p class="text-xs text-slate-400 mt-1 mb-4">Upload 1 photo (5MB Limit) of the animal</p>
+              <p id="upload-instruction-text" class="text-lg font-bold text-slate-800 group-hover:text-blue-800 transition-colors">Upload Photo</p>
+              <p id="upload-limit-text" class="text-xs text-slate-400 mt-1 mb-4">Upload 1 photo (5MB Limit) of the animal</p>
               <button type="button" id="select-image-btn"
                       class="px-6 py-2 bg-[#1b659e] hover:bg-[#154e7d] text-white text-sm font-semibold rounded-full transition-colors shadow-sm">
                 Select Image
@@ -483,13 +488,13 @@
               <!-- Latitude -->
               <div>
                 <label class="input-label" for="latitude">Latitude</label>
-                <input type="text" id="latitude" name="latitude" placeholder="14.8011" readonly class="custom-input bg-slate-50 cursor-not-allowed" />
+                <input type="text" id="latitude" name="latitude" readonly class="custom-input bg-slate-50 cursor-not-allowed" />
               </div>
 
               <!-- Longitude -->
               <div>
                 <label class="input-label" for="longitude">Longitude</label>
-                <input type="text" id="longitude" name="longitude" placeholder="120.5001" readonly class="custom-input bg-slate-50 cursor-not-allowed" />
+                <input type="text" id="longitude" name="longitude" readonly class="custom-input bg-slate-50 cursor-not-allowed" />
               </div>
 
 
@@ -624,7 +629,19 @@
     let selectedFile = null;
 
     selectBtn.addEventListener('click', (e) => { e.stopPropagation(); photoInput.click(); });
-    dropZone.addEventListener('click', () => photoInput.click());
+    dropZone.addEventListener('click', () => {
+      // Only open file dialog if no file is currently selected
+      if (!selectedFile) photoInput.click();
+    });
+
+    document.getElementById('remove-photo-btn').addEventListener('click', (e) => {
+      e.stopPropagation(); // Prevent triggering dropZone click
+      selectedFile = null;
+      photoInput.value = ''; // Reset input
+      previewImage.src = '#';
+      previewContainer.classList.add('hidden');
+      iconArea.classList.remove('hidden');
+    });
 
     ['dragenter', 'dragover'].forEach(e => dropZone.addEventListener(e, (ev) => { ev.preventDefault(); dropZone.classList.add('drag-over'); }));
     ['dragleave', 'drop'].forEach(e => dropZone.addEventListener(e, (ev) => { ev.preventDefault(); dropZone.classList.remove('drag-over'); }));
@@ -699,7 +716,7 @@
       className: ''
     });
 
-    let marker = L.marker(ORANI_CENTER, { icon: pinIcon, draggable: true }).addTo(map);
+    let marker = null; // Don't add marker immediately
     let pinned = false;
 
     // Helper to clamp marker to Orani Bataan
@@ -718,26 +735,35 @@
       document.getElementById('longitude').value = lng.toFixed(6);
     }
 
-    // Initialize lat/lng inputs with marker position
-    updateLatLngInputs(ORANI_CENTER[0], ORANI_CENTER[1]);
+    // Dynamic marker placement helper
+    function placeMarker(latlng) {
+      const clamped = clampMarker(latlng);
+      if (!marker) {
+        marker = L.marker(clamped, { icon: pinIcon, draggable: true }).addTo(map);
+        
+        // Update location inputs when marker is dragged
+        marker.on('drag', () => {
+          const pos = marker.getLatLng();
+          const cl = clampMarker(pos);
+          if (cl.lat !== pos.lat || cl.lng !== pos.lng) {
+            marker.setLatLng(cl);
+          }
+        });
 
-    // Update location inputs when marker is dragged
-    marker.on('drag', () => {
-      const pos = marker.getLatLng();
-      const clamped = clampMarker(pos);
-      if (clamped.lat !== pos.lat || clamped.lng !== pos.lng) {
+        marker.on('dragend', () => {
+          const pos = marker.getLatLng();
+          const cl = clampMarker(pos);
+          marker.setLatLng(cl);
+          updateLatLngInputs(cl.lat, cl.lng);
+          reverseGeocode(cl.lat, cl.lng);
+          markPinned();
+        });
+      } else {
         marker.setLatLng(clamped);
       }
-    });
-
-    marker.on('dragend', () => {
-      const pos = marker.getLatLng();
-      const clamped = clampMarker(pos);
-      marker.setLatLng(clamped);
       updateLatLngInputs(clamped.lat, clamped.lng);
-      reverseGeocode(clamped.lat, clamped.lng);
       markPinned();
-    });
+    }
 
     // Click on map to move pin
     map.on('click', (e) => {
@@ -747,11 +773,8 @@
         }
         return;
       }
-      const clamped = clampMarker(e.latlng);
-      marker.setLatLng(clamped);
-      updateLatLngInputs(clamped.lat, clamped.lng);
-      reverseGeocode(clamped.lat, clamped.lng);
-      markPinned();
+      placeMarker(e.latlng);
+      reverseGeocode(e.latlng.lat, e.latlng.lng);
     });
 
     function markPinned() {
@@ -794,10 +817,8 @@
         (pos) => {
           const latlng = [pos.coords.latitude, pos.coords.longitude];
           map.setView(latlng, 17);
-          marker.setLatLng(latlng);
-          updateLatLngInputs(latlng[0], latlng[1]);
+          placeMarker(L.latLng(latlng[0], latlng[1]));
           reverseGeocode(latlng[0], latlng[1]);
-          markPinned();
           label.textContent = 'Use Precise Location';
           showToast('success', 'Location Found', 'Map updated to your current location.');
         },
@@ -840,9 +861,7 @@
               const lon = parseFloat(results[0].lon);
               const latlng = [lat, lon];
               map.setView(latlng, 15);
-              marker.setLatLng(latlng);
-              updateLatLngInputs(lat, lon);
-              markPinned();
+              placeMarker(L.latLng(lat, lon));
             }
           })
           .catch(err => {
