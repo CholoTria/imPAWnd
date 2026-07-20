@@ -458,27 +458,29 @@
                   <option value="Apollo">Apollo</option>
                   <option value="Bagong Paraiso">Bagong Paraiso</option>
                   <option value="Balut">Balut</option>
-                  <option value="Bayan">Bayan (Poblacion)</option>
+                  <option value="Bayan (Poblacion)">Bayan (Poblacion)</option>
                   <option value="Calero">Calero</option>
                   <option value="Centro I">Centro I</option>
                   <option value="Centro II">Centro II</option>
-                  <option value="Doña">Doña</option>
+                  <option value="Doña (Doña Francisca)">Doña (Doña Francisca)</option>
                   <option value="Kabalutan">Kabalutan</option>
                   <option value="Kaparangan">Kaparangan</option>
                   <option value="Maria Fe">Maria Fe</option>
                   <option value="Masantol">Masantol</option>
                   <option value="Mulawin">Mulawin</option>
                   <option value="Pag-asa">Pag-asa</option>
-                  <option value="Palo Alto">Palo Alto</option>
+                  <option value="Paking-Carbonero">Paking-Carbonero</option>
+                  <option value="Palihan">Palihan</option>
                   <option value="Pantalan Bago">Pantalan Bago</option>
                   <option value="Pantalan Luma">Pantalan Luma</option>
-                  <option value="Paraiso">Paraiso</option>
-                  <option value="Pukugo">Pukugo</option>
+                  <option value="Parang Parang">Parang Parang</option>
+                  <option value="Puksuan">Puksuan</option>
                   <option value="Sibul">Sibul</option>
                   <option value="Silahis">Silahis</option>
                   <option value="Tagumpay">Tagumpay</option>
                   <option value="Tala">Tala</option>
                   <option value="Talimundoc">Talimundoc</option>
+                  <option value="Tapulao">Tapulao</option>
                   <option value="Tenejero">Tenejero</option>
                   <option value="Tugatog">Tugatog</option>
                   <option value="Wawa">Wawa</option>
@@ -783,10 +785,10 @@
 
     // List of available Barangays for auto-matching
     const availableBarangays = [
-      "Apollo", "Bagong Paraiso", "Balut", "Bayan", "Calero", "Centro I", "Centro II", 
-      "Doña", "Kabalutan", "Kaparangan", "Maria Fe", "Masantol", "Mulawin", "Pag-asa", 
-      "Palo Alto", "Pantalan Bago", "Pantalan Luma", "Paraiso", "Pukugo", "Sibul", 
-      "Silahis", "Tagumpay", "Tala", "Talimundoc", "Tenejero", "Tugatog", "Wawa"
+      "Apollo", "Bagong Paraiso", "Balut", "Bayan (Poblacion)", "Calero", "Centro I", "Centro II", 
+      "Doña (Doña Francisca)", "Kabalutan", "Kaparangan", "Maria Fe", "Masantol", "Mulawin", "Pag-asa", 
+      "Paking-Carbonero", "Palihan", "Pantalan Bago", "Pantalan Luma", "Parang Parang", "Puksuan", "Sibul", 
+      "Silahis", "Tagumpay", "Tala", "Talimundoc", "Tapulao", "Tenejero", "Tugatog", "Wawa"
     ];
 
     function reverseGeocode(lat, lng) {
@@ -847,12 +849,53 @@
       );
     });
 
+    // Hardcoded coordinate map for Orani, Bataan barangays to ensure instant and reliable placement
+    const barangayCoordinates = {
+      "Apollo": [14.7936, 120.5287],
+      "Bagong Paraiso": [14.8010, 120.5276],
+      "Balut": [14.8037, 120.5350],
+      "Bayan (Poblacion)": [14.7997, 120.5303],
+      "Calero": [14.8001, 120.5375],
+      "Centro I": [14.7981, 120.5323],
+      "Centro II": [14.7965, 120.5325],
+      "Doña (Doña Francisca)": [14.7942, 120.5312],
+      "Kabalutan": [14.8143, 120.5390],
+      "Kaparangan": [14.7915, 120.5186],
+      "Maria Fe": [14.7940, 120.5222],
+      "Masantol": [14.7972, 120.5228],
+      "Mulawin": [14.7910, 120.5056],
+      "Pag-asa": [14.7963, 120.5262],
+      "Paking-Carbonero": [14.7990, 120.5281],
+      "Palihan": [14.7876, 120.5265],
+      "Pantalan Bago": [14.7958, 120.5401],
+      "Pantalan Luma": [14.7932, 120.5422],
+      "Parang Parang": [14.8033, 120.5248],
+      "Puksuan": [14.8041, 120.5074],
+      "Sibul": [14.8080, 120.4705],
+      "Silahis": [14.7985, 120.5245],
+      "Tagumpay": [14.7987, 120.5218],
+      "Tala": [14.7820, 120.4200],
+      "Talimundoc": [14.7984, 120.5173],
+      "Tapulao": [14.8105, 120.5135],
+      "Tenejero": [14.7938, 120.5110],
+      "Tugatog": [14.8085, 120.5262],
+      "Wawa": [14.7915, 120.5435]
+    };
+
     // Barangay selection dropdown logic
     const barangaySelect = document.getElementById('barangay');
     barangaySelect.addEventListener('change', () => {
       const selectedBarangay = barangaySelect.value;
       if (selectedBarangay) {
-        // Approximate geolocation search for Barangay in Orani Bataan
+        // Use hardcoded coordinates first if available
+        if (barangayCoordinates[selectedBarangay]) {
+          const latlng = barangayCoordinates[selectedBarangay];
+          map.setView(latlng, 15);
+          placeMarker(L.latLng(latlng[0], latlng[1]));
+          return;
+        }
+
+        // Approximate geolocation search fallback for Barangay in Orani Bataan
         fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(selectedBarangay + ', Orani, Bataan, Philippines')}&format=json&limit=1`)
           .then(r => r.json())
           .then(results => {
@@ -865,7 +908,7 @@
             }
           })
           .catch(err => {
-            console.error('Error fetching barangay coordinates:', err);
+            console.error('Error fetching barangay coordinates fallback:', err);
           });
       }
     });
