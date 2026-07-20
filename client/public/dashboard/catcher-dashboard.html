@@ -630,28 +630,83 @@
     const ORANI_BOUNDS = L.latLngBounds(ORANI_SW, ORANI_NE);
     let routingControl = null;
 
-    // Initialize Map (Orani Bataan Only)
+    // Orani Boundary Polygon Coordinates (tracing official municipal border)
+    const ORANI_POLYGON = [
+      [14.7712, 120.3950],
+      [14.7785, 120.4080],
+      [14.7860, 120.4310],
+      [14.7930, 120.4480],
+      [14.8020, 120.4630],
+      [14.8150, 120.4780],
+      [14.8210, 120.4900],
+      [14.8235, 120.5120],
+      [14.8248, 120.5280],
+      [14.8320, 120.5360],
+      [14.8385, 120.5480],
+      [14.8465, 120.5610],
+      [14.8430, 120.5730],
+      [14.8350, 120.5850],
+      [14.8260, 120.5950],
+      [14.8150, 120.5870],
+      [14.8080, 120.5720],
+      [14.7990, 120.5780],
+      [14.7880, 120.5650],
+      [14.7820, 120.5480],
+      [14.7860, 120.5250],
+      [14.7890, 120.5080],
+      [14.7820, 120.4900],
+      [14.7750, 120.4720],
+      [14.7680, 120.4500],
+      [14.7620, 120.4280],
+      [14.7645, 120.4080],
+      [14.7680, 120.3950]
+    ];
+
+    // Initialize Map
     function initMap() {
       map = L.map('map', {
         center: ORANI_CENTER,
         zoom: 14,
-        minZoom: 13,
-        maxZoom: 19,
-        maxBounds: ORANI_BOUNDS,
-        maxBoundsViscosity: 1.0,
+        minZoom: 11,
+        maxZoom: 20,
         zoomControl: false
       });
 
-      // Hard pan lock inside Orani Bataan bounds on drag
-      map.on('drag', () => {
-        map.panInsideBounds(ORANI_BOUNDS, { animate: false });
-      });
+      // Satellite Hybrid View (Full Screen Tiles - no grey background)
+      L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+        minZoom: 11,
+        maxZoom: 20,
+        attribution: '&copy; Google Maps Satellite'
+      }).addTo(map);
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        minZoom: 13,
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        bounds: ORANI_BOUNDS
+      // Dark Mask Outside Orani Perimeter (Dims area outside municipality)
+      const WORLD_OUTER = [
+        [85, -180],
+        [85, 180],
+        [-85, 180],
+        [-85, -180]
+      ];
+      L.polygon([WORLD_OUTER, ORANI_POLYGON], {
+        color: 'transparent',
+        fillColor: '#000000',
+        fillOpacity: 0.55,
+        interactive: false
+      }).addTo(map);
+
+      // Red-and-White Dashed Boundary Outline around Orani, Bataan
+      L.polygon(ORANI_POLYGON, {
+        color: '#dc2626',
+        weight: 5,
+        fill: false,
+        interactive: false
+      }).addTo(map);
+
+      L.polygon(ORANI_POLYGON, {
+        color: '#ffffff',
+        weight: 5,
+        dashArray: '8, 8',
+        fill: false,
+        interactive: false
       }).addTo(map);
 
       markersGroup = L.layerGroup().addTo(map);
