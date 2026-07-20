@@ -561,6 +561,7 @@
         info:    'ℹ'
       };
       const container = document.getElementById('toast-container');
+      container.innerHTML = ''; // Clear previous toasts to prevent stacking
       const toast = document.createElement('div');
       toast.className = `toast ${type}`;
       toast.innerHTML = `
@@ -805,6 +806,11 @@
     document.getElementById('report-form').addEventListener('submit', async (e) => {
       e.preventDefault();
 
+      if (!userData.id_verified) {
+        showToast('error', 'Account Not Verified', 'Your account ID has not been accepted by the admin yet. You cannot submit reports until validated.', 6000);
+        return;
+      }
+
       const animalType = document.getElementById('animal_type').value;
       const numAnimals = document.getElementById('number_of_animal').value;
       const reportType = document.getElementById('report_type').value;
@@ -877,7 +883,10 @@
         }
 
         showToast('success', 'Report Submitted!', 'Our team will respond shortly.');
-        setTimeout(() => window.location.href = '../dashboard/user-dashboard.html', 1500);
+        document.getElementById('report-form').reset();
+        document.getElementById('photo-preview-container').classList.add('hidden');
+        document.getElementById('upload-icon-area').classList.remove('hidden');
+        selectedFile = null;
       } catch (err) {
         showToast('error', 'Submission Failed', err.message || 'An unexpected error occurred. Please try again.');
       } finally {
