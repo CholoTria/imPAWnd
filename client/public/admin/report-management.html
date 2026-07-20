@@ -426,7 +426,7 @@
           <div class="space-y-6">
             <!-- Animal Picture -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex items-center justify-center">
-              <img id="detail-animal-img" src="" alt="Stray Animal Photo" class="w-full h-80 object-cover cursor-pointer id-img bg-slate-50" onclick="openLightbox(this.src)">
+              <img id="detail-animal-img" src="" alt="Stray Animal Photo" class="w-full h-auto max-h-96 object-contain cursor-pointer id-img bg-slate-50" onclick="openLightbox(this.src)">
             </div>
 
             <!-- Case Summary Card -->
@@ -577,8 +577,172 @@
     <img id="lightbox-img" class="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl">
   </div>
 
+  
+  <!-- ═══════════════════════════════════════════════════════════════════
+       INCIDENT DETAILS MODAL (FOR LINKING)
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="incident-details-modal" class="hidden fixed inset-0 z-[60] overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col relative border border-slate-200/50">
+      
+      <!-- Close -->
+      <button onclick="closeIncidentModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 transition-colors p-1.5 rounded-xl hover:bg-slate-100 z-10 cursor-pointer">
+        <svg class="w-5.5 h-5.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <!-- Modal Body -->
+      <div class="p-6 md:p-8 space-y-6">
+        
+        <!-- Header -->
+        <div class="flex items-start space-x-3.5 pr-8">
+          <div class="flex-1 min-w-0">
+            <h2 class="text-xl font-extrabold text-blue-900 leading-snug">Incident Details (<span id="inc-modal-header-id">-</span>)</h2>
+            
+            <!-- Report Selector Dropdown -->
+            <div class="mt-3 relative w-full">
+              <select id="inc-modal-report-selector" onchange="onIncReportChanged()"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 pr-10 text-xs text-slate-700 font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-sm appearance-none">
+              </select>
+              <div class="absolute inset-y-0 right-3.5 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Report Context -->
+        <div>
+          <h3 class="text-sm font-extrabold text-blue-900">Report ID: <span id="inc-modal-report-id">-</span> Reported By: <span id="inc-modal-reporter-name">-</span></h3>
+        </div>
+
+        <!-- Animal Media -->
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Media</p>
+          <div class="w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/60 shadow-inner flex items-center justify-center">
+            <img id="inc-modal-img" class="w-full h-auto max-h-96 object-contain" src="" alt="Animal picture">
+          </div>
+        </div>
+
+        <!-- Details Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+          <!-- Animal Type -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+             <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1.5">Animal Type</p>
+             <div class="flex items-center space-x-2"><div class="text-slate-400 text-sm">🐾</div><p id="inc-modal-animal-type" class="text-xs font-medium text-slate-800">-</p></div>
+          </div>
+          <!-- Number of Animal -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+             <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1.5">Number of Animal/s</p>
+             <div class="flex items-center space-x-2"><div class="text-slate-400 text-sm">🐾</div><p id="inc-modal-number" class="text-xs font-medium text-slate-800">-</p></div>
+          </div>
+          <!-- Type of Report -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+             <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1.5">Type of Report</p>
+             <div class="flex items-center space-x-2"><div class="text-slate-400 text-sm">🐾</div><p id="inc-modal-report-type" class="text-xs font-medium text-slate-800 truncate max-w-[100px]">-</p></div>
+          </div>
+          <!-- Color of Animal -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+             <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1.5">Color of Animal</p>
+             <div class="flex items-center space-x-2"><div class="text-slate-400 text-sm">🐾</div><p id="inc-modal-color" class="text-xs font-medium text-slate-800">-</p></div>
+          </div>
+        </div>
+
+        <!-- Reason -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-[10px] font-extrabold text-blue-900 uppercase tracking-widest mb-2">Reason</p>
+          <div class="flex items-start space-x-2">
+            <div class="text-slate-400 mt-0.5 text-xs">✏️</div>
+            <p id="inc-modal-reason" class="text-slate-700 text-sm">-</p>
+          </div>
+        </div>
+
+        <!-- Location details -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Barangay and Last Seen -->
+          <div class="space-y-3">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start space-x-3">
+              <div class="text-slate-400 mt-0.5 text-xs flex-shrink-0">📍</div>
+              <div>
+                <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Barangay</p>
+                <p id="inc-modal-barangay" class="text-xs font-medium text-slate-800">-</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start space-x-3">
+              <div class="text-slate-400 mt-0.5 text-xs flex-shrink-0">📍</div>
+              <div>
+                <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Location Description</p>
+                <p id="inc-modal-location" class="text-xs font-medium text-slate-800">-</p>
+              </div>
+            </div>
+          </div>
+          <!-- Location Description and Usual Time Seen -->
+          <div class="space-y-3">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start space-x-3">
+              <div class="text-slate-400 mt-0.5 text-xs flex-shrink-0">🕒</div>
+              <div>
+                <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Last Seen</p>
+                <p id="inc-modal-last-seen" class="text-xs font-medium text-slate-800">-</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start space-x-3">
+              <div class="text-slate-400 mt-0.5 text-xs flex-shrink-0">🕒</div>
+              <div>
+                <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Usual Time Seen</p>
+                <p id="inc-modal-usual-time" class="text-xs font-medium text-slate-800">-</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Case Metadata Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Report ID</p>
+            <div class="flex items-center space-x-2 text-xs"><div class="text-slate-400">🚨</div><p id="inc-meta-report-id" class="font-medium text-slate-700">-</p></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Submitted At</p>
+            <div class="flex items-center space-x-2 text-xs"><div class="text-slate-400">🕒</div><p id="inc-meta-submitted" class="font-medium text-slate-700">-</p></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Verified At</p>
+            <div class="flex items-center space-x-2 text-xs"><div class="text-slate-400">🕒</div><p id="inc-meta-verified" class="font-medium text-slate-700">-</p></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Incident ID</p>
+            <div class="flex items-center space-x-2 text-xs"><div class="text-slate-400">🚨</div><p id="inc-meta-incident-id" class="font-medium text-slate-700">-</p></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Resolved At</p>
+            <div class="flex items-center space-x-2 text-xs"><div class="text-slate-400">🕒</div><p id="inc-meta-resolved" class="font-medium text-slate-700">-</p></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Verified By</p>
+            <div class="flex items-center space-x-2 text-xs"><div class="text-slate-400">👤</div><p id="inc-meta-verified-by" class="font-medium text-slate-700">-</p></div>
+          </div>
+        </div>
+
+        <!-- Status update control / Link -->
+        <div class="pt-2 flex items-end justify-between">
+          <div class="space-y-2">
+            <p class="text-[10px] font-extrabold text-blue-900 uppercase tracking-widest">Status</p>
+            <div class="flex items-center space-x-2 px-4 py-2.5 border border-slate-200 rounded-xl bg-white shadow-sm w-48">
+              <div id="inc-status-dot" class="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
+              <span id="inc-status-text" class="text-sm font-medium text-blue-500">In Progress</span>
+            </div>
+          </div>
+          
+          <button id="inc-modal-link-btn" onclick="executeLink()" class="px-10 py-2.5 bg-[#f59e0b] hover:bg-[#d97706] text-white text-sm font-bold rounded-2xl shadow-sm transition-colors cursor-pointer">
+            Link
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
   <!-- ═══════════════════════════════════════════════════════════════════
        TOAST ALERTS
+
   ════════════════════════════════════════════════════════════════════════ -->
   <div id="toast" class="hidden fixed bottom-6 right-6 z-[70] flex items-center space-x-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold text-white max-w-sm transition-all duration-300">
     <svg id="toast-icon" class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"></svg>
@@ -631,13 +795,13 @@
     function getSeverity(reportType) {
       const type = (reportType || '').toLowerCase();
       if (type.includes('rabies') || type.includes('suspicion')) {
-        return { text: 'CRITICAL', class: 'badge-critical' };
+        return { text: 'CRITICAL', class: 'badge-critical', rank: 4 };
       } else if (type.includes('biting') || type.includes('bite') || type.includes('aggression')) {
-        return { text: 'HIGH', class: 'badge-high' };
+        return { text: 'HIGH', class: 'badge-high', rank: 3 };
       } else if (type.includes('chasing') || type.includes('follow')) {
-        return { text: 'MEDIUM', class: 'badge-medium' };
+        return { text: 'MEDIUM', class: 'badge-medium', rank: 2 };
       } else {
-        return { text: 'LOW', class: 'badge-low' };
+        return { text: 'LOW', class: 'badge-low', rank: 1 };
       }
     }
 
@@ -674,11 +838,27 @@
     }
 
     function applyLocalFiltering() {
+      // Group by incident_id to find the highest severity report for each incident
+      const incidentPrimaryMap = {};
+      reports.forEach(r => {
+        if (r.incident_id) {
+          const sevRank = getSeverity(r.report_type).rank;
+          if (!incidentPrimaryMap[r.incident_id] || sevRank > incidentPrimaryMap[r.incident_id].rank) {
+            incidentPrimaryMap[r.incident_id] = { report_id: r.report_id, rank: sevRank };
+          }
+        }
+      });
+
       const statusFilter = document.getElementById('filter-status').value;
       const barangayFilter = document.getElementById('filter-barangay').value;
       const searchVal = document.getElementById('search-reports').value.toLowerCase();
 
       filteredReports = reports.filter(r => {
+        // If linked to an incident, only show the one with the highest severity
+        if (r.incident_id && incidentPrimaryMap[r.incident_id].report_id !== r.report_id) {
+          return false;
+        }
+
         // Status filter
         if (statusFilter && r.status !== statusFilter) return false;
         // Barangay filter
@@ -861,11 +1041,18 @@
       const tbody = document.getElementById('crossref-tbody');
       tbody.innerHTML = '';
 
-      // Find other reports (exclude current)
-      const otherReports = reports.filter(r => r.report_id !== mainReport.report_id);
+      // Find other reports (exclude current) and ensure they are existing incidents
+      const seenIncidents = new Set();
+      const otherReports = reports.filter(r => {
+        if (r.report_id === mainReport.report_id) return false;
+        if (!r.incident_id) return false; // Only show existing incidents
+        if (seenIncidents.has(r.incident_id)) return false; // Deduplicate by incident_id
+        seenIncidents.add(r.incident_id);
+        return true;
+      });
 
       if (otherReports.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-6 text-center text-slate-400">No other reports available for verification cross-referencing.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-6 text-center text-slate-400">No existing incidents available for linking.</td></tr>`;
         return;
       }
 
@@ -877,21 +1064,11 @@
         const color = r.color || '-';
 
         let actionBtnHtml = `
-          <button onclick="openReportDetails('${r.report_id}')"
+          <button onclick="openIncidentDetailsModal('${r.incident_id}')"
             class="inline-flex items-center px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold rounded-lg transition-colors cursor-pointer">
             Details
           </button>
         `;
-
-        // If the other report has an incident linked, and our current main report is not yet linked
-        if (r.incident_id && !mainReport.incident_id && mainReport.status === 'pending') {
-          actionBtnHtml += `
-            <button onclick="linkReportToIncident('${r.incident_id}')"
-              class="inline-flex items-center ml-2 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 text-xs font-bold rounded-lg transition-colors cursor-pointer">
-              Link
-            </button>
-          `;
-        }
 
         const tr = document.createElement('tr');
         tr.className = 'table-row border-b border-slate-100 hover:bg-slate-50/50 transition-colors text-sm';
@@ -1071,7 +1248,89 @@
       }, 3000);
     }
 
+    
+    let selectedIncident = null;
+    let linkingIncidentId = null;
+
+    function closeIncidentModal() {
+      document.getElementById('incident-details-modal').classList.add('hidden');
+    }
+
+    async function openIncidentDetailsModal(incidentId) {
+      try {
+        linkingIncidentId = incidentId;
+        const res = await fetch(`/api/incidents/${incidentId}`, { headers: API_HEADERS });
+        if (!res.ok) throw new Error();
+        selectedIncident = await res.json();
+        
+        document.getElementById('inc-modal-header-id').textContent = `#${selectedIncident.incident_id.slice(0, 8).toUpperCase()}`;
+        
+        const selector = document.getElementById('inc-modal-report-selector');
+        selector.innerHTML = '';
+        const reportsList = selectedIncident.reports || [];
+        reportsList.forEach((rep, idx) => {
+          const dateStr = formatDate(rep.submitted_at);
+          const option = document.createElement('option');
+          option.value = rep.report_id;
+          option.textContent = `Report ID: #${rep.report_id.slice(0, 8).toUpperCase()} (Submitted: ${dateStr})`;
+          if (idx === 0) option.selected = true;
+          selector.appendChild(option);
+        });
+
+        const statusLabel = selectedIncident.status === 'in-progress' ? 'In Progress' :
+                            selectedIncident.status === 'accomplished' ? 'Resolved' : 'Unsuccessful';
+        const colorClass = selectedIncident.status === 'in-progress' ? 'text-blue-500' :
+                           selectedIncident.status === 'accomplished' ? 'text-emerald-500' : 'text-amber-500';
+        const bgClass = selectedIncident.status === 'in-progress' ? 'bg-blue-500' :
+                        selectedIncident.status === 'accomplished' ? 'bg-emerald-500' : 'bg-amber-500';
+        
+        document.getElementById('inc-status-text').textContent = statusLabel;
+        document.getElementById('inc-status-text').className = `text-sm font-medium ${colorClass}`;
+        document.getElementById('inc-status-dot').className = `w-1.5 h-1.5 rounded-full ${bgClass}`;
+
+        onIncReportChanged();
+        document.getElementById('incident-details-modal').classList.remove('hidden');
+      } catch (err) {
+        showToast('error', 'Failed to retrieve incident details.');
+      }
+    }
+
+    function onIncReportChanged() {
+      if (!selectedIncident) return;
+      const reportId = document.getElementById('inc-modal-report-selector').value;
+      const report = selectedIncident.reports.find(r => r.report_id === reportId);
+      if (!report) return;
+
+      document.getElementById('inc-modal-report-id').textContent = `#${report.report_id.slice(0, 8).toUpperCase()}`;
+      const name = report.user ? `${report.user.given_name} ${report.user.last_name}` : 'Resident';
+      document.getElementById('inc-modal-reporter-name').textContent = name;
+      document.getElementById('inc-modal-img').src = report.picture_url || '../../src/assets/logo.jpg';
+      document.getElementById('inc-modal-animal-type').textContent = report.animal_type || '-';
+      document.getElementById('inc-modal-number').textContent = report.number_of_animal || '1';
+      document.getElementById('inc-modal-report-type').textContent = report.report_type || '-';
+      document.getElementById('inc-modal-color').textContent = report.color || '-';
+      document.getElementById('inc-modal-reason').textContent = report.reason || 'No reason details provided.';
+      document.getElementById('inc-modal-barangay').textContent = report.barangay || '-';
+      document.getElementById('inc-modal-last-seen').textContent = formatDate(report.last_seen) || '-';
+      document.getElementById('inc-modal-location').textContent = report.location_description || '-';
+      document.getElementById('inc-modal-usual-time').textContent = report.usual_time_seen || '-';
+      document.getElementById('inc-meta-report-id').textContent = `#${report.report_id.slice(0, 8).toUpperCase()}`;
+      document.getElementById('inc-meta-submitted').textContent = formatDate(report.submitted_at) || '-';
+      document.getElementById('inc-meta-verified').textContent = formatDate(selectedIncident.verified_at) || '-';
+      document.getElementById('inc-meta-incident-id').textContent = `#${selectedIncident.incident_id.slice(0, 8).toUpperCase()}`;
+      document.getElementById('inc-meta-resolved').textContent = formatDate(selectedIncident.resolved_at) || '-';
+      document.getElementById('inc-meta-verified-by').textContent = 'System Administrator';
+    }
+
+    function executeLink() {
+      if (linkingIncidentId) {
+        linkReportToIncident(linkingIncidentId);
+        closeIncidentModal();
+      }
+    }
+
     // Logout
+
     async function handleLogout() {
       try {
         await fetch('/api/auth/logout', { method: 'POST', headers: API_HEADERS });

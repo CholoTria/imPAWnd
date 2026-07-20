@@ -38,13 +38,10 @@ async function submitReport(req, res) {
       }
     }
 
-    // Construct final reason to store breed & primary color if provided
+    // Construct final reason to store breed if provided
     let finalReason = reason || '';
-    if (breed || primary_color) {
-      const details = [];
-      if (breed) details.push(`Breed: ${breed}`);
-      if (primary_color) details.push(`Color: ${primary_color}`);
-      finalReason = `[${details.join(', ')}] ${finalReason}`;
+    if (breed) {
+      finalReason = `[Breed: ${breed}] ${finalReason}`;
     }
 
     // Parse values
@@ -61,6 +58,7 @@ async function submitReport(req, res) {
         number_of_animal: numAnimals,
         report_type: report_type,
         reason: finalReason,
+        color: primary_color || null,
         location_description: location_description || null,
         last_seen: last_seen || null,
         usual_time_seen: usual_time_seen || null,
