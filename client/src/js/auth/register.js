@@ -70,30 +70,59 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Password strength meter
-  const strengthBar = document.getElementById('password-strength-bar');
-  const strengthLabel = document.getElementById('password-strength-label');
+  const strengthMeter = document.getElementById('strength-meter');
+  const strengthText = document.getElementById('strength-text');
+  const bars = [
+    document.getElementById('strength-bar-1'),
+    document.getElementById('strength-bar-2'),
+    document.getElementById('strength-bar-3'),
+    document.getElementById('strength-bar-4')
+  ];
 
-  function getPasswordStrength(password) {
-    if (!password) return { label: 'Enter a password', color: '#e2e8f0', width: '0%' };
-    let score = 0;
-    if (password.length >= 8) score++;
-    if (password.length >= 12) score++;
-    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
-    if (/\d/.test(password)) score++;
-    if (/[^a-zA-Z0-9]/.test(password)) score++;
-    if (score <= 2) return { label: 'Weak — add numbers, symbols, or mixed case', color: '#ef4444', width: '25%' };
-    if (score === 3) return { label: 'Fair — getting better', color: '#f59e0b', width: '50%' };
-    if (score === 4) return { label: 'Good password', color: '#3b82f6', width: '75%' };
-    return { label: 'Strong password', color: '#10b981', width: '100%' };
-  }
+  if (passwordInput && strengthMeter && strengthText) {
+    passwordInput.addEventListener('input', function() {
+      const val = this.value;
+      if (!val) {
+        strengthMeter.classList.add('hidden');
+        return;
+      }
+      strengthMeter.classList.remove('hidden');
 
-  if (passwordInput && strengthBar && strengthLabel) {
-    passwordInput.addEventListener('input', () => {
-      const s = getPasswordStrength(passwordInput.value);
-      strengthBar.style.width = s.width;
-      strengthBar.style.backgroundColor = s.color;
-      strengthLabel.textContent = s.label;
-      strengthLabel.style.color = s.width === '0%' ? '#64748b' : s.color;
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[a-z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      // Reset bars
+      bars.forEach(bar => {
+        bar.className = 'h-full w-1/4 rounded-full transition-all duration-300 bg-slate-100';
+      });
+
+      if (score <= 2) {
+        bars[0].classList.replace('bg-slate-100', 'bg-red-500');
+        strengthText.textContent = 'Strength: Weak';
+        strengthText.className = 'text-[10px] font-bold mt-1 text-red-500';
+      } else if (score === 3) {
+        bars[0].classList.replace('bg-slate-100', 'bg-amber-500');
+        bars[1].classList.replace('bg-slate-100', 'bg-amber-500');
+        strengthText.textContent = 'Strength: Fair';
+        strengthText.className = 'text-[10px] font-bold mt-1 text-amber-500';
+      } else if (score === 4) {
+        bars[0].classList.replace('bg-slate-100', 'bg-blue-500');
+        bars[1].classList.replace('bg-slate-100', 'bg-blue-500');
+        bars[2].classList.replace('bg-slate-100', 'bg-blue-500');
+        strengthText.textContent = 'Strength: Good';
+        strengthText.className = 'text-[10px] font-bold mt-1 text-blue-500';
+      } else if (score >= 5) {
+        bars[0].classList.replace('bg-slate-100', 'bg-emerald-500');
+        bars[1].classList.replace('bg-slate-100', 'bg-emerald-500');
+        bars[2].classList.replace('bg-slate-100', 'bg-emerald-500');
+        bars[3].classList.replace('bg-slate-100', 'bg-emerald-500');
+        strengthText.textContent = 'Strength: Strong';
+        strengthText.className = 'text-[10px] font-bold mt-1 text-emerald-500';
+      }
     });
   }
 

@@ -121,6 +121,8 @@ document.addEventListener('DOMContentLoaded', () => {
           window.location.href = 'dashboard/user-dashboard.html';
         } else if (role === 'Admin' || role === 'admin') {
           window.location.href = 'admin/manage-users.html';
+        } else if (role === 'Dog Catcher') {
+          window.location.href = 'dashboard/catcher-dashboard.html';
         } else {
           window.location.href = 'index.html';
         }

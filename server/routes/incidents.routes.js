@@ -10,9 +10,9 @@ const {
 
 const router = express.Router();
 
-// Apply auth and admin role check on all incident routes
+// Apply auth and admin/catcher role check on all incident routes
 router.use(authMiddleware);
-router.use(roleMiddleware('Admin'));
+router.use(roleMiddleware('Admin', 'Dog Catcher'));
 
 // GET /api/incidents
 router.get('/', getIncidents);

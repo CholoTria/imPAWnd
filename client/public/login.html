@@ -423,6 +423,8 @@
             const role = (data.user.role || '').toLowerCase();
             if (role === 'admin' || role === 'staff') {
               window.location.href = '/admin/manage-users.html';
+            } else if (role === 'dog catcher') {
+              window.location.href = '/dashboard/catcher-dashboard.html';
             } else {
               window.location.href = '/dashboard/user-dashboard.html';
             }

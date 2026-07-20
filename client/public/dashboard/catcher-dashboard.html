@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Map — imPAWnd Catcher</title>
+  <meta name="description" content="Dog Catcher Map Dashboard for imPAWnd.">
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Leaflet Routing Machine (OSRM) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+  
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+
+    /* Map container full size */
+    #map-container {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 100%;
+      width: 100%;
+      z-index: 1;
+    }
+
+    #map {
+      height: 100%;
+      width: 100%;
+    }
+
+    /* Bottom Sheet Styling */
+    #bottom-sheet {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      box-shadow: 0 -10px 25px -5px rgba(0, 0, 0, 0.1), 0 -8px 10px -6px rgba(0, 0, 0, 0.1);
+      z-index: 40;
+      transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Expanded state for mobile */
+    .sheet-collapsed {
+      transform: translateY(calc(100% - 90px));
+    }
+    .sheet-half {
+      transform: translateY(50%);
+    }
+    .sheet-expanded {
+      transform: translateY(0);
+    }
+
+    /* Badges */
+    .badge-critical { background: #fee2e2; color: #dc2626; }
+    .badge-high     { background: #ffedd5; color: #ea580c; }
+    .badge-medium   { background: #fef9c3; color: #ca8a04; }
+    .badge-low      { background: #f1f5f9; color: #475569; }
+
+    /* Sidebar drawer */
+    #sidebar-drawer {
+      transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* Custom scrollbar for sheets */
+    .sheet-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .sheet-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .sheet-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+    
+    /* Toast styles */
+    #toast-container {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toast {
+      pointer-events: all;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #1e293b;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 9999px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: all 0.3s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen relative flex flex-col">
+
+  <!-- ── TOAST NOTIFICATIONS ────────────────────────────── -->
+  <div id="toast-container"></div>
+
+  <!-- ── HEADER ─────────────────────────────────────────── -->
+  <header class="absolute top-0 left-0 right-0 h-16 bg-white border-b border-slate-100 flex items-center justify-between px-4 z-30 shadow-sm">
+    <div class="flex items-center space-x-3">
+      <!-- Menu Button -->
+      <button id="menu-btn" type="button" class="p-2 hover:bg-slate-100 rounded-lg transition-colors text-slate-700">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+        </svg>
+      </button>
+      <h1 class="text-xl font-bold tracking-tight text-[#0b3c5d]" id="header-title">Map</h1>
+    </div>
+
+    <!-- Navigate button -->
+    <button id="navigate-btn" type="button" class="flex items-center space-x-1.5 px-4 py-2 bg-[#1d4ed8] text-white hover:bg-blue-800 text-sm font-bold rounded-lg transition-all shadow-md">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4">
+        <path d="M12 2L2 22l10-4 10 4L12 2z"/>
+      </svg>
+      <span>Navigate</span>
+    </button>
+  </header>
+
+  <!-- ── SIDEBAR DRAWER ─────────────────────────────────── -->
+  <div id="sidebar-overlay" class="fixed inset-0 bg-black/40 z-40 hidden transition-opacity duration-300"></div>
+  <aside id="sidebar-drawer" class="fixed top-0 bottom-0 left-0 w-72 bg-gradient-to-b from-[#1b659e] to-[#0b3c5d] text-white z-50 transform -translate-x-full shadow-2xl flex flex-col justify-between">
+    <div>
+      <!-- Header / Logo -->
+      <div class="flex items-center space-x-3 px-5 py-6 border-b border-white/10">
+        <div class="w-9 h-9 rounded-full overflow-hidden bg-white flex-shrink-0 shadow-md">
+          <img src="../../src/assets/logo.jpg" alt="Logo" class="w-full h-full object-contain">
+        </div>
+        <div>
+          <p class="text-lg font-extrabold tracking-tight">imPAWnd</p>
+          <p class="text-[10px] text-blue-200 uppercase font-bold tracking-wide">Catcher Dashboard</p>
+        </div>
+      </div>
+
+      <!-- Links -->
+      <nav class="p-4 space-y-2">
+        <a href="#" class="flex items-center space-x-3 px-4 py-3 bg-white/10 rounded-xl text-white font-semibold">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z" />
+          </svg>
+          <span>Map</span>
+        </a>
+        <div class="pt-4 pb-2 px-4 text-[10px] uppercase font-bold tracking-wider text-blue-200/60">System</div>
+        <a href="#" id="menu-user-access" class="flex items-center space-x-3 px-4 py-3 text-blue-100 hover:bg-white/5 rounded-xl transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.109A11.386 11.386 0 0 1 10.089 18a11.374 11.374 0 0 1-5.18-1.258m5.18 5.437c.07-.322.106-.653.106-.993 0-2.435-1.929-4.41-4.307-4.41-2.378 0-4.306 1.975-4.306 4.41 0 .34.037.67.107.993m8.508-4.993c0-1.235-.916-2.24-2.072-2.24-1.157 0-2.073 1.005-2.073 2.24M18.814 11.16a2.99 2.99 0 0 0-2.905-2.42 2.99 2.99 0 0 0-2.906 2.42m5.811 0a2.99 2.99 0 0 1-2.905 2.413 2.99 2.99 0 0 1-2.906-2.413m5.811 0a3.974 3.974 0 0 1-1.025 2.67M12.875 11.16a3.974 3.974 0 0 0-1.026 2.67m1.026-2.67-.003-.01a3.29 3.29 0 0 0-3.003-2.25 3.29 3.29 0 0 0-3.004 2.25m6.01 0a3.29 3.29 0 0 1-3.003 2.257 3.29 3.29 0 0 1-3.004-2.257m6.01 0a3.29 3.29 0 0 1-3.003 2.257 3.29 3.29 0 0 1-3.004-2.257m6.01 0a4.378 4.378 0 0 1-1.026 2.85M9.01 11.16a4.378 4.378 0 0 0-1.026 2.85m1.026-2.85v-.006c0-1.782-1.255-3.23-2.801-3.23-1.547 0-2.802 1.448-2.802 3.23 0 1.78 1.255 3.228 2.802 3.228 1.546 0 2.801-1.448 2.801-3.228Z" />
+          </svg>
+          <span>User Access</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Profile area -->
+    <div class="p-4 border-t border-white/10 flex items-center justify-between font-medium">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-full bg-orange-200/90 text-orange-900 flex items-center justify-center font-bold overflow-hidden" id="catcher-avatar">
+          AJ
+        </div>
+        <div>
+          <p class="text-sm font-bold truncate max-w-[120px]" id="catcher-name">Alex Johnson</p>
+          <p class="text-[10px] text-blue-200">Dog Catcher</p>
+        </div>
+      </div>
+      <!-- Logout Button -->
+      <button id="logout-btn" type="button" class="p-2 text-blue-200 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAP CONTAINER ──────────────────────────────────── -->
+  <div id="map-container">
+    <div id="map"></div>
+  </div>
+
+  <!-- ── BOTTOM SHEET ───────────────────────────────────── -->
+  <section id="bottom-sheet" class="sheet-collapsed">
+    
+    <!-- Drag / Header Bar -->
+    <div class="h-10 flex flex-col justify-center items-center cursor-pointer select-none border-b border-slate-100 flex-shrink-0" id="sheet-handle">
+      <!-- Blue Drag Handle -->
+      <div class="w-16 h-2 bg-[#1b659e] rounded-full mb-1"></div>
+    </div>
+
+    <!-- Sheet Content (Incidents List) -->
+    <div id="sheet-list-container" class="flex-1 overflow-y-auto p-4 space-y-4 sheet-scroll pb-16">
+      <div class="text-center py-8 text-slate-400 text-sm">
+        Loading active incidents...
+      </div>
+    </div>
+
+    <!-- Sheet Content (Incident Details View) -->
+    <div id="sheet-detail-container" class="hidden flex-1 overflow-y-auto p-4 sheet-scroll flex flex-col pb-20">
+      
+      <!-- Back Arrow and Details Title -->
+      <div class="flex items-center justify-between mb-4 relative">
+        <button id="detail-back-btn" class="p-2 hover:bg-slate-100 rounded-xl transition-colors text-[#0b3c5d] absolute left-0">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+        </button>
+        <div class="w-full text-center">
+          <h2 class="text-lg font-extrabold text-[#0b3c5d] leading-tight">
+            Incident Details<br>
+            <span id="detail-incident-id" class="text-base font-extrabold text-[#0b3c5d]"></span>
+          </h2>
+        </div>
+      </div>
+
+      <!-- Report Dropdown Selector -->
+      <div class="mb-4">
+        <div class="relative bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm">
+          <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wide">Report ID</label>
+          <select id="report-selector" class="w-full bg-transparent border-0 p-0 text-sm focus:outline-none focus:ring-0 font-bold text-[#0b3c5d] appearance-none pr-8 cursor-pointer mt-0.5">
+            <!-- Loaded options dynamically -->
+          </select>
+          <div class="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-500">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report ID display and Reporter -->
+      <div class="mb-4">
+        <p class="text-base font-extrabold text-[#0b3c5d]" id="detail-report-id">Report ID: -</p>
+        <p class="text-xs font-semibold text-slate-500 mt-1">Reported By: <span id="detail-reported-by" class="text-[#0b3c5d] font-bold">-</span></p>
+      </div>
+
+      <!-- Media Section -->
+      <div class="mb-5">
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">Media</label>
+        <div class="w-full h-56 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center relative shadow-sm">
+          <img id="detail-photo" src="https://placehold.co/600x400/e2e8f0/94a3b8?text=No+Photo+Uploaded" alt="Animal Photo" class="w-full h-full object-cover" />
+        </div>
+      </div>
+
+      <!-- Grid Details -->
+      <div class="grid grid-cols-2 gap-4 mb-5">
+        <!-- Number of Animal/s -->
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Number of Animal/s</label>
+          <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-4 h-4 text-slate-400 fill-current flex-shrink-0"><path d="M225.8 468.2c-2.5-2.3-13.6-12.7-25-23-28.1-25.2-61.9-55.5-75.7-67.7-18.7-16.5-29.1-34.1-31.9-53.5-3-20.5 4.6-42.5 21-60.6 15.6-17.1 38.3-26.8 62.5-26.8 19 0 37.6 6.1 53.7 17.7 16.1-11.5 34.7-17.6 53.7-17.6 24.2 0 46.9 9.7 62.5 26.8 16.4 18 24 40.1 21 60.6-2.8 19.3-13.2 37-31.9 53.5-13.8 12.2-47.6 42.5-75.7 67.7-11.4 10.3-22.5 20.7-25 23-8 7.3-20.2 7.3-28.2-.2zM104 224c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm304 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm-224-64c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40zm128 0c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40z"/></svg>
+            <span id="detail-animals-count" class="text-sm font-semibold text-slate-700">-</span>
+          </div>
+        </div>
+
+        <!-- Animal Type -->
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Animal Type</label>
+          <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-4 h-4 text-slate-400 fill-current flex-shrink-0"><path d="M225.8 468.2c-2.5-2.3-13.6-12.7-25-23-28.1-25.2-61.9-55.5-75.7-67.7-18.7-16.5-29.1-34.1-31.9-53.5-3-20.5 4.6-42.5 21-60.6 15.6-17.1 38.3-26.8 62.5-26.8 19 0 37.6 6.1 53.7 17.7 16.1-11.5 34.7-17.6 53.7-17.6 24.2 0 46.9 9.7 62.5 26.8 16.4 18 24 40.1 21 60.6-2.8 19.3-13.2 37-31.9 53.5-13.8 12.2-47.6 42.5-75.7 67.7-11.4 10.3-22.5 20.7-25 23-8 7.3-20.2 7.3-28.2-.2zM104 224c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm304 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm-224-64c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40zm128 0c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40z"/></svg>
+            <span id="detail-animal-type" class="text-sm font-semibold text-slate-700">-</span>
+          </div>
+        </div>
+
+        <!-- Color of Animal -->
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Color of Animal</label>
+          <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-4 h-4 text-slate-400 fill-current flex-shrink-0"><path d="M225.8 468.2c-2.5-2.3-13.6-12.7-25-23-28.1-25.2-61.9-55.5-75.7-67.7-18.7-16.5-29.1-34.1-31.9-53.5-3-20.5 4.6-42.5 21-60.6 15.6-17.1 38.3-26.8 62.5-26.8 19 0 37.6 6.1 53.7 17.7 16.1-11.5 34.7-17.6 53.7-17.6 24.2 0 46.9 9.7 62.5 26.8 16.4 18 24 40.1 21 60.6-2.8 19.3-13.2 37-31.9 53.5-13.8 12.2-47.6 42.5-75.7 67.7-11.4 10.3-22.5 20.7-25 23-8 7.3-20.2 7.3-28.2-.2zM104 224c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm304 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm-224-64c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40zm128 0c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40z"/></svg>
+            <span id="detail-animal-color" class="text-sm font-semibold text-slate-700">-</span>
+          </div>
+        </div>
+
+        <!-- Type of Report -->
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Type of Report</label>
+          <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-4 h-4 text-slate-400 fill-current flex-shrink-0"><path d="M225.8 468.2c-2.5-2.3-13.6-12.7-25-23-28.1-25.2-61.9-55.5-75.7-67.7-18.7-16.5-29.1-34.1-31.9-53.5-3-20.5 4.6-42.5 21-60.6 15.6-17.1 38.3-26.8 62.5-26.8 19 0 37.6 6.1 53.7 17.7 16.1-11.5 34.7-17.6 53.7-17.6 24.2 0 46.9 9.7 62.5 26.8 16.4 18 24 40.1 21 60.6-2.8 19.3-13.2 37-31.9 53.5-13.8 12.2-47.6 42.5-75.7 67.7-11.4 10.3-22.5 20.7-25 23-8 7.3-20.2 7.3-28.2-.2zM104 224c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm304 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm-224-64c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40zm128 0c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40z"/></svg>
+            <span id="detail-report-type" class="text-sm font-semibold text-slate-700 truncate">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reason -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Reason</label>
+        <div class="flex items-start space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400 flex-shrink-0 mt-0.5"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" /></svg>
+          <span id="detail-reason" class="text-sm font-semibold text-slate-700 leading-normal">-</span>
+        </div>
+      </div>
+
+      <!-- Barangay -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Barangay</label>
+        <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400 flex-shrink-0"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
+          <span id="detail-barangay" class="text-sm font-semibold text-slate-700">-</span>
+        </div>
+      </div>
+
+      <!-- Location Description -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Location Description</label>
+        <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400 flex-shrink-0"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
+          <span id="detail-location-desc" class="text-sm font-semibold text-slate-700">-</span>
+        </div>
+      </div>
+
+      <!-- Last Seen -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Last Seen</label>
+        <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400 flex-shrink-0"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+          <span id="detail-last-seen" class="text-sm font-semibold text-slate-700">-</span>
+        </div>
+      </div>
+
+      <!-- Usual Time Seen -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Usual Time Seen</label>
+        <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400 flex-shrink-0"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+          <span id="detail-usual-time" class="text-sm font-semibold text-slate-700">-</span>
+        </div>
+      </div>
+
+      <!-- Verified At -->
+      <div class="mb-6">
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Verified At</label>
+        <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400 flex-shrink-0"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+          <span id="detail-verified-at" class="text-sm font-semibold text-slate-700">-</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons Sticky Footer -->
+      <div class="flex flex-col space-y-3 mt-auto pt-4 border-t border-slate-100 bg-white">
+        <button id="btn-unsuccessful" type="button" class="w-full py-3.5 bg-[#ffb703] hover:bg-amber-500 text-white font-extrabold text-sm rounded-2xl transition-all shadow-md cursor-pointer">
+          Mark Unsuccessful
+        </button>
+        <button id="btn-resolved" type="button" class="w-full py-3.5 bg-[#00c853] hover:bg-emerald-600 text-white font-extrabold text-sm rounded-2xl transition-all shadow-md cursor-pointer">
+          Mark Resolved
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Leaflet Routing Machine (OSRM) -->
+  <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+  
+  <script>
+    // Global Constants and States
+    const token = localStorage.getItem('access_token');
+    
+    // Redirect if not logged in
+    if (!token) {
+      window.location.href = '../login.html';
+    } else {
+      try {
+        const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+        const role = (localUser.role || '').toLowerCase();
+        if (role !== 'dog catcher') {
+          if (role === 'admin' || role === 'staff') {
+            window.location.href = '../admin/manage-users.html';
+          } else {
+            window.location.href = '../login.html';
+          }
+        } else {
+          // Populate Catcher Profile Info
+          document.getElementById('catcher-name').textContent = `${localUser.given_name || 'Alex'} ${localUser.last_name || 'Johnson'}`;
+          const initials = `${(localUser.given_name || 'A').charAt(0)}${(localUser.last_name || 'J').charAt(0)}`.toUpperCase();
+          document.getElementById('catcher-avatar').textContent = initials;
+        }
+      } catch (e) {
+        window.location.href = '../login.html';
+      }
+    }
+
+    const API_HEADERS = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    };
+
+    let map;
+    let markersGroup;
+    let activeIncidents = [];
+    let selectedIncident = null;
+    let selectedReport = null;
+
+    // Toast helper
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      container.appendChild(toast);
+      
+      requestAnimationFrame(() => {
+        toast.classList.add('show');
+      });
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Toggle Sidebar Drawer
+    const sidebar = document.getElementById('sidebar-drawer');
+    const overlay = document.getElementById('sidebar-overlay');
+    const menuBtn = document.getElementById('menu-btn');
+
+    function openSidebar() {
+      sidebar.classList.remove('-translate-x-full');
+      overlay.classList.remove('hidden');
+    }
+
+    function closeSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      overlay.classList.add('hidden');
+    }
+
+    menuBtn.addEventListener('click', openSidebar);
+    overlay.addEventListener('click', closeSidebar);
+
+    // Logout handler
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST', headers: API_HEADERS });
+      } catch(e) {}
+      localStorage.clear();
+      window.location.href = '../login.html';
+    });
+
+    // Handle User Access forbidden click
+    document.getElementById('menu-user-access').addEventListener('click', (e) => {
+      e.preventDefault();
+      showToast('Access Denied. Only Admins can manage user access.');
+    });
+
+    // Initialize Sheet Drag Handle & Toggles
+    const sheet = document.getElementById('bottom-sheet');
+    const handle = document.getElementById('sheet-handle');
+    let sheetState = 'collapsed'; // 'collapsed', 'expanded'
+
+    // Drag/Touch gesture handling for bottom sheet
+    let isDragging = false;
+    let startY = 0;
+    let startTranslateY = 0;
+    let currentTranslateY = 0;
+
+    function setSheetTranslate(translateY) {
+      currentTranslateY = translateY;
+      sheet.style.transform = `translateY(${translateY}px)`;
+      sheet.style.transition = 'none'; // disable transitions while dragging
+    }
+
+    function animateSheetTo(state) {
+      sheet.style.transition = 'transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)';
+      if (state === 'expanded') {
+        sheet.style.transform = 'translateY(0)';
+        sheetState = 'expanded';
+        sheet.classList.remove('sheet-collapsed');
+        sheet.classList.add('sheet-expanded');
+      } else {
+        sheet.style.transform = ''; // let CSS class take over
+        sheetState = 'collapsed';
+        sheet.classList.remove('sheet-expanded');
+        sheet.classList.add('sheet-collapsed');
+      }
+    }
+
+    function onDragStart(e) {
+      isDragging = true;
+      startY = e.type.startsWith('touch') ? e.touches[0].clientY : e.clientY;
+      startTranslateY = sheetState === 'expanded' ? 0 : (window.innerHeight - 90);
+      document.body.style.userSelect = 'none';
+    }
+
+    function onDragMove(e) {
+      if (!isDragging) return;
+      const currentY = e.type.startsWith('touch') ? e.touches[0].clientY : e.clientY;
+      const deltaY = currentY - startY;
+      let targetTranslateY = startTranslateY + deltaY;
+
+      // Bound dragging
+      if (targetTranslateY < 0) {
+        targetTranslateY = targetTranslateY * 0.2;
+      }
+      const maxOffset = window.innerHeight - 90;
+      if (targetTranslateY > maxOffset) {
+        targetTranslateY = maxOffset + (targetTranslateY - maxOffset) * 0.2;
+      }
+
+      setSheetTranslate(targetTranslateY);
+    }
+
+    function onDragEnd(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      document.body.style.userSelect = '';
+
+      const dragDistance = currentTranslateY - startTranslateY;
+      
+      if (sheetState === 'collapsed') {
+        if (dragDistance < -60) {
+          animateSheetTo('expanded');
+        } else {
+          animateSheetTo('collapsed');
+        }
+      } else {
+        if (dragDistance > 60) {
+          animateSheetTo('collapsed');
+        } else {
+          animateSheetTo('expanded');
+        }
+      }
+    }
+
+    handle.addEventListener('mousedown', onDragStart);
+    handle.addEventListener('touchstart', onDragStart, { passive: true });
+
+    window.addEventListener('mousemove', onDragMove);
+    window.addEventListener('touchmove', onDragMove, { passive: false });
+
+    window.addEventListener('mouseup', onDragEnd);
+    window.addEventListener('touchend', onDragEnd);
+
+    handle.addEventListener('click', (e) => {
+      // Toggle if no drag occurred
+      if (Math.abs(currentTranslateY - startTranslateY) < 5) {
+        if (sheetState === 'collapsed') {
+          animateSheetTo('expanded');
+        } else {
+          animateSheetTo('collapsed');
+        }
+      }
+    });
+
+    // Navigation trigger (Draw OSRM route inline on map)
+    document.getElementById('navigate-btn').addEventListener('click', () => {
+      if (!selectedIncident || !selectedIncident.reports || selectedIncident.reports.length === 0) {
+        showToast('Please select an incident card and view details first.');
+        return;
+      }
+      const primaryReport = selectedIncident.reports[0];
+      if (primaryReport.latitude && primaryReport.longitude) {
+        drawOSRMRoute(primaryReport.latitude, primaryReport.longitude);
+        showToast(`OSRM route drawn on map to Incident #${selectedIncident.incident_id}`);
+      } else {
+        showToast('No coordinates available for this incident.');
+      }
+    });
+
+    // Format Dates helper
+    function formatDate(dateStr) {
+      if (!dateStr) return 'N/A';
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      let hh = d.getHours();
+      const min = String(d.getMinutes()).padStart(2, '0');
+      const ampm = hh >= 12 ? 'PM' : 'AM';
+      hh = hh % 12;
+      hh = hh ? hh : 12;
+      return `${yyyy}/${mm}/${dd} ${String(hh).padStart(2, '0')}:${min} ${ampm}`;
+    }
+
+    // Format Time strings
+    function formatTimeStr(timeStr) {
+      if (!timeStr) return 'N/A';
+      if (timeStr.includes(':')) {
+        const parts = timeStr.split(':');
+        let hh = parseInt(parts[0], 10);
+        const min = parts[1];
+        const ampm = hh >= 12 ? 'PM' : 'AM';
+        hh = hh % 12 || 12;
+        return `${hh}:${min} ${ampm}`;
+      }
+      return timeStr;
+    }
+
+    // Orani Bataan Bounds & Center
+    const ORANI_CENTER = [14.7950, 120.5200];
+    const ORANI_SW = L.latLng(14.7350, 120.4300);
+    const ORANI_NE = L.latLng(14.8350, 120.5700);
+    const ORANI_BOUNDS = L.latLngBounds(ORANI_SW, ORANI_NE);
+    let routingControl = null;
+
+    // Initialize Map (Orani Bataan Only)
+    function initMap() {
+      map = L.map('map', {
+        center: ORANI_CENTER,
+        zoom: 14,
+        minZoom: 13,
+        maxZoom: 19,
+        maxBounds: ORANI_BOUNDS,
+        maxBoundsViscosity: 1.0,
+        zoomControl: false
+      });
+
+      // Hard pan lock inside Orani Bataan bounds on drag
+      map.on('drag', () => {
+        map.panInsideBounds(ORANI_BOUNDS, { animate: false });
+      });
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        minZoom: 13,
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        bounds: ORANI_BOUNDS
+      }).addTo(map);
+
+      markersGroup = L.layerGroup().addTo(map);
+    }
+
+    // OSRM Routing Helper
+    function drawOSRMRoute(destLat, destLng) {
+      if (!destLat || !destLng) return;
+      if (routingControl) {
+        map.removeControl(routingControl);
+        routingControl = null;
+      }
+
+      routingControl = L.Routing.control({
+        waypoints: [
+          L.latLng(ORANI_CENTER[0], ORANI_CENTER[1]),
+          L.latLng(destLat, destLng)
+        ],
+        router: L.Routing.osrmv1({
+          serviceUrl: 'https://router.project-osrm.org/route/v1'
+        }),
+        lineOptions: {
+          styles: [{ color: '#1d4ed8', opacity: 0.85, weight: 6 }]
+        },
+        createMarker: function() { return null; },
+        show: false,
+        addWaypoints: false,
+        routeWhileDragging: false,
+        fitSelectedRoutes: true
+      }).addTo(map);
+    }
+
+    // Load active incidents from API
+    async function loadIncidents() {
+      try {
+        const res = await fetch('/api/incidents?status=active&limit=100', {
+          headers: API_HEADERS
+        });
+        if (!res.ok) throw new Error('Failed to fetch incidents.');
+        const data = await res.json();
+        
+        let incidentsList = data.incidents || [];
+
+        // Preemptive scheduling based on severity rank: CRITICAL > HIGH > MEDIUM > LOW
+        const severityRank = {
+          'CRITICAL': 4,
+          'HIGH': 3,
+          'MEDIUM': 2,
+          'LOW': 1
+        };
+        incidentsList.sort((a, b) => {
+          const sevA = (a.derived?.severity?.text || 'LOW').toUpperCase();
+          const sevB = (b.derived?.severity?.text || 'LOW').toUpperCase();
+          return (severityRank[sevB] || 0) - (severityRank[sevA] || 0);
+        });
+
+        activeIncidents = incidentsList;
+        
+        renderIncidentsList();
+        renderMapMarkers();
+      } catch (err) {
+        console.error(err);
+        showToast('Error loading active incidents.');
+      }
+    }
+
+    // Helper to get color config by severity
+    function getSeverityColor(sev) {
+      const s = (sev || 'LOW').toUpperCase();
+      if (s === 'CRITICAL') return { fill: '#dc2626', bg: 'bg-red-500', text: 'CRITICAL', shadow: 'rgba(220, 38, 38, 0.4)' };   // Red
+      if (s === 'HIGH')     return { fill: '#ea580c', bg: 'bg-orange-500', text: 'HIGH', shadow: 'rgba(234, 88, 12, 0.4)' };  // Orange
+      if (s === 'MEDIUM')   return { fill: '#eab308', bg: 'bg-amber-500', text: 'MEDIUM', shadow: 'rgba(234, 179, 8, 0.4)' }; // Yellow/Gold
+      return                       { fill: '#2563eb', bg: 'bg-blue-600', text: 'LOW', shadow: 'rgba(37, 99, 235, 0.4)' };    // Blue
+    }
+
+    // Custom SVG Pin Marker Creator
+    function createSeverityMarkerIcon(severity) {
+      const config = getSeverityColor(severity);
+      return L.divIcon({
+        html: `
+          <div style="position:relative; width:36px; height:46px; filter: drop-shadow(0 4px 6px ${config.shadow}); cursor:pointer;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" fill="${config.fill}" width="36" height="46">
+              <path d="M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0zM192 272c44.183 0 80-35.817 80-80s-35.817-80-80-80-80 35.817-80 80 35.817 80 80 80z"/>
+            </svg>
+            <div style="position:absolute; top:10px; left:10px; width:16px; height:16px; background:white; border-radius:50%; display:flex; align-items:center; justify-content:center;">
+              <div style="width:8px; height:8px; background:${config.fill}; border-radius:50%;"></div>
+            </div>
+          </div>
+        `,
+        className: '',
+        iconSize: [36, 46],
+        iconAnchor: [18, 46],
+        popupAnchor: [0, -42]
+      });
+    }
+
+    // Render Map Markers
+    function renderMapMarkers() {
+      markersGroup.clearLayers();
+      
+      if (activeIncidents.length === 0) return;
+
+      activeIncidents.forEach(inc => {
+        const primaryReport = inc.reports && inc.reports[0];
+        if (primaryReport && primaryReport.latitude && primaryReport.longitude) {
+          const sev = inc.derived?.severity?.text || 'LOW';
+          const marker = L.marker([primaryReport.latitude, primaryReport.longitude], {
+            icon: createSeverityMarkerIcon(sev)
+          });
+
+          marker.bindPopup(`
+            <div class="font-bold text-[#0b3c5d]">Incident #${inc.incident_id}</div>
+            <div class="text-xs font-semibold mt-1">Severity: <span class="uppercase text-red-600">${sev}</span></div>
+            <div class="text-xs text-slate-500">${primaryReport.barangay || ''}</div>
+          `);
+
+          marker.on('click', () => {
+            selectIncidentById(inc.incident_id);
+          });
+
+          markersGroup.addLayer(marker);
+        }
+      });
+    }
+
+    // Render list of active incidents in the bottom sheet
+    function renderIncidentsList() {
+      const container = document.getElementById('sheet-list-container');
+      
+      if (activeIncidents.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-500 flex flex-col items-center justify-center">
+            <span class="text-4xl mb-2">🎉</span>
+            <p class="font-bold">No Active Stray Animal Sightings</p>
+            <p class="text-xs text-slate-400 mt-1">Outstanding reports have been handled successfully.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = activeIncidents.map(inc => {
+        const primaryReport = inc.reports && inc.reports[0];
+        const barangay = primaryReport?.barangay || 'Unknown';
+        const locationDesc = primaryReport?.location_description || 'No location description';
+        const sev = inc.derived?.severity?.text || 'LOW';
+        
+        let sevClass = 'badge-low';
+        if (sev === 'CRITICAL') sevClass = 'badge-critical';
+        else if (sev === 'HIGH') sevClass = 'badge-high';
+        else if (inc.derived?.severity?.text === 'MEDIUM') sevClass = 'badge-medium';
+
+        return `
+          <div class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between" id="card-inc-${inc.incident_id}">
+            <div class="flex justify-between items-start">
+              <h3 class="text-xl font-black text-[#0b3c5d] tracking-tight">#INC${inc.incident_id}</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${sevClass}">${sev}</span>
+            </div>
+            
+            <div class="mt-4 space-y-2 text-xs text-left">
+              <div>
+                <p class="text-[10px] font-extrabold text-blue-400/80 uppercase tracking-wider">Barangay</p>
+                <p class="text-slate-800 font-bold">${barangay}</p>
+              </div>
+              <div class="mt-2">
+                <p class="text-[10px] font-extrabold text-blue-400/80 uppercase tracking-wider">Location Description</p>
+                <p class="text-slate-600 font-semibold leading-relaxed">${locationDesc}</p>
+              </div>
+            </div>
+
+            <button type="button" onclick="selectIncidentById('${inc.incident_id}')"
+                    class="w-full mt-5 py-3 border border-blue-200 text-[#1d4ed8] hover:bg-blue-50 font-bold text-sm rounded-xl transition-all cursor-pointer">
+              View Details
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Select incident and show details view inside bottom sheet
+    function selectIncidentById(incidentId) {
+      const inc = activeIncidents.find(i => String(i.incident_id) === String(incidentId));
+      if (!inc) return;
+
+      selectedIncident = inc;
+      
+      document.getElementById('header-title').textContent = `Incident Details`;
+      document.getElementById('detail-incident-id').textContent = `(${inc.incident_id})`;
+
+      const selector = document.getElementById('report-selector');
+      selector.innerHTML = inc.reports.map(rep => {
+        return `<option value="${rep.report_id}">Report ID: ${rep.report_id} — Submitted at: ${formatDate(rep.submitted_at)}</option>`;
+      }).join('');
+
+      if (inc.reports && inc.reports.length > 0) {
+        loadReportDetails(inc.reports[0]);
+      }
+
+      selector.onchange = (e) => {
+        const selectedRep = inc.reports.find(r => String(r.report_id) === String(e.target.value));
+        if (selectedRep) loadReportDetails(selectedRep);
+      };
+
+      document.getElementById('sheet-list-container').classList.add('hidden');
+      document.getElementById('sheet-detail-container').classList.remove('hidden');
+
+      animateSheetTo('expanded');
+
+      const primaryReport = inc.reports[0];
+      if (primaryReport && primaryReport.latitude && primaryReport.longitude) {
+        map.setView([primaryReport.latitude, primaryReport.longitude], 15);
+      }
+    }
+
+    // Expose globally so inline onclick can resolve it
+    window.selectIncidentById = selectIncidentById;
+
+    // Populate report specific details in the sheet view
+    function loadReportDetails(rep) {
+      selectedReport = rep;
+
+      document.getElementById('detail-report-id').textContent = `Report ID: (${rep.report_id})`;
+      document.getElementById('detail-reported-by').textContent = rep.user ? `${rep.user.given_name || ''} ${rep.user.last_name || ''}`.trim() || 'Anonymous' : 'Anonymous';
+      
+      const photoEl = document.getElementById('detail-photo');
+      if (rep.picture_url) {
+        photoEl.src = rep.picture_url;
+      } else {
+        photoEl.src = 'https://placehold.co/600x400/e2e8f0/94a3b8?text=No+Photo+Uploaded';
+      }
+
+      document.getElementById('detail-animals-count').textContent = rep.number_of_animal || '1';
+      document.getElementById('detail-animal-type').textContent = rep.animal_type || 'Dog';
+      document.getElementById('detail-animal-color').textContent = rep.color || 'N/A';
+      document.getElementById('detail-report-type').textContent = rep.report_type || 'Loitering';
+      document.getElementById('detail-reason').textContent = rep.reason || '';
+      document.getElementById('detail-barangay').textContent = rep.barangay || 'N/A';
+      document.getElementById('detail-location-desc').textContent = rep.location_description || 'N/A';
+      
+      document.getElementById('detail-last-seen').textContent = rep.last_seen ? formatDate(rep.last_seen) : 'N/A';
+      document.getElementById('detail-usual-time').textContent = rep.usual_time_seen ? formatTimeStr(rep.usual_time_seen) : 'N/A';
+      
+      document.getElementById('detail-verified-at').textContent = formatDate(selectedIncident.created_at);
+    }
+
+    // Back button in detail view
+    document.getElementById('detail-back-btn').addEventListener('click', () => {
+      document.getElementById('header-title').textContent = 'Map';
+
+      selectedIncident = null;
+      selectedReport = null;
+
+      document.getElementById('sheet-detail-container').classList.add('hidden');
+      document.getElementById('sheet-list-container').classList.remove('hidden');
+
+      animateSheetTo('collapsed');
+    });
+
+    // Update Incident status APIs
+    async function updateStatus(statusValue) {
+      if (!selectedIncident) return;
+      
+      const btnR = document.getElementById('btn-resolved');
+      const btnU = document.getElementById('btn-unsuccessful');
+      btnR.disabled = true;
+      btnU.disabled = true;
+
+      try {
+        const res = await fetch(`/api/incidents/${selectedIncident.incident_id}/status`, {
+          method: 'PUT',
+          headers: API_HEADERS,
+          body: JSON.stringify({ status: statusValue })
+        });
+
+        if (!res.ok) throw new Error('Could not update status');
+        
+        showToast(`Incident #${selectedIncident.incident_id} successfully marked as ${statusValue === 'accomplished' ? 'resolved' : 'unsuccessful'}.`);
+
+        document.getElementById('detail-back-btn').click();
+        await loadIncidents();
+
+      } catch (err) {
+        console.error(err);
+        showToast('Error updating incident status.');
+      } finally {
+        btnR.disabled = false;
+        btnU.disabled = false;
+      }
+    }
+
+    // Button actions
+    document.getElementById('btn-resolved').addEventListener('click', () => {
+      if (confirm('Are you sure you want to mark this incident as RESOLVED?')) {
+        updateStatus('accomplished');
+      }
+    });
+
+    document.getElementById('btn-unsuccessful').addEventListener('click', () => {
+      if (confirm('Are you sure you want to mark this incident as UNSUCCESSFUL?')) {
+        updateStatus('unsuccessful');
+      }
+    });
+
+    // Initial page load
+    window.addEventListener('DOMContentLoaded', () => {
+      initMap();
+      loadIncidents();
+    });
+
+  </script>
+</body>
+</html>

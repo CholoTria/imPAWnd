@@ -12,6 +12,12 @@ function getSeverityLevel(reportType) {
   if (type.includes('chasing') || type.includes('follow')) {
     return { text: 'MEDIUM', rank: 2, class: 'badge-medium' };
   }
+  if (type.includes('surrender')) {
+    return { text: 'LOW', rank: 1, class: 'badge-low' };
+  }
+  if (type.includes('loitering')) {
+    return { text: 'LOW', rank: 1, class: 'badge-low' };
+  }
   return { text: 'LOW', rank: 1, class: 'badge-low' };
 }
 

@@ -314,11 +314,14 @@
                 </button>
               </div>
               <!-- Password strength -->
-              <div class="mt-2 space-y-1.5">
-                <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                  <div id="password-strength-bar"></div>
+              <div id="strength-meter" class="hidden mt-2.5">
+                <div class="flex space-x-1.5 h-1.5 w-full rounded-full overflow-hidden bg-slate-100">
+                  <div id="strength-bar-1" class="h-full w-1/4 rounded-full transition-all duration-300"></div>
+                  <div id="strength-bar-2" class="h-full w-1/4 rounded-full transition-all duration-300"></div>
+                  <div id="strength-bar-3" class="h-full w-1/4 rounded-full transition-all duration-300"></div>
+                  <div id="strength-bar-4" class="h-full w-1/4 rounded-full transition-all duration-300"></div>
                 </div>
-                <p id="password-strength-label" class="text-xs text-slate-500">Enter a password</p>
+                <p id="strength-text" class="text-[10px] font-bold mt-1 text-slate-400">Strength: Weak</p>
               </div>
             </div>
           </div>

@@ -388,12 +388,11 @@
                 <div>
                   <label class="input-label" for="report_type">Type of Report</label>
                   <select id="report_type" name="report_type" required class="custom-input">
+                    <option value="Surrender">Surrender</option>
                     <option value="Loitering" selected>Loitering</option>
-                    <option value="Aggressive">Aggressive</option>
-                    <option value="Injured">Injured</option>
-                    <option value="Friendly">Friendly</option>
-                    <option value="Barking">Barking</option>
-                    <option value="Following People">Following People</option>
+                    <option value="Chasing">Chasing</option>
+                    <option value="Biting">Biting</option>
+                    <option value="Suspicion of Rabies">Suspicion of Rabies</option>
                   </select>
                 </div>
                 <div>
@@ -652,23 +651,40 @@
       reader.readAsDataURL(file);
     }
 
-    // ── LEAFLET MAP ───────────────────────────────
-    // Center on Orani, Bataan
-    const oraniBataan = [14.8026, 120.5319];
+    // ── LEAFLET MAP (Strictly Orani, Bataan, Philippines Only) ────────
+    const ORANI_CENTER = [14.7950, 120.5200];
+    const ORANI_SW = L.latLng(14.7350, 120.4300);
+    const ORANI_NE = L.latLng(14.8350, 120.5700);
+    const ORANI_BOUNDS = L.latLngBounds(ORANI_SW, ORANI_NE);
+
     const isMobile = window.innerWidth < 768;
     const map = L.map('report-map', {
+      center: ORANI_CENTER,
+      zoom: 14,
+      minZoom: 13,
+      maxZoom: 19,
+      maxBounds: ORANI_BOUNDS,
+      maxBoundsViscosity: 1.0,
       zoomControl: true,
-      attributionControl: false,
+      attributionControl: true,
       dragging: !isMobile,
       tap: !isMobile
-    }).setView(oraniBataan, 14);
+    });
+
+    // Hard pan lock inside Orani Bataan bounds on drag
+    map.on('drag', () => {
+      map.panInsideBounds(ORANI_BOUNDS, { animate: false });
+    });
 
     if (isMobile) {
       map.on('click', () => { map.dragging.enable(); });
     }
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19
+      minZoom: 13,
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      bounds: ORANI_BOUNDS
     }).addTo(map);
 
     // Custom pin icon
@@ -683,8 +699,18 @@
       className: ''
     });
 
-    let marker = L.marker(oraniBataan, { icon: pinIcon, draggable: true }).addTo(map);
+    let marker = L.marker(ORANI_CENTER, { icon: pinIcon, draggable: true }).addTo(map);
     let pinned = false;
+
+    // Helper to clamp marker to Orani Bataan
+    function clampMarker(latlng) {
+      if (!ORANI_BOUNDS.contains(latlng)) {
+        const cLat = Math.max(ORANI_SW.lat, Math.min(ORANI_NE.lat, latlng.lat));
+        const cLng = Math.max(ORANI_SW.lng, Math.min(ORANI_NE.lng, latlng.lng));
+        return L.latLng(cLat, cLng);
+      }
+      return latlng;
+    }
 
     // Update lat/lng inputs
     function updateLatLngInputs(lat, lng) {
@@ -693,21 +719,38 @@
     }
 
     // Initialize lat/lng inputs with marker position
-    updateLatLngInputs(oraniBataan[0], oraniBataan[1]);
+    updateLatLngInputs(ORANI_CENTER[0], ORANI_CENTER[1]);
 
     // Update location inputs when marker is dragged
+    marker.on('drag', () => {
+      const pos = marker.getLatLng();
+      const clamped = clampMarker(pos);
+      if (clamped.lat !== pos.lat || clamped.lng !== pos.lng) {
+        marker.setLatLng(clamped);
+      }
+    });
+
     marker.on('dragend', () => {
       const pos = marker.getLatLng();
-      updateLatLngInputs(pos.lat, pos.lng);
-      reverseGeocode(pos.lat, pos.lng);
+      const clamped = clampMarker(pos);
+      marker.setLatLng(clamped);
+      updateLatLngInputs(clamped.lat, clamped.lng);
+      reverseGeocode(clamped.lat, clamped.lng);
       markPinned();
     });
 
     // Click on map to move pin
     map.on('click', (e) => {
-      marker.setLatLng(e.latlng);
-      updateLatLngInputs(e.latlng.lat, e.latlng.lng);
-      reverseGeocode(e.latlng.lat, e.latlng.lng);
+      if (!ORANI_BOUNDS.contains(e.latlng)) {
+        if (typeof showToast === 'function') {
+          showToast('warning', 'Restricted Area', 'Please select a location inside Orani, Bataan.');
+        }
+        return;
+      }
+      const clamped = clampMarker(e.latlng);
+      marker.setLatLng(clamped);
+      updateLatLngInputs(clamped.lat, clamped.lng);
+      reverseGeocode(clamped.lat, clamped.lng);
       markPinned();
     });
 
@@ -727,18 +770,14 @@
       fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
         .then(r => r.json())
         .then(data => {
-          document.getElementById('location_description').value = data.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-          
-          // Auto select Barangay from address text
+          // Auto select Barangay from address text if available (without overwriting location_description)
           const displayName = (data.display_name || '').toLowerCase();
           const matched = availableBarangays.find(b => displayName.includes(b.toLowerCase()));
           if (matched) {
             document.getElementById('barangay').value = matched;
           }
         })
-        .catch(() => {
-          document.getElementById('location_description').value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-        });
+        .catch(() => {});
     }
 
     // Use Precise Location button
@@ -803,9 +842,6 @@
               map.setView(latlng, 15);
               marker.setLatLng(latlng);
               updateLatLngInputs(lat, lon);
-              if (!document.getElementById('location_description').value) {
-                document.getElementById('location_description').value = results[0].display_name;
-              }
               markPinned();
             }
           })
@@ -841,21 +877,9 @@
         return;
       }
 
-      // Map reportType to values allowed by database check constraint: 'Loitering', 'Biting', 'Chasing'
-      let finalReportType = 'Loitering';
-      let behavioralNote = '';
-      if (reportType === 'Aggressive') {
-        finalReportType = 'Biting';
-      } else if (reportType === 'Following People') {
-        finalReportType = 'Chasing';
-      } else if (reportType === 'Loitering') {
-        finalReportType = 'Loitering';
-      } else {
-        finalReportType = 'Loitering';
-        behavioralNote = `[Behavior/Condition: ${reportType}] `;
-      }
-
-      const finalReason = behavioralNote + reason;
+      // Pass reportType directly
+      const finalReportType = reportType;
+      const finalReason = reason;
 
       const btn = document.getElementById('submit-btn');
       const originalHtml = btn.innerHTML;

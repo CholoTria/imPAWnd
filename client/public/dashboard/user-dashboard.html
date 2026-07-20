@@ -1157,9 +1157,13 @@
 
       // Check if user is Resident
       const localUser = JSON.parse(localStorage.getItem('user') || '{}');
-      if (localUser.role && localUser.role.toLowerCase() !== 'resident') {
-        if (localUser.role.toLowerCase() === 'admin') {
+      const roleLower = (localUser.role || '').toLowerCase();
+      if (roleLower !== 'resident') {
+        if (roleLower === 'admin' || roleLower === 'staff') {
           window.location.href = '../admin/manage-users.html';
+          return;
+        } else if (roleLower === 'dog catcher') {
+          window.location.href = '../dashboard/catcher-dashboard.html';
           return;
         }
       }

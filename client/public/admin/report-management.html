@@ -756,6 +756,14 @@
     const token = localStorage.getItem('access_token');
     if (!token) {
       window.location.href = '../login.html';
+    } else {
+      try {
+        const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+        const roleLower = (localUser.role || '').toLowerCase();
+        if (roleLower === 'dog catcher') {
+          window.location.href = '../dashboard/catcher-dashboard.html';
+        }
+      } catch (e) {}
     }
 
     const API_HEADERS = {
@@ -800,6 +808,10 @@
         return { text: 'HIGH', class: 'badge-high', rank: 3 };
       } else if (type.includes('chasing') || type.includes('follow')) {
         return { text: 'MEDIUM', class: 'badge-medium', rank: 2 };
+      } else if (type.includes('surrender')) {
+        return { text: 'LOW', class: 'badge-low', rank: 1 };
+      } else if (type.includes('loitering')) {
+        return { text: 'LOW', class: 'badge-low', rank: 1 };
       } else {
         return { text: 'LOW', class: 'badge-low', rank: 1 };
       }

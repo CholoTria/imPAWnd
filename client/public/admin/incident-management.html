@@ -552,6 +552,14 @@
     const token = localStorage.getItem('access_token');
     if (!token) {
       window.location.href = '../login.html';
+    } else {
+      try {
+        const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+        const roleLower = (localUser.role || '').toLowerCase();
+        if (roleLower === 'dog catcher') {
+          window.location.href = '../dashboard/catcher-dashboard.html';
+        }
+      } catch (e) {}
     }
 
     const API_HEADERS = {
@@ -579,13 +587,72 @@
 
     let map = null;
 
+    const ORANI_CENTER = [14.7950, 120.5200];
+    const ORANI_SW = L.latLng(14.7350, 120.4300);
+    const ORANI_NE = L.latLng(14.8350, 120.5700);
+    const ORANI_BOUNDS = L.latLngBounds(ORANI_SW, ORANI_NE);
+
+    // Helper to calculate severity level from report type
+    function getSeverityFromType(reportType) {
+      if (!reportType) return 'LOW';
+      const type = reportType.toLowerCase();
+      if (type.includes('rabies')) return 'CRITICAL';
+      if (type.includes('biting') || type.includes('bite')) return 'HIGH';
+      if (type.includes('chasing') || type.includes('chase')) return 'MEDIUM';
+      return 'LOW';
+    }
+
+    // Helper to get color config by severity
+    function getSeverityColor(sev) {
+      const s = (sev || 'LOW').toUpperCase();
+      if (s === 'CRITICAL') return { fill: '#dc2626', bg: 'bg-red-500', text: 'CRITICAL', shadow: 'rgba(220, 38, 38, 0.4)' };   // Red
+      if (s === 'HIGH')     return { fill: '#ea580c', bg: 'bg-orange-500', text: 'HIGH', shadow: 'rgba(234, 88, 12, 0.4)' };  // Orange
+      if (s === 'MEDIUM')   return { fill: '#eab308', bg: 'bg-amber-500', text: 'MEDIUM', shadow: 'rgba(234, 179, 8, 0.4)' }; // Yellow/Gold
+      return                       { fill: '#2563eb', bg: 'bg-blue-600', text: 'LOW', shadow: 'rgba(37, 99, 235, 0.4)' };    // Blue
+    }
+
+    // Custom SVG Pin Marker Creator
+    function createSeverityMarkerIcon(severity) {
+      const config = getSeverityColor(severity);
+      return L.divIcon({
+        html: `
+          <div style="position:relative; width:36px; height:46px; filter: drop-shadow(0 4px 6px ${config.shadow}); cursor:pointer;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" fill="${config.fill}" width="36" height="46">
+              <path d="M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0zM192 272c44.183 0 80-35.817 80-80s-35.817-80-80-80-80 35.817-80 80 35.817 80 80 80z"/>
+            </svg>
+            <div style="position:absolute; top:10px; left:10px; width:16px; height:16px; background:white; border-radius:50%; display:flex; align-items:center; justify-content:center;">
+              <div style="width:8px; height:8px; background:${config.fill}; border-radius:50%;"></div>
+            </div>
+          </div>
+        `,
+        className: '',
+        iconSize: [36, 46],
+        iconAnchor: [18, 46],
+        popupAnchor: [0, -42]
+      });
+    }
+
     function initMap(incidents) {
       if (!map) {
-        // Center of Orani, Bataan, Philippines: 14.8000, 120.5333
-        map = L.map('incident-map').setView([14.8000, 120.5333], 13);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        map = L.map('incident-map', {
+          center: ORANI_CENTER,
+          zoom: 14,
+          minZoom: 13,
           maxZoom: 19,
-          attribution: '© OpenStreetMap contributors'
+          maxBounds: ORANI_BOUNDS,
+          maxBoundsViscosity: 1.0
+        });
+
+        // Hard pan lock inside Orani Bataan bounds on drag
+        map.on('drag', () => {
+          map.panInsideBounds(ORANI_BOUNDS, { animate: false });
+        });
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          minZoom: 13,
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          bounds: ORANI_BOUNDS
         }).addTo(map);
       }
 
@@ -602,7 +669,10 @@
         if (reports.length > 0) {
           const rep = reports[0];
           if (rep.latitude && rep.longitude) {
-            const marker = L.marker([rep.latitude, rep.longitude]).addTo(map);
+            const sev = inc.derived?.severity?.text || getSeverityFromType(rep.report_type);
+            const icon = createSeverityMarkerIcon(sev);
+            const marker = L.marker([rep.latitude, rep.longitude], { icon }).addTo(map);
+            
             const statusLabel = inc.status === 'in-progress' ? 'IN PROGRESS' :
                                 inc.status === 'accomplished' ? 'RESOLVED' : 'UNSUCCESSFUL';
             
@@ -610,9 +680,12 @@
                                inc.status === 'accomplished' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700';
 
             const popupContent = `
-              <div class="p-1">
-                <p class="font-bold text-blue-900 text-xs">Incident #${inc.incident_id.slice(0, 8).toUpperCase()}</p>
-                <p class="text-slate-600 text-[11px] mt-0.5">${rep.location_description || ''}</p>
+              <div class="p-1 text-center">
+                <p class="font-black text-slate-800 text-xs">Incident #${inc.incident_id.slice(0, 8).toUpperCase()}</p>
+                <div class="mt-1">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase text-white" style="background-color:${getSeverityColor(sev).fill}">${sev}</span>
+                </div>
+                <p class="text-slate-600 text-[11px] mt-1">${rep.location_description || ''}</p>
                 <span class="inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-bold ${badgeClass}">${statusLabel}</span>
               </div>
             `;

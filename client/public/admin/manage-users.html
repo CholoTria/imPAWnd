@@ -461,7 +461,7 @@
               <label class="block text-xs font-semibold text-slate-600 mb-1.5">Phone Number <span class="text-red-500">*</span></label>
               <div class="relative">
                 <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                <input name="phone_number" type="tel" placeholder="+63 123-456-7890" required
+                <input name="phone_number" type="tel" placeholder="+63 9123456789" value="+63 " maxlength="14" required
                   class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all">
               </div>
             </div>
@@ -552,6 +552,16 @@
               <button type="button" onclick="togglePassword('create-password','eye-create')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
                 <svg id="eye-create" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
               </button>
+            </div>
+            <!-- Strength Meter Visuals -->
+            <div id="strength-meter" class="hidden mt-2.5">
+              <div class="flex space-x-1.5 h-1.5 w-full rounded-full overflow-hidden bg-slate-100">
+                <div id="strength-bar-1" class="h-full w-1/4 rounded-full transition-all duration-300"></div>
+                <div id="strength-bar-2" class="h-full w-1/4 rounded-full transition-all duration-300"></div>
+                <div id="strength-bar-3" class="h-full w-1/4 rounded-full transition-all duration-300"></div>
+                <div id="strength-bar-4" class="h-full w-1/4 rounded-full transition-all duration-300"></div>
+              </div>
+              <p id="strength-text" class="text-[10px] font-bold mt-1 text-slate-400">Strength: Weak</p>
             </div>
             <p class="text-[11px] text-slate-400 mt-1">Password must be at least 8 characters long.</p>
           </div>
@@ -979,6 +989,14 @@
     if (!token) {
       console.warn('No access token found. Redirecting to login.');
       window.location.href = '../login.html';
+    } else {
+      try {
+        const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+        const roleLower = (localUser.role || '').toLowerCase();
+        if (roleLower === 'dog catcher') {
+          window.location.href = '../dashboard/catcher-dashboard.html';
+        }
+      } catch (e) {}
     }
 
     const API_HEADERS = {
@@ -1656,6 +1674,105 @@
       if (user.name) document.getElementById('admin-name').textContent = user.name;
       if (user.role) document.getElementById('admin-role').textContent = user.role;
     } catch(_) {}
+
+    // Enforce +63 phone number format on create modal
+    const createPhoneInput = document.querySelector('input[name="phone_number"]');
+    if (createPhoneInput) {
+      createPhoneInput.addEventListener('input', function() {
+        if (!this.value.startsWith('+63 ')) {
+          this.value = '+63 ';
+        }
+        const digits = this.value.slice(4).replace(/\D/g, '');
+        this.value = '+63 ' + digits.slice(0, 10);
+      });
+      createPhoneInput.addEventListener('keydown', function(e) {
+        if (this.selectionStart < 4 && (e.key === 'Backspace' || e.key === 'Delete')) {
+          e.preventDefault();
+        }
+      });
+    }
+
+    // Toggle Password Visibility
+    window.togglePassword = function(inputId, eyeId) {
+      const input = document.getElementById(inputId);
+      const btn = document.querySelector(`[onclick*="${inputId}"]`);
+      if (!input) return;
+      
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+
+      // Toggle SVG icon
+      if (isPassword) {
+        // Eye Closed Icon
+        btn.innerHTML = `<svg id="${eyeId}" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+        </svg>`;
+      } else {
+        // Eye Open Icon
+        btn.innerHTML = `<svg id="${eyeId}" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>`;
+      }
+    };
+
+    // Password Strength Meter listener
+    const createPassInput = document.getElementById('create-password');
+    const strengthMeter = document.getElementById('strength-meter');
+    const strengthText = document.getElementById('strength-text');
+    const bars = [
+      document.getElementById('strength-bar-1'),
+      document.getElementById('strength-bar-2'),
+      document.getElementById('strength-bar-3'),
+      document.getElementById('strength-bar-4')
+    ];
+
+    if (createPassInput) {
+      createPassInput.addEventListener('input', function() {
+        const val = this.value;
+        if (!val) {
+          strengthMeter.classList.add('hidden');
+          return;
+        }
+        strengthMeter.classList.remove('hidden');
+
+        let score = 0;
+        if (val.length >= 8) score++;
+        if (/[A-Z]/.test(val)) score++;
+        if (/[a-z]/.test(val)) score++;
+        if (/[0-9]/.test(val)) score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+
+        // Reset bars
+        bars.forEach(bar => {
+          bar.className = 'h-full w-1/4 rounded-full transition-all duration-300 bg-slate-100';
+        });
+
+        if (score <= 2) {
+          bars[0].classList.replace('bg-slate-100', 'bg-red-500');
+          strengthText.textContent = 'Strength: Weak';
+          strengthText.className = 'text-[10px] font-bold mt-1 text-red-500';
+        } else if (score === 3) {
+          bars[0].classList.replace('bg-slate-100', 'bg-amber-500');
+          bars[1].classList.replace('bg-slate-100', 'bg-amber-500');
+          strengthText.textContent = 'Strength: Fair';
+          strengthText.className = 'text-[10px] font-bold mt-1 text-amber-500';
+        } else if (score === 4) {
+          bars[0].classList.replace('bg-slate-100', 'bg-blue-500');
+          bars[1].classList.replace('bg-slate-100', 'bg-blue-500');
+          bars[2].classList.replace('bg-slate-100', 'bg-blue-500');
+          strengthText.textContent = 'Strength: Good';
+          strengthText.className = 'text-[10px] font-bold mt-1 text-blue-500';
+        } else if (score >= 5) {
+          bars[0].classList.replace('bg-slate-100', 'bg-emerald-500');
+          bars[1].classList.replace('bg-slate-100', 'bg-emerald-500');
+          bars[2].classList.replace('bg-slate-100', 'bg-emerald-500');
+          bars[3].classList.replace('bg-slate-100', 'bg-emerald-500');
+          strengthText.textContent = 'Strength: Strong';
+          strengthText.className = 'text-[10px] font-bold mt-1 text-emerald-500';
+        }
+      });
+    }
   </script>
   <script src="../../src/js/sidebar.js"></script>
 </body>
