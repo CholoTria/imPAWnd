@@ -1,6 +1,6 @@
 const express = require('express');
 const multer = require('multer');
-const { submitReport } = require('../controllers/reportsController');
+const { submitReport, getMyReports } = require('../controllers/reportsController');
 const authMiddleware = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -17,7 +17,11 @@ const upload = multer({
   },
 });
 
+// GET /api/reports/my-reports - Get current user's submitted reports
+router.get('/my-reports', authMiddleware, getMyReports);
+
 // POST /api/reports/submit - Submit report (single photo upload under field name 'photo')
 router.post('/submit', authMiddleware, upload.single('photo'), submitReport);
 
 module.exports = router;
+

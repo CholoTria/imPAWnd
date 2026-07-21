@@ -86,4 +86,55 @@ async function submitReport(req, res) {
   }
 }
 
-module.exports = { submitReport };
+/**
+ * GET /api/reports/my-reports
+ * Returns reports submitted by the authenticated resident.
+ */
+async function getMyReports(req, res) {
+  try {
+    const userId = req.user.user_id;
+    const { status, date_range } = req.query;
+
+    let query = supabaseAdmin
+      .from('reports')
+      .select('*')
+      .eq('user_id', userId)
+      .order('submitted_at', { ascending: false });
+
+    if (status && status !== 'all') {
+      if (status === 'in_progress') {
+        query = query.or('status.eq.in_progress,status.eq.in progress');
+      } else {
+        query = query.eq('status', status);
+      }
+    }
+
+    if (date_range && date_range !== 'all') {
+      const now = new Date();
+      let pastMs = 0;
+      if (date_range === '7days') pastMs = 7 * 24 * 60 * 60 * 1000;
+      else if (date_range === '30days') pastMs = 30 * 24 * 60 * 60 * 1000;
+      else if (date_range === '90days') pastMs = 90 * 24 * 60 * 60 * 1000;
+
+      if (pastMs > 0) {
+        const pastDate = new Date(now.getTime() - pastMs);
+        query = query.gte('submitted_at', pastDate.toISOString());
+      }
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      console.error('[getMyReports] Supabase error:', error);
+      throw error;
+    }
+
+    return res.status(200).json({ reports: data || [] });
+  } catch (err) {
+    console.error('[getMyReports] Unhandled error:', err);
+    return res.status(500).json({ error: err.message || 'Failed to fetch user reports.' });
+  }
+}
+
+module.exports = { submitReport, getMyReports };
+
