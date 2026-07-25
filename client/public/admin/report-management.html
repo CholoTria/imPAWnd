@@ -360,26 +360,30 @@
           </div>
 
           <!-- Table Content -->
-          <div class="overflow-x-auto">
+          <div id="reports-table-container" class="overflow-x-auto">
             <table class="w-full text-sm text-left">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                  <th class="px-6 py-3.5">Report ID</th>
-                  <th class="px-6 py-3.5">Barangay</th>
-                  <th class="px-6 py-3.5">Report Type</th>
-                  <th class="px-6 py-3.5">Severity</th>
-                  <th class="px-6 py-3.5">Status</th>
-                  <th class="px-6 py-3.5">Date</th>
-                  <th class="px-6 py-3.5 text-center">Actions</th>
+                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-blue-900 uppercase tracking-wider">
+                  <th class="px-6 py-4">Report ID</th>
+                  <th class="px-6 py-4">Photo</th>
+                  <th class="px-6 py-4">Report Type</th>
+                  <th class="px-6 py-4">Severity</th>
+                  <th class="px-6 py-4">Barangay</th>
+                  <th class="px-6 py-4">Status</th>
+                  <th class="px-6 py-4">Date</th>
+                  <th class="px-6 py-4 text-center">Actions</th>
                 </tr>
               </thead>
               <tbody id="reports-tbody" class="divide-y divide-slate-100 text-slate-700">
-                <!-- Rows injected dynamically by JS -->
-                <tr>
-                  <td colspan="7" class="px-6 py-8 text-center text-slate-400">Loading reports...</td>
-                </tr>
+                <!-- Populated dynamically -->
               </tbody>
             </table>
+          </div>
+          <div id="reports-empty" class="hidden text-center py-12 text-slate-400 font-medium">
+            No reports found matching your criteria.
+          </div>
+          <div id="reports-loading" class="text-center py-12 text-slate-400 font-medium">
+            Loading reports...
           </div>
 
           <!-- Table Pagination Footer -->
@@ -534,29 +538,15 @@
           </button>
         </div>
 
-        <!-- Duplicate Check Table (Cross referencing) -->
+        <!-- Duplicate Check Cards (Cross referencing) -->
         <div class="space-y-4 pt-6 border-t border-slate-200/60">
           <h3 class="text-lg font-bold text-slate-900">Already seen this animal? Link it to an existing incident.</h3>
           
-          <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
-            <div class="overflow-x-auto font-sans">
-              <table class="w-full text-sm text-left">
-                <thead>
-                  <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    <th class="px-6 py-3.5">Reporter Name</th>
-                    <th class="px-6 py-3.5">Type of Animal</th>
-                    <th class="px-6 py-3.5">No. of Animal/s</th>
-                    <th class="px-6 py-3.5">Color</th>
-                    <th class="px-6 py-3.5">Barangay</th>
-                    <th class="px-6 py-3.5">Report Type</th>
-                    <th class="px-6 py-3.5 text-center">Details</th>
-                  </tr>
-                </thead>
-                <tbody id="crossref-tbody" class="divide-y divide-slate-100 text-slate-700">
-                  <!-- Dynamically populated duplicate check list -->
-                </tbody>
-              </table>
-            </div>
+          <div id="crossref-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Dynamically populated duplicate check cards -->
+          </div>
+          <div id="crossref-empty" class="hidden bg-white rounded-2xl p-8 border border-slate-200/70 shadow-sm text-center text-slate-400">
+            No existing incidents available for linking.
           </div>
         </div>
 
@@ -833,6 +823,23 @@
       return `${yyyy}/${mm}/${dd} ${hhStr}:${min} ${ampm}`;
     }
 
+    // Format dates for table display with date and time on separate lines
+    function formatDateTable(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return '-';
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      let hh = d.getHours();
+      const min = String(d.getMinutes()).padStart(2, '0');
+      const ampm = hh >= 12 ? 'PM' : 'AM';
+      hh = hh % 12;
+      hh = hh ? hh : 12; // the hour '0' should be '12'
+      const hhStr = String(hh).padStart(2, '0');
+      return `<div class="text-blue-900">${yyyy}/${mm}/${dd}</div><div class="text-[11px] text-slate-400 mt-0.5">${hhStr}:${min} ${ampm}</div>`;
+    }
+
     // Fetch reports from API
     async function fetchReports() {
       try {
@@ -895,17 +902,26 @@
       renderReportsTable();
     }
 
-    // Render primary table
+    // Render primary reports table
     function renderReportsTable() {
       const tbody = document.getElementById('reports-tbody');
+      const tableContainer = document.getElementById('reports-table-container');
+      const emptyDiv = document.getElementById('reports-empty');
+      const loadingDiv = document.getElementById('reports-loading');
+      
       tbody.innerHTML = '';
+      if (loadingDiv) loadingDiv.classList.add('hidden');
 
       if (filteredReports.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-slate-400">No reports found matching your criteria.</td></tr>`;
+        tableContainer.classList.add('hidden');
+        emptyDiv.classList.remove('hidden');
         document.getElementById('reports-showing').textContent = 'Showing 0 to 0 of 0 reports';
         document.getElementById('reports-pagination').innerHTML = '';
         return;
       }
+
+      tableContainer.classList.remove('hidden');
+      emptyDiv.classList.add('hidden');
 
       // Pagination bounds
       const totalRecords = filteredReports.length;
@@ -919,30 +935,36 @@
       paginatedData.forEach(r => {
         const shortId = `#REP-${r.report_id.slice(0, 5).toUpperCase()}`;
         const severity = getSeverity(r.report_type);
+        const picUrl = r.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=640';
         
         let statusBadge = '';
         if (r.status === 'pending') {
-          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full dot-pending"></span><span class="text-xs text-slate-500 font-medium">Pending</span></span>`;
+          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-1.5 h-1.5 rounded-full dot-pending"></span><span class="text-xs text-slate-500 font-medium">Pending</span></span>`;
         } else if (r.status === 'verified') {
-          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full dot-verified"></span><span class="text-xs text-emerald-600 font-semibold">Verified</span></span>`;
+          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-1.5 h-1.5 rounded-full dot-verified"></span><span class="text-xs text-emerald-600 font-semibold">Verified</span></span>`;
         } else {
-          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full dot-rejected"></span><span class="text-xs text-rose-600 font-semibold">Rejected</span></span>`;
+          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-1.5 h-1.5 rounded-full dot-rejected"></span><span class="text-xs text-rose-600 font-semibold">Rejected</span></span>`;
         }
 
         const tr = document.createElement('tr');
-        tr.className = 'table-row border-b border-slate-100 hover:bg-slate-50/50 transition-colors text-sm';
+        tr.className = 'hover:bg-slate-50 border-b border-slate-100 transition-colors text-sm';
         tr.innerHTML = `
           <td class="px-6 py-4 font-bold text-blue-900">${shortId}</td>
-          <td class="px-6 py-4">${r.barangay || 'Unknown'}</td>
-          <td class="px-6 py-4 font-medium text-slate-700">${r.report_type || 'Loitering'}</td>
           <td class="px-6 py-4">
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider ${severity.class}">${severity.text}</span>
+            <div class="w-12 h-12 rounded-xl overflow-hidden border-2 border-blue-900/10 flex items-center justify-center bg-slate-50 shadow-sm">
+              <img src="${picUrl}" alt="Photo" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-300" onclick="openLightbox('${picUrl}')">
+            </div>
           </td>
+          <td class="px-6 py-4 font-semibold text-blue-900">${r.report_type || 'Loitering'}</td>
+          <td class="px-6 py-4">
+            <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-wider ${severity.class}">${severity.text}</span>
+          </td>
+          <td class="px-6 py-4 font-semibold text-blue-900">${r.barangay || 'Unknown'}</td>
           <td class="px-6 py-4">${statusBadge}</td>
-          <td class="px-6 py-4 font-semibold text-slate-500 text-xs">${formatDate(r.submitted_at)}</td>
+          <td class="px-6 py-4 font-semibold text-blue-900">${formatDateTable(r.submitted_at)}</td>
           <td class="px-6 py-4 text-center">
             <button onclick="openReportDetails('${r.report_id}')"
-              class="inline-flex items-center px-4 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold rounded-lg transition-colors cursor-pointer">
+              class="px-5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold rounded-xl transition-all duration-200 cursor-pointer shadow-sm">
               Details
             </button>
           </td>
@@ -1050,8 +1072,9 @@
 
     // Populate duplicate crossref list
     function populateCrossRefTable(mainReport) {
-      const tbody = document.getElementById('crossref-tbody');
-      tbody.innerHTML = '';
+      const grid = document.getElementById('crossref-grid');
+      const emptyDiv = document.getElementById('crossref-empty');
+      grid.innerHTML = '';
 
       // Find other reports (exclude current) and ensure they are existing incidents
       const seenIncidents = new Set();
@@ -1064,9 +1087,13 @@
       });
 
       if (otherReports.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-6 text-center text-slate-400">No existing incidents available for linking.</td></tr>`;
+        grid.classList.add('hidden');
+        emptyDiv.classList.remove('hidden');
         return;
       }
+
+      grid.classList.remove('hidden');
+      emptyDiv.classList.add('hidden');
 
       // Slice up to 4 other reports matching the mockup
       const displayOthers = otherReports.slice(0, 4);
@@ -1074,28 +1101,41 @@
       displayOthers.forEach(r => {
         const name = r.user ? `${r.user.given_name} ${r.user.last_name}`.toUpperCase() : 'RESIDENT';
         const color = r.color || '-';
+        const picUrl = r.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=640';
 
-        let actionBtnHtml = `
-          <button onclick="openIncidentDetailsModal('${r.incident_id}')"
-            class="inline-flex items-center px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold rounded-lg transition-colors cursor-pointer">
-            Details
-          </button>
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow duration-200';
+        card.innerHTML = `
+          <!-- Photo -->
+          <div class="h-48 overflow-hidden relative bg-slate-50 flex items-center justify-center border-b border-slate-100">
+            <img src="${picUrl}" alt="Animal Photo" 
+              class="w-full h-full object-contain cursor-pointer hover:scale-105 transition-transform duration-300"
+              onclick="openLightbox('${picUrl}')">
+          </div>
+          <!-- Card Body -->
+          <div class="p-5 flex-1 flex flex-col">
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">REPORTER:</p>
+            <h4 class="text-base font-bold text-blue-950 truncate mt-0.5">${name}</h4>
+            
+            <div class="grid grid-cols-2 gap-x-4 gap-y-2 mt-4 text-xs text-slate-600">
+              <div><span class="font-bold text-slate-700">Type:</span> <span class="text-slate-500">${r.animal_type || 'Dog'}</span></div>
+              <div><span class="font-bold text-slate-700">Color:</span> <span class="text-slate-500">${color}</span></div>
+              <div><span class="font-bold text-slate-800">No. of Animal/s:</span> <span class="text-slate-500">${r.number_of_animal || 1}</span></div>
+              <div><span class="font-bold text-slate-700">Barangay:</span> <span class="text-slate-500">${r.barangay || '-'}</span></div>
+            </div>
+            
+            <p class="text-xs text-slate-600 mt-2"><span class="font-bold text-slate-700">Type of Report :</span> <span class="text-slate-500">${r.report_type || 'Loitering'}</span></p>
+            
+            <!-- Separator & View Details -->
+            <div class="border-t border-slate-100 mt-5 pt-3.5 text-center">
+              <button onclick="openIncidentDetailsModal('${r.incident_id}')"
+                class="text-xs font-bold text-blue-900 hover:text-blue-750 transition-colors duration-150 cursor-pointer">
+                View Details
+              </button>
+            </div>
+          </div>
         `;
-
-        const tr = document.createElement('tr');
-        tr.className = 'table-row border-b border-slate-100 hover:bg-slate-50/50 transition-colors text-sm';
-        tr.innerHTML = `
-          <td class="px-6 py-4 font-bold text-blue-900">${name}</td>
-          <td class="px-6 py-4">${r.animal_type || 'Dog'}</td>
-          <td class="px-6 py-4 text-center font-semibold text-slate-500">${r.number_of_animal || 1}</td>
-          <td class="px-6 py-4">${color}</td>
-          <td class="px-6 py-4 font-semibold text-slate-600">${r.barangay || 'Balut'}</td>
-          <td class="px-6 py-4 font-medium text-slate-700">${r.report_type || 'Loitering'}</td>
-          <td class="px-6 py-4 text-center">
-            ${actionBtnHtml}
-          </td>
-        `;
-        tbody.appendChild(tr);
+        grid.appendChild(card);
       });
     }
 

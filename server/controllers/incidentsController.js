@@ -4,21 +4,21 @@ const { supabaseAdmin } = require('../config/supabaseAdmin');
 function getSeverityLevel(reportType) {
   const type = (reportType || '').toLowerCase();
   if (type.includes('rabies') || type.includes('suspicion')) {
-    return { text: 'CRITICAL', rank: 4, class: 'badge-critical' };
+    return { text: 'CRITICAL', rank: 4, weight: 4, class: 'badge-critical' };
   }
   if (type.includes('biting') || type.includes('bite') || type.includes('aggression')) {
-    return { text: 'HIGH', rank: 3, class: 'badge-high' };
+    return { text: 'HIGH', rank: 3, weight: 3, class: 'badge-high' };
   }
   if (type.includes('chasing') || type.includes('follow')) {
-    return { text: 'MEDIUM', rank: 2, class: 'badge-medium' };
+    return { text: 'MEDIUM', rank: 2, weight: 2, class: 'badge-medium' };
   }
   if (type.includes('surrender')) {
-    return { text: 'LOW', rank: 1, class: 'badge-low' };
+    return { text: 'LOW', rank: 1, weight: 1, class: 'badge-low' };
   }
   if (type.includes('loitering')) {
-    return { text: 'LOW', rank: 1, class: 'badge-low' };
+    return { text: 'LOW', rank: 1, weight: 1, class: 'badge-low' };
   }
-  return { text: 'LOW', rank: 1, class: 'badge-low' };
+  return { text: 'LOW', rank: 1, weight: 1, class: 'badge-low' };
 }
 
 // Helper to derive incident properties from linked reports
@@ -215,6 +215,21 @@ async function updateIncidentStatus(req, res) {
       return res.status(404).json({ error: 'Incident not found.' });
     }
 
+    // Also update any linked reports' status in the reports table
+    let reportStatus = status;
+    if (status === 'accomplished') reportStatus = 'resolved';
+    else if (status === 'in-progress') reportStatus = 'in_progress';
+    else if (status === 'unsuccessful') reportStatus = 'unsuccessful';
+
+    const { error: reportsUpdateErr } = await supabaseAdmin
+      .from('reports')
+      .update({ status: reportStatus })
+      .eq('incident_id', id);
+
+    if (reportsUpdateErr) {
+      console.error('[updateIncidentStatus] error updating linked reports status:', reportsUpdateErr);
+    }
+
     return res.json({
       message: 'Incident status updated successfully.',
       incident
@@ -238,10 +253,10 @@ async function linkReportToIncident(req, res) {
       return res.status(400).json({ error: 'Incident ID and Report ID are required.' });
     }
 
-    // 1. Verify incident exists
+    // 1. Verify incident exists and get its status
     const { data: incident, error: incidentErr } = await supabaseAdmin
       .from('incidents')
-      .select('incident_id')
+      .select('incident_id, status')
       .eq('incident_id', incidentId)
       .maybeSingle();
 
@@ -249,10 +264,15 @@ async function linkReportToIncident(req, res) {
       return res.status(404).json({ error: 'Incident not found.' });
     }
 
-    // 2. Link report
+    let reportStatus = 'in_progress';
+    if (incident.status === 'accomplished') reportStatus = 'resolved';
+    else if (incident.status === 'unsuccessful') reportStatus = 'unsuccessful';
+    else if (incident.status === 'in-progress') reportStatus = 'in_progress';
+
+    // 2. Link report and set appropriate status
     const { data: report, error: reportErr } = await supabaseAdmin
       .from('reports')
-      .update({ incident_id: incidentId })
+      .update({ incident_id: incidentId, status: reportStatus })
       .eq('report_id', reportId)
       .select()
       .maybeSingle();

@@ -499,7 +499,7 @@ async function getReports(req, res) {
 async function verifyReport(req, res) {
   try {
     const { id } = req.params;
-    const adminId = req.user.user_id;
+    const adminId = req.user?.user_id;
 
     if (!id) {
       return res.status(400).json({ error: 'Report ID is required.' });
@@ -524,12 +524,25 @@ async function verifyReport(req, res) {
       return res.status(400).json({ error: 'This report has already been verified.' });
     }
 
+    // Safely check if adminId exists in users table to prevent FK constraint error
+    let validAdminId = adminId || null;
+    if (validAdminId) {
+      const { data: userExists } = await supabaseAdmin
+        .from('users')
+        .select('user_id')
+        .eq('user_id', validAdminId)
+        .maybeSingle();
+      if (!userExists) {
+        validAdminId = null;
+      }
+    }
+
     // 1. Create a corresponding incident record in DB
     const { data: incident, error: incidentError } = await supabaseAdmin
       .from('incidents')
       .insert({
         status: 'in-progress',
-        verified_by: adminId,
+        verified_by: validAdminId,
         verified_at: new Date().toISOString()
       })
       .select()
@@ -540,7 +553,7 @@ async function verifyReport(req, res) {
       throw incidentError;
     }
 
-    // 2. Link the report to the incident (maintains status = 'pending' in database)
+    // 2. Link the report to the incident
     const { data: report, error: reportError } = await supabaseAdmin
       .from('reports')
       .update({
@@ -557,6 +570,16 @@ async function verifyReport(req, res) {
       throw reportError;
     }
 
+    // Try updating status column if permitted by DB constraints
+    try {
+      await supabaseAdmin
+        .from('reports')
+        .update({ status: 'in_progress' })
+        .eq('report_id', id);
+    } catch (sErr) {
+      console.warn('[verifyReport] notice: status in_progress not updated on report table:', sErr.message);
+    }
+
     return res.json({
       message: 'Report verified successfully.',
       report: {
@@ -566,7 +589,7 @@ async function verifyReport(req, res) {
     });
   } catch (err) {
     console.error('[verifyReport] error:', err);
-    return res.status(500).json({ error: 'Failed to verify report.' });
+    return res.status(500).json({ error: err.message || 'Failed to verify report.' });
   }
 }
 

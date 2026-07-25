@@ -131,9 +131,42 @@
       transform: translateY(-20px);
       transition: all 0.3s ease;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    /* Pulse Halo for Dog Catcher Live Marker */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.6); opacity: 0.85; }
+      70% { transform: scale(2.2); opacity: 0; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    .pulse-halo-circle {
+      position: absolute;
+      top: -14px;
+      left: -14px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(29, 78, 216, 0.45);
+      border: 2px solid rgba(37, 99, 235, 0.6);
+      animation: pulse-ring 2.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+      pointer-events: none;
+    }
+    .catcher-location-dot {
+      width: 24px;
+      height: 24px;
+      background: #1d4ed8;
+      border: 3px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(29, 78, 216, 0.8), 0 4px 6px rgba(0,0,0,0.3);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .catcher-location-dot::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: #ffffff;
+      border-radius: 50%;
     }
   </style>
 </head>
@@ -141,6 +174,77 @@
 
   <!-- ── TOAST NOTIFICATIONS ────────────────────────────── -->
   <div id="toast-container"></div>
+
+  <!-- ── ACTIVE NAVIGATION FLOATING BANNER ───────────────── -->
+  <div id="active-nav-banner" class="hidden absolute top-20 left-4 right-4 z-30 bg-slate-900/95 text-white p-3.5 rounded-2xl shadow-xl border border-slate-700/80 backdrop-blur-md flex items-center justify-between">
+    <div class="flex items-center space-x-3 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center flex-shrink-0 animate-pulse">
+        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 22l10-4 10 4L12 2z"/></svg>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center space-x-2">
+          <span class="text-[10px] font-black tracking-wider uppercase text-blue-400">EN ROUTE</span>
+          <span id="nav-target-severity" class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-red-500 text-white">CRITICAL</span>
+        </div>
+        <p id="nav-target-title" class="text-sm font-bold truncate text-white">Incident #INC10</p>
+        <p id="nav-target-dist" class="text-[11px] text-slate-300 font-semibold">📍 1.2 km away</p>
+      </div>
+    </div>
+    <button id="cancel-nav-btn" type="button" class="px-3 py-1.5 bg-red-600/90 hover:bg-red-700 text-white text-xs font-extrabold rounded-xl transition-all shadow-sm flex-shrink-0 cursor-pointer">
+      End Route
+    </button>
+  </div>
+
+  <!-- ── FLOATING RECENTER GPS BUTTON ───────────────────── -->
+  <button id="recenter-gps-btn" type="button" title="Center Map on My Live Location"
+          class="absolute bottom-24 right-4 z-30 w-12 h-12 bg-white text-blue-700 rounded-2xl shadow-lg border border-slate-200 flex items-center justify-center hover:bg-blue-50 active:scale-95 transition-all cursor-pointer">
+    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <circle cx="12" cy="12" r="3"/>
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+    </svg>
+  </button>
+
+  <!-- ── URGENT REROUTE ALERT MODAL ──────────────────────── -->
+  <div id="reroute-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-red-500 text-center space-y-5 transform transition-all">
+      
+      <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto shadow-inner ring-4 ring-red-50 animate-bounce">
+        <svg class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+
+      <div class="space-y-1.5">
+        <span class="inline-block px-3 py-1 bg-red-100 text-red-700 font-black text-[11px] uppercase rounded-full tracking-wider">🚨 URGENT REROUTE ALERT</span>
+        <h3 class="text-xl font-extrabold text-slate-900" id="reroute-modal-title">Higher Severity Sighting Reported!</h3>
+        <p class="text-xs text-slate-600 font-medium leading-relaxed">
+          A higher priority incident <span class="font-bold text-red-600" id="reroute-new-incident">#INC--</span> was reported in <span class="font-bold text-slate-900" id="reroute-new-barangay">--</span>.
+        </p>
+      </div>
+
+      <div class="bg-red-50/80 border border-red-200 rounded-2xl p-4 text-left space-y-2 text-xs">
+        <div class="flex justify-between items-center">
+          <span class="text-slate-500 font-semibold">New Severity:</span>
+          <span id="reroute-new-sev-badge" class="px-2.5 py-0.5 rounded-full font-black text-[10px] bg-red-600 text-white">CRITICAL</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-slate-500 font-semibold">Distance:</span>
+          <span id="reroute-new-dist" class="font-bold text-slate-900">📍 -- km away</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <button id="accept-reroute-btn" type="button" class="w-full py-3.5 bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm rounded-2xl shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 22l10-4 10 4L12 2z"/></svg>
+          <span>Reroute to Higher Severity</span>
+        </button>
+        <button id="decline-reroute-btn" type="button" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer">
+          Stay on Current Route
+        </button>
+      </div>
+
+    </div>
+  </div>
 
   <!-- ── HEADER ─────────────────────────────────────────── -->
   <header class="absolute top-0 left-0 right-0 h-16 bg-white border-b border-slate-100 flex items-center justify-between px-4 z-30 shadow-sm">
@@ -660,6 +764,124 @@
     const ORANI_BOUNDS = L.latLngBounds(ORANI_SW, ORANI_NE);
     let routingControl = null;
 
+    // Dog Catcher Live Location & Navigation State
+    let catcherLocation = { lat: 14.7950, lng: 120.5200 };
+    let catcherMarker = null;
+    let activeNavigation = null; // { incidentId, priorityScore, severityWeight, severityText, lat, lng, incident }
+    let pendingRerouteIncident = null;
+    let dismissedRerouteIds = new Set();
+
+    // Thesis Preemptive Priority Scheduling — Fixed Severity Weights
+    function getSeverityWeightFromType(reportType) {
+      const type = (reportType || '').toLowerCase();
+      if (type.includes('rabies') || type.includes('suspicion')) return 4;
+      if (type.includes('biting') || type.includes('bite') || type.includes('aggression')) return 3;
+      if (type.includes('chasing') || type.includes('follow')) return 2;
+      if (type.includes('surrender')) return 1;
+      if (type.includes('loitering')) return 1;
+      return 1;
+    }
+
+    function getIncidentSeverityWeight(inc) {
+      let maxWeight = 1;
+      if (inc.reports && inc.reports.length > 0) {
+        inc.reports.forEach(r => {
+          const w = getSeverityWeightFromType(r.report_type);
+          if (w > maxWeight) maxWeight = w;
+        });
+      } else if (inc.derived?.severity?.rank) {
+        maxWeight = inc.derived.severity.rank;
+      }
+      return maxWeight;
+    }
+
+    function getSeverityTextFromWeight(weight) {
+      if (weight === 4) return 'CRITICAL';
+      if (weight === 3) return 'HIGH';
+      if (weight === 2) return 'MEDIUM';
+      return 'LOW';
+    }
+
+    // Haversine Distance Helper (in km)
+    function getDistanceInKm(lat1, lon1, lat2, lon2) {
+      if (!lat1 || !lon1 || !lat2 || !lon2) return Infinity;
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function formatDistance(distKm) {
+      if (distKm === Infinity || isNaN(distKm)) return 'N/A';
+      if (distKm < 1) return `${Math.round(distKm * 1000)} m away`;
+      return `${distKm.toFixed(1)} km away`;
+    }
+
+    function getIncidentSeverityText(inc) {
+      const weight = getIncidentSeverityWeight(inc);
+      return getSeverityTextFromWeight(weight);
+    }
+
+    // Custom Icon for Live Dog Catcher Position with Pulsing Halo
+    function createCatcherLocationIcon() {
+      return L.divIcon({
+        html: `
+          <div style="position:relative; width:24px; height:24px;">
+            <div class="pulse-halo-circle"></div>
+            <div class="catcher-location-dot"></div>
+          </div>
+        `,
+        className: '',
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      });
+    }
+
+    // Update Dog Catcher Live Location Marker on Map
+    function updateCatcherMarker() {
+      if (!map) return;
+      if (!catcherMarker) {
+        catcherMarker = L.marker([catcherLocation.lat, catcherLocation.lng], {
+          icon: createCatcherLocationIcon(),
+          zIndexOffset: 1000
+        }).addTo(map);
+        catcherMarker.bindPopup('<div class="font-bold text-blue-900 text-xs">📍 Dog Catcher (Your Live Location)</div>');
+      } else {
+        catcherMarker.setLatLng([catcherLocation.lat, catcherLocation.lng]);
+      }
+    }
+
+    // Watch Dog Catcher GPS Location Real-time
+    function initGPSWatch() {
+      updateCatcherMarker();
+      if ('geolocation' in navigator) {
+        navigator.geolocation.watchPosition(
+          (pos) => {
+            catcherLocation = {
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude
+            };
+            updateCatcherMarker();
+            sortAndRenderIncidents();
+            if (activeNavigation) {
+              drawOSRMRoute(activeNavigation.lat, activeNavigation.lng);
+              const distFormatted = formatDistance(getDistanceInKm(catcherLocation.lat, catcherLocation.lng, activeNavigation.lat, activeNavigation.lng));
+              const distEl = document.getElementById('nav-target-dist');
+              if (distEl) distEl.textContent = `📍 ${distFormatted}`;
+            }
+          },
+          (err) => {
+            console.warn('[GPS Watch] GPS unavailable or denied:', err.message);
+          },
+          { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
+        );
+      }
+    }
+
     // Orani Boundary Polygon Coordinates (tracing official municipal border)
     const ORANI_POLYGON = [
       [14.7712, 120.3950],
@@ -742,7 +964,7 @@
       markersGroup = L.layerGroup().addTo(map);
     }
 
-    // OSRM Routing Helper
+    // OSRM Routing Helper from Dog Catcher Live Location
     function drawOSRMRoute(destLat, destLng) {
       if (!destLat || !destLng) return;
       if (routingControl) {
@@ -752,7 +974,7 @@
 
       routingControl = L.Routing.control({
         waypoints: [
-          L.latLng(ORANI_CENTER[0], ORANI_CENTER[1]),
+          L.latLng(catcherLocation.lat, catcherLocation.lng),
           L.latLng(destLat, destLng)
         ],
         router: L.Routing.osrmv1({
@@ -769,6 +991,58 @@
       }).addTo(map);
     }
 
+    // THESIS ALGORITHM: Preemptive Priority Scheduling
+    // distance_factor = 1 - (distance_to_incident / max_distance_among_pending_incidents)
+    // priority_score  = (0.7 * severity_weight) + (0.3 * distance_factor)
+    function sortAndRenderIncidents() {
+      if (!activeIncidents || activeIncidents.length === 0) {
+        renderIncidentsList();
+        renderMapMarkers();
+        return;
+      }
+
+      // Step 1: Calculate distances to all pending incidents
+      let maxDist = 0;
+      activeIncidents.forEach(inc => {
+        const primaryRep = inc.reports && inc.reports[0];
+        if (primaryRep && primaryRep.latitude && primaryRep.longitude) {
+          inc._distKm = getDistanceInKm(
+            catcherLocation.lat,
+            catcherLocation.lng,
+            parseFloat(primaryRep.latitude),
+            parseFloat(primaryRep.longitude)
+          );
+        } else {
+          inc._distKm = 0;
+        }
+
+        if (inc._distKm !== Infinity && inc._distKm > maxDist) {
+          maxDist = inc._distKm;
+        }
+      });
+
+      // Step 2: Compute Thesis Priority Score for each incident
+      activeIncidents.forEach(inc => {
+        inc._sevWeight = getIncidentSeverityWeight(inc);
+        inc._sevText = getSeverityTextFromWeight(inc._sevWeight);
+
+        if (maxDist === 0 || inc._distKm === Infinity) {
+          inc._distFactor = 1.0;
+        } else {
+          inc._distFactor = 1.0 - (inc._distKm / maxDist);
+        }
+
+        inc._priorityScore = (0.7 * inc._sevWeight) + (0.3 * inc._distFactor);
+      });
+
+      // Step 3: Sort in descending order of priority_score
+      activeIncidents.sort((a, b) => b._priorityScore - a._priorityScore);
+
+      renderIncidentsList();
+      renderMapMarkers();
+      checkPreemptiveReroute();
+    }
+
     // Load active incidents from API
     async function loadIncidents() {
       try {
@@ -778,29 +1052,127 @@
         if (!res.ok) throw new Error('Failed to fetch incidents.');
         const data = await res.json();
         
-        let incidentsList = data.incidents || [];
-
-        // Preemptive scheduling based on severity rank: CRITICAL > HIGH > MEDIUM > LOW
-        const severityRank = {
-          'CRITICAL': 4,
-          'HIGH': 3,
-          'MEDIUM': 2,
-          'LOW': 1
-        };
-        incidentsList.sort((a, b) => {
-          const sevA = (a.derived?.severity?.text || 'LOW').toUpperCase();
-          const sevB = (b.derived?.severity?.text || 'LOW').toUpperCase();
-          return (severityRank[sevB] || 0) - (severityRank[sevA] || 0);
-        });
-
-        activeIncidents = incidentsList;
-        
-        renderIncidentsList();
-        renderMapMarkers();
+        activeIncidents = data.incidents || [];
+        sortAndRenderIncidents();
       } catch (err) {
         console.error(err);
         showToast('Error loading active incidents.');
       }
+    }
+
+    // Navigation Controls
+    function startNavigation(inc) {
+      if (!inc) return;
+      const primaryRep = inc.reports && inc.reports[0];
+      if (!primaryRep || !primaryRep.latitude || !primaryRep.longitude) {
+        showToast('No GPS location coordinates for this incident.');
+        return;
+      }
+
+      const lat = parseFloat(primaryRep.latitude);
+      const lng = parseFloat(primaryRep.longitude);
+      const sevText = getIncidentSeverityText(inc);
+      const score = inc._priorityScore || 0;
+
+      activeNavigation = {
+        incidentId: inc.incident_id,
+        priorityScore: score,
+        severityWeight: inc._sevWeight || 1,
+        severityText: sevText,
+        lat,
+        lng,
+        incident: inc
+      };
+
+      drawOSRMRoute(lat, lng);
+
+      const titleEl = document.getElementById('nav-target-title');
+      const sevEl = document.getElementById('nav-target-severity');
+      const distEl = document.getElementById('nav-target-dist');
+
+      if (titleEl) titleEl.textContent = `Incident #INC${inc.incident_id}`;
+      if (sevEl) {
+        sevEl.textContent = `${sevText} (${score.toFixed(2)})`;
+        const sevConfig = getSeverityColor(sevText);
+        sevEl.className = `px-2 py-0.5 rounded-full text-[9px] font-black uppercase text-white ${sevConfig.bg}`;
+      }
+      if (distEl) {
+        const distFormatted = formatDistance(getDistanceInKm(catcherLocation.lat, catcherLocation.lng, lat, lng));
+        distEl.textContent = `📍 ${distFormatted}`;
+      }
+
+      document.getElementById('active-nav-banner').classList.remove('hidden');
+      renderIncidentsList();
+      showToast(`En route to Incident #${inc.incident_id} (Score: ${score.toFixed(2)})`);
+    }
+
+    function startNavigationById(incidentId) {
+      const inc = activeIncidents.find(i => String(i.incident_id) === String(incidentId));
+      if (inc) startNavigation(inc);
+    }
+    window.startNavigationById = startNavigationById;
+
+    function stopNavigation() {
+      activeNavigation = null;
+      if (routingControl) {
+        map.removeControl(routingControl);
+        routingControl = null;
+      }
+      document.getElementById('active-nav-banner').classList.add('hidden');
+      renderIncidentsList();
+      showToast('Navigation route ended.');
+    }
+
+    // Preemption Check: Trigger alert if a newly loaded incident has a HIGHER priority score than the en route target
+    function checkPreemptiveReroute() {
+      if (!activeNavigation) return;
+
+      const higherInc = activeIncidents.find(inc => {
+        if (String(inc.incident_id) === String(activeNavigation.incidentId)) return false;
+        if (dismissedRerouteIds.has(inc.incident_id)) return false;
+
+        return (inc._priorityScore || 0) > (activeNavigation.priorityScore || 0);
+      });
+
+      if (higherInc) {
+        promptRerouteModal(higherInc);
+      }
+    }
+
+    function promptRerouteModal(newInc) {
+      pendingRerouteIncident = newInc;
+      const primaryRep = newInc.reports && newInc.reports[0];
+      const barangay = primaryRep?.barangay || 'Unknown Barangay';
+      const sev = getIncidentSeverityText(newInc);
+      const score = newInc._priorityScore || 0;
+      const distFormatted = formatDistance(newInc._distKm);
+
+      document.getElementById('reroute-new-incident').textContent = `#INC${newInc.incident_id}`;
+      document.getElementById('reroute-new-barangay').textContent = barangay;
+      document.getElementById('reroute-new-sev-badge').textContent = `${sev} (Score: ${score.toFixed(2)})`;
+      document.getElementById('reroute-new-dist').textContent = `📍 ${distFormatted}`;
+
+      const modal = document.getElementById('reroute-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function acceptReroute() {
+      if (pendingRerouteIncident) {
+        const targetInc = pendingRerouteIncident;
+        pendingRerouteIncident = null;
+        document.getElementById('reroute-modal').classList.add('hidden');
+        startNavigation(targetInc);
+        selectIncidentById(targetInc.incident_id);
+        showToast(`Preemptively rerouted to Incident #${targetInc.incident_id} (Score: ${(targetInc._priorityScore||0).toFixed(2)})!`);
+      }
+    }
+
+    function declineReroute() {
+      if (pendingRerouteIncident) {
+        dismissedRerouteIds.add(pendingRerouteIncident.incident_id);
+        pendingRerouteIncident = null;
+      }
+      document.getElementById('reroute-modal').classList.add('hidden');
     }
 
     // Helper to get color config by severity
@@ -842,14 +1214,16 @@
       activeIncidents.forEach(inc => {
         const primaryReport = inc.reports && inc.reports[0];
         if (primaryReport && primaryReport.latitude && primaryReport.longitude) {
-          const sev = inc.derived?.severity?.text || 'LOW';
+          const sev = getIncidentSeverityText(inc);
           const marker = L.marker([primaryReport.latitude, primaryReport.longitude], {
             icon: createSeverityMarkerIcon(sev)
           });
 
+          const distText = formatDistance(inc._distKm);
           marker.bindPopup(`
             <div class="font-bold text-[#0b3c5d]">Incident #${inc.incident_id}</div>
             <div class="text-xs font-semibold mt-1">Severity: <span class="uppercase text-red-600">${sev}</span></div>
+            <div class="text-xs text-blue-600 font-semibold mt-0.5">📍 ${distText}</div>
             <div class="text-xs text-slate-500">${primaryReport.barangay || ''}</div>
           `);
 
@@ -862,7 +1236,7 @@
       });
     }
 
-    // Render list of active incidents in the bottom sheet
+    // Render list of active incidents in the bottom sheet with distance badges and navigation buttons
     function renderIncidentsList() {
       const container = document.getElementById('sheet-list-container');
       
@@ -881,35 +1255,52 @@
         const primaryReport = inc.reports && inc.reports[0];
         const barangay = primaryReport?.barangay || 'Unknown';
         const locationDesc = primaryReport?.location_description || 'No location description';
-        const sev = inc.derived?.severity?.text || 'LOW';
+        const sev = getIncidentSeverityText(inc);
+        const distText = formatDistance(inc._distKm);
         
         let sevClass = 'badge-low';
         if (sev === 'CRITICAL') sevClass = 'badge-critical';
         else if (sev === 'HIGH') sevClass = 'badge-high';
-        else if (inc.derived?.severity?.text === 'MEDIUM') sevClass = 'badge-medium';
+        else if (sev === 'MEDIUM') sevClass = 'badge-medium';
+
+        const isNavigatingThis = activeNavigation && String(activeNavigation.incidentId) === String(inc.incident_id);
+        const scoreText = (inc._priorityScore || 0).toFixed(2);
 
         return `
-          <div class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between" id="card-inc-${inc.incident_id}">
+          <div class="bg-white border ${isNavigatingThis ? 'border-blue-500 ring-2 ring-blue-100 shadow-md' : 'border-slate-100'} rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between" id="card-inc-${inc.incident_id}">
             <div class="flex justify-between items-start">
-              <h3 class="text-xl font-black text-[#0b3c5d] tracking-tight">#INC${inc.incident_id}</h3>
+              <div>
+                <h3 class="text-xl font-black text-[#0b3c5d] tracking-tight">#INC${inc.incident_id}</h3>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <p class="text-[11px] font-bold text-blue-600">📍 ${distText}</p>
+                  <span class="text-[10px] font-black text-slate-600 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md">Score: ${scoreText}</span>
+                </div>
+              </div>
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${sevClass}">${sev}</span>
             </div>
             
-            <div class="mt-4 space-y-2 text-xs text-left">
+            <div class="mt-3 space-y-1.5 text-xs text-left">
               <div>
                 <p class="text-[10px] font-extrabold text-blue-400/80 uppercase tracking-wider">Barangay</p>
                 <p class="text-slate-800 font-bold">${barangay}</p>
               </div>
-              <div class="mt-2">
+              <div class="mt-1">
                 <p class="text-[10px] font-extrabold text-blue-400/80 uppercase tracking-wider">Location Description</p>
-                <p class="text-slate-600 font-semibold leading-relaxed">${locationDesc}</p>
+                <p class="text-slate-600 font-semibold leading-relaxed line-clamp-2">${locationDesc}</p>
               </div>
             </div>
 
-            <button type="button" onclick="selectIncidentById('${inc.incident_id}')"
-                    class="w-full mt-5 py-3 border border-blue-200 text-[#1d4ed8] hover:bg-blue-50 font-bold text-sm rounded-xl transition-all cursor-pointer">
-              View Details
-            </button>
+            <div class="grid grid-cols-2 gap-2 mt-4">
+              <button type="button" onclick="startNavigationById('${inc.incident_id}')"
+                      class="py-2.5 bg-[#1d4ed8] hover:bg-blue-800 text-white font-bold text-xs rounded-xl transition-all shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 22l10-4 10 4L12 2z"/></svg>
+                <span>${isNavigatingThis ? 'En Route' : 'Navigate'}</span>
+              </button>
+              <button type="button" onclick="selectIncidentById('${inc.incident_id}')"
+                      class="py-2.5 border border-blue-200 text-[#1d4ed8] hover:bg-blue-50 font-bold text-xs rounded-xl transition-all cursor-pointer">
+                View Details
+              </button>
+            </div>
           </div>
         `;
       }).join('');
@@ -1014,6 +1405,10 @@
         
         showToast(`Incident #${selectedIncident.incident_id} successfully marked as ${statusValue === 'accomplished' ? 'resolved' : 'unsuccessful'}.`);
 
+        if (activeNavigation && String(activeNavigation.incidentId) === String(selectedIncident.incident_id)) {
+          stopNavigation();
+        }
+
         document.getElementById('detail-back-btn').click();
         await loadIncidents();
 
@@ -1042,7 +1437,36 @@
     // Initial page load
     window.addEventListener('DOMContentLoaded', () => {
       initMap();
+      initGPSWatch();
       loadIncidents();
+
+      // Poll for active incident updates every 10 seconds
+      setInterval(() => {
+        loadIncidents();
+      }, 10000);
+
+      // Connect button handlers
+      document.getElementById('recenter-gps-btn')?.addEventListener('click', () => {
+        if (map && catcherLocation) {
+          map.setView([catcherLocation.lat, catcherLocation.lng], 16, { animate: true });
+          showToast('Centered map on your live GPS location.');
+        }
+      });
+
+      document.getElementById('cancel-nav-btn')?.addEventListener('click', stopNavigation);
+      document.getElementById('accept-reroute-btn')?.addEventListener('click', acceptReroute);
+      document.getElementById('decline-reroute-btn')?.addEventListener('click', declineReroute);
+
+      // Header Navigate Button Action
+      document.getElementById('navigate-btn')?.addEventListener('click', () => {
+        if (selectedIncident) {
+          startNavigation(selectedIncident);
+        } else if (activeIncidents.length > 0) {
+          startNavigation(activeIncidents[0]);
+        } else {
+          showToast('No active incidents available to navigate to.');
+        }
+      });
     });
 
   </script>

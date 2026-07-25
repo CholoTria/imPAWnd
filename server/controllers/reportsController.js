@@ -97,17 +97,9 @@ async function getMyReports(req, res) {
 
     let query = supabaseAdmin
       .from('reports')
-      .select('*')
+      .select('*, incidents(status)')
       .eq('user_id', userId)
       .order('submitted_at', { ascending: false });
-
-    if (status && status !== 'all') {
-      if (status === 'in_progress') {
-        query = query.or('status.eq.in_progress,status.eq.in progress');
-      } else {
-        query = query.eq('status', status);
-      }
-    }
 
     if (date_range && date_range !== 'all') {
       const now = new Date();
@@ -129,7 +121,37 @@ async function getMyReports(req, res) {
       throw error;
     }
 
-    return res.status(200).json({ reports: data || [] });
+    let mappedReports = (data || []).map(r => {
+      let effectiveStatus = r.status || 'pending';
+      const incidentStatus = r.incidents?.status;
+
+      if (incidentStatus === 'accomplished') {
+        effectiveStatus = 'resolved';
+      } else if (incidentStatus === 'unsuccessful') {
+        effectiveStatus = 'unsuccessful';
+      } else if (incidentStatus === 'in-progress') {
+        effectiveStatus = 'in_progress';
+      } else if (effectiveStatus === 'pending' && r.incident_id) {
+        effectiveStatus = 'in_progress';
+      }
+
+      const { incidents, ...cleanReport } = r;
+      return {
+        ...cleanReport,
+        status: effectiveStatus
+      };
+    });
+
+    if (status && status !== 'all') {
+      mappedReports = mappedReports.filter(r => {
+        if (status === 'in_progress') {
+          return r.status === 'in_progress' || r.status === 'in progress';
+        }
+        return r.status === status;
+      });
+    }
+
+    return res.status(200).json({ reports: mappedReports });
   } catch (err) {
     console.error('[getMyReports] Unhandled error:', err);
     return res.status(500).json({ error: err.message || 'Failed to fetch user reports.' });
