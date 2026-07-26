@@ -116,15 +116,17 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('user', JSON.stringify(result.user));
 
         // Redirect based on user role
-        const role = result.user.role;
-        if (role === 'Resident') {
-          window.location.href = 'dashboard/user-dashboard.html';
-        } else if (role === 'Admin' || role === 'admin') {
-          window.location.href = 'admin/manage-users.html';
-        } else if (role === 'Dog Catcher') {
-          window.location.href = 'dashboard/catcher-dashboard.html';
+        const role = (result.user.role || '').toLowerCase();
+        if (role === 'resident') {
+          window.location.href = '/dashboard/user-dashboard.html';
+        } else if (role === 'admin' || role === 'staff') {
+          window.location.href = '/admin/manage-users.html';
+        } else if (role === 'dog catcher') {
+          window.location.href = '/dashboard/catcher-dashboard.html';
+        } else if (role === 'pound caretaker' || role === 'caretaker' || role === 'pound_caretaker' || role === 'poundcaretaker') {
+          window.location.href = '/dashboard/caretaker-dashboard.html';
         } else {
-          window.location.href = 'index.html';
+          window.location.href = '/index.html';
         }
 
       } catch (err) {

@@ -538,6 +538,7 @@
                 <option value="Admin">Admin</option>
                 <option value="Resident">Resident</option>
                 <option value="Dog Catcher">Dog Catcher</option>
+                <option value="Pound Caretaker">Pound Caretaker</option>
                 <option value="Caretaker">Caretaker</option>
               </select>
             </div>
@@ -1016,10 +1017,11 @@
     // ─── Role Badge Helper ────────────────────────────────────────────────────────
     function roleBadge(role) {
       const map = {
-        'Admin':       'badge-admin',
-        'Resident':    'badge-resident',
-        'Dog Catcher': 'badge-catcher',
-        'Caretaker':   'badge-caretaker',
+        'Admin':           'badge-admin',
+        'Resident':        'badge-resident',
+        'Dog Catcher':     'badge-catcher',
+        'Pound Caretaker': 'badge-caretaker',
+        'Caretaker':       'badge-caretaker',
       };
       const cls = map[role] || 'badge-resident';
       return `<span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full ${cls}">${role}</span>`;
