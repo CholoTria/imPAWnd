@@ -1,1 +1,31 @@
-// now handles both: user pet registration + caretaker impound intake
+const express = require('express');
+const multer = require('multer');
+const { getAnimals, createAnimal, searchResidents, updateAnimalStatus } = require('../controllers/profilingController');
+const authMiddleware = require('../middleware/authMiddleware');
+
+const router = express.Router();
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB Limit
+  fileFilter: (req, file, cb) => {
+    if (!file.mimetype.startsWith('image/')) {
+      return cb(new Error('Only image files are allowed.'), false);
+    }
+    cb(null, true);
+  },
+});
+
+// GET /api/profiling/animals - Get all animal profiles
+router.get('/animals', getAnimals);
+
+// GET /api/profiling/residents - Autocomplete residents search
+router.get('/residents', searchResidents);
+
+// POST /api/profiling/animals - Create animal profile with photo upload
+router.post('/animals', upload.single('photo'), createAnimal);
+
+// PATCH /api/profiling/animals/:id - Update animal status (with optional proof image upload)
+router.patch('/animals/:id', upload.single('proof'), updateAnimalStatus);
+
+module.exports = router;

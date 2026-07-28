@@ -212,8 +212,7 @@
           <div>
             <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Awaiting Redemption</p>
             <div class="flex items-baseline gap-2.5 mt-2">
-              <span class="text-4xl font-black text-slate-800 leading-none">42</span>
-              <span class="text-xs font-bold text-rose-600 flex items-center gap-0.5"><i class="fa-solid fa-arrow-down"></i> -5%</span>
+              <span id="stat-awaiting-redemption" class="text-4xl font-black text-slate-800 leading-none">0</span>
             </div>
           </div>
           <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-xl shadow-2xs">
@@ -226,8 +225,7 @@
           <div>
             <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">For Adoption</p>
             <div class="flex items-baseline gap-2.5 mt-2">
-              <span class="text-4xl font-black text-slate-800 leading-none">15</span>
-              <span class="text-xs font-bold text-emerald-600 flex items-center gap-0.5"><i class="fa-solid fa-arrow-up"></i> +2%</span>
+              <span id="stat-for-adoption" class="text-4xl font-black text-slate-800 leading-none">0</span>
             </div>
           </div>
           <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-2xs">
@@ -240,7 +238,7 @@
           <div>
             <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Pound Capacity</p>
             <div class="flex items-baseline gap-2.5 mt-2">
-              <span class="text-4xl font-black text-slate-800 leading-none">32 / 60</span>
+              <span id="stat-pound-capacity" class="text-4xl font-black text-slate-800 leading-none">0 / 60</span>
             </div>
           </div>
           <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shadow-2xs">
@@ -297,83 +295,140 @@
     </main>
   </div>
 
-  <!-- Dog Details Modal -->
+  <!-- Dog Details Modal (Matching exact design requested) -->
   <div id="dog-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-    <div class="flex min-h-full items-center justify-center p-4 py-8">
-      <div class="fixed inset-0 bg-black/45 backdrop-blur-sm" onclick="closeDogModal()"></div>
-      <div class="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden transform transition-all modal-box">
+    <div class="flex min-h-full items-center justify-center p-3 sm:p-6">
+      <div class="fixed inset-0 bg-black/50 backdrop-blur-xs" onclick="closeDogModal()"></div>
+      <div class="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden transform transition-all border border-slate-100 flex flex-col my-auto">
         
-        <!-- Header -->
-        <div class="px-6 py-5 border-b border-slate-150 flex items-center justify-between">
-          <h3 id="modal-dog-tag" class="text-xl font-extrabold text-[#0f172a] tracking-tight">Dog Details</h3>
-          <button onclick="closeDogModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        <!-- Header: Back arrow & Tag No -->
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-white">
+          <button onclick="closeDogModal()" class="text-[#0A2540] hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer" title="Back">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
           </button>
+          <h3 id="modal-header-tag" class="text-xl sm:text-2xl font-black text-[#0A2540] tracking-tight">#PAW - 0000</h3>
         </div>
 
-        <!-- Body -->
-        <div class="p-6 space-y-4">
+        <!-- Body Content -->
+        <div class="p-4 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto bg-white">
           <!-- Dog Image -->
-          <div class="h-56 w-full rounded-xl overflow-hidden bg-slate-100 shadow-inner relative">
-            <img id="modal-dog-img" src="" alt="Dog Image" class="w-full h-full object-cover">
+          <div class="h-56 sm:h-64 w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-100 relative border border-slate-200/80 shadow-xs">
+            <img id="modal-dog-img" src="" alt="Animal Image" class="w-full h-full object-cover">
           </div>
 
-          <!-- Dog Details Grid -->
-          <div class="grid grid-cols-2 gap-4 text-sm bg-slate-50 p-4 rounded-xl border border-slate-150">
-            <div>
-              <p class="text-xs text-slate-400 font-bold uppercase">Name</p>
-              <p id="modal-dog-name" class="font-semibold text-slate-800">—</p>
+          <!-- Fields Section -->
+          <div class="space-y-3 text-xs sm:text-sm text-[#0A2540]">
+            <!-- Row 1: Animal ID & Impound ID -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 items-center">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="font-bold whitespace-nowrap text-slate-800">Animal ID:</span>
+                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-bold text-slate-800">
+                  <span id="modal-animal-id">#PAW - 0000</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="font-bold whitespace-nowrap text-slate-800">Impound ID:</span>
+                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-bold text-slate-800">
+                  <span id="modal-impound-id">#PAW - 0000</span>
+                </div>
+              </div>
             </div>
-            <div>
-              <p class="text-xs text-slate-400 font-bold uppercase">Breed</p>
-              <p id="modal-dog-breed" class="font-semibold text-slate-800">—</p>
-            </div>
-            <div>
-              <p class="text-xs text-slate-400 font-bold uppercase">Sex</p>
-              <p id="modal-dog-sex" class="font-semibold text-slate-800">—</p>
-            </div>
-            <div>
-              <p class="text-xs text-slate-400 font-bold uppercase">Primary Color</p>
-              <p id="modal-dog-color" class="font-semibold text-slate-800">—</p>
-            </div>
-            <div>
-              <p class="text-xs text-slate-400 font-bold uppercase">Status</p>
-              <p id="modal-dog-status-text" class="font-semibold text-slate-800">—</p>
-            </div>
-            <div>
-              <p class="text-xs text-slate-400 font-bold uppercase">Location Found</p>
-              <p id="modal-dog-location" class="font-semibold text-slate-800">—</p>
-            </div>
-          </div>
 
-          <!-- Unique Characteristics -->
-          <div>
-            <p class="text-xs text-slate-400 font-bold uppercase mb-1">Unique Characteristics</p>
-            <p id="modal-dog-characteristics" class="text-sm text-slate-700 bg-slate-50 p-4 rounded-xl border border-slate-150 leading-relaxed">—</p>
-          </div>
+            <!-- Row 2: Name & Breed -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 items-center">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="font-bold w-12 flex-shrink-0 text-slate-800">Name:</span>
+                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700">
+                  <span id="modal-dog-name">-</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="font-bold w-12 flex-shrink-0 text-slate-800">Breed:</span>
+                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700">
+                  <span id="modal-dog-breed">-</span>
+                </div>
+              </div>
+            </div>
 
-          <!-- Instructions details -->
-          <div class="text-xs text-slate-500 leading-relaxed bg-amber-50 border border-amber-200/80 p-4 rounded-xl">
-            <h4 class="font-bold text-amber-900 mb-1 flex items-center gap-1.5"><i class="fa-solid fa-circle-info"></i> How to claim or adopt this pet:</h4>
-            <ul class="list-disc pl-4 space-y-1">
-              <li><strong>Redemption:</strong> Bring proof of ownership (pet registration, collar photos, veterinary records) to the Municipal Pound within 3 days.</li>
-              <li><strong>Adoption:</strong> If unclaimed after 3 days, this pet is open to the public. Bring a valid ID and complete the adoption form.</li>
-            </ul>
+            <!-- Row 3: Type & Sex -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 items-center">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="font-bold w-12 flex-shrink-0 text-slate-800">Type:</span>
+                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700">
+                  <span id="modal-dog-type">-</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="font-bold w-12 flex-shrink-0 text-slate-800">Sex:</span>
+                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700">
+                  <span id="modal-dog-sex">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 4: Color & Intake Date -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 items-center">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="font-bold w-12 flex-shrink-0 text-slate-800">Color:</span>
+                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700 truncate">
+                  <span id="modal-dog-color">-</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="font-bold whitespace-nowrap text-slate-800">Intake Date:</span>
+                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700 flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <span id="modal-dog-intake-date" class="truncate">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section: UNIQUE CHARACTERISTICS -->
+            <div class="pt-1">
+              <p class="font-extrabold text-xs text-[#0A2540] uppercase tracking-wider mb-1.5">UNIQUE CHARACTERISTICS:</p>
+              <div class="w-full bg-slate-50/70 border border-slate-200 rounded-2xl p-3 text-xs text-slate-700 leading-relaxed min-h-[50px]">
+                <span id="modal-dog-characteristics">-</span>
+              </div>
+            </div>
+
+            <!-- Row 5: Owner & Citation Ticket -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 items-center pt-1">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="font-bold w-12 flex-shrink-0 text-slate-800">Owner:</span>
+                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700">
+                  <span id="modal-dog-owner">-</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="font-bold whitespace-nowrap text-slate-800">Citation Ticket:</span>
+                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700">
+                  <span id="modal-dog-citation">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 6: Created At & Status -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 items-center">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="font-bold whitespace-nowrap text-slate-800">Created At:</span>
+                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700 truncate">
+                  <span id="modal-dog-created-at">-</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="font-bold w-12 flex-shrink-0 text-slate-800">Status:</span>
+                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-bold">
+                  <span id="modal-dog-status-badge"></span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Footer actions -->
-        <div class="px-6 py-4 border-t border-slate-150 flex items-center justify-end gap-3 bg-slate-50/50">
-          <button onclick="closeDogModal()" class="px-4 py-2 border border-slate-250 text-slate-650 hover:bg-slate-100 text-sm font-semibold rounded-xl transition-all cursor-pointer">
-            Close
-          </button>
-          
-          <button id="modal-action-btn" onclick="triggerAction()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-md cursor-pointer transition-all">
-            Claim Pet
-          </button>
-        </div>
       </div>
     </div>
   </div>
@@ -447,120 +502,49 @@
     const $ = id => document.getElementById(id);
     let selectedDogId = null;
 
-    const dogs = [
-      {
-        id: 8291,
-        tag: "#PAW - 8291",
-        breed: "GOLDEN RETRIEVER MIX",
-        name: "-",
-        type: "Dog/Cat",
-        sex: "-",
-        color: "-",
-        location: "Pag-asa",
-        date: "July 25, 2026",
-        status: "redeemable",
-        characteristics: "Friendly, very vocal, bright blue eyes. Wore a red collar but had no tags.",
-        image: "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 7740,
-        tag: "#PAW - 7740",
-        breed: "GERMAN SHEPHERD",
-        name: "Russle",
-        type: "Dog",
-        sex: "Male",
-        color: "Black & Brown",
-        location: "Tala",
-        date: "July 24, 2026",
-        status: "adoptable",
-        characteristics: "Extremely friendly and playful, answers to whistle, loves belly rubs.",
-        image: "https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 9012,
-        tag: "#PAW - 9012",
-        breed: "JACK RUSSELL TERRIER",
-        name: "-",
-        type: "Dog/Cat",
-        sex: "-",
-        color: "-",
-        location: "Silahis",
-        date: "July 20, 2026",
-        status: "adoptable",
-        characteristics: "Attentive, alert, obedient. Highly active dog, responds to basic commands.",
-        image: "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 8114,
-        tag: "#PAW - 8114",
-        breed: "PUSPIN",
-        name: "Bartholomeow",
-        type: "Cat",
-        sex: "Male",
-        color: "Tilapia Print",
-        location: "Wawa",
-        date: "July 26, 2026",
-        status: "redeemable",
-        characteristics: "Small size, calm, well-behaved. Recently groomed. Enjoys sitting in laps.",
-        image: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 6652,
-        tag: "#PAW - 6652",
-        breed: "BEAGLE",
-        name: "-",
-        type: "Dog/Cat",
-        sex: "-",
-        color: "-",
-        location: "Mulawin",
-        date: "July 18, 2026",
-        status: "adoptable",
-        characteristics: "Very sweet temperament, gentle with kids, medium-sized, short coat.",
-        image: "https://images.unsplash.com/photo-1505628346881-b72b27e84530?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 9876,
-        tag: "#PAW - 9876",
-        breed: "SHIH TZU",
-        name: "-",
-        type: "Dog/Cat",
-        sex: "-",
-        color: "-",
-        location: "Pag-asa",
-        date: "July 26, 2026",
-        status: "redeemable",
-        characteristics: "White and brown Shih Tzu, very calm and friendly.",
-        image: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 6767,
-        tag: "#PAW - 6767",
-        breed: "SPHYNX",
-        name: "-",
-        type: "Dog/Cat",
-        sex: "-",
-        color: "-",
-        location: "Tala",
-        date: "July 19, 2026",
-        status: "adoptable",
-        characteristics: "Hairless Sphynx cat, very warm and affectionate.",
-        image: "https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 7741,
-        tag: "#PAW - 7740",
-        breed: "CHEETA",
-        name: "-",
-        type: "Dog/Cat",
-        sex: "-",
-        color: "-",
-        location: "Wawa",
-        date: "July 23, 2026",
-        status: "adoptable",
-        characteristics: "Orange tabby cat with distinct stripes, active and vocal.",
-        image: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=800&q=80"
+    let dogs = [];
+
+    async function loadDogsFromBackend() {
+      try {
+        const res = await fetch('/api/profiling/animals');
+        const data = await res.json();
+        if (data.success && data.animals) {
+          // Only show animals currently in pound (reclaimable or adoptable)
+          const activeAnimals = data.animals.filter(a => a.status === 'reclaimable' || a.status === 'adoptable');
+
+          dogs = activeAnimals.map((a, idx) => ({
+            id: a.id || idx + 1,
+            tag: a.tag_no || '#PAW - 0000',
+            breed: a.breed || 'Unknown Breed',
+            name: a.name || '-',
+            type: a.animal_type || 'Dog',
+            sex: a.sex || 'Unknown',
+            color: a.primary_color || 'Unknown',
+            location: 'Orani Pound',
+            date: a.created_at ? new Date(a.created_at).toLocaleDateString() : '-',
+            createdAt: a.created_at ? new Date(a.created_at).toLocaleString() : '-',
+            status: a.status === 'adoptable' ? 'adoptable' : 'redeemable',
+            characteristics: a.characteristics || 'No specific characteristics noted.',
+            image: a.photo_url || (a.animal_type === 'Cat' ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80'),
+            owner: a.owner_name || '-',
+            citation: a.citation_ticket || '-'
+          }));
+
+          // Calculate stats counters
+          const awaitingRedemptionCount = dogs.filter(d => d.status === 'redeemable').length;
+          const forAdoptionCount = dogs.filter(d => d.status === 'adoptable').length;
+          const activeInPound = awaitingRedemptionCount + forAdoptionCount;
+
+          if ($('stat-awaiting-redemption')) $('stat-awaiting-redemption').textContent = awaitingRedemptionCount;
+          if ($('stat-for-adoption')) $('stat-for-adoption').textContent = forAdoptionCount;
+          if ($('stat-pound-capacity')) $('stat-pound-capacity').textContent = `${activeInPound} / 60`;
+
+          renderDogs();
+        }
+      } catch (err) {
+        console.error('Failed to fetch impounded animals:', err);
       }
-    ];
+    }
 
     /* ─── Render Catalog ────────────────────────────── */
     function renderDogs() {
@@ -617,7 +601,7 @@
             <div class="p-6 space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-xl font-black text-slate-900 tracking-tight leading-none">${dog.tag}</h3>
-                <button onclick="openDogModal(${dog.id})" type="button" class="text-slate-400 hover:text-slate-650 p-1 cursor-pointer">
+                <button onclick="openDogModal('${dog.id}')" type="button" class="text-slate-400 hover:text-slate-650 p-1 cursor-pointer">
                   <i class="fa-solid fa-circle-info text-sm"></i>
                 </button>
               </div>
@@ -636,7 +620,7 @@
           <div class="px-6 pb-6 pt-3">
             <div class="border-t border-slate-100 pt-4 flex items-center justify-between">
               ${statusHTML}
-              <button onclick="openDogModal(${dog.id})" type="button" class="text-xs font-bold text-[#0f2942] hover:underline cursor-pointer">
+              <button onclick="openDogModal('${dog.id}')" type="button" class="text-xs font-bold text-[#0f2942] hover:underline cursor-pointer">
                 View Details
               </button>
             </div>
@@ -659,30 +643,33 @@
 
     /* ─── Modal Details Controls ─────────────────────── */
     function openDogModal(id) {
-      const dog = dogs.find(d => d.id === id);
+      const dog = dogs.find(d => String(d.id) === String(id));
       if (!dog) return;
 
       selectedDogId = id;
-      $('modal-dog-tag').textContent = `${dog.tag} Details`;
-      $('modal-dog-img').src = dog.image;
-      $('modal-dog-name').textContent = dog.name;
-      $('modal-dog-breed').textContent = dog.breed;
-      $('modal-dog-sex').textContent = dog.sex;
-      $('modal-dog-color').textContent = dog.color;
-      $('modal-dog-characteristics').textContent = dog.characteristics;
-      $('modal-dog-location').textContent = `Brgy. ${dog.location}, Orani`;
+      if ($('modal-header-tag')) $('modal-header-tag').textContent = dog.tag;
+      if ($('modal-animal-id')) $('modal-animal-id').textContent = dog.tag;
+      if ($('modal-impound-id')) $('modal-impound-id').textContent = dog.tag;
+      if ($('modal-dog-img')) $('modal-dog-img').src = dog.image;
+      if ($('modal-dog-name')) $('modal-dog-name').textContent = dog.name || '-';
+      if ($('modal-dog-breed')) $('modal-dog-breed').textContent = dog.breed || '-';
+      if ($('modal-dog-type')) $('modal-dog-type').textContent = dog.type || '-';
+      if ($('modal-dog-sex')) $('modal-dog-sex').textContent = dog.sex || '-';
+      if ($('modal-dog-color')) $('modal-dog-color').textContent = dog.color || '-';
+      if ($('modal-dog-intake-date')) $('modal-dog-intake-date').textContent = dog.date || '-';
+      if ($('modal-dog-characteristics')) $('modal-dog-characteristics').textContent = dog.characteristics || '-';
+      if ($('modal-dog-owner')) $('modal-dog-owner').textContent = dog.owner || '-';
+      if ($('modal-dog-citation')) $('modal-dog-citation').textContent = dog.citation || '-';
+      if ($('modal-dog-created-at')) $('modal-dog-created-at').textContent = dog.createdAt || '-';
 
-      const statusText = dog.status === 'redeemable' ? 'Redeemable / Claimable' : 'Open for Adoption';
-      $('modal-dog-status-text').textContent = statusText;
-
-      const actionBtn = $('modal-action-btn');
-      if (actionBtn) {
+      const badgeSpan = $('modal-dog-status-badge');
+      if (badgeSpan) {
         if (dog.status === 'redeemable') {
-          actionBtn.textContent = 'Claim Pet';
-          actionBtn.className = 'px-5 py-2 bg-blue-650 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-md cursor-pointer transition-all';
+          badgeSpan.className = 'inline-flex items-center gap-1.5 font-bold text-xs text-blue-600';
+          badgeSpan.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span>Redeemable`;
         } else {
-          actionBtn.textContent = 'Adopt Pet';
-          actionBtn.className = 'px-5 py-2 bg-emerald-605 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow-md cursor-pointer transition-all';
+          badgeSpan.className = 'inline-flex items-center gap-1.5 font-bold text-xs text-emerald-600';
+          badgeSpan.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600 inline-block"></span>Adoptable`;
         }
       }
 
@@ -806,7 +793,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       initSession();
-      renderDogs();
+      loadDogsFromBackend();
 
       // Mobile Sidebar drawer toggle logic
       const mobileToggle = $('mobile-sidebar-toggle');

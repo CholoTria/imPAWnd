@@ -63,5 +63,32 @@ async function uploadReportImage(buffer) {
   return uploadToCloudinary(buffer, 'report_uploads', credentials);
 }
 
-module.exports = { uploadIDImage, uploadReportImage };
+/**
+ * Upload an animal profile photo to the animal profile dedicated Cloudinary account.
+ * @param {Buffer} buffer
+ * @returns {Promise<string>}
+ */
+async function uploadAnimalProfileImage(buffer) {
+  const credentials = {
+    cloud_name: process.env.CLOUDINARY_ANIMAL_PROFILE_CLOUD_NAME || process.env.CLOUDINARY_ID_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_ANIMAL_PROFILE_API_KEY || process.env.CLOUDINARY_ID_API_KEY,
+    api_secret: process.env.CLOUDINARY_ANIMAL_PROFILE_API_SECRET || process.env.CLOUDINARY_ID_API_SECRET,
+  };
+  return uploadToCloudinary(buffer, 'animal_profiles', credentials);
+}
 
+/**
+ * Upload a proof of redemption/adoption photo to Cloudinary.
+ * @param {Buffer} buffer
+ * @returns {Promise<string>}
+ */
+async function uploadProofImage(buffer) {
+  const credentials = {
+    cloud_name: process.env.CLOUDINARY_ANIMAL_PROFILE_CLOUD_NAME || process.env.CLOUDINARY_ID_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_ANIMAL_PROFILE_API_KEY || process.env.CLOUDINARY_ID_API_KEY,
+    api_secret: process.env.CLOUDINARY_ANIMAL_PROFILE_API_SECRET || process.env.CLOUDINARY_ID_API_SECRET,
+  };
+  return uploadToCloudinary(buffer, 'proof_uploads', credentials);
+}
+
+module.exports = { uploadIDImage, uploadReportImage, uploadAnimalProfileImage, uploadProofImage };
