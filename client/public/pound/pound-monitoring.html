@@ -244,8 +244,14 @@
         <p class="text-xs font-bold text-[#0A2540] mb-2">Animal</p>
 
         <!-- Animal Image -->
-        <div class="w-full rounded-2xl overflow-hidden bg-slate-100 mb-4" style="aspect-ratio: 4/3;">
-          <img id="modal-animal-img" src="" alt="Animal photo" class="w-full h-full object-cover">
+        <div class="w-full rounded-2xl overflow-hidden bg-slate-100 mb-4 relative group/modalimg cursor-pointer" style="aspect-ratio: 4/3;">
+          <img id="modal-animal-img" src="" alt="Animal photo" class="w-full h-full object-cover transition-transform duration-300 group-hover/modalimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
+          <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/modalimg:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+            </svg>
+            Click to zoom photo
+          </div>
         </div>
 
         <!-- Animal Type & Sex -->
@@ -337,7 +343,9 @@
         <!-- Proof of Adoption/Redemption Upload Box -->
         <div class="mb-3">
           <p class="text-xs font-bold text-[#0A2540] mb-1">Proof of Adoption/Redemption</p>
-          <div id="modal-proof-box" class="border-2 border-dashed border-slate-300 rounded-2xl p-4 text-center cursor-pointer bg-slate-50/50 hover:bg-slate-50 flex flex-col items-center justify-center gap-1">
+          <div id="modal-proof-box" class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-4 text-center cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition-colors flex flex-col items-center justify-center gap-1">
+            
+            <!-- Default Upload Placeholder -->
             <div id="modal-proof-placeholder" class="flex flex-col items-center gap-1">
               <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -347,10 +355,54 @@
               </div>
               <p class="text-sm font-bold text-[#0A2540]">Upload Photo</p>
               <p class="text-[10px] text-slate-400">Upload 1 photo (5MB Limit)<br>of the owner with animal</p>
+              <button type="button" id="modal-proof-select-btn" class="mt-1 px-4 py-1.5 bg-[#1E70B8] hover:bg-[#155d9b] text-white text-xs font-bold rounded-lg shadow-2xs cursor-pointer pointer-events-none">Select Image</button>
             </div>
-            <img id="modal-proof-preview" src="" alt="Proof preview" class="hidden w-full max-h-36 object-cover rounded-xl mt-1">
-            <button type="button" id="modal-proof-select-btn" class="mt-1 px-4 py-1.5 bg-[#1E70B8] text-white text-xs font-bold rounded-lg shadow-2xs">Select Image</button>
+
             <input type="file" id="modal-proof-input" accept="image/*" class="hidden">
+
+            <!-- Proof Preview Container with Zoom & Remove -->
+            <div id="modal-proof-preview-container" class="hidden relative w-full flex flex-col items-center justify-center">
+              <div class="relative max-w-sm w-full overflow-hidden rounded-xl border border-slate-200 shadow-sm bg-slate-50">
+                <!-- Zoomable Image Trigger -->
+                <div id="modal-proof-zoom-trigger" class="relative cursor-zoom-in group/proofzoom overflow-hidden">
+                  <img id="modal-proof-preview" src="#" alt="Proof preview" class="max-h-48 w-full object-contain transition-transform duration-300 group-hover/proofzoom:scale-105">
+                  <div class="absolute inset-0 bg-black/30 opacity-0 group-hover/proofzoom:opacity-100 transition-opacity flex items-center justify-center text-white gap-1.5 font-bold text-xs pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                    </svg>
+                    <span>Click to Zoom</span>
+                  </div>
+                </div>
+
+                <!-- Action Buttons: Zoom & Remove -->
+                <div class="absolute top-2 right-2 flex items-center gap-1.5 z-10">
+                  <button type="button" id="modal-proof-zoom-btn" title="Zoom / Enlarge Proof"
+                          class="bg-black/60 hover:bg-black/80 text-white w-7 h-7 rounded-full flex items-center justify-center shadow-md transition-all transform hover:scale-110 focus:outline-none cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                    </svg>
+                  </button>
+                  <button type="button" id="modal-proof-remove-btn" title="Remove Proof Photo"
+                          class="bg-rose-600 hover:bg-rose-700 text-white w-7 h-7 rounded-full flex items-center justify-center shadow-md transition-all transform hover:scale-110 focus:outline-none cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 mt-2 text-xs font-medium">
+                <button type="button" id="modal-proof-replace-btn" class="text-blue-600 hover:text-blue-700 font-bold hover:underline cursor-pointer flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  Replace Photo
+                </button>
+                <span class="text-slate-300">•</span>
+                <span class="text-slate-400">Click image to enlarge</span>
+              </div>
+            </div>
+
           </div>
         </div>
 
@@ -523,8 +575,8 @@
 
         card.innerHTML = `
           <div class="px-4 pt-4">
-            <div class="h-48 w-full overflow-hidden bg-slate-100 rounded-xl">
-              <img src="${photoSrc}" alt="${tagNo} ${breed}" class="w-full h-full object-cover">
+            <div class="h-48 w-full overflow-hidden bg-slate-100 rounded-xl relative group/cardimg cursor-pointer">
+              <img src="${photoSrc}" alt="${tagNo} ${breed}" class="w-full h-full object-cover transition-transform duration-300 group-hover/cardimg:scale-105" onclick="if (typeof openImageLightbox === 'function') openImageLightbox(this.src)">
             </div>
           </div>
           <div class="flex items-center gap-2 px-4 pt-2 pb-1">
@@ -617,27 +669,123 @@
         if (e.target === detailsModalOverlay) detailsModalOverlay.classList.add('hidden');
       });
 
-      // Proof of Adoption/Redemption — wire Select Image button to hidden file input
-      const proofSelectBtn = document.getElementById('modal-proof-select-btn');
+      // Proof of Adoption/Redemption upload logic
+      const proofBox = document.getElementById('modal-proof-box');
       const proofInput = document.getElementById('modal-proof-input');
       const proofPreview = document.getElementById('modal-proof-preview');
       const proofPlaceholder = document.getElementById('modal-proof-placeholder');
+      const proofPreviewContainer = document.getElementById('modal-proof-preview-container');
+      const proofRemoveBtn = document.getElementById('modal-proof-remove-btn');
+      const proofZoomTrigger = document.getElementById('modal-proof-zoom-trigger');
+      const proofZoomBtn = document.getElementById('modal-proof-zoom-btn');
+      const proofReplaceBtn = document.getElementById('modal-proof-replace-btn');
+      let uploadedProofUrl = '';
 
-      proofSelectBtn.addEventListener('click', () => proofInput.click());
+      function resetProofUpload() {
+        uploadedProofUrl = '';
+        if (proofInput) proofInput.value = '';
+        if (proofPreview) proofPreview.src = '#';
+        if (proofPreviewContainer) proofPreviewContainer.classList.add('hidden');
+        if (proofPlaceholder) proofPlaceholder.classList.remove('hidden');
+      }
 
-      proofInput.addEventListener('change', () => {
-        const file = proofInput.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            proofPreview.src = e.target.result;
-            proofPreview.classList.remove('hidden');
-            proofPlaceholder.classList.add('hidden');
-            proofSelectBtn.textContent = 'Change Image';
-          };
-          reader.readAsDataURL(file);
+      function openProofZoomPreview() {
+        const src = (proofPreview && proofPreview.src && proofPreview.src !== '#' && !proofPreview.src.endsWith('#')) ? proofPreview.src : uploadedProofUrl;
+        if (src) {
+          if (typeof openImageLightbox === 'function') {
+            openImageLightbox(src);
+          } else if (window.openImageLightbox) {
+            window.openImageLightbox(src);
+          }
         }
-      });
+      }
+
+      function handleProofFile(file) {
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          alert('Please select a valid image file.');
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          alert('Image size exceeds 5MB limit. Please choose a smaller file.');
+          if (proofInput) proofInput.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          uploadedProofUrl = e.target.result;
+          if (proofPreview) proofPreview.src = uploadedProofUrl;
+          if (proofPlaceholder) proofPlaceholder.classList.add('hidden');
+          if (proofPreviewContainer) proofPreviewContainer.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      if (proofBox) {
+        proofBox.addEventListener('click', (e) => {
+          if (e.target.closest('#modal-proof-remove-btn') || e.target.closest('#modal-proof-zoom-trigger') || e.target.closest('#modal-proof-zoom-btn') || e.target.closest('#modal-proof-replace-btn')) return;
+          if (proofInput) proofInput.click();
+        });
+
+        ['dragenter', 'dragover'].forEach(evtName => {
+          proofBox.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            proofBox.classList.add('border-blue-500', 'bg-blue-50/40');
+          });
+        });
+        ['dragleave', 'drop'].forEach(evtName => {
+          proofBox.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            proofBox.classList.remove('border-blue-500', 'bg-blue-50/40');
+          });
+        });
+        proofBox.addEventListener('drop', (e) => {
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            const file = e.dataTransfer.files[0];
+            if (file.type.startsWith('image/')) {
+              const dt = new DataTransfer();
+              dt.items.add(file);
+              if (proofInput) proofInput.files = dt.files;
+              handleProofFile(file);
+            }
+          }
+        });
+      }
+
+      if (proofInput) {
+        proofInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file) handleProofFile(file);
+        });
+      }
+
+      if (proofRemoveBtn) {
+        proofRemoveBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          resetProofUpload();
+        });
+      }
+
+      if (proofZoomTrigger) {
+        proofZoomTrigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openProofZoomPreview();
+        });
+      }
+
+      if (proofZoomBtn) {
+        proofZoomBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openProofZoomPreview();
+        });
+      }
+
+      if (proofReplaceBtn) {
+        proofReplaceBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (proofInput) proofInput.click();
+        });
+      }
 
       // Show Deceased confirmation popup
       btnMarkDeceased.addEventListener('click', () => {
@@ -865,11 +1013,7 @@
             document.getElementById('modal-status').innerHTML = getStatusBadgeInline(status);
 
             // Reset proof upload & owner fields for each new card
-            proofInput.value = '';
-            proofPreview.src = '';
-            proofPreview.classList.add('hidden');
-            proofPlaceholder.classList.remove('hidden');
-            proofSelectBtn.textContent = 'Select Image';
+            resetProofUpload();
             document.getElementById('modal-owner-input').value = '';
             document.getElementById('modal-owner-number-input').value = '';
 
@@ -881,5 +1025,6 @@
       document.querySelectorAll('.animal-card').forEach(bindCardEvents);
     });
   </script>
+  <script src="../../src/js/image-lightbox.js"></script>
 </body>
 </html>

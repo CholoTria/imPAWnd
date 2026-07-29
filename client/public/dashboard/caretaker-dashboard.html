@@ -270,21 +270,70 @@
         <!-- Photo Upload Box -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs">
           <div id="photo-dropzone" class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition-colors bg-white hover:bg-blue-50/20 flex flex-col items-center justify-center gap-2">
-            <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-1">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
+            
+            <!-- Default Upload UI (Shown when no image is selected) -->
+            <div id="upload-default-ui" class="flex flex-col items-center justify-center gap-2">
+              <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-base font-extrabold text-[#0A2540]">Upload Photo</p>
+                <p class="text-xs text-slate-400 mt-0.5 font-medium">Upload 1 photo of the animal (5MB Limit)</p>
+              </div>
+              <button type="button" class="mt-2 bg-[#1E88E5] text-white font-bold text-xs px-5 py-2 rounded-full shadow-2xs hover:bg-[#1565C0] pointer-events-none">
+                Select Image
+              </button>
             </div>
-            <div>
-              <p class="text-base font-extrabold text-[#0A2540]">Upload Photo</p>
-              <p class="text-xs text-slate-400 mt-0.5 font-medium">Upload 1 photo of the animal (5MB Limit)</p>
-            </div>
-            <button type="button" class="mt-2 bg-[#1E88E5] text-white font-bold text-xs px-5 py-2 rounded-full shadow-2xs hover:bg-[#1565C0] pointer-events-none">
-              Select Image
-            </button>
+
             <input type="file" id="photo-input" accept="image/*" class="hidden">
-            <img id="photo-preview" class="hidden max-h-48 rounded-xl object-cover mt-3 w-full border border-slate-200">
+
+            <!-- Photo Preview Container with Remove & Zoom Buttons -->
+            <div id="photo-preview-container" class="hidden relative w-full flex flex-col items-center justify-center">
+              <div class="relative max-w-sm w-full overflow-hidden rounded-xl border border-slate-200 shadow-sm bg-slate-50">
+                
+                <!-- Zoomable Image Trigger -->
+                <div id="photo-preview-zoom-trigger" class="relative cursor-zoom-in group/zoom overflow-hidden">
+                  <img id="photo-preview" src="#" alt="Animal Photo Preview" class="max-h-60 w-full object-contain transition-transform duration-300 group-hover/zoom:scale-105">
+                  <div class="absolute inset-0 bg-black/30 opacity-0 group-hover/zoom:opacity-100 transition-opacity flex items-center justify-center text-white gap-2 font-bold text-xs pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                    </svg>
+                    <span>Click to Zoom</span>
+                  </div>
+                </div>
+
+                <!-- Action Buttons: Zoom & Remove -->
+                <div class="absolute top-2 right-2 flex items-center gap-1.5 z-10">
+                  <button type="button" id="zoom-photo-btn" title="Zoom / Enlarge Photo"
+                          class="bg-black/60 hover:bg-black/80 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-md transition-all transform hover:scale-110 focus:outline-none cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                    </svg>
+                  </button>
+                  <button type="button" id="remove-photo-btn" title="Remove Photo"
+                          class="bg-rose-600 hover:bg-rose-700 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-md transition-all transform hover:scale-110 focus:outline-none cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 mt-2 text-xs font-medium">
+                <button type="button" id="replace-photo-btn" class="text-blue-600 hover:text-blue-700 font-bold hover:underline cursor-pointer flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  Replace Photo
+                </button>
+                <span class="text-slate-300">•</span>
+                <span class="text-slate-400">Click image to enlarge</span>
+              </div>
+            </div>
+
           </div>
         </div>
 
@@ -461,8 +510,14 @@
         <p class="text-xs font-bold text-[#0A2540] mb-2">Animal</p>
 
         <!-- Animal Image -->
-        <div class="w-full rounded-2xl overflow-hidden bg-slate-100 mb-4" style="aspect-ratio: 4/3;">
-          <img id="modal-animal-img" src="" alt="Animal photo" class="w-full h-full object-cover">
+        <div class="w-full rounded-2xl overflow-hidden bg-slate-100 mb-4 relative group/modalimg cursor-pointer" style="aspect-ratio: 4/3;">
+          <img id="modal-animal-img" src="" alt="Animal photo" class="w-full h-full object-cover transition-transform duration-300 group-hover/modalimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
+          <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/modalimg:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+            </svg>
+            Click to zoom photo
+          </div>
         </div>
 
         <!-- Animal Type & Sex -->
@@ -554,8 +609,14 @@
         <div id="modal-proof-container" class="mb-3">
           <p class="text-xs font-bold italic text-[#0A2540] mb-1">Proof of Adoption/Redemption</p>
           <!-- Image preview (shown when proof_url exists) -->
-          <div id="modal-proof-image-wrap" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
-            <img id="modal-proof-img" src="" alt="Proof of Adoption/Redemption" class="w-full max-h-48 object-cover">
+          <div id="modal-proof-image-wrap" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-100 relative group/proofimg cursor-pointer">
+            <img id="modal-proof-img" src="" alt="Proof of Adoption/Redemption" class="w-full max-h-48 object-cover transition-transform duration-300 group-hover/proofimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
+            <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/proofimg:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+              </svg>
+              Click to zoom proof
+            </div>
           </div>
           <!-- Text / placeholder (shown when no image) -->
           <div id="modal-proof-placeholder-wrap" class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2.5">
@@ -759,6 +820,7 @@
 
       function hideAddModal() {
         addModalOverlay.classList.add('hidden');
+        resetPhotoUpload();
       }
 
       openAddModalBtn.addEventListener('click', () => {
@@ -774,23 +836,123 @@
 
       // Photo upload dropzone
       const dropzone = document.getElementById('photo-dropzone');
+      const uploadDefaultUi = document.getElementById('upload-default-ui');
+      const photoPreviewContainer = document.getElementById('photo-preview-container');
       const photoInput = document.getElementById('photo-input');
       const photoPreview = document.getElementById('photo-preview');
+      const removePhotoBtn = document.getElementById('remove-photo-btn');
+      const zoomPhotoTrigger = document.getElementById('photo-preview-zoom-trigger');
+      const zoomPhotoBtn = document.getElementById('zoom-photo-btn');
+      const replacePhotoBtn = document.getElementById('replace-photo-btn');
       let uploadedPhotoUrl = '';
 
-      dropzone.addEventListener('click', () => photoInput.click());
-      photoInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = (evt) => {
-            uploadedPhotoUrl = evt.target.result;
-            photoPreview.src = uploadedPhotoUrl;
-            photoPreview.classList.remove('hidden');
-          };
-          reader.readAsDataURL(file);
+      function resetPhotoUpload() {
+        uploadedPhotoUrl = '';
+        if (photoInput) photoInput.value = '';
+        if (photoPreview) photoPreview.src = '#';
+        if (photoPreviewContainer) photoPreviewContainer.classList.add('hidden');
+        if (uploadDefaultUi) uploadDefaultUi.classList.remove('hidden');
+      }
+
+      function openZoomPreview() {
+        const src = (photoPreview && photoPreview.src && photoPreview.src !== '#' && !photoPreview.src.endsWith('#')) ? photoPreview.src : uploadedPhotoUrl;
+        if (src) {
+          if (typeof openImageLightbox === 'function') {
+            openImageLightbox(src);
+          } else if (window.openImageLightbox) {
+            window.openImageLightbox(src);
+          }
         }
-      });
+      }
+
+      function handlePhotoFile(file) {
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          alert('Please select a valid image file.');
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          alert('Image size exceeds 5MB limit. Please choose a smaller file.');
+          if (photoInput) photoInput.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          uploadedPhotoUrl = evt.target.result;
+          if (photoPreview) photoPreview.src = uploadedPhotoUrl;
+          if (uploadDefaultUi) uploadDefaultUi.classList.add('hidden');
+          if (photoPreviewContainer) photoPreviewContainer.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      if (dropzone) {
+        dropzone.addEventListener('click', (e) => {
+          if (e.target.closest('#remove-photo-btn') || e.target.closest('#photo-preview-zoom-trigger') || e.target.closest('#zoom-photo-btn') || e.target.closest('#replace-photo-btn')) return;
+          if (photoInput) photoInput.click();
+        });
+
+        ['dragenter', 'dragover'].forEach(evtName => {
+          dropzone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            dropzone.classList.add('border-blue-500', 'bg-blue-50/40');
+          });
+        });
+        ['dragleave', 'drop'].forEach(evtName => {
+          dropzone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('border-blue-500', 'bg-blue-50/40');
+          });
+        });
+        dropzone.addEventListener('drop', (e) => {
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            const file = e.dataTransfer.files[0];
+            if (file.type.startsWith('image/')) {
+              const dt = new DataTransfer();
+              dt.items.add(file);
+              if (photoInput) photoInput.files = dt.files;
+              handlePhotoFile(file);
+            }
+          }
+        });
+      }
+
+      if (zoomPhotoTrigger) {
+        zoomPhotoTrigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openZoomPreview();
+        });
+      }
+
+      if (zoomPhotoBtn) {
+        zoomPhotoBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openZoomPreview();
+        });
+      }
+
+      if (replacePhotoBtn) {
+        replacePhotoBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (photoInput) photoInput.click();
+        });
+      }
+
+      if (removePhotoBtn) {
+        removePhotoBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          resetPhotoUpload();
+        });
+      }
+
+      if (photoInput) {
+        photoInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            handlePhotoFile(file);
+          }
+        });
+      }
 
       // Fetch and render animals from backend
       async function loadAnimalsFromBackend() {
@@ -848,8 +1010,8 @@
 
         newCard.innerHTML = `
           <div>
-            <div class="h-52 w-full overflow-hidden bg-slate-100 relative">
-              <img src="${photoSrc}" alt="${tagNo} ${breed}" class="w-full h-full object-cover">
+            <div class="h-52 w-full overflow-hidden bg-slate-100 relative group/cardimg">
+              <img src="${photoSrc}" alt="${tagNo} ${breed}" class="w-full h-full object-cover cursor-pointer transition-transform duration-300 group-hover/cardimg:scale-105" onclick="if (typeof openImageLightbox === 'function') openImageLightbox(this.src)">
             </div>
             <div class="p-5 space-y-2">
               <div class="flex items-center justify-between">
@@ -937,8 +1099,7 @@
           const data = await res.json();
           if (data.success && data.animal) {
             renderAnimalCard(data.animal);
-            uploadedPhotoUrl = '';
-            photoPreview.classList.add('hidden');
+            resetPhotoUpload();
             addAnimalForm.reset();
             hideAddModal();
           } else {
@@ -1186,8 +1347,14 @@
               ${!statusIsDeceased ? `
                 <div>
                   <p class="text-blue-500 font-bold text-[11px] mb-1.5">${isAdopted ? 'Proof of Adoption' : 'Proof of Redemption'}</p>
-                  <div class="h-44 w-full rounded-xl overflow-hidden bg-slate-200 border border-slate-200">
-                    <img src="${rec.proofSrc || ''}" alt="Proof" class="w-full h-full object-cover">
+                  <div class="h-44 w-full rounded-xl overflow-hidden bg-slate-200 border border-slate-200 relative group/recproof cursor-pointer">
+                    <img src="${rec.proofSrc || ''}" alt="Proof" class="w-full h-full object-cover transition-transform duration-300 group-hover/recproof:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
+                    <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/recproof:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                      </svg>
+                      Click to zoom proof
+                    </div>
                   </div>
                 </div>
                 <div class="pt-1">
@@ -1364,5 +1531,6 @@
       document.querySelectorAll('.animal-card').forEach(bindCardEvents);
     });
   </script>
+  <script src="../../src/js/image-lightbox.js"></script>
 </body>
 </html>

@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pound Monitoring — imPAWnd Admin</title>
+  <meta name="description" content="Admin panel for tracking currently impounded animal capacity and status.">
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    html { scroll-behavior: smooth; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    html { scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9; }
+
+    /* Sidebar active link glow */
+    .sidebar-link.active {
+      background: rgba(59, 130, 246, 0.25);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    #sidebar { transition: width 0.25s ease; }
+    .sidebar-transition { transition: width 0.25s ease, padding 0.25s ease; }
+    
+    #sidebar.sidebar-collapsed {
+      width: 4.5rem;
+      min-width: 4.5rem;
+      padding: 0;
+    }
+    #sidebar.sidebar-collapsed .sidebar-logo-row {
+      padding: 1rem;
+      justify-content: center;
+    }
+    #sidebar.sidebar-collapsed .sidebar-logo-row > div:last-child {
+      display: none;
+    }
+    #sidebar.sidebar-collapsed .sidebar-nav {
+      padding: 0.5rem;
+    }
+    #sidebar.sidebar-collapsed .sidebar-nav span,
+    #sidebar.sidebar-collapsed .sidebar-nav p,
+    #sidebar.sidebar-collapsed .sidebar-nav > div,
+    #sidebar.sidebar-collapsed .sidebar-nav > p {
+      display: none !important;
+    }
+    #sidebar.sidebar-collapsed .sidebar-nav .sidebar-link {
+      justify-content: center;
+      padding: 0.75rem;
+      min-height: 2.75rem;
+      margin: 0.25rem 0;
+    }
+    #sidebar.sidebar-collapsed .sidebar-user-wrap {
+      padding: 0.75rem;
+      justify-content: center;
+    }
+    #sidebar.sidebar-collapsed .sidebar-user-info {
+      display: none;
+    }
+    #sidebar.sidebar-collapsed #sidebar-toggle {
+      right: -14px;
+      left: auto;
+    }
+    #sidebar.sidebar-collapsed .toggle-icon-expanded { display: none; }
+    #sidebar.sidebar-collapsed .toggle-icon-collapsed { display: block; }
+    #sidebar:not(.sidebar-collapsed) .toggle-icon-collapsed { display: none; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex">
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SIDEBAR
+  ════════════════════════════════════════════════════════════════════════ -->
+  <aside id="sidebar" class="flex-shrink-0 w-64 bg-gradient-to-b from-blue-900 via-blue-800 to-indigo-900 text-white flex flex-col min-h-screen shadow-2xl z-30 sidebar-transition relative">
+    
+    <!-- Collapse toggle -->
+    <button id="sidebar-toggle" type="button" aria-expanded="true" aria-label="Collapse sidebar"
+      class="absolute -right-3.5 top-4 z-40 w-7 h-7 bg-white border-2 border-slate-300 rounded-full shadow-lg flex items-center justify-center text-slate-600 hover:text-blue-600 hover:border-blue-400 hover:shadow-xl transition-all">
+      <svg class="toggle-icon-expanded w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+      <svg class="toggle-icon-collapsed w-3.5 h-3.5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+      </svg>
+    </button>
+
+    <!-- Logo -->
+    <div class="sidebar-logo-row flex items-center space-x-3 px-5 py-5">
+      <div class="w-9 h-9 rounded-full overflow-hidden bg-white/90 flex-shrink-0 shadow-md border-2 border-white/30">
+        <img src="../../src/assets/logo.jpg" alt="imPAWnd Seal" class="w-full h-full object-contain">
+      </div>
+      <div>
+        <p class="text-lg font-extrabold tracking-tight leading-none">imPAWnd</p>
+        <p class="text-[10px] text-blue-300 font-medium tracking-wide mt-0.5">Admin Panel</p>
+      </div>
+    </div>
+
+    <!-- Navigation List -->
+    <nav class="sidebar-nav flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+      
+      <!-- Main -->
+      <p class="px-3 pt-1 pb-2 text-[10px] font-bold text-blue-300/70 uppercase tracking-widest">Main</p>
+
+      <a href="#" id="nav-home" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span>Home</span>
+      </a>
+
+      <a href="report-management.html" id="nav-reports" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+        </svg>
+        <span>Report Management</span>
+      </a>
+
+      <a href="incident-management.html" id="nav-incidents" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+        <span>Incident Management</span>
+      </a>
+
+      <a href="animal-profiling.html" id="nav-profiling" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100 fill-current" viewBox="0 0 24 24">
+          <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S18 6.88 18 5.5 16.88 3 15.5 3z"/>
+        </svg>
+        <span>Animal Profiling</span>
+      </a>
+
+      <!-- ACTIVE LINK: Pound Monitoring -->
+      <a href="pound-monitoring.html" id="nav-pound" class="sidebar-link active flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+        </svg>
+        <span>Pound Monitoring</span>
+      </a>
+
+      <a href="#" id="nav-analytics" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span>Reports</span>
+      </a>
+
+      <!-- System -->
+      <p class="px-3 pt-5 pb-2 text-[10px] font-bold text-blue-300/70 uppercase tracking-widest">System</p>
+
+      <a href="manage-users.html" id="nav-users" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+        <span>User Management</span>
+      </a>
+    </nav>
+
+    <!-- Admin Footer -->
+    <div class="sidebar-user-wrap px-4 py-4 border-t border-white/10 flex items-center space-x-3">
+      <div class="w-8 h-8 rounded-full bg-blue-400/30 border border-blue-300/30 flex items-center justify-center flex-shrink-0 text-sm font-bold text-white">
+        A
+      </div>
+      <div class="sidebar-user-info flex-1 min-w-0">
+        <p class="text-sm font-semibold text-white truncate" id="admin-name">System Admin</p>
+        <p class="text-[11px] text-blue-300/70 truncate" id="admin-role">Admin</p>
+      </div>
+      <button title="Logout" onclick="handleLogout()" class="p-1.5 rounded-lg hover:bg-white/10 text-blue-300 hover:text-white transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MAIN CONTENT AREA
+  ════════════════════════════════════════════════════════════════════════ -->
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MAIN CONTENT AREA
+  ════════════════════════════════════════════════════════════════════════ -->
+  <main class="flex-1 flex flex-col min-w-0 overflow-y-auto bg-slate-50/80">
+    <div class="p-4 sm:p-5 space-y-4 max-w-7xl w-full mx-auto">
+      
+      <!-- Top Title Header -->
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-[#0A2540] tracking-tight">Pound Monitoring</h1>
+        <p class="text-xs text-slate-500 font-medium mt-0.5">Keep track of currently impounded animals.</p>
+      </div>
+
+      <!-- Stat Cards Grid (Row of 3 compact cards) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        
+        <!-- Redeemable -->
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-[#1E70B8]">Redeemable</span>
+            <div class="w-7 h-7 rounded-full bg-blue-50 text-[#1E70B8] flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+            </div>
+          </div>
+          <div class="flex items-baseline space-x-2">
+            <span id="stat-redeemable" class="text-xl sm:text-2xl font-black text-[#0A2540]">0</span>
+          </div>
+        </div>
+
+        <!-- Adoptable -->
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-emerald-600">Adoptable</span>
+            <div class="w-7 h-7 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+          </div>
+          <div class="flex items-baseline space-x-2">
+            <span id="stat-adoptable" class="text-xl sm:text-2xl font-black text-[#0A2540]">0</span>
+          </div>
+        </div>
+
+        <!-- Pound Capacity -->
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-cyan-600">Pound Capacity</span>
+            <div class="w-7 h-7 rounded-full bg-cyan-50 text-cyan-600 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+            </div>
+          </div>
+          <div>
+            <span id="stat-capacity" class="text-xl sm:text-2xl font-black text-[#0A2540]">0 / 60</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Search & Filters Bar (Compact) -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+        <!-- Search Input -->
+        <div class="relative flex-1 max-w-md">
+          <input type="text" id="search-input" placeholder="" 
+                 class="w-full bg-white border border-[#1E70B8]/60 focus:border-[#1E70B8] rounded-xl px-3 py-1.5 pr-8 text-xs font-medium text-slate-700 focus:outline-none shadow-2xs transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#1E70B8] pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+
+        <!-- Dropdown Type -->
+        <div class="relative">
+          <select id="filter-type" class="bg-white border border-[#1E70B8]/60 focus:border-[#1E70B8] rounded-xl pl-3 pr-8 py-1.5 text-xs font-bold text-[#0A2540] focus:outline-none shadow-2xs appearance-none cursor-pointer">
+            <option value="all" selected>Type: All</option>
+            <option value="dog">Dog</option>
+            <option value="cat">Cat</option>
+            <option value="other">Other</option>
+          </select>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#1E70B8] pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+
+        <!-- Dropdown Status -->
+        <div class="relative">
+          <select id="filter-status" class="bg-white border border-[#1E70B8]/60 focus:border-[#1E70B8] rounded-xl pl-3 pr-8 py-1.5 text-xs font-bold text-[#0A2540] focus:outline-none shadow-2xs appearance-none cursor-pointer">
+            <option value="all" selected>Status: All</option>
+            <option value="reclaimable">Redeemable</option>
+            <option value="adoptable">Adoptable</option>
+          </select>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#1E70B8] pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+
+        <!-- Clear Filters button -->
+        <button id="clear-filters-btn" type="button" class="text-[#1E70B8] hover:text-[#155d9b] font-bold text-xs cursor-pointer hover:underline py-1.5 px-1.5">
+          Clear Filters
+        </button>
+      </div>
+
+      <!-- Animal Profile Cards Grid (Compact 3 Columns Grid) -->
+      <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-1 pb-6">
+        <!-- Dynamic Cards from Backend API -->
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       VIEW DETAILS MODAL (Matching Screenshot)
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="details-modal-overlay" class="fixed inset-0 bg-black/60 z-50 hidden backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2rem] w-full max-w-sm overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[92vh]">
+      
+      <!-- Header -->
+      <div class="px-5 pt-5 pb-3 flex items-center relative">
+        <button id="close-details-modal-btn" type="button" class="text-[#0A2540] hover:text-blue-600 p-1 rounded-lg cursor-pointer absolute left-4 top-4 z-10">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#0A2540]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </button>
+        <div class="w-full text-center">
+          <h2 class="text-base font-extrabold text-[#0A2540] leading-tight">Animal Details</h2>
+          <p id="modal-tag-title" class="text-sm font-bold text-[#0A2540] leading-tight">(#PAW - 0000)</p>
+        </div>
+      </div>
+
+      <!-- Scrollable body -->
+      <div class="overflow-y-auto flex-1 px-5 pb-5 space-y-3" style="scrollbar-width: thin;">
+
+        <hr class="border-slate-200/80 mb-2">
+
+        <p class="text-xs font-bold text-[#0A2540]">Animal</p>
+
+        <!-- Animal Image with Zoom -->
+        <div class="w-full rounded-2xl overflow-hidden bg-slate-100 relative group/modalimg cursor-pointer aspect-square">
+          <img id="modal-animal-img" src="" alt="Animal photo" class="w-full h-full object-cover transition-transform duration-300 group-hover/modalimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
+          <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/modalimg:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+            </svg>
+            Click to zoom photo
+          </div>
+        </div>
+
+        <!-- Details Form Pills -->
+        <!-- Row 1: Animal Type & Sex -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <p class="text-[11px] font-bold text-[#0A2540] mb-1">Animal Type</p>
+            <div class="flex items-center gap-2 bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 shadow-2xs">
+              <svg class="h-3.5 w-3.5 text-slate-400 flex-shrink-0 fill-current" viewBox="0 0 24 24">
+                <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S18 6.88 18 5.5 16.88 3 15.5 3z"/>
+              </svg>
+              <span id="modal-type">Dog</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold text-[#0A2540] mb-1">Sex</p>
+            <div class="flex items-center gap-2 bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 shadow-2xs">
+              <svg class="h-3.5 w-3.5 text-slate-400 flex-shrink-0 fill-current" viewBox="0 0 24 24">
+                <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S18 6.88 18 5.5 16.88 3 15.5 3z"/>
+              </svg>
+              <span id="modal-sex">Male</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Breed & Color -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <p class="text-[11px] font-bold text-[#0A2540] mb-1">Breed</p>
+            <div class="flex items-center gap-2 bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 shadow-2xs">
+              <svg class="h-3.5 w-3.5 text-slate-400 flex-shrink-0 fill-current" viewBox="0 0 24 24">
+                <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S18 6.88 18 5.5 16.88 3 15.5 3z"/>
+              </svg>
+              <span id="modal-breed">Golden Retriever</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold text-[#0A2540] mb-1">Color</p>
+            <div class="flex items-center gap-2 bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 shadow-2xs">
+              <svg class="h-3.5 w-3.5 text-slate-400 flex-shrink-0 fill-current" viewBox="0 0 24 24">
+                <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S18 6.88 18 5.5 16.88 3 15.5 3z"/>
+              </svg>
+              <span id="modal-color">White</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Unique Characteristic/s -->
+        <div>
+          <p class="text-[11px] font-bold text-[#0A2540] mb-1">Unique Characteristic/s</p>
+          <div class="flex items-center gap-2 bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 shadow-2xs">
+            <svg class="h-3.5 w-3.5 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+            <span id="modal-characteristics">Big Eyes</span>
+          </div>
+        </div>
+
+        <!-- Row 4: Barangay Caught -->
+        <div>
+          <p class="text-[11px] font-bold text-[#0A2540] mb-1">Barangay Caught</p>
+          <div class="flex items-center gap-2 bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 shadow-2xs">
+            <svg class="h-3.5 w-3.5 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span id="modal-barangay">Bayan</span>
+          </div>
+        </div>
+
+        <!-- Row 5: Intake Date -->
+        <div>
+          <p class="text-[11px] font-bold text-[#0A2540] mb-1">Intake Date</p>
+          <div class="flex items-center gap-2 bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 shadow-2xs">
+            <svg class="h-3.5 w-3.5 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span id="modal-intake-date">2026/07/22 11:59 PM</span>
+          </div>
+        </div>
+
+        <!-- Row 6: Dog/Cat No & Cage No -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <p class="text-[11px] font-bold text-[#0A2540] mb-1">Dog/Cat No.</p>
+            <div class="flex items-center gap-2 bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 shadow-2xs">
+              <svg class="h-3.5 w-3.5 text-slate-400 flex-shrink-0 fill-current" viewBox="0 0 24 24">
+                <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S18 6.88 18 5.5 16.88 3 15.5 3z"/>
+              </svg>
+              <span id="modal-dog-cat-no">2</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold text-[#0A2540] mb-1">Cage No.</p>
+            <div class="flex items-center gap-2 bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 shadow-2xs">
+              <svg class="h-3.5 w-3.5 text-slate-400 flex-shrink-0 fill-current" viewBox="0 0 24 24">
+                <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S18 6.88 18 5.5 16.88 3 15.5 3z"/>
+              </svg>
+              <span id="modal-cage-no">2</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 7: Status -->
+        <div>
+          <p class="text-[11px] font-bold text-[#0A2540] mb-1">Status</p>
+          <div class="flex items-center gap-2 bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold shadow-2xs">
+            <span id="modal-status"></span>
+          </div>
+        </div>
+
+        <!-- Proof of Adoption/Redemption Image -->
+        <div id="modal-proof-container" class="pt-1 hidden">
+          <p class="text-[11px] font-bold text-[#0A2540] mb-1">Proof of Adoption/Redemption</p>
+          <div id="modal-proof-image-wrap" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 relative group/proofimg cursor-pointer">
+            <img id="modal-proof-img" src="" alt="Proof of Adoption/Redemption" class="w-full max-h-48 object-cover transition-transform duration-300 group-hover/proofimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
+            <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/proofimg:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+              </svg>
+              Click to zoom proof
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Implementation -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // Sidebar Toggle
+      const sidebar = document.getElementById('sidebar');
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', () => {
+          sidebar.classList.toggle('sidebar-collapsed');
+        });
+      }
+
+      const cardsContainer = document.getElementById('cards-container');
+      const searchInput = document.getElementById('search-input');
+      const filterType = document.getElementById('filter-type');
+      const filterStatus = document.getElementById('filter-status');
+      const clearFiltersBtn = document.getElementById('clear-filters-btn');
+
+      const detailsModalOverlay = document.getElementById('details-modal-overlay');
+      const closeDetailsModalBtn = document.getElementById('close-details-modal-btn');
+
+      if (closeDetailsModalBtn) {
+        closeDetailsModalBtn.addEventListener('click', () => detailsModalOverlay.classList.add('hidden'));
+      }
+      if (detailsModalOverlay) {
+        detailsModalOverlay.addEventListener('click', (e) => {
+          if (e.target === detailsModalOverlay) detailsModalOverlay.classList.add('hidden');
+        });
+      }
+
+      function getStatusBadgeInline(status) {
+        const map = {
+          reclaimable: { label: 'Redeemable', color: 'text-blue-600', dot: 'bg-blue-600' },
+          adoptable:   { label: 'Adoptable',  color: 'text-emerald-600', dot: 'bg-emerald-600' },
+        };
+        const s = map[(status || '').toLowerCase()] || { label: status || '-', color: 'text-slate-600', dot: 'bg-slate-400' };
+        return `<span class="inline-flex items-center gap-1.5 font-bold ${s.color}"><span class="w-2 h-2 rounded-full ${s.dot} inline-block"></span>${s.label}</span>`;
+      }
+
+      function renderAnimalCard(animal, index) {
+        const tagNo = animal.tag_no || `#PAW - ${String(index + 1).padStart(4, '0')}`;
+        const rawNum = (tagNo.match(/\d+/) || [String(index + 1)])[0];
+        const numStr = String(parseInt(rawNum, 10) || (index + 1)).padStart(2, '0');
+        const dogCatNo = animal.dog_cat_no || numStr;
+        const cageNo = animal.cage_no || numStr;
+        const breed = animal.breed || 'Unknown';
+        const type = animal.animal_type || 'Dog';
+        const sex = animal.sex || 'Unknown';
+        const color = animal.primary_color || 'Unknown';
+        const characteristics = animal.characteristics || 'No characteristics specified.';
+        const status = (animal.status || 'reclaimable').toLowerCase();
+        const photoSrc = animal.photo_url || (type.toLowerCase() === 'cat'
+          ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80'
+          : 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80');
+
+        const card = document.createElement('article');
+        card.className = 'animal-card bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between';
+        card.dataset.tag = tagNo;
+        card.dataset.type = type.toLowerCase();
+        card.dataset.status = status;
+        card.dataset.breed = breed;
+
+        card.innerHTML = `
+          <div>
+            <!-- Animal Image -->
+            <div class="h-40 w-full overflow-hidden bg-slate-100 relative group/cardimg cursor-pointer">
+              <img src="${photoSrc}" alt="${breed}" class="w-full h-full object-cover transition-transform duration-300 group-hover/cardimg:scale-105" onclick="if (typeof openImageLightbox === 'function') openImageLightbox(this.src)">
+            </div>
+
+            <div class="p-3.5 space-y-2">
+              <!-- Top Badges Bar: Dog/Cat No & Cage No & Info Button -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="inline-flex items-center bg-[#1E70B8] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-2xs">
+                    Dog/Cat No. ${dogCatNo}
+                  </span>
+                  <span class="inline-flex items-center bg-[#1E70B8] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-2xs">
+                    Cage No. ${cageNo}
+                  </span>
+                </div>
+                <button type="button" class="info-icon-btn text-slate-400 hover:text-[#1E70B8] p-0.5 rounded-full transition-colors cursor-pointer" title="View details">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Breed Title -->
+              <h2 class="text-sm font-extrabold text-[#0A2540] tracking-tight uppercase">${breed}</h2>
+
+              <!-- Details Grid -->
+              <div class="space-y-1 text-[11px] text-slate-800 leading-snug">
+                <div class="flex gap-4">
+                  <p><span class="font-bold">Type:</span> ${type}</p>
+                  <p><span class="font-bold">Sex:</span> ${sex}</p>
+                </div>
+                <p><span class="font-bold">Color:</span> ${color}</p>
+                <div class="pt-0.5">
+                  <p class="font-bold">Unique Characteristics:</p>
+                  <p class="text-slate-600 font-medium truncate">${characteristics}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Bar -->
+          <div class="px-3.5 pb-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+            ${getStatusBadgeInline(status)}
+            <button type="button" class="view-details-btn text-xs font-black text-[#0A2540] hover:text-[#1E70B8] cursor-pointer">
+              View Details
+            </button>
+          </div>
+        `;
+
+        // Bind Details Modal Event
+        const viewBtns = card.querySelectorAll('.info-icon-btn, .view-details-btn');
+        viewBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('modal-tag-title').innerText = `(${tagNo})`;
+            document.getElementById('modal-animal-img').src = photoSrc;
+            document.getElementById('modal-type').textContent = type;
+            document.getElementById('modal-sex').textContent = sex;
+            document.getElementById('modal-breed').textContent = breed;
+            document.getElementById('modal-color').textContent = color;
+            document.getElementById('modal-characteristics').textContent = characteristics;
+
+            const barangay = animal.barangay_caught || animal.barangay || 'Bayan';
+            document.getElementById('modal-barangay').textContent = barangay;
+
+            const createdAt = animal.created_at || animal.intake_date;
+            let formattedDate = '2026/07/22 11:59 PM';
+            if (createdAt) {
+              try {
+                const d = new Date(createdAt);
+                if (!isNaN(d.getTime())) {
+                  const yyyy = d.getFullYear();
+                  const mm = String(d.getMonth() + 1).padStart(2, '0');
+                  const dd = String(d.getDate()).padStart(2, '0');
+                  const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                  formattedDate = `${yyyy}/${mm}/${dd} ${timeStr}`;
+                }
+              } catch(e) {}
+            }
+            document.getElementById('modal-intake-date').textContent = formattedDate;
+
+            document.getElementById('modal-dog-cat-no').textContent = dogCatNo;
+            document.getElementById('modal-cage-no').textContent = cageNo;
+            document.getElementById('modal-status').innerHTML = getStatusBadgeInline(status);
+
+            const proofWrap = document.getElementById('modal-proof-container');
+            const proofImg = document.getElementById('modal-proof-img');
+            if (animal.proof_url) {
+              proofImg.src = animal.proof_url;
+              proofWrap.classList.remove('hidden');
+            } else {
+              proofWrap.classList.add('hidden');
+            }
+
+            if (detailsModalOverlay) detailsModalOverlay.classList.remove('hidden');
+          });
+        });
+
+        cardsContainer.appendChild(card);
+      }
+
+      const INITIAL_SEED_ANIMALS = [
+        {
+          id: 'anim-seed-1',
+          tag_no: '#PAW - 0001',
+          dog_cat_no: '01',
+          cage_no: '01',
+          breed: 'GOLDEN RETRIEVER MIX',
+          animal_type: 'Dog',
+          sex: 'Male',
+          primary_color: 'Light Brown',
+          characteristics: 'Large, has a collar named (Max), well maintained, and has a visible scratch in his nose.',
+          status: 'reclaimable',
+          photo_url: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 'anim-seed-5',
+          tag_no: '#PAW - 0005',
+          dog_cat_no: '05',
+          cage_no: '05',
+          breed: 'SPHYNX',
+          animal_type: 'Cat',
+          sex: 'Female',
+          primary_color: 'Black & White',
+          characteristics: 'Tuxedo fur print, large eyes, awkward smile, and fat.',
+          status: 'adoptable',
+          photo_url: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=800&q=80'
+        }
+      ];
+
+      async function fetchAnimalsData() {
+        let apiUrl = '/api/profiling/animals';
+        if (window.location.protocol === 'file:') {
+          apiUrl = 'http://localhost:3000/api/profiling/animals';
+        }
+        try {
+          const res = await fetch(apiUrl);
+          const data = await res.json();
+          if (data.success && Array.isArray(data.animals) && data.animals.length > 0) {
+            localStorage.setItem('impawnd_animals', JSON.stringify(data.animals));
+            return data.animals;
+          }
+        } catch (e) {
+          try {
+            const res = await fetch('http://localhost:3000/api/profiling/animals');
+            const data = await res.json();
+            if (data.success && Array.isArray(data.animals) && data.animals.length > 0) {
+              localStorage.setItem('impawnd_animals', JSON.stringify(data.animals));
+              return data.animals;
+            }
+          } catch (e2) {}
+        }
+
+        const local = localStorage.getItem('impawnd_animals');
+        if (local) {
+          try {
+            const parsed = JSON.parse(local);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          } catch (e3) {}
+        }
+
+        return INITIAL_SEED_ANIMALS;
+      }
+
+      async function loadPoundMonitoring() {
+        try {
+          const allAnimals = await fetchAnimalsData();
+          cardsContainer.innerHTML = '';
+
+          const activeAnimals = allAnimals.filter(a => {
+            const s = (a.status || '').toLowerCase();
+            return s === 'reclaimable' || s === 'redeemable' || s === 'adoptable';
+          });
+
+          activeAnimals.forEach((animal, index) => {
+            renderAnimalCard(animal, index);
+          });
+
+          updateStatCounts(activeAnimals);
+          filterCards();
+        } catch (err) {
+          console.error('Failed to load pound monitoring:', err);
+          cardsContainer.innerHTML = '';
+          INITIAL_SEED_ANIMALS.forEach((animal, index) => renderAnimalCard(animal, index));
+          updateStatCounts(INITIAL_SEED_ANIMALS);
+        }
+      }
+
+      function updateStatCounts(activeAnimals) {
+        let redeemable = 0, adoptable = 0;
+        activeAnimals.forEach(a => {
+          const s = (a.status || '').toLowerCase();
+          if (s === 'reclaimable' || s === 'redeemable') redeemable++;
+          else if (s === 'adoptable') adoptable++;
+        });
+
+        document.getElementById('stat-redeemable').textContent = redeemable;
+        document.getElementById('stat-adoptable').textContent = adoptable;
+        document.getElementById('stat-capacity').textContent = `${activeAnimals.length} / 60`;
+      }
+
+      function filterCards() {
+        const query = searchInput.value.toLowerCase().trim();
+        const selectedType = filterType.value.toLowerCase();
+        const selectedStatus = filterStatus.value.toLowerCase();
+
+        const cards = document.querySelectorAll('.animal-card');
+        cards.forEach(card => {
+          const breed = (card.dataset.breed || '').toLowerCase();
+          const tag = (card.dataset.tag || '').toLowerCase();
+          const type = (card.dataset.type || '').toLowerCase();
+          const status = (card.dataset.status || '').toLowerCase();
+          const text = card.textContent.toLowerCase();
+
+          const matchesQuery = !query || breed.includes(query) || tag.includes(query) || text.includes(query);
+          const matchesType = selectedType === 'all' || type === selectedType;
+          const matchesStatus = selectedStatus === 'all' || status === selectedStatus;
+
+          if (matchesQuery && matchesType && matchesStatus) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      }
+
+      searchInput.addEventListener('input', filterCards);
+      filterType.addEventListener('change', filterCards);
+      clearFiltersBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        filterType.value = 'all';
+        filterStatus.value = 'all';
+        filterCards();
+      });
+
+      loadPoundMonitoring();
+
+      // Auto-sync when caretaker adds profiles
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadPoundMonitoring();
+      });
+      setInterval(loadPoundMonitoring, 4000);
+    });
+  </script>
+  <script src="../../src/js/image-lightbox.js"></script>
+</body>
+</html>
