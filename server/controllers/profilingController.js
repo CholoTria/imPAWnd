@@ -4,101 +4,23 @@ const { supabaseAdmin } = require('../config/supabaseAdmin');
 const { uploadAnimalProfileImage, uploadProofImage } = require('../services/cloudinaryService');
 
 // Persistent JSON file fallback path so data persists across server restarts
-const DATA_FILE = path.join(__dirname, '../data/animals_store.json');
-
-const INITIAL_SEED_ANIMALS = [
-  {
-    id: 'anim-seed-1',
-    tag_no: '#PAW - 0001',
-    dog_cat_no: '01',
-    cage_no: '01',
-    breed: 'GOLDEN RETRIEVER MIX',
-    animal_type: 'Dog',
-    sex: 'Male',
-    primary_color: 'Light Brown',
-    characteristics: 'Large, has a collar named (Max), well maintained, and has a visible scratch in his nose.',
-    status: 'reclaimable',
-    photo_url: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80',
-    created_at: new Date(Date.now() - 86400000 * 5).toISOString(),
-    impound_records: []
-  },
-  {
-    id: 'anim-seed-2',
-    tag_no: '#PAW - 0002',
-    dog_cat_no: '02',
-    cage_no: '02',
-    breed: 'GERMAN SHEPHERD',
-    animal_type: 'Dog',
-    sex: 'Female',
-    primary_color: 'Black & Brown',
-    characteristics: 'Large, has a collar named (Cerberus), and has a chipped ear.',
-    status: 'deceased',
-    photo_url: 'https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?auto=format&fit=crop&w=800&q=80',
-    created_at: new Date(Date.now() - 86400000 * 4).toISOString(),
-    impound_records: []
-  },
-  {
-    id: 'anim-seed-3',
-    tag_no: '#PAW - 0003',
-    dog_cat_no: '03',
-    cage_no: '03',
-    breed: 'JACK RUSSELL TERRIER',
-    animal_type: 'Dog',
-    sex: 'Female',
-    primary_color: 'Brown & White',
-    characteristics: 'Small, has a collar named (Luna), and has a curled tail.',
-    status: 'adopted',
-    photo_url: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=800&q=80',
-    created_at: new Date(Date.now() - 86400000 * 3).toISOString(),
-    impound_records: []
-  },
-  {
-    id: 'anim-seed-4',
-    tag_no: '#PAW - 0004',
-    dog_cat_no: '04',
-    cage_no: '04',
-    breed: 'PUSPIN',
-    animal_type: 'Cat',
-    sex: 'Male',
-    primary_color: 'Black, Brown, & White',
-    characteristics: 'Tilapia fur print, medium in size, has a small tail, and has a belly pouch.',
-    status: 'redeemed',
-    photo_url: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80',
-    created_at: new Date(Date.now() - 86400000 * 2).toISOString(),
-    impound_records: []
-  },
-  {
-    id: 'anim-seed-5',
-    tag_no: '#PAW - 0005',
-    dog_cat_no: '05',
-    cage_no: '05',
-    breed: 'SPHYNX',
-    animal_type: 'Cat',
-    sex: 'Female',
-    primary_color: 'Black & White',
-    characteristics: 'Tuxedo fur print, large eyes, awkward smile, and fat.',
-    status: 'adoptable',
-    photo_url: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=800&q=80',
-    created_at: new Date(Date.now() - 86400000 * 1).toISOString(),
-    impound_records: []
-  }
-];
+const DATA_FILE = path.join(__dirname, '../../data/animals_store.json');
 
 function loadPersistentAnimals() {
   try {
     if (fs.existsSync(DATA_FILE)) {
       const raw = fs.readFileSync(DATA_FILE, 'utf8');
       const loaded = JSON.parse(raw);
-      if (Array.isArray(loaded) && loaded.length > 0) {
+      if (Array.isArray(loaded)) {
         return loaded;
       }
     }
   } catch (err) {
     console.error('Error reading animals_store.json:', err);
   }
-  // Initialize with seed animals if file doesn't exist or is empty
-  savePersistentAnimals(INITIAL_SEED_ANIMALS);
-  return INITIAL_SEED_ANIMALS;
+  // Return empty array if file doesn't exist or is invalid
+  savePersistentAnimals([]);
+  return [];
 }
 
 function savePersistentAnimals(animals) {

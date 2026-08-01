@@ -244,9 +244,9 @@
         <p class="text-xs font-bold text-[#0A2540] mb-2">Animal</p>
 
         <!-- Animal Image -->
-        <div class="w-full rounded-2xl overflow-hidden bg-slate-100 mb-4 relative group/modalimg cursor-pointer" style="aspect-ratio: 4/3;">
-          <img id="modal-animal-img" src="" alt="Animal photo" class="w-full h-full object-cover transition-transform duration-300 group-hover/modalimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
-          <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/modalimg:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1">
+        <div class="w-full rounded-2xl overflow-hidden bg-white mb-4 relative group/modalimg cursor-pointer flex items-center justify-center border border-slate-200" style="aspect-ratio: 4/3;">
+          <img id="modal-animal-img" src="" alt="Animal photo" class="w-full h-full object-contain transition-transform duration-300 group-hover/modalimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
+          <div class="absolute inset-0 bg-black/10 opacity-0 group-hover/modalimg:opacity-100 transition-opacity flex items-center justify-center text-slate-800 font-bold text-xs pointer-events-none gap-1">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
             </svg>
@@ -361,12 +361,12 @@
             <input type="file" id="modal-proof-input" accept="image/*" class="hidden">
 
             <!-- Proof Preview Container with Zoom & Remove -->
-            <div id="modal-proof-preview-container" class="hidden relative w-full flex flex-col items-center justify-center">
-              <div class="relative max-w-sm w-full overflow-hidden rounded-xl border border-slate-200 shadow-sm bg-slate-50">
+            <div id="modal-proof-preview-container" class="hidden relative w-full flex flex-col items-center justify-center transition-all">
+              <div class="relative inline-block max-w-full overflow-hidden rounded-2xl border border-slate-200 shadow-sm bg-white transition-all">
                 <!-- Zoomable Image Trigger -->
-                <div id="modal-proof-zoom-trigger" class="relative cursor-zoom-in group/proofzoom overflow-hidden">
-                  <img id="modal-proof-preview" src="#" alt="Proof preview" class="max-h-48 w-full object-contain transition-transform duration-300 group-hover/proofzoom:scale-105">
-                  <div class="absolute inset-0 bg-black/30 opacity-0 group-hover/proofzoom:opacity-100 transition-opacity flex items-center justify-center text-white gap-1.5 font-bold text-xs pointer-events-none">
+                <div id="modal-proof-zoom-trigger" class="relative cursor-zoom-in group/proofzoom overflow-hidden flex items-center justify-center">
+                  <img id="modal-proof-preview" src="#" alt="Proof preview" class="max-h-[300px] sm:max-h-[360px] w-auto max-w-full object-contain transition-all duration-300 group-hover/proofzoom:scale-105 rounded-2xl">
+                  <div class="absolute inset-0 bg-black/30 opacity-0 group-hover/proofzoom:opacity-100 transition-opacity flex items-center justify-center text-white gap-1.5 font-bold text-xs pointer-events-none rounded-2xl">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
                     </svg>
@@ -375,7 +375,7 @@
                 </div>
 
                 <!-- Action Buttons: Zoom & Remove -->
-                <div class="absolute top-2 right-2 flex items-center gap-1.5 z-10">
+                <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-10">
                   <button type="button" id="modal-proof-zoom-btn" title="Zoom / Enlarge Proof"
                           class="bg-black/60 hover:bg-black/80 text-white w-7 h-7 rounded-full flex items-center justify-center shadow-md transition-all transform hover:scale-110 focus:outline-none cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -391,7 +391,7 @@
                 </div>
               </div>
 
-              <div class="flex items-center gap-3 mt-2 text-xs font-medium">
+              <div class="flex items-center gap-3 mt-3 text-xs font-medium">
                 <button type="button" id="modal-proof-replace-btn" class="text-blue-600 hover:text-blue-700 font-bold hover:underline cursor-pointer flex items-center gap-1">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -575,8 +575,8 @@
 
         card.innerHTML = `
           <div class="px-4 pt-4">
-            <div class="h-48 w-full overflow-hidden bg-slate-100 rounded-xl relative group/cardimg cursor-pointer">
-              <img src="${photoSrc}" alt="${tagNo} ${breed}" class="w-full h-full object-cover transition-transform duration-300 group-hover/cardimg:scale-105" onclick="if (typeof openImageLightbox === 'function') openImageLightbox(this.src)">
+            <div class="h-48 w-full overflow-hidden bg-white rounded-xl relative group/cardimg cursor-pointer flex items-center justify-center border border-slate-100">
+              <img src="${photoSrc}" alt="${tagNo} ${breed}" class="w-full h-full object-contain transition-transform duration-300 group-hover/cardimg:scale-105" onclick="if (typeof openImageLightbox === 'function') openImageLightbox(this.src)">
             </div>
           </div>
           <div class="flex items-center gap-2 px-4 pt-2 pb-1">
@@ -1005,6 +1005,8 @@
             // Populate modal fields
             document.getElementById('modal-tag-title').innerText = `(#${tag.replace('PAW-', 'PAW - ')})`;
             document.getElementById('modal-animal-img').src = imgSrc;
+            const modalImgBg = document.getElementById('modal-animal-img-bg');
+            if (modalImgBg) modalImgBg.src = imgSrc;
             document.getElementById('modal-type').textContent = type;
             document.getElementById('modal-sex').textContent = sex;
             document.getElementById('modal-breed').textContent = breed;

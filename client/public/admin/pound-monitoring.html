@@ -626,35 +626,6 @@
         cardsContainer.appendChild(card);
       }
 
-      const INITIAL_SEED_ANIMALS = [
-        {
-          id: 'anim-seed-1',
-          tag_no: '#PAW - 0001',
-          dog_cat_no: '01',
-          cage_no: '01',
-          breed: 'GOLDEN RETRIEVER MIX',
-          animal_type: 'Dog',
-          sex: 'Male',
-          primary_color: 'Light Brown',
-          characteristics: 'Large, has a collar named (Max), well maintained, and has a visible scratch in his nose.',
-          status: 'reclaimable',
-          photo_url: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80'
-        },
-        {
-          id: 'anim-seed-5',
-          tag_no: '#PAW - 0005',
-          dog_cat_no: '05',
-          cage_no: '05',
-          breed: 'SPHYNX',
-          animal_type: 'Cat',
-          sex: 'Female',
-          primary_color: 'Black & White',
-          characteristics: 'Tuxedo fur print, large eyes, awkward smile, and fat.',
-          status: 'adoptable',
-          photo_url: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=800&q=80'
-        }
-      ];
-
       async function fetchAnimalsData() {
         let apiUrl = '/api/profiling/animals';
         if (window.location.protocol === 'file:') {
@@ -663,7 +634,7 @@
         try {
           const res = await fetch(apiUrl);
           const data = await res.json();
-          if (data.success && Array.isArray(data.animals) && data.animals.length > 0) {
+          if (data.success && Array.isArray(data.animals)) {
             localStorage.setItem('impawnd_animals', JSON.stringify(data.animals));
             return data.animals;
           }
@@ -671,7 +642,7 @@
           try {
             const res = await fetch('http://localhost:3000/api/profiling/animals');
             const data = await res.json();
-            if (data.success && Array.isArray(data.animals) && data.animals.length > 0) {
+            if (data.success && Array.isArray(data.animals)) {
               localStorage.setItem('impawnd_animals', JSON.stringify(data.animals));
               return data.animals;
             }
@@ -682,11 +653,11 @@
         if (local) {
           try {
             const parsed = JSON.parse(local);
-            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            if (Array.isArray(parsed)) return parsed;
           } catch (e3) {}
         }
 
-        return INITIAL_SEED_ANIMALS;
+        return [];
       }
 
       async function loadPoundMonitoring() {
@@ -708,8 +679,7 @@
         } catch (err) {
           console.error('Failed to load pound monitoring:', err);
           cardsContainer.innerHTML = '';
-          INITIAL_SEED_ANIMALS.forEach((animal, index) => renderAnimalCard(animal, index));
-          updateStatCounts(INITIAL_SEED_ANIMALS);
+          updateStatCounts([]);
         }
       }
 

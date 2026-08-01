@@ -1,0 +1,4 @@
+{
+  "watch": ["server", ".env"],
+  "ignore": ["server/data/*", "server/data/animals_store.json"]
+}

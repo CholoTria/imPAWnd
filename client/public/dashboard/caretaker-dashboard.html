@@ -291,13 +291,13 @@
             <input type="file" id="photo-input" accept="image/*" class="hidden">
 
             <!-- Photo Preview Container with Remove & Zoom Buttons -->
-            <div id="photo-preview-container" class="hidden relative w-full flex flex-col items-center justify-center">
-              <div class="relative max-w-sm w-full overflow-hidden rounded-xl border border-slate-200 shadow-sm bg-slate-50">
+            <div id="photo-preview-container" class="hidden relative w-full flex flex-col items-center justify-center transition-all">
+              <div class="relative inline-block max-w-full overflow-hidden rounded-2xl border border-slate-200 shadow-sm bg-white transition-all">
                 
                 <!-- Zoomable Image Trigger -->
-                <div id="photo-preview-zoom-trigger" class="relative cursor-zoom-in group/zoom overflow-hidden">
-                  <img id="photo-preview" src="#" alt="Animal Photo Preview" class="max-h-60 w-full object-contain transition-transform duration-300 group-hover/zoom:scale-105">
-                  <div class="absolute inset-0 bg-black/30 opacity-0 group-hover/zoom:opacity-100 transition-opacity flex items-center justify-center text-white gap-2 font-bold text-xs pointer-events-none">
+                <div id="photo-preview-zoom-trigger" class="relative cursor-zoom-in group/zoom overflow-hidden flex items-center justify-center">
+                  <img id="photo-preview" src="#" alt="Animal Photo Preview" class="max-h-[350px] sm:max-h-[420px] w-auto max-w-full object-contain transition-all duration-300 group-hover/zoom:scale-105 rounded-2xl">
+                  <div class="absolute inset-0 bg-black/30 opacity-0 group-hover/zoom:opacity-100 transition-opacity flex items-center justify-center text-white gap-2 font-bold text-xs pointer-events-none rounded-2xl">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
                     </svg>
@@ -306,7 +306,7 @@
                 </div>
 
                 <!-- Action Buttons: Zoom & Remove -->
-                <div class="absolute top-2 right-2 flex items-center gap-1.5 z-10">
+                <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-10">
                   <button type="button" id="zoom-photo-btn" title="Zoom / Enlarge Photo"
                           class="bg-black/60 hover:bg-black/80 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-md transition-all transform hover:scale-110 focus:outline-none cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -322,7 +322,7 @@
                 </div>
               </div>
 
-              <div class="flex items-center gap-3 mt-2 text-xs font-medium">
+              <div class="flex items-center gap-3 mt-3.5 text-xs font-medium">
                 <button type="button" id="replace-photo-btn" class="text-blue-600 hover:text-blue-700 font-bold hover:underline cursor-pointer flex items-center gap-1">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -349,14 +349,15 @@
           <div class="grid grid-cols-2 gap-3 sm:gap-4">
             <div>
               <label class="block text-xs font-bold text-[#0F2942] mb-1.5">Breed</label>
-              <input type="text" id="add-breed" placeholder="Golden Retriever" required value="Golden Retriever"
+              <input type="text" id="add-breed" placeholder="Golden Retriever" required
                      class="w-full bg-white border border-slate-200/90 rounded-xl px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm text-slate-700 font-medium placeholder-slate-400 focus:outline-none focus:border-blue-500 shadow-2xs transition-all">
             </div>
             <div>
               <label class="block text-xs font-bold text-[#0F2942] mb-1.5">Animal Type</label>
               <div class="relative">
                 <select id="add-type" required class="w-full bg-white border border-slate-200/90 rounded-xl pl-3.5 pr-8 sm:pr-10 py-2.5 text-xs sm:text-sm text-slate-700 font-medium focus:outline-none focus:border-blue-500 shadow-2xs appearance-none cursor-pointer">
-                  <option value="Dog" selected>Dog</option>
+                  <option value="" disabled selected>Select type...</option>
+                  <option value="Dog">Dog</option>
                   <option value="Cat">Cat</option>
                   <option value="Other">Other</option>
                 </select>
@@ -367,14 +368,15 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-[#0F2942] mb-1.5">Primary Color</label>
-              <input type="text" id="add-color" placeholder="Tan and White" required value="Tan and White"
+              <input type="text" id="add-color" placeholder="Tan and White" required
                      class="w-full bg-white border border-slate-200/90 rounded-xl px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm text-slate-700 font-medium placeholder-slate-400 focus:outline-none focus:border-blue-500 shadow-2xs transition-all">
             </div>
             <div>
               <label class="block text-xs font-bold text-[#0F2942] mb-1.5">Sex</label>
               <div class="relative">
                 <select id="add-sex" required class="w-full bg-white border border-slate-200/90 rounded-xl pl-3.5 pr-8 sm:pr-10 py-2.5 text-xs sm:text-sm text-slate-700 font-medium focus:outline-none focus:border-blue-500 shadow-2xs appearance-none cursor-pointer">
-                  <option value="Male" selected>Male</option>
+                  <option value="" disabled selected>Select sex...</option>
+                  <option value="Male">Male</option>
                   <option value="Female">Female</option>
                   <option value="Unknown">Unknown</option>
                 </select>
@@ -404,19 +406,20 @@
           <div class="grid grid-cols-2 gap-3 sm:gap-4">
             <div>
               <label class="block text-xs font-bold text-[#0F2942] mb-1.5">Dog/Cat No.</label>
-              <input type="text" id="add-tag-no" required placeholder="01" value="01"
+              <input type="text" id="add-tag-no" required placeholder="01"
                      class="w-full bg-white border border-slate-200/90 rounded-xl px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm text-slate-700 font-medium placeholder-slate-400 focus:outline-none focus:border-blue-500 shadow-2xs transition-all">
             </div>
             <div>
               <label class="block text-xs font-bold text-[#0F2942] mb-1.5">Cage No.</label>
-              <input type="text" id="add-cage-no" required placeholder="01" value="01"
+              <input type="text" id="add-cage-no" required placeholder="01"
                      class="w-full bg-white border border-slate-200/90 rounded-xl px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm text-slate-700 font-medium placeholder-slate-400 focus:outline-none focus:border-blue-500 shadow-2xs transition-all">
             </div>
             <div>
               <label class="block text-xs font-bold text-[#0F2942] mb-1.5">Barangay Caught</label>
               <div class="relative">
                 <select id="add-barangay" required class="w-full bg-white border border-slate-200/90 rounded-xl pl-3.5 pr-8 sm:pr-10 py-2.5 text-xs sm:text-sm text-slate-700 font-medium focus:outline-none focus:border-blue-500 shadow-2xs appearance-none cursor-pointer">
-                  <option value="Apollo" selected>Apollo</option>
+                  <option value="" disabled selected>Select barangay...</option>
+                  <option value="Apollo">Apollo</option>
                   <option value="Bagong Paraiso">Bagong Paraiso</option>
                   <option value="Balut">Balut</option>
                   <option value="Bayan">Bayan</option>
@@ -430,16 +433,18 @@
                   <option value="Masantol">Masantol</option>
                   <option value="Mulawin">Mulawin</option>
                   <option value="Pag-asa">Pag-asa</option>
-                  <option value="Palo Alto">Palo Alto</option>
+                  <option value="Paking-Carbonero">Paking-Carbonero</option>
+                  <option value="Palihan">Palihan</option>
                   <option value="Pantalan Bago">Pantalan Bago</option>
                   <option value="Pantalan Luma">Pantalan Luma</option>
-                  <option value="Paraiso">Paraiso</option>
-                  <option value="Pukugo">Pukugo</option>
+                  <option value="Parang Parang">Parang Parang</option>
+                  <option value="Puksuan">Puksuan</option>
                   <option value="Sibul">Sibul</option>
                   <option value="Silahis">Silahis</option>
                   <option value="Tagumpay">Tagumpay</option>
                   <option value="Tala">Tala</option>
                   <option value="Talimundoc">Talimundoc</option>
+                  <option value="Tapulao">Tapulao</option>
                   <option value="Tenejero">Tenejero</option>
                   <option value="Tugatog">Tugatog</option>
                   <option value="Wawa">Wawa</option>
@@ -453,7 +458,8 @@
               <label class="block text-xs font-bold text-[#0F2942] mb-1.5">Status</label>
               <div class="relative">
                 <select id="add-status" required class="w-full bg-white border border-slate-200/90 rounded-xl pl-3.5 pr-8 sm:pr-10 py-2.5 text-xs sm:text-sm text-slate-700 font-medium focus:outline-none focus:border-blue-500 shadow-2xs appearance-none cursor-pointer">
-                  <option value="reclaimable" selected>Redeemable</option>
+                  <option value="" disabled selected>Select status...</option>
+                  <option value="reclaimable">Redeemable</option>
                   <option value="redeemed">Redeemed</option>
                   <option value="adoptable">Adoptable</option>
                   <option value="adopted">Adopted</option>
@@ -510,9 +516,9 @@
         <p class="text-xs font-bold text-[#0A2540] mb-2">Animal</p>
 
         <!-- Animal Image -->
-        <div class="w-full rounded-2xl overflow-hidden bg-slate-100 mb-4 relative group/modalimg cursor-pointer" style="aspect-ratio: 4/3;">
-          <img id="modal-animal-img" src="" alt="Animal photo" class="w-full h-full object-cover transition-transform duration-300 group-hover/modalimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
-          <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/modalimg:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1">
+        <div class="w-full rounded-2xl overflow-hidden bg-white mb-4 relative group/modalimg cursor-pointer flex items-center justify-center border border-slate-200" style="aspect-ratio: 4/3;">
+          <img id="modal-animal-img" src="" alt="Animal photo" class="w-full h-full object-contain transition-transform duration-300 group-hover/modalimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
+          <div class="absolute inset-0 bg-black/10 opacity-0 group-hover/modalimg:opacity-100 transition-opacity flex items-center justify-center text-slate-800 font-bold text-xs pointer-events-none gap-1">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
             </svg>
@@ -688,12 +694,12 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-[#0A2540] mb-1">Dog/Cat No.</label>
-            <input type="text" id="submodal-tag-no" value="01" required
+            <input type="text" id="submodal-tag-no" placeholder="01" required
                    class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-blue-500">
           </div>
           <div>
             <label class="block text-xs font-bold text-[#0A2540] mb-1">Cage No.</label>
-            <input type="text" id="submodal-cage-no" value="01" required
+            <input type="text" id="submodal-cage-no" placeholder="01" required
                    class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-blue-500">
           </div>
         </div>
@@ -703,13 +709,34 @@
             <label class="block text-xs font-bold text-[#0A2540] mb-1">Barangay Caught</label>
             <select id="submodal-barangay" required
                     class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-blue-500">
-              <option value="Apollo" selected>Apollo</option>
+              <option value="" disabled selected>Select barangay...</option>
+              <option value="Apollo">Apollo</option>
               <option value="Bagong Paraiso">Bagong Paraiso</option>
               <option value="Balut">Balut</option>
               <option value="Bayan">Bayan</option>
               <option value="Calero">Calero</option>
               <option value="Centro I">Centro I</option>
               <option value="Centro II">Centro II</option>
+              <option value="Doña">Doña</option>
+              <option value="Kabalutan">Kabalutan</option>
+              <option value="Kaparangan">Kaparangan</option>
+              <option value="Maria Fe">Maria Fe</option>
+              <option value="Masantol">Masantol</option>
+              <option value="Mulawin">Mulawin</option>
+              <option value="Pag-asa">Pag-asa</option>
+              <option value="Paking-Carbonero">Paking-Carbonero</option>
+              <option value="Palihan">Palihan</option>
+              <option value="Pantalan Bago">Pantalan Bago</option>
+              <option value="Pantalan Luma">Pantalan Luma</option>
+              <option value="Parang Parang">Parang Parang</option>
+              <option value="Puksuan">Puksuan</option>
+              <option value="Sibul">Sibul</option>
+              <option value="Silahis">Silahis</option>
+              <option value="Tagumpay">Tagumpay</option>
+              <option value="Tala">Tala</option>
+              <option value="Talimundoc">Talimundoc</option>
+              <option value="Tapulao">Tapulao</option>
+              <option value="Tenejero">Tenejero</option>
               <option value="Tugatog">Tugatog</option>
               <option value="Wawa">Wawa</option>
             </select>
@@ -718,7 +745,8 @@
             <label class="block text-xs font-bold text-[#0A2540] mb-1">Status</label>
             <select id="submodal-status" required
                     class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-blue-500">
-              <option value="reclaimable" selected>Redeemable</option>
+              <option value="" disabled selected>Select status...</option>
+              <option value="reclaimable">Redeemable</option>
               <option value="adoptable">Adoptable</option>
             </select>
           </div>
@@ -957,7 +985,16 @@
       // Fetch and render animals from backend
       async function loadAnimalsFromBackend() {
         try {
-          const res = await fetch('/api/profiling/animals');
+          let apiUrl = '/api/profiling/animals';
+          if (window.location.protocol === 'file:') {
+            apiUrl = 'http://localhost:3000/api/profiling/animals';
+          }
+          let res;
+          try {
+            res = await fetch(apiUrl);
+          } catch (e1) {
+            res = await fetch('http://localhost:3000/api/profiling/animals');
+          }
           const data = await res.json();
           if (data.success && data.animals) {
             cardsContainer.innerHTML = '';
@@ -1010,8 +1047,8 @@
 
         newCard.innerHTML = `
           <div>
-            <div class="h-52 w-full overflow-hidden bg-slate-100 relative group/cardimg">
-              <img src="${photoSrc}" alt="${tagNo} ${breed}" class="w-full h-full object-cover cursor-pointer transition-transform duration-300 group-hover/cardimg:scale-105" onclick="if (typeof openImageLightbox === 'function') openImageLightbox(this.src)">
+            <div class="h-52 w-full overflow-hidden bg-white rounded-t-3xl relative group/cardimg flex items-center justify-center border-b border-slate-100">
+              <img src="${photoSrc}" alt="${tagNo} ${breed}" class="w-full h-full object-contain cursor-pointer transition-transform duration-300 group-hover/cardimg:scale-105" onclick="if (typeof openImageLightbox === 'function') openImageLightbox(this.src)">
             </div>
             <div class="p-5 space-y-2">
               <div class="flex items-center justify-between">
@@ -1066,14 +1103,15 @@
         }
 
         try {
-          const rawTag = addTagNoInput.value.trim() || '01';
-          const tagNo = rawTag.startsWith('#') ? rawTag : `#PAW - ${rawTag.padStart(4, '0')}`;
-          const type = document.getElementById('add-type').value;
-          const sex = document.getElementById('add-sex').value;
-          const breed = document.getElementById('add-breed').value.trim() || 'Golden Retriever';
-          const color = document.getElementById('add-color').value.trim() || 'Tan and White';
-          const characteristics = document.getElementById('add-characteristics').value.trim() || 'Described characteristics';
-          const status = document.getElementById('add-status').value;
+          const tagInput = document.getElementById('add-tag-no');
+          const rawTag = tagInput ? tagInput.value.trim() : '';
+          const tagNo = rawTag ? (rawTag.startsWith('#') ? rawTag : `#PAW - ${rawTag.padStart(4, '0')}`) : `#PAW - ${String(Date.now()).slice(-4)}`;
+          const type = document.getElementById('add-type').value || 'Dog';
+          const sex = document.getElementById('add-sex').value || 'Unknown';
+          const breed = document.getElementById('add-breed').value.trim() || 'Unknown Breed';
+          const color = document.getElementById('add-color').value.trim() || 'Unknown Color';
+          const characteristics = document.getElementById('add-characteristics').value.trim() || 'No specific characteristics noted.';
+          const status = document.getElementById('add-status').value || 'reclaimable';
 
           const formData = new FormData();
           formData.append('tag_no', tagNo);
@@ -1089,12 +1127,25 @@
             formData.append('photo', fileInput.files[0]);
           }
 
-          const token = localStorage.getItem('token');
-          const res = await fetch('/api/profiling/animals', {
-            method: 'POST',
-            headers: token ? { 'Authorization': `Bearer ${token}` } : {},
-            body: formData,
-          });
+          const token = localStorage.getItem('access_token');
+          let apiUrl = '/api/profiling/animals';
+          if (window.location.protocol === 'file:') {
+            apiUrl = 'http://localhost:3000/api/profiling/animals';
+          }
+          let res;
+          try {
+            res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+              body: formData,
+            });
+          } catch (e1) {
+            res = await fetch('http://localhost:3000/api/profiling/animals', {
+              method: 'POST',
+              headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+              body: formData,
+            });
+          }
 
           const data = await res.json();
           if (data.success && data.animal) {
@@ -1107,7 +1158,7 @@
           }
         } catch (err) {
           console.error('Add animal submit error:', err);
-          alert('Network error while saving animal profile.');
+          alert('Network error while saving animal profile: ' + (err.message || err));
         } finally {
           if (submitBtn) {
             submitBtn.disabled = false;
@@ -1429,6 +1480,8 @@
             // Populate modal fields
             modalTagTitle.innerText = `(${title})`;
             modalAnimalImg.src = imgSrc;
+            const modalImgBg = document.getElementById('modal-animal-img-bg');
+            if (modalImgBg) modalImgBg.src = imgSrc;
             document.getElementById('modal-type').textContent = type;
             document.getElementById('modal-sex').textContent = sex;
             document.getElementById('modal-breed').textContent = breed;

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "anim-1785387804480",
+    "tag_no": "#PAW - 0002",
+    "animal_type": "Cat",
+    "breed": "Orange",
+    "primary_color": "Orange and White",
+    "sex": "Female",
+    "characteristics": "Cut Whiskers",
+    "status": "reclaimable",
+    "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785387804/animal_profiles/v6quudibluebbw3rv3dk.jpg",
+    "impound_records": [
+      {
+        "id": "#IMPND 1",
+        "status": "REDEEMED",
+        "intakeDate": "7/30/2026, 1:03:24 PM",
+        "resolvedAt": "7/30/2026, 1:07:28 PM",
+        "owner": "Cholo Fernando",
+        "ownerNumber": "09123456789",
+        "proofSrc": "https://res.cloudinary.com/azvio0mn/image/upload/v1785388047/proof_uploads/iezfdniaakitarpmooqz.jpg"
+      }
+    ],
+    "created_at": "2026-07-30T05:03:24.480Z",
+    "owner_name": "Cholo Fernando",
+    "owner_number": "09123456789",
+    "proof_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785388047/proof_uploads/iezfdniaakitarpmooqz.jpg",
+    "resolved_at": null
+  },
+  {
+    "id": "anim-1785386810086",
+    "tag_no": "#PAW - 0001",
+    "animal_type": "Dog",
+    "breed": "Shiba Inu",
+    "primary_color": "Brown and White",
+    "sex": "Female",
+    "characteristics": "Short cropped tail",
+    "status": "reclaimable",
+    "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785386809/animal_profiles/gptavomtodpwkc6ip7m4.jpg",
+    "impound_records": [],
+    "created_at": "2026-07-30T04:46:50.086Z"
+  }
+]
