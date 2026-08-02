@@ -70,6 +70,31 @@ async function searchResidents(req, res) {
 }
 
 /**
+ * Helper to transition redeemable/reclaimable animals to adoptable after 3 days.
+ */
+function applyThreeDayStatusTransition(animalsList) {
+  if (!Array.isArray(animalsList)) return { list: [], changed: false };
+  const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  let changed = false;
+
+  const list = animalsList.map(animal => {
+    const s = (animal.status || '').toLowerCase();
+    const refDate = animal.intake_date || animal.created_at;
+    if ((s === 'reclaimable' || s === 'redeemable') && refDate) {
+      const intakeTime = new Date(refDate).getTime();
+      if (!isNaN(intakeTime) && (now - intakeTime) >= THREE_DAYS_MS) {
+        animal.status = 'adoptable';
+        changed = true;
+      }
+    }
+    return animal;
+  });
+
+  return { list, changed };
+}
+
+/**
  * GET /api/profiling/animals
  * Retrieve list of all profiled impounded animals.
  */
@@ -78,16 +103,43 @@ async function getAnimals(req, res) {
     const { status, type, search } = req.query;
     const { data, error } = await supabaseAdmin.from('animals').select('*').order('created_at', { ascending: false });
     
+    let animalsList = [];
     if (error || !data || data.length === 0) {
-      const persistent = loadPersistentAnimals();
-      return res.json({ success: true, animals: persistent });
+      animalsList = loadPersistentAnimals();
+    } else {
+      animalsList = data;
     }
 
-    return res.json({ success: true, animals: data });
+    const { list, changed } = applyThreeDayStatusTransition(animalsList);
+    animalsList = list;
+
+    if (changed) {
+      const persistent = loadPersistentAnimals();
+      persistent.forEach(p => {
+        const match = animalsList.find(al => String(al.id) === String(p.id));
+        if (match) p.status = match.status;
+      });
+      savePersistentAnimals(persistent);
+
+      animalsList.forEach(animal => {
+        if (animal.status === 'adoptable' && animal.id) {
+          supabaseAdmin
+            .from('animals')
+            .update({ status: 'adoptable' })
+            .eq('id', animal.id)
+            .then(() => {})
+            .catch(() => {});
+        }
+      });
+    }
+
+    return res.json({ success: true, animals: animalsList });
   } catch (err) {
     console.error('[getAnimals] fallback to in-memory:', err);
-    const persistent = loadPersistentAnimals();
-    return res.json({ success: true, animals: persistent });
+    let persistent = loadPersistentAnimals();
+    const { list, changed } = applyThreeDayStatusTransition(persistent);
+    if (changed) savePersistentAnimals(list);
+    return res.json({ success: true, animals: list });
   }
 }
 
@@ -114,6 +166,7 @@ async function createAnimal(req, res) {
       }
     }
 
+    const nowIso = new Date().toISOString();
     const newAnimal = {
       id: `anim-${Date.now()}`,
       tag_no,
@@ -125,7 +178,8 @@ async function createAnimal(req, res) {
       status: status || 'reclaimable',
       photo_url: photoUrl,
       impound_records: [],
-      created_at: new Date().toISOString(),
+      created_at: nowIso,
+      intake_date: nowIso,
     };
 
     // Save to persistent file storage
@@ -146,6 +200,8 @@ async function createAnimal(req, res) {
           status: status || 'reclaimable',
           photo_url: photoUrl,
           impound_records: [],
+          created_at: nowIso,
+          intake_date: nowIso,
         })
         .select()
         .single();
@@ -210,36 +266,57 @@ async function updateAnimalStatus(req, res) {
     const wasResolved = ['redeemed', 'adopted', 'deceased'].includes(existingAnimal?.status);
     const nowActive = ['reclaimable', 'adoptable'].includes(status);
 
-    // Archive previous resolved record when re-impounding
+    const origCreatedAt = existingAnimal ? existingAnimal.created_at : new Date().toISOString();
+    let currentIntakeDate = existingAnimal ? (existingAnimal.intake_date || existingAnimal.created_at) : new Date().toISOString();
+
+    // Archive previous resolved record when re-impounding and update intake_date to current time
     if (wasResolved && nowActive && existingAnimal) {
       const recordNum = impoundRecords.length + 1;
+      const prevIntake = existingAnimal.intake_date || existingAnimal.created_at;
       impoundRecords.push({
         id: `#IMPND ${recordNum}`,
         status: (existingAnimal.status || 'REDEEMED').toUpperCase(),
-        intakeDate: existingAnimal.created_at ? new Date(existingAnimal.created_at).toLocaleString() : '-',
+        intakeDate: prevIntake ? new Date(prevIntake).toLocaleString() : '-',
         resolvedAt: existingAnimal.resolved_at ? new Date(existingAnimal.resolved_at).toLocaleString() : '-',
         owner: existingAnimal.owner_name || '-',
         ownerNumber: existingAnimal.owner_number || '-',
         proofSrc: existingAnimal.proof_url || ''
       });
+
+      // Update intake date to current time for the new impound session (created_at remains original)
+      currentIntakeDate = new Date().toISOString();
     }
 
     const updatePayload = {
       status,
-      owner_name: owner_name || (existingAnimal ? existingAnimal.owner_name : null),
-      owner_number: owner_number || (existingAnimal ? existingAnimal.owner_number : null),
+      created_at: origCreatedAt,
+      intake_date: currentIntakeDate,
+      owner_name: (wasResolved && nowActive) ? null : (owner_name || (existingAnimal ? existingAnimal.owner_name : null)),
+      owner_number: (wasResolved && nowActive) ? null : (owner_number || (existingAnimal ? existingAnimal.owner_number : null)),
       resolved_at: resolvedAtTimestamp,
       impound_records: impoundRecords
     };
-    if (proofUrl) updatePayload.proof_url = proofUrl;
+    if (wasResolved && nowActive) {
+      updatePayload.proof_url = null;
+    } else if (proofUrl) {
+      updatePayload.proof_url = proofUrl;
+    }
 
     // Update persistent file storage
     const idx = inMemoryAnimals.findIndex(a => String(a.id) === String(id));
     if (idx !== -1) {
       inMemoryAnimals[idx].status = status;
-      if (owner_name) inMemoryAnimals[idx].owner_name = owner_name;
-      if (owner_number) inMemoryAnimals[idx].owner_number = owner_number;
-      if (proofUrl) inMemoryAnimals[idx].proof_url = proofUrl;
+      inMemoryAnimals[idx].created_at = origCreatedAt;
+      inMemoryAnimals[idx].intake_date = currentIntakeDate;
+      if (wasResolved && nowActive) {
+        inMemoryAnimals[idx].owner_name = null;
+        inMemoryAnimals[idx].owner_number = null;
+        inMemoryAnimals[idx].proof_url = null;
+      } else {
+        if (owner_name) inMemoryAnimals[idx].owner_name = owner_name;
+        if (owner_number) inMemoryAnimals[idx].owner_number = owner_number;
+        if (proofUrl) inMemoryAnimals[idx].proof_url = proofUrl;
+      }
       inMemoryAnimals[idx].resolved_at = resolvedAtTimestamp;
       inMemoryAnimals[idx].impound_records = impoundRecords;
     } else if (existingAnimal) {

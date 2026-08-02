@@ -395,18 +395,12 @@
               </div>
             </div>
 
-            <!-- Row 5: Owner & Citation Ticket -->
-            <div class="grid grid-cols-2 gap-3 sm:gap-4 items-center pt-1">
+            <!-- Row 5: Owner -->
+            <div class="pt-1">
               <div class="flex items-center gap-1.5 sm:gap-2">
                 <span class="font-bold w-12 flex-shrink-0 text-slate-800">Owner:</span>
                 <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700">
                   <span id="modal-dog-owner">-</span>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <span class="font-bold whitespace-nowrap text-slate-800">Citation Ticket:</span>
-                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700">
-                  <span id="modal-dog-citation">-</span>
                 </div>
               </div>
             </div>
@@ -509,8 +503,19 @@
         const res = await fetch('/api/profiling/animals');
         const data = await res.json();
         if (data.success && data.animals) {
+          const processedAnimals = data.animals.map(a => {
+            let s = (a.status || 'reclaimable').toLowerCase();
+            const refDate = a.intake_date || a.created_at;
+            if ((s === 'reclaimable' || s === 'redeemable') && refDate) {
+              const intakeTime = new Date(refDate).getTime();
+              if (!isNaN(intakeTime) && (Date.now() - intakeTime) >= 3 * 24 * 60 * 60 * 1000) {
+                a.status = 'adoptable';
+              }
+            }
+            return a;
+          });
           // Only show animals currently in pound (reclaimable or adoptable)
-          const activeAnimals = data.animals.filter(a => a.status === 'reclaimable' || a.status === 'adoptable');
+          const activeAnimals = processedAnimals.filter(a => a.status === 'reclaimable' || a.status === 'adoptable');
 
           dogs = activeAnimals.map((a, idx) => ({
             id: a.id || idx + 1,
@@ -521,13 +526,12 @@
             sex: a.sex || 'Unknown',
             color: a.primary_color || 'Unknown',
             location: 'Orani Pound',
-            date: a.created_at ? new Date(a.created_at).toLocaleDateString() : '-',
+            date: (a.intake_date || a.created_at) ? new Date(a.intake_date || a.created_at).toLocaleString() : '-',
             createdAt: a.created_at ? new Date(a.created_at).toLocaleString() : '-',
-            status: a.status === 'adoptable' ? 'adoptable' : 'redeemable',
+            status: (a.status === 'adoptable' || a.status === 'adopted') ? 'adoptable' : 'redeemable',
             characteristics: a.characteristics || 'No specific characteristics noted.',
             image: a.photo_url || (a.animal_type === 'Cat' ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80'),
-            owner: a.owner_name || '-',
-            citation: a.citation_ticket || '-'
+            owner: a.owner_name || '-'
           }));
 
           // Calculate stats counters
@@ -659,7 +663,6 @@
       if ($('modal-dog-intake-date')) $('modal-dog-intake-date').textContent = dog.date || '-';
       if ($('modal-dog-characteristics')) $('modal-dog-characteristics').textContent = dog.characteristics || '-';
       if ($('modal-dog-owner')) $('modal-dog-owner').textContent = dog.owner || '-';
-      if ($('modal-dog-citation')) $('modal-dog-citation').textContent = dog.citation || '-';
       if ($('modal-dog-created-at')) $('modal-dog-created-at').textContent = dog.createdAt || '-';
 
       const badgeSpan = $('modal-dog-status-badge');

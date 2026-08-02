@@ -711,6 +711,38 @@
       map.on('click', () => { map.dragging.enable(); });
     }
 
+    // Orani Boundary Polygon Coordinates (tracing official municipal border)
+    const ORANI_POLYGON = [
+      [14.7712, 120.3950],
+      [14.7785, 120.4080],
+      [14.7860, 120.4310],
+      [14.7930, 120.4480],
+      [14.8020, 120.4630],
+      [14.8150, 120.4780],
+      [14.8210, 120.4900],
+      [14.8235, 120.5120],
+      [14.8248, 120.5280],
+      [14.8320, 120.5360],
+      [14.8385, 120.5480],
+      [14.8465, 120.5610],
+      [14.8430, 120.5730],
+      [14.8350, 120.5850],
+      [14.8260, 120.5950],
+      [14.8150, 120.5870],
+      [14.8080, 120.5720],
+      [14.7990, 120.5780],
+      [14.7880, 120.5650],
+      [14.7820, 120.5480],
+      [14.7860, 120.5250],
+      [14.7890, 120.5080],
+      [14.7820, 120.4900],
+      [14.7750, 120.4720],
+      [14.7680, 120.4500],
+      [14.7620, 120.4280],
+      [14.7645, 120.4080],
+      [14.7680, 120.3950]
+    ];
+
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       minZoom: 13,
       maxZoom: 19,
@@ -718,15 +750,43 @@
       bounds: ORANI_BOUNDS
     }).addTo(map);
 
-    // Custom pin icon
+    // Dark Mask Outside Orani Perimeter (Dims area outside municipality)
+    const WORLD_OUTER = [
+      [85, -180],
+      [85, 180],
+      [-85, 180],
+      [-85, -180]
+    ];
+    L.polygon([WORLD_OUTER, ORANI_POLYGON], {
+      color: 'transparent',
+      fillColor: '#000000',
+      fillOpacity: 0.35,
+      interactive: false
+    }).addTo(map);
+
+    // Red-and-White Dashed Boundary Outline around Orani, Bataan
+    L.polygon(ORANI_POLYGON, {
+      color: '#dc2626',
+      weight: 5,
+      fill: false,
+      interactive: false
+    }).addTo(map);
+
+    L.polygon(ORANI_POLYGON, {
+      color: '#ffffff',
+      weight: 5,
+      dashArray: '8, 8',
+      fill: false,
+      interactive: false
+    }).addTo(map);
+
+    // Custom pin icon with exact bottom tip anchor point
     const pinIcon = L.divIcon({
-      html: `<div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;">
-               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#1d4ed8" width="32" height="32">
-                 <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/>
-               </svg>
-             </div>`,
-      iconSize: [32, 32],
-      iconAnchor: [16, 32],
+      html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 32" fill="#1d4ed8" width="32" height="40" style="filter: drop-shadow(0px 3px 6px rgba(0,0,0,0.35));">
+               <path d="M12 0C5.37 0 0 5.37 0 12c0 9 12 20 12 20s12-11 12-20c0-6.63-5.37-12-12-12zm0 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/>
+             </svg>`,
+      iconSize: [32, 40],
+      iconAnchor: [16, 40],
       className: ''
     });
 
@@ -795,26 +855,33 @@
       pinned = true;
     }
 
-    // List of available Barangays for auto-matching
-    const availableBarangays = [
-      "Apollo", "Bagong Paraiso", "Balut", "Bayan (Poblacion)", "Calero", "Centro I", "Centro II", 
-      "Doña (Doña Francisca)", "Kabalutan", "Kaparangan", "Maria Fe", "Masantol", "Mulawin", "Pag-asa", 
-      "Paking-Carbonero", "Palihan", "Pantalan Bago", "Pantalan Luma", "Parang Parang", "Puksuan", "Sibul", 
-      "Silahis", "Tagumpay", "Tala", "Talimundoc", "Tapulao", "Tenejero", "Tugatog", "Wawa"
-    ];
+    // Instant mathematical nearest-barangay calculation (eliminates external reverse geocoding inaccuracies)
+    function findClosestBarangay(lat, lng) {
+      let minDistance = Infinity;
+      let closestName = '';
+      const selectElement = document.getElementById('barangay');
+      const validOptions = Array.from(selectElement.options).map(o => o.value).filter(Boolean);
+
+      for (const bName of validOptions) {
+        const coords = barangayCoordinates[bName];
+        if (coords) {
+          const dLat = coords[0] - lat;
+          const dLng = coords[1] - lng;
+          const distSq = dLat * dLat + dLng * dLng;
+          if (distSq < minDistance) {
+            minDistance = distSq;
+            closestName = bName;
+          }
+        }
+      }
+      return closestName;
+    }
 
     function reverseGeocode(lat, lng) {
-      fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
-        .then(r => r.json())
-        .then(data => {
-          // Auto select Barangay from address text if available (without overwriting location_description)
-          const displayName = (data.display_name || '').toLowerCase();
-          const matched = availableBarangays.find(b => displayName.includes(b.toLowerCase()));
-          if (matched) {
-            document.getElementById('barangay').value = matched;
-          }
-        })
-        .catch(() => {});
+      const closest = findClosestBarangay(lat, lng);
+      if (closest) {
+        document.getElementById('barangay').value = closest;
+      }
     }
 
     // Use Precise Location button
@@ -861,67 +928,49 @@
       );
     });
 
-    // Hardcoded coordinate map for Orani, Bataan barangays to ensure instant and reliable placement
+    // Hardcoded coordinate map for Orani, Bataan barangays matching exact OpenStreetMap village nodes
     const barangayCoordinates = {
-      "Apollo": [14.7936, 120.5287],
-      "Bagong Paraiso": [14.8010, 120.5276],
-      "Balut": [14.8037, 120.5350],
-      "Bayan (Poblacion)": [14.7997, 120.5303],
-      "Calero": [14.8001, 120.5375],
-      "Centro I": [14.7981, 120.5323],
-      "Centro II": [14.7965, 120.5325],
-      "Doña (Doña Francisca)": [14.7942, 120.5312],
-      "Kabalutan": [14.8143, 120.5390],
-      "Kaparangan": [14.7915, 120.5186],
-      "Maria Fe": [14.7940, 120.5222],
-      "Masantol": [14.7972, 120.5228],
-      "Mulawin": [14.7910, 120.5056],
-      "Pag-asa": [14.7963, 120.5262],
+      "Apollo": [14.7936, 120.5369],
+      "Bagong Paraiso": [14.8002, 120.5321],
+      "Balut": [14.8021, 120.5341],
+      "Bayan": [14.7986, 120.5332],
+      "Bayan (Poblacion)": [14.7986, 120.5332],
+      "Calero": [14.8027, 120.5373],
+      "Centro I": [14.8014, 120.5392],
+      "Centro II": [14.8014, 120.5392],
+      "Doña": [14.8033, 120.4887],
+      "Doña (Doña Francisca)": [14.8033, 120.4887],
+      "Kabalutan": [14.8134, 120.5328],
+      "Kaparangan": [14.7927, 120.5411],
+      "Maria Fe": [14.7908, 120.5373],
+      "Masantol": [14.8025, 120.5354],
+      "Mulawin": [14.8009, 120.5312],
+      "Pag-asa": [14.7691, 120.4524],
       "Paking-Carbonero": [14.7990, 120.5281],
-      "Palihan": [14.7876, 120.5265],
-      "Pantalan Bago": [14.7958, 120.5401],
-      "Pantalan Luma": [14.7932, 120.5422],
-      "Parang Parang": [14.8033, 120.5248],
+      "Palihan": [14.8044, 120.5399],
+      "Pantalan Bago": [14.8040, 120.5406],
+      "Pantalan Luma": [14.8017, 120.5433],
+      "Parang Parang": [14.7960, 120.5380],
       "Puksuan": [14.8041, 120.5074],
-      "Sibul": [14.8080, 120.4705],
-      "Silahis": [14.7985, 120.5245],
-      "Tagumpay": [14.7987, 120.5218],
-      "Tala": [14.7820, 120.4200],
+      "Sibul": [14.7918, 120.4568],
+      "Silahis": [14.8005, 120.5383],
+      "Tagumpay": [14.8115, 120.5226],
+      "Tala": [14.7543, 120.4301],
       "Talimundoc": [14.7984, 120.5173],
-      "Tapulao": [14.8105, 120.5135],
+      "Tapulao": [14.8129, 120.5211],
       "Tenejero": [14.7938, 120.5110],
-      "Tugatog": [14.8085, 120.5262],
+      "Tugatog": [14.8010, 120.5266],
       "Wawa": [14.7915, 120.5435]
     };
 
-    // Barangay selection dropdown logic
+    // Barangay selection dropdown logic — instantly centers and places marker pin on exact barangay center
     const barangaySelect = document.getElementById('barangay');
     barangaySelect.addEventListener('change', () => {
       const selectedBarangay = barangaySelect.value;
-      if (selectedBarangay) {
-        // Use hardcoded coordinates first if available
-        if (barangayCoordinates[selectedBarangay]) {
-          const latlng = barangayCoordinates[selectedBarangay];
-          map.setView(latlng, 15);
-          placeMarker(L.latLng(latlng[0], latlng[1]));
-          return;
-        }
-
-        // Approximate geolocation search fallback for Barangay in Orani Bataan
-        fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(selectedBarangay + ', Orani, Bataan, Philippines')}&format=json&limit=1`)
-          .then(r => r.json())
-          .then(results => {
-            if (results && results.length > 0) {
-              const lat = parseFloat(results[0].lat);
-              const lon = parseFloat(results[0].lon);
-              const latlng = [lat, lon];
-              map.setView(latlng, 15);
-              placeMarker(L.latLng(lat, lon));
-            }
-          })
-          .catch(err => {
-            console.error('Error fetching barangay coordinates fallback:', err);
-          });
+      if (selectedBarangay && barangayCoordinates[selectedBarangay]) {
+        const latlng = barangayCoordinates[selectedBarangay];
+        map.setView(latlng, 16);
+        placeMarker(L.latLng(latlng[0], latlng[1]));
       }
     });
 

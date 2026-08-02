@@ -1,31 +1,81 @@
 [
   {
-    "id": "anim-1785387804480",
-    "tag_no": "#PAW - 0002",
+    "id": "anim-1785679426358",
+    "tag_no": "#PAW - 0003",
     "animal_type": "Cat",
-    "breed": "Orange",
-    "primary_color": "Orange and White",
-    "sex": "Female",
-    "characteristics": "Cut Whiskers",
+    "breed": "aspin",
+    "primary_color": "pink",
+    "sex": "Male",
+    "characteristics": "male eh",
     "status": "reclaimable",
-    "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785387804/animal_profiles/v6quudibluebbw3rv3dk.jpg",
+    "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785679490/animal_profiles/k5n5svfpl9evzvgbx1ii.jpg",
+    "impound_records": [],
+    "created_at": "2026-08-02T14:03:46.358Z"
+  },
+  {
+    "id": "anim-1785678832720",
+    "tag_no": "#PAW - 0003",
+    "animal_type": "Dog",
+    "breed": "aspin",
+    "primary_color": "pink",
+    "sex": "Male",
+    "characteristics": "gad",
+    "status": "reclaimable",
+    "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785678897/animal_profiles/vvhcihtu55kz4qpfaqwk.jpg",
+    "impound_records": [],
+    "created_at": "2026-08-02T13:53:52.720Z"
+  },
+  {
+    "id": "anim-1785678794009",
+    "tag_no": "#PAW - 0003",
+    "animal_type": "Dog",
+    "breed": "aspin",
+    "primary_color": "pink",
+    "sex": "Male",
+    "characteristics": "bad",
+    "status": "reclaimable",
+    "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785678858/animal_profiles/jkwgjxs8rckcfrx3omhb.jpg",
+    "impound_records": [],
+    "created_at": "2026-08-02T13:53:14.009Z"
+  },
+  {
+    "id": "anim-1785678639017",
+    "tag_no": "#PAW - 0003",
+    "animal_type": "Dog",
+    "breed": "aspin",
+    "primary_color": "pink",
+    "sex": "Male",
+    "characteristics": "mayabang",
+    "status": "reclaimable",
+    "photo_url": null,
     "impound_records": [
       {
         "id": "#IMPND 1",
         "status": "REDEEMED",
-        "intakeDate": "7/30/2026, 1:03:24 PM",
-        "resolvedAt": "7/30/2026, 1:07:28 PM",
-        "owner": "Cholo Fernando",
+        "intakeDate": "8/2/2026, 9:50:39 PM",
+        "resolvedAt": "8/2/2026, 10:08:12 PM",
+        "owner": "Juan Miguel Blas",
         "ownerNumber": "09123456789",
-        "proofSrc": "https://res.cloudinary.com/azvio0mn/image/upload/v1785388047/proof_uploads/iezfdniaakitarpmooqz.jpg"
+        "proofSrc": "https://res.cloudinary.com/azvio0mn/image/upload/v1785679757/proof_uploads/frhre1dhbcghmpyaufof.jpg"
+      },
+      {
+        "id": "#IMPND 2",
+        "status": "REDEEMED",
+        "intakeDate": "8/2/2026, 10:08:33 PM",
+        "resolvedAt": "8/2/2026, 10:16:37 PM",
+        "owner": "Juan Miguel Blas",
+        "ownerNumber": "09123456789",
+        "proofSrc": "https://res.cloudinary.com/azvio0mn/image/upload/v1785680261/proof_uploads/gged9y9og6cdvl5dwzfw.jpg"
       }
     ],
-    "created_at": "2026-07-30T05:03:24.480Z",
-    "owner_name": "Cholo Fernando",
-    "owner_number": "09123456789",
-    "proof_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785388047/proof_uploads/iezfdniaakitarpmooqz.jpg",
-    "resolved_at": null
+    "created_at": "2026-08-02T14:08:33.666Z",
+    "owner_name": null,
+    "owner_number": null,
+    "proof_url": null,
+    "resolved_at": null,
+    "intake_date": "2026-08-02T14:17:11.648Z"
   },
+
   {
     "id": "anim-1785386810086",
     "tag_no": "#PAW - 0001",
@@ -34,7 +84,7 @@
     "primary_color": "Brown and White",
     "sex": "Female",
     "characteristics": "Short cropped tail",
-    "status": "reclaimable",
+    "status": "adoptable",
     "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785386809/animal_profiles/gptavomtodpwkc6ip7m4.jpg",
     "impound_records": [],
     "created_at": "2026-07-30T04:46:50.086Z"

@@ -763,7 +763,14 @@
         const sex = animal.sex || 'Unknown';
         const color = animal.primary_color || 'Unknown';
         const characteristics = animal.characteristics || 'No characteristics specified.';
-        const status = (animal.status || 'reclaimable').toLowerCase();
+        let status = (animal.status || 'reclaimable').toLowerCase();
+        if ((status === 'reclaimable' || status === 'redeemable') && animal.created_at) {
+          const intakeTime = new Date(animal.created_at).getTime();
+          if (!isNaN(intakeTime) && (Date.now() - intakeTime) >= 3 * 24 * 60 * 60 * 1000) {
+            status = 'adoptable';
+            animal.status = 'adoptable';
+          }
+        }
         const photoSrc = animal.photo_url || (type.toLowerCase() === 'cat'
           ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80'
           : 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80');
