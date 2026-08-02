@@ -1,18 +1,5 @@
 [
   {
-    "id": "anim-1785679426358",
-    "tag_no": "#PAW - 0003",
-    "animal_type": "Cat",
-    "breed": "aspin",
-    "primary_color": "pink",
-    "sex": "Male",
-    "characteristics": "male eh",
-    "status": "reclaimable",
-    "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785679490/animal_profiles/k5n5svfpl9evzvgbx1ii.jpg",
-    "impound_records": [],
-    "created_at": "2026-08-02T14:03:46.358Z"
-  },
-  {
     "id": "anim-1785678832720",
     "tag_no": "#PAW - 0003",
     "animal_type": "Dog",
@@ -20,10 +7,13 @@
     "primary_color": "pink",
     "sex": "Male",
     "characteristics": "gad",
-    "status": "reclaimable",
+    "status": "awaiting_redemption",
     "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785678897/animal_profiles/vvhcihtu55kz4qpfaqwk.jpg",
     "impound_records": [],
-    "created_at": "2026-08-02T13:53:52.720Z"
+    "created_at": "2026-08-02T13:53:52.720Z",
+    "intake_date": "2026-08-02T13:53:52.720Z",
+    "owner_name": "Juan Miguel Blas",
+    "resolved_at": null
   },
   {
     "id": "anim-1785678794009",
@@ -75,7 +65,6 @@
     "resolved_at": null,
     "intake_date": "2026-08-02T14:17:11.648Z"
   },
-
   {
     "id": "anim-1785386810086",
     "tag_no": "#PAW - 0001",

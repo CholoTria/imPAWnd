@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Application for Adoption — imPAWnd</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Times New Roman', Times, serif; }
+  body { margin: 0; padding: 0; background: #e5e7eb; }
+
+  :root {
+    --page-width: 8.5in;
+    --page-height: 11in;
+    --content-padding-x: 1in;
+    --content-padding-y: 0.2in;
+  }
+
+  @page {
+    size: 8.5in 11in;
+    margin: 0;
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding: 12px 20px;
+    background: #1f2937;
+    color: white;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .toolbar select, .toolbar button {
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: none;
+    font-family: sans-serif;
+  }
+  .toolbar button {
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+  }
+
+  .page {
+    width: var(--page-width);
+    min-height: var(--page-height);
+    margin: 24px auto;
+    background: white;
+    padding: 0;
+    box-shadow: 0 0 8px rgba(0,0,0,0.2);
+    position: relative;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .letterhead {
+    flex-shrink: 0;
+    width: 100%;
+  }
+  .letterhead img { width: 100%; height: auto; display: block; }
+
+  .content-area {
+    flex: 1;
+    padding: var(--content-padding-y) var(--content-padding-x);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-body { flex: 1; }
+
+  .footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    width: 100%;
+  }
+  .footer img { width: 100%; height: auto; display: block; }
+
+  .title-section {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin: 0 0 4px;
+    flex-shrink: 0;
+    gap: 12px;
+  }
+  .title-block {
+    flex: 1;
+    text-align: center;
+    padding-top: 16px;
+  }
+  .form-title { font-size: 26px; font-weight: bold; margin: 0; letter-spacing: 0.02em; line-height: 1.15; white-space: nowrap; }
+  .form-subtitle { font-size: 20px; margin: 4px 0 0; }
+
+  .photo-box {
+    width: 1.85in;
+    height: 1.85in;
+    flex-shrink: 0;
+    border: 1px solid #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 10px;
+    color: #999;
+    text-align: center;
+    font-family: sans-serif;
+    cursor: pointer;
+    background: white;
+    position: relative;
+  }
+  .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-remove-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #dc2626;
+    color: white;
+    border: 2px solid white;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: sans-serif;
+    z-index: 10;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .photo-remove-btn:hover {
+    background: #b91c1c;
+    transform: scale(1.1);
+  }
+  @media print {
+    .photo-remove-btn { display: none !important; }
+  }
+  .photo-box.has-photo {
+    cursor: default;
+  }
+  .photo-box:not(.has-photo):hover::after {
+    content: "Click to add photo";
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+  }
+
+  /* Photo capture modal — hidden by default, hidden entirely when printing */
+  .photo-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    font-family: sans-serif;
+  }
+  .photo-modal-overlay.open { display: flex; }
+  .photo-modal {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    width: 420px;
+    max-width: 90vw;
+  }
+  .photo-modal h3 { margin: 0 0 12px; font-size: 16px; }
+  .photo-modal-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .photo-modal-tabs button {
+    flex: 1; padding: 8px; border: 1px solid #ccc; background: #f3f4f6;
+    border-radius: 4px; cursor: pointer; font-size: 13px;
+  }
+  .photo-modal-tabs button.active { background: #2563eb; color: white; border-color: #2563eb; }
+  .photo-modal video, .photo-modal canvas, .photo-modal img.preview {
+    width: 100%; border-radius: 4px; background: #000;
+    max-height: 280px; object-fit: cover;
+  }
+  .photo-modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .photo-modal-actions button {
+    flex: 1; padding: 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 13px;
+  }
+  .btn-primary { background: #2563eb; color: white; }
+  .btn-secondary { background: #e5e7eb; color: #111; }
+  .hidden { display: none !important; }
+
+  @media print {
+    .photo-modal-overlay { display: none !important; }
+    .photo-box:hover::after { content: none; }
+  }
+
+  .section-title {
+    font-weight: bold;
+    font-size: 17px;
+    margin: 22px 0 6px;
+  }
+  .section-title:first-child {
+    margin-top: 0;
+  }
+  .field-row {
+    display: flex;
+    margin: 5px 0;
+    align-items: baseline;
+  }
+  .field-label {
+    width: 180px;
+    flex-shrink: 0;
+    font-weight: normal;
+    font-size: 13px;
+  }
+  .field-line {
+    flex: 1;
+    border-bottom: 1px solid #000;
+    padding: 0 4px;
+    min-height: 18px;
+  }
+  [contenteditable="true"] { outline: none; background: #fffbeb; }
+
+  .checkbox-group { display: flex; gap: 30px; }
+  .checkbox-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .checkbox-item input { width: 14px; height: 14px; }
+
+  .oath-title { text-align: center; font-weight: bold; margin-top: 20px; font-size: 14px; }
+  .oath-text {
+    line-height: 1.6;
+    margin: 10px 0 0;
+    font-size: 13px;
+    text-align: justify;
+    text-indent: 0.5in;
+  }
+
+  .signed-row {
+    margin-top: 14px;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    font-weight: bold;
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .signed-field { border-bottom: 1px solid #000; padding: 0 6px; min-width: 60px; text-align: center; font-weight: normal; }
+  .signed-label { font-size: 10px; font-style: italic; font-weight: normal; text-align: center; display: block; }
+
+  .signature-block { margin-top: 20px; width: 300px; margin-left: auto; margin-right: 0; }
+  .signature-line { border-top: 1px solid #000; text-align: center; font-size: 11px; padding-top: 4px; }
+
+  .released-section { margin-top: 16px; width: 250px; }
+  .released-section p { margin: 4px 0; font-weight: normal; }
+  .released-section .vet-line { width: 250px; border-top: 1px solid #000; margin-top: 36px; }
+  .released-section .vet-label { font-size: 11px; text-align: center; width: 250px; margin-top: 4px; }
+
+  @media print {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      height: 100% !important;
+      overflow: hidden !important;
+    }
+    body { background: white; }
+    .toolbar, .photo-modal-overlay { display: none !important; }
+    .page {
+      margin: 0 !important;
+      box-shadow: none !important;
+      width: 100% !important;
+      height: 100vh !important;
+      max-height: 100vh !important;
+      overflow: hidden !important;
+      page-break-before: avoid !important;
+      page-break-after: avoid !important;
+      page-break-inside: avoid !important;
+      break-before: avoid !important;
+      break-after: avoid !important;
+      break-inside: avoid !important;
+    }
+    .content-area { padding: 0.15in var(--content-padding-x) 0.1in; }
+    .title-section { margin: 0 0 4px; }
+    .section-title { margin: 16px 0 4px; }
+    .section-title:first-child { margin-top: 0; }
+    .field-row { margin: 3px 0; }
+    .oath-title { margin-top: 10px; }
+    .oath-text { line-height: 1.35; margin-top: 3px; }
+    .signed-row { margin-top: 8px; }
+    .signature-block { margin-top: 10px; }
+    .signature-block .sig-space { height: 24px !important; }
+    .released-section { margin-top: 8px; }
+    .released-section .vet-line { margin-top: 28px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <label>Page size:
+      <select id="pageSizeSelect">
+        <option value="8.5in 11in">Short / Letter (8.5" x 11")</option>
+        <option value="8.5in 13in">Long / Legal (8.5" x 13")</option>
+        <option value="210mm 297mm">A4</option>
+      </select>
+    </label>
+    <button onclick="window.print()">Print</button>
+  </div>
+
+  <div class="page" id="formPage">
+    <div class="letterhead">
+      <img src="../assets/header.jpg" alt="Municipality of Orani Letterhead">
+    </div>
+
+    <div class="content-area">
+      <div class="title-section">
+        <div class="title-block">
+          <div class="form-title">RESPONSIBLE PET OWNERSHIP</div>
+          <div class="form-subtitle">Application for Adoption</div>
+        </div>
+        <div class="photo-box" id="petPhotoBox" onclick="openPhotoModal()">
+          <span>Adopter Photo</span>
+        </div>
+      </div>
+
+      <div class="form-body">
+    <div class="section-title">ADOPTER'S DETAILS</div>
+    <div class="field-row"><div class="field-label">LAST NAME</div><div class="field-line" contenteditable="true" id="lastName">&nbsp;</div></div>
+    <div class="field-row"><div class="field-label">FIRST NAME</div><div class="field-line" contenteditable="true" id="firstName">&nbsp;</div></div>
+    <div class="field-row"><div class="field-label">MIDDLE NAME</div><div class="field-line" contenteditable="true" id="middleName">&nbsp;</div></div>
+    <div class="field-row">
+      <div class="field-label">GENDER</div>
+      <div class="checkbox-group">
+        <div class="checkbox-item"><input type="checkbox" id="genderMale"> MALE</div>
+        <div class="checkbox-item"><input type="checkbox" id="genderFemale"> FEMALE</div>
+      </div>
+    </div>
+    <div class="field-row"><div class="field-label">ADDRESS</div><div class="field-line" contenteditable="true" id="address">&nbsp;</div></div>
+    <div class="field-row"><div class="field-label">CONTACT NO.</div><div class="field-line" contenteditable="true" id="contactNo">&nbsp;</div></div>
+    <div class="field-row"><div class="field-label">VALID ID</div><div class="field-line" contenteditable="true" id="validId">&nbsp;</div></div>
+
+    <div class="section-title">PET ADOPTER'S DETAILS</div>
+    <div class="field-row"><div class="field-label">DOG / CAT NO.</div><div class="field-line" contenteditable="true" id="dogCatNo">&nbsp;</div></div>
+    <div class="field-row"><div class="field-label">CITATION TICKET NO.</div><div class="field-line" contenteditable="true" id="citationTicketNo" style="text-align: center;">&nbsp;</div></div>
+
+    <div class="oath-title">OATH OF PROMISE</div>
+    <p class="oath-text">
+      I promise to take utmost care of my adopted pet and agree to occasional visits from the Orani Dog and
+      Cat Catcher pound personnel.
+    </p>
+
+    <div class="signed-row">
+      SIGNED THIS
+      <div>
+        <div class="signed-field" contenteditable="true" id="signDay">&nbsp;</div>
+        <span class="signed-label">DAY</span>
+      </div>
+      DAY OF
+      <div>
+        <div class="signed-field" contenteditable="true" id="signMonth" style="min-width:120px;">&nbsp;</div>
+        <span class="signed-label">MONTH</span>
+      </div>
+      ,
+      <div>
+        <div class="signed-field" contenteditable="true" id="signYear" style="min-width:80px;">&nbsp;</div>
+        <span class="signed-label">YEAR</span>
+      </div>
+      .
+    </div>
+
+    <div class="signature-block">
+      <div class="sig-space" contenteditable="true" id="printedName" style="height:36px; outline:none; text-align:center; display:flex; align-items:flex-end; justify-content:center; text-transform: uppercase; font-weight: bold;">&nbsp;</div>
+      <div class="signature-line">SIGNATURE OVER PRINTED NAME</div>
+    </div>
+
+    <div class="released-section">
+      <p>RELEASED BY:</p>
+      <div class="vet-line"></div>
+      <p class="vet-label">VETERINARY DOCTOR</p>
+    </div>
+    </div><!-- /.form-body -->
+    </div><!-- /.content-area -->
+
+    <div class="footer">
+      <img src="../assets/footer.png" alt="Municipality of Orani contact footer">
+    </div>
+  </div>
+
+  <!-- ============================================
+       PHOTO CAPTURE MODAL — webcam or file upload
+       Hidden entirely on print via @media print above
+       ============================================ -->
+  <div class="photo-modal-overlay" id="photoModalOverlay">
+    <div class="photo-modal">
+      <h3>Add Adopter Photo</h3>
+      <div class="photo-modal-tabs">
+        <button id="tabWebcam" class="active" onclick="switchTab('webcam')">Use Webcam</button>
+        <button id="tabUpload" onclick="switchTab('upload')">Upload File</button>
+      </div>
+
+      <div id="webcamPane">
+        <video id="webcamVideo" autoplay playsinline></video>
+        <canvas id="webcamCanvas" class="hidden"></canvas>
+        <img id="webcamPreview" class="preview hidden" alt="Captured preview">
+      </div>
+
+      <div id="uploadPane" class="hidden">
+        <input type="file" id="fileInput" accept="image/*" style="margin-bottom:8px;">
+        <img id="uploadPreview" class="preview hidden" alt="Upload preview">
+      </div>
+
+      <div class="photo-modal-actions">
+        <button class="btn-secondary" onclick="closePhotoModal()">Cancel</button>
+        <button class="btn-primary" id="captureBtn" onclick="captureWebcamPhoto()">Capture</button>
+        <button class="btn-primary hidden" id="useCaptureBtn" onclick="usePhoto()">Use This Photo</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const pageSizeSelect = document.getElementById('pageSizeSelect');
+  let dynamicStyleTag = document.createElement('style');
+  document.head.appendChild(dynamicStyleTag);
+
+  function applyPageSize(sizeValue) {
+    dynamicStyleTag.textContent = `@page { size: ${sizeValue}; margin: 0; }`;
+    const match = sizeValue.match(/^([\d.]+(?:in|mm))\s+([\d.]+(?:in|mm))$/);
+    if (match) {
+      document.documentElement.style.setProperty('--page-width', match[1]);
+      document.documentElement.style.setProperty('--page-height', match[2]);
+    }
+  }
+
+  pageSizeSelect.addEventListener('change', (e) => applyPageSize(e.target.value));
+  applyPageSize(pageSizeSelect.value);
+
+  // Auto-populate from URL Parameters
+  window.addEventListener('DOMContentLoaded', async () => {
+    const params = new URLSearchParams(window.location.search);
+    const fullName = params.get('user') || params.get('name') || '';
+    let address = params.get('address') || '';
+
+    if (fullName) {
+      const parts = fullName.trim().split(/\s+/);
+      if (parts.length === 1) {
+        document.getElementById('firstName').textContent = parts[0];
+      } else if (parts.length === 2) {
+        document.getElementById('firstName').textContent = parts[0];
+        document.getElementById('lastName').textContent = parts[1];
+      } else if (parts.length >= 3) {
+        document.getElementById('firstName').textContent = parts[0];
+        document.getElementById('middleName').textContent = parts.slice(1, -1).join(' ');
+        document.getElementById('lastName').textContent = parts[parts.length - 1];
+      }
+      document.getElementById('printedName').textContent = fullName;
+    }
+
+    if (document.getElementById('address')) {
+      document.getElementById('address').textContent = (address && address !== 'undefined' && address !== 'Orani, Bataan') ? address : '';
+    }
+
+    if (fullName) {
+      try {
+        let apiUrl = `/api/profiling/residents?q=${encodeURIComponent(fullName)}`;
+        if (window.location.protocol === 'file:') {
+          apiUrl = `http://localhost:3000/api/profiling/residents?q=${encodeURIComponent(fullName)}`;
+        }
+        const res = await fetch(apiUrl);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.residents) && data.residents.length > 0) {
+          const found = data.residents.find(r => r.name.toLowerCase().includes(fullName.toLowerCase())) || data.residents[0];
+          if (found && found.address) {
+            document.getElementById('address').textContent = found.address;
+          }
+          // Auto-check gender based on resident's sex
+          if (found && found.sex) {
+            const sex = found.sex.toLowerCase();
+            const maleBox = document.getElementById('genderMale');
+            const femaleBox = document.getElementById('genderFemale');
+            if (maleBox) maleBox.checked = sex === 'male' || sex === 'm';
+            if (femaleBox) femaleBox.checked = sex === 'female' || sex === 'f';
+          }
+        }
+      } catch(e) {
+        console.error('Failed to auto-fetch resident address:', e);
+      }
+    }
+    if (params.get('phone') && document.getElementById('contactNo')) {
+      document.getElementById('contactNo').textContent = params.get('phone');
+    }
+    if (document.getElementById('dogCatNo')) {
+      document.getElementById('dogCatNo').textContent = params.get('dog_cat_no') || '1';
+    }
+    if (params.get('citation_ticket') && document.getElementById('citationTicketNo')) {
+      document.getElementById('citationTicketNo').textContent = params.get('citation_ticket');
+    }
+
+    const today = new Date();
+    document.getElementById('signDay').textContent = today.getDate();
+    document.getElementById('signMonth').textContent = today.toLocaleString('default', { month: 'long' });
+    document.getElementById('signYear').textContent = today.getFullYear();
+  });
+
+  // ============================================
+  // PHOTO CAPTURE — webcam + file upload
+  // ============================================
+  let webcamStream = null;
+  let capturedImageDataUrl = null;
+
+  function openPhotoModal() {
+    if (document.getElementById('petPhotoBox').classList.contains('has-photo')) return;
+    document.getElementById('photoModalOverlay').classList.add('open');
+    switchTab('webcam');
+  }
+
+  async function closePhotoModal() {
+    document.getElementById('photoModalOverlay').classList.remove('open');
+    stopWebcam();
+  }
+
+  async function switchTab(tab) {
+    const isWebcam = tab === 'webcam';
+    document.getElementById('tabWebcam').classList.toggle('active', isWebcam);
+    document.getElementById('tabUpload').classList.toggle('active', !isWebcam);
+    document.getElementById('webcamPane').classList.toggle('hidden', !isWebcam);
+    document.getElementById('uploadPane').classList.toggle('hidden', isWebcam);
+    document.getElementById('captureBtn').classList.toggle('hidden', !isWebcam);
+
+    if (isWebcam) {
+      await startWebcam();
+    } else {
+      stopWebcam();
+    }
+  }
+
+  async function startWebcam() {
+    try {
+      webcamStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      const video = document.getElementById('webcamVideo');
+      video.srcObject = webcamStream;
+      video.classList.remove('hidden');
+      document.getElementById('webcamPreview').classList.add('hidden');
+    } catch (err) {
+      alert('Could not access webcam. Please check browser permissions, or use "Upload File" instead.');
+      switchTab('upload');
+    }
+  }
+
+  function stopWebcam() {
+    if (webcamStream) {
+      webcamStream.getTracks().forEach(track => track.stop());
+      webcamStream = null;
+    }
+  }
+
+  function captureWebcamPhoto() {
+    const video = document.getElementById('webcamVideo');
+    const canvas = document.getElementById('webcamCanvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+
+    capturedImageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+
+    const preview = document.getElementById('webcamPreview');
+    preview.src = capturedImageDataUrl;
+    preview.classList.remove('hidden');
+    video.classList.add('hidden');
+
+    document.getElementById('captureBtn').classList.add('hidden');
+    document.getElementById('useCaptureBtn').classList.remove('hidden');
+    stopWebcam();
+  }
+
+  document.getElementById('fileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      capturedImageDataUrl = event.target.result;
+      const preview = document.getElementById('uploadPreview');
+      preview.src = capturedImageDataUrl;
+      preview.classList.remove('hidden');
+      document.getElementById('useCaptureBtn').classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function usePhoto() {
+    if (!capturedImageDataUrl) return;
+
+    const photoBox = document.getElementById('petPhotoBox');
+    photoBox.classList.add('has-photo');
+    photoBox.innerHTML = `
+      <img src="${capturedImageDataUrl}" alt="Pet photo">
+      <button type="button" class="photo-remove-btn" onclick="removePhoto(event)" title="Remove photo">&times;</button>
+    `;
+
+    document.getElementById('useCaptureBtn').classList.add('hidden');
+    document.getElementById('captureBtn').classList.remove('hidden');
+
+    closePhotoModal();
+  }
+
+  function removePhoto(event) {
+    event.stopPropagation();
+    capturedImageDataUrl = null;
+    const photoBox = document.getElementById('petPhotoBox');
+    photoBox.classList.remove('has-photo');
+    photoBox.innerHTML = `<span>Adopter Photo</span>`;
+  }
+</script>
+
+</body>
+</html>

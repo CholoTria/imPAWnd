@@ -44,25 +44,52 @@ let inMemoryAnimals = loadPersistentAnimals();
 async function searchResidents(req, res) {
   try {
     const { q } = req.query;
-    let query = supabaseAdmin
+    const { data, error } = await supabaseAdmin
       .from('users')
-      .select('user_id, given_name, middle_name, last_name, phone_number, role')
-      .eq('role', 'Resident');
+      .select('user_id, given_name, middle_name, last_name, email, phone_number, role, barangay, house_number, street, sex');
 
-    if (q) {
-      const searchTerm = `%${q.trim()}%`;
-      query = query.or(`given_name.ilike.${searchTerm},last_name.ilike.${searchTerm}`);
+    if (error) console.error('[searchResidents] Supabase query notice:', error);
+
+    let usersList = (data || [])
+      .filter(u => {
+        const r = (u.role || '').toLowerCase();
+        return r === 'resident' || r === 'user' || !u.role;
+      })
+      .map(u => {
+        const parts = [u.given_name, u.middle_name, u.last_name].filter(Boolean);
+        const fullName = parts.join(' ').trim() || u.email || '';
+        const streetVal = [u.house_number, u.street].filter(Boolean).join(' ').trim();
+        const bgyVal = (u.barangay || '').trim();
+        
+        let fullAddrParts = [];
+        if (streetVal) fullAddrParts.push(streetVal);
+        if (bgyVal && !streetVal.toLowerCase().includes(bgyVal.toLowerCase())) fullAddrParts.push(bgyVal);
+        if (!fullAddrParts.join(' ').toLowerCase().includes('bataan')) fullAddrParts.push('Orani, Bataan');
+
+        const addr = fullAddrParts.join(', ');
+        return {
+          name: fullName,
+          phone: u.phone_number || u.email || '',
+          email: u.email || '',
+          address: addr,
+          sex: u.sex || ''
+        };
+      }).filter(u => u.name.length > 0);
+
+    let results = usersList;
+    if (q && q.trim()) {
+      const searchTerms = q.trim().toLowerCase().split(/\s+/);
+      results = usersList.filter(u => {
+        const nameLower = u.name.toLowerCase();
+        const emailLower = u.email.toLowerCase();
+        const phoneLower = u.phone.toLowerCase();
+        return searchTerms.every(term => 
+          nameLower.includes(term) || emailLower.includes(term) || phoneLower.includes(term)
+        );
+      });
     }
 
-    const { data, error } = await query.limit(10);
-    if (error) throw error;
-
-    const residents = (data || []).map(u => ({
-      name: [u.given_name, u.middle_name, u.last_name].filter(Boolean).join(' '),
-      phone: u.phone_number || ''
-    }));
-
-    return res.json({ success: true, residents });
+    return res.json({ success: true, residents: results.slice(0, 15) });
   } catch (err) {
     console.error('[searchResidents] error:', err);
     return res.status(500).json({ error: 'Failed to search residents.' });
@@ -229,7 +256,7 @@ async function updateAnimalStatus(req, res) {
     const { id } = req.params;
     const { status, owner_name, owner_number } = req.body;
 
-    const allowedStatuses = ['reclaimable', 'adoptable', 'redeemed', 'adopted', 'deceased'];
+    const allowedStatuses = ['reclaimable', 'adoptable', 'redeemed', 'adopted', 'deceased', 'awaiting_redemption', 'awaiting_adoption'];
     if (!status || !allowedStatuses.includes(status)) {
       return res.status(400).json({ error: 'Invalid status value.' });
     }

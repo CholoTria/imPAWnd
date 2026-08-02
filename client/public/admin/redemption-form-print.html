@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Application for Redemption — imPAWnd</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Times New Roman', Times, serif; }
+  body { margin: 0; padding: 0; background: #e5e7eb; }
+
+  :root {
+    --page-width: 8.5in;
+    --page-height: 11in;
+    --content-padding-x: 0.8in;
+    --content-padding-y: 0.15in;
+  }
+
+  @page {
+    size: 8.5in 11in;
+    margin: 0;
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding: 12px 20px;
+    background: #1f2937;
+    color: white;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .toolbar select, .toolbar button {
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: none;
+    font-family: sans-serif;
+  }
+  .toolbar button {
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+  }
+
+  .page {
+    width: var(--page-width);
+    min-height: var(--page-height);
+    margin: 24px auto;
+    background: white;
+    padding: 0;
+    box-shadow: 0 0 8px rgba(0,0,0,0.2);
+    position: relative;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .letterhead {
+    flex-shrink: 0;
+    width: 100%;
+  }
+  .letterhead img { width: 100%; height: auto; display: block; }
+
+  .content-area {
+    flex: 1;
+    padding: var(--content-padding-y) var(--content-padding-x);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    width: 100%;
+  }
+  .footer img { width: 100%; height: auto; display: block; }
+
+  .form-title {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0 0 32px 0;
+    padding-top: 0;
+    letter-spacing: 0.02em;
+  }
+
+  .form-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 1.4;
+    margin: 12px 0;
+  }
+
+  .field-wrapper {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: baseline;
+  }
+
+  .field-line {
+    border-bottom: 1px solid #000;
+    padding: 0 4px;
+    min-height: 20px;
+    width: 100%;
+    outline: none;
+    font-size: 15px;
+    display: inline-block;
+  }
+
+  [contenteditable="true"] {
+    background: #fffbeb;
+  }
+
+  .sub-label {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 13px;
+    font-style: italic;
+    margin-top: 3px;
+    font-weight: normal;
+    white-space: nowrap;
+  }
+
+  .statement-text {
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 24px 0 28px;
+    text-indent: 0.6in;
+    text-align: justify;
+  }
+
+  .signed-line {
+    margin-top: 24px;
+    margin-bottom: 28px;
+  }
+
+  .signature-block {
+    margin-top: 50px;
+    width: 280px;
+    margin-left: auto;
+    text-align: center;
+  }
+  .signature-space {
+    height: 40px;
+    outline: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 2px;
+  }
+  .signature-line {
+    border-top: 1px solid #000;
+  }
+  .signature-label {
+    font-size: 13px;
+    font-weight: normal;
+    margin-top: 5px;
+    letter-spacing: 0.02em;
+  }
+
+  .released-section {
+    margin-top: 20px;
+    width: 240px;
+  }
+  .released-title {
+    font-weight: normal;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .vet-space {
+    height: 35px;
+    outline: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 2px;
+  }
+  .vet-line {
+    border-top: 1px solid #000;
+  }
+  .vet-label {
+    font-size: 13px;
+    font-weight: normal;
+    margin-top: 5px;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  .or-section {
+    margin-top: 40px;
+    margin-bottom: 20px;
+  }
+  .or-row {
+    margin: 8px 0;
+  }
+  .or-label {
+    width: 110px;
+    font-weight: normal;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  @media print {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      height: 100% !important;
+      overflow: hidden !important;
+    }
+    body { background: white; }
+    .toolbar { display: none !important; }
+    [contenteditable="true"] { background: transparent !important; }
+    .page {
+      margin: 0 !important;
+      box-shadow: none !important;
+      width: 100% !important;
+      height: 100vh !important;
+      max-height: 100vh !important;
+      overflow: hidden !important;
+      page-break-before: avoid !important;
+      page-break-after: avoid !important;
+      page-break-inside: avoid !important;
+      break-before: avoid !important;
+      break-after: avoid !important;
+      break-inside: avoid !important;
+    }
+    .content-area { padding: 0.1in var(--content-padding-x) 0.15in; }
+    .form-title { margin: 0 0 24px 0; }
+    .statement-text { margin: 20px 0 24px; }
+    .signature-block { margin-top: 35px; }
+    .or-section { margin-top: 25px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <label>Page size:
+      <select id="pageSizeSelect">
+        <option value="8.5in 11in">Short / Letter (8.5" x 11")</option>
+        <option value="8.5in 13in">Long / Legal (8.5" x 13")</option>
+        <option value="210mm 297mm">A4</option>
+      </select>
+    </label>
+    <button onclick="window.print()">Print</button>
+  </div>
+
+  <div class="page" id="formPage">
+    <div class="letterhead">
+      <img src="../assets/header.jpg" alt="Municipality of Orani Letterhead">
+    </div>
+
+    <div class="content-area">
+      <div class="form-body">
+        <div class="form-title">APPLICATION FOR REDEMPTION</div>
+
+        <div class="form-line" style="margin-bottom: 28px;">
+          <span>I,</span>
+          <div class="field-wrapper" style="flex: 1.2;">
+            <div class="field-line" contenteditable="true" id="ownerName" style="text-align: center;">&nbsp;</div>
+            <span class="sub-label">NAME OF OWNER</span>
+          </div>
+          <span>of</span>
+          <div class="field-wrapper" style="flex: 1.8;">
+            <div class="field-line" contenteditable="true" id="ownerAddress" style="text-align: center;">&nbsp;</div>
+            <span class="sub-label">ADDRESS</span>
+          </div>
+        </div>
+
+        <div class="form-line" style="margin-bottom: 18px;">
+          <span>claiming my impounded dog/cat with DOG NO.</span>
+          <div class="field-wrapper" style="width: 100px;">
+            <div class="field-line" contenteditable="true" id="dogNo" style="text-align: center;">&nbsp;</div>
+          </div>
+          <span style="margin-left: 8px;">CAT NO.</span>
+          <div class="field-wrapper" style="width: 100px;">
+            <div class="field-line" contenteditable="true" id="catNo" style="text-align: center;">&nbsp;</div>
+          </div>
+        </div>
+
+        <div class="form-line" style="margin-bottom: 18px;">
+          <span>and Citation Ticket</span>
+          <div class="field-wrapper" style="width: 240px;">
+            <div class="field-line" contenteditable="true" id="citationTicket" style="text-align: center;">&nbsp;</div>
+          </div>
+        </div>
+
+        <p class="statement-text">
+          I recognized my responsibility as pet owner and agree to claim my dog in case it will be impounded again.
+        </p>
+
+        <div class="form-line signed-line">
+          <span style="margin-left: 0.6in;">Signed this</span>
+          <div class="field-wrapper" style="width: 80px;">
+            <div class="field-line" contenteditable="true" id="signDay" style="text-align: center;">&nbsp;</div>
+            <span class="sub-label">DAY</span>
+          </div>
+          <span>day of</span>
+          <div class="field-wrapper" style="width: 150px;">
+            <div class="field-line" contenteditable="true" id="signMonth" style="text-align: center;">&nbsp;</div>
+            <span class="sub-label">MONTH</span>
+          </div>
+          <div class="field-wrapper" style="width: 120px;">
+            <div class="field-line" contenteditable="true" id="signYear" style="text-align: center;">&nbsp;</div>
+            <span class="sub-label">YEAR</span>
+          </div>
+        </div>
+
+        <div class="signature-block">
+          <div class="signature-space" contenteditable="true" id="printedName" style="height:36px; outline:none; text-align:center; display:flex; align-items:flex-end; justify-content:center; text-transform: uppercase; font-weight: bold;">&nbsp;</div>
+          <div class="signature-line"></div>
+          <div class="signature-label">SIGNATURE OVER PRINTED NAME</div>
+        </div>
+
+        <div class="released-section">
+          <div class="released-title">RELEASED BY:</div>
+          <div class="vet-space">&nbsp;</div>
+          <div class="vet-line"></div>
+          <div class="vet-label">VETERINARY DOCTOR</div>
+        </div>
+
+        <div class="or-section">
+          <div class="form-line or-row">
+            <span class="or-label">OR # :</span>
+            <div class="field-wrapper" style="width: 140px;">
+              <div class="field-line" contenteditable="true" id="orNumber">&nbsp;</div>
+            </div>
+          </div>
+          <div class="form-line or-row">
+            <span class="or-label">Date Paid:</span>
+            <div class="field-wrapper" style="width: 140px;">
+              <div class="field-line" contenteditable="true" id="datePaid">&nbsp;</div>
+            </div>
+          </div>
+          <div class="form-line or-row">
+            <span class="or-label">Amount Paid:</span>
+            <div class="field-wrapper" style="width: 140px;">
+              <div class="field-line" contenteditable="true" id="amountPaid">&nbsp;</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <img src="../assets/footer.png" alt="Municipality of Orani contact footer">
+    </div>
+  </div>
+
+<script>
+  const pageSizeSelect = document.getElementById('pageSizeSelect');
+  let dynamicStyleTag = document.createElement('style');
+  document.head.appendChild(dynamicStyleTag);
+
+  function applyPageSize(sizeValue) {
+    dynamicStyleTag.textContent = `@page { size: ${sizeValue}; margin: 0; }`;
+    const match = sizeValue.match(/^([\d.]+(?:in|mm))\s+([\d.]+(?:in|mm))$/);
+    if (match) {
+      document.documentElement.style.setProperty('--page-width', match[1]);
+      document.documentElement.style.setProperty('--page-height', match[2]);
+    }
+  }
+
+  pageSizeSelect.addEventListener('change', (e) => applyPageSize(e.target.value));
+  applyPageSize(pageSizeSelect.value);
+
+  function populateForm(record) {
+    if (!record) return;
+    const ownerName = record.claimant_name || record.owner_name || '';
+    if (document.getElementById('ownerName')) document.getElementById('ownerName').textContent = ownerName;
+    if (document.getElementById('printedName')) document.getElementById('printedName').textContent = ownerName;
+    if (document.getElementById('ownerAddress')) document.getElementById('ownerAddress').textContent = record.claimant_address || record.address || record.owner_address || '';
+    
+    const isCat = (record.animal_type || '').toLowerCase() === 'cat';
+    const num = record.dog_no || record.cat_no || record.dog_cat_no || '1';
+
+    if (isCat) {
+      if (document.getElementById('catNo')) document.getElementById('catNo').textContent = num;
+      if (document.getElementById('dogNo')) document.getElementById('dogNo').innerHTML = '&nbsp;';
+    } else {
+      if (document.getElementById('dogNo')) document.getElementById('dogNo').textContent = num;
+      if (document.getElementById('catNo')) document.getElementById('catNo').innerHTML = '&nbsp;';
+    }
+    if (document.getElementById('citationTicket')) document.getElementById('citationTicket').textContent = record.citation_ticket_no || record.citation_ticket || '';
+    if (document.getElementById('orNumber')) document.getElementById('orNumber').textContent = record.or_number || record.or_no || '';
+    if (document.getElementById('datePaid')) document.getElementById('datePaid').textContent = record.date_paid || '';
+    if (document.getElementById('amountPaid')) document.getElementById('amountPaid').textContent = record.amount_paid || '';
+
+    const today = new Date();
+    if (document.getElementById('signDay') && !document.getElementById('signDay').textContent.trim()) {
+      document.getElementById('signDay').textContent = today.getDate();
+    }
+    if (document.getElementById('signMonth') && !document.getElementById('signMonth').textContent.trim()) {
+      document.getElementById('signMonth').textContent = today.toLocaleString('default', { month: 'long' });
+    }
+    if (document.getElementById('signYear') && !document.getElementById('signYear').textContent.trim()) {
+      document.getElementById('signYear').textContent = today.getFullYear();
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('owner') || params.has('claimant_name') || params.has('dog_no') || params.has('or_no')) {
+      const ownerName = params.get('owner') || params.get('claimant_name') || params.get('name') || '';
+      let address = params.get('address') || params.get('claimant_address') || '';
+
+      const record = {
+        claimant_name: ownerName,
+        claimant_address: (address && address !== 'undefined' && address !== 'Orani, Bataan') ? address : '',
+        animal_type: params.get('animal_type'),
+        dog_no: params.get('dog_no') || params.get('dog_cat_no'),
+        cat_no: params.get('cat_no'),
+        citation_ticket_no: params.get('citation_ticket') || params.get('citation_ticket_no'),
+        or_number: params.get('or_no') || params.get('or_number'),
+        date_paid: params.get('date_paid'),
+        amount_paid: params.get('amount_paid')
+      };
+      populateForm(record);
+
+      if (ownerName) {
+        try {
+          let apiUrl = `/api/profiling/residents?q=${encodeURIComponent(ownerName)}`;
+          if (window.location.protocol === 'file:') {
+            apiUrl = `http://localhost:3000/api/profiling/residents?q=${encodeURIComponent(ownerName)}`;
+          }
+          const res = await fetch(apiUrl);
+          const data = await res.json();
+          if (data.success && Array.isArray(data.residents) && data.residents.length > 0) {
+            const found = data.residents.find(r => r.name.toLowerCase().includes(ownerName.toLowerCase())) || data.residents[0];
+            if (found && found.address) {
+              document.getElementById('ownerAddress').textContent = found.address;
+            }
+          }
+        } catch(e) {
+          console.error('Failed to auto-fetch resident address:', e);
+        }
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
