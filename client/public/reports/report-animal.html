@@ -743,6 +743,19 @@
       [14.7680, 120.3950]
     ];
 
+    // Point-in-Polygon check (Ray Casting Algorithm)
+    function isPointInPolygon(lat, lng, polygon) {
+      let x = lng, y = lat;
+      let inside = false;
+      for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+        const xi = polygon[i][1], yi = polygon[i][0];
+        const xj = polygon[j][1], yj = polygon[j][0];
+        const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       minZoom: 13,
       maxZoom: 19,
@@ -795,12 +808,16 @@
 
     // Helper to clamp marker to Orani Bataan
     function clampMarker(latlng) {
-      if (!ORANI_BOUNDS.contains(latlng)) {
-        const cLat = Math.max(ORANI_SW.lat, Math.min(ORANI_NE.lat, latlng.lat));
-        const cLng = Math.max(ORANI_SW.lng, Math.min(ORANI_NE.lng, latlng.lng));
-        return L.latLng(cLat, cLng);
+      if (isPointInPolygon(latlng.lat, latlng.lng, ORANI_POLYGON)) {
+        return latlng;
       }
-      return latlng;
+      const cLat = Math.max(ORANI_SW.lat, Math.min(ORANI_NE.lat, latlng.lat));
+      const cLng = Math.max(ORANI_SW.lng, Math.min(ORANI_NE.lng, latlng.lng));
+      const clamped = L.latLng(cLat, cLng);
+      if (isPointInPolygon(clamped.lat, clamped.lng, ORANI_POLYGON)) {
+        return clamped;
+      }
+      return L.latLng(ORANI_CENTER[0], ORANI_CENTER[1]);
     }
 
     // Update lat/lng inputs
@@ -841,7 +858,7 @@
 
     // Click on map to move pin
     map.on('click', (e) => {
-      if (!ORANI_BOUNDS.contains(e.latlng)) {
+      if (!isPointInPolygon(e.latlng.lat, e.latlng.lng, ORANI_POLYGON)) {
         if (typeof showToast === 'function') {
           showToast('warning', 'Restricted Area', 'Please select a location inside Orani, Bataan.');
         }
@@ -897,6 +914,11 @@
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const latlng = [pos.coords.latitude, pos.coords.longitude];
+          if (!isPointInPolygon(latlng[0], latlng[1], ORANI_POLYGON)) {
+            label.textContent = 'Use Precise Location';
+            showToast('warning', 'Location Outside Orani', 'Your current location is outside Orani, Bataan. Please select a location on the map or choose a barangay manually.');
+            return;
+          }
           map.setView(latlng, 17);
           placeMarker(L.latLng(latlng[0], latlng[1]));
           reverseGeocode(latlng[0], latlng[1]);

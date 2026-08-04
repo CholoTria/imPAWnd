@@ -1,5 +1,19 @@
 [
   {
+    "id": "anim-1785844885838",
+    "tag_no": "#PAW - 0004",
+    "animal_type": "Dog",
+    "breed": "Doberman",
+    "primary_color": "Black Brown",
+    "sex": "Male",
+    "characteristics": "Pointy Ears",
+    "status": "reclaimable",
+    "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785845243/animal_profiles/q1vqfgzu4pelp3t1tuwd.jpg",
+    "impound_records": [],
+    "created_at": "2026-08-04T12:01:25.838Z",
+    "intake_date": "2026-08-04T12:01:25.838Z"
+  },
+  {
     "id": "anim-1785678832720",
     "tag_no": "#PAW - 0003",
     "animal_type": "Dog",
@@ -7,13 +21,14 @@
     "primary_color": "pink",
     "sex": "Male",
     "characteristics": "gad",
-    "status": "awaiting_redemption",
+    "status": "redeemed",
     "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785678897/animal_profiles/vvhcihtu55kz4qpfaqwk.jpg",
     "impound_records": [],
     "created_at": "2026-08-02T13:53:52.720Z",
     "intake_date": "2026-08-02T13:53:52.720Z",
     "owner_name": "Juan Miguel Blas",
-    "resolved_at": null
+    "resolved_at": "2026-08-04T12:45:29.598Z",
+    "owner_number": "09123456789"
   },
   {
     "id": "anim-1785678794009",
@@ -23,10 +38,14 @@
     "primary_color": "pink",
     "sex": "Male",
     "characteristics": "bad",
-    "status": "reclaimable",
+    "status": "adopted",
     "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785678858/animal_profiles/jkwgjxs8rckcfrx3omhb.jpg",
     "impound_records": [],
-    "created_at": "2026-08-02T13:53:14.009Z"
+    "created_at": "2026-08-02T13:53:14.009Z",
+    "intake_date": "2026-08-02T13:53:14.009Z",
+    "owner_name": "Juan Miguel Blas",
+    "resolved_at": "2026-08-04T12:54:22.639Z",
+    "owner_number": "09123456789"
   },
   {
     "id": "anim-1785678639017",
@@ -36,7 +55,7 @@
     "primary_color": "pink",
     "sex": "Male",
     "characteristics": "mayabang",
-    "status": "reclaimable",
+    "status": "adopted",
     "photo_url": null,
     "impound_records": [
       {
@@ -59,10 +78,10 @@
       }
     ],
     "created_at": "2026-08-02T14:08:33.666Z",
-    "owner_name": null,
-    "owner_number": null,
+    "owner_name": "Juan Miguel Blas",
+    "owner_number": "09123456789",
     "proof_url": null,
-    "resolved_at": null,
+    "resolved_at": "2026-08-04T12:58:50.756Z",
     "intake_date": "2026-08-02T14:17:11.648Z"
   },
   {
@@ -73,9 +92,24 @@
     "primary_color": "Brown and White",
     "sex": "Female",
     "characteristics": "Short cropped tail",
-    "status": "adoptable",
+    "status": "reclaimable",
     "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785386809/animal_profiles/gptavomtodpwkc6ip7m4.jpg",
-    "impound_records": [],
-    "created_at": "2026-07-30T04:46:50.086Z"
+    "impound_records": [
+      {
+        "id": "#IMPND 1",
+        "status": "REDEEMED",
+        "intakeDate": "7/30/2026, 12:46:50 PM",
+        "resolvedAt": "8/4/2026, 8:45:48 PM",
+        "owner": "Juan Miguel Blas",
+        "ownerNumber": "09123456789",
+        "proofSrc": ""
+      }
+    ],
+    "created_at": "2026-07-30T04:46:50.086Z",
+    "intake_date": "2026-08-04T13:14:44.373Z",
+    "owner_name": null,
+    "resolved_at": null,
+    "owner_number": null,
+    "proof_url": null
   }
 ]
