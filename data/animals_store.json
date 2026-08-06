@@ -7,7 +7,7 @@
     "primary_color": "Black,White and Brown Accents",
     "sex": "Male",
     "characteristics": "Shorter than average beagle ears",
-    "status": "reclaimable",
+    "status": "redeemed",
     "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785941618/animal_profiles/z9wt6eaztgjcohy4cxcl.jpg",
     "impound_records": [
       {
@@ -18,22 +18,13 @@
         "owner": "Juan Miguel Blas",
         "ownerNumber": "09123456789",
         "proofSrc": "https://res.cloudinary.com/azvio0mn/image/upload/v1785941921/proof_uploads/i73l5hssimjx6pxthpqy.jpg"
-      },
-      {
-        "id": "#IMPND 2",
-        "status": "REDEEMED",
-        "intakeDate": "8/5/2026, 10:59:10 PM",
-        "resolvedAt": "8/5/2026, 10:59:43 PM",
-        "owner": "Juan Miguel Blas",
-        "ownerNumber": "09123456789",
-        "proofSrc": "https://res.cloudinary.com/azvio0mn/image/upload/v1785941982/proof_uploads/hztpk2tldbol5mxznzvp.jpg"
       }
     ],
     "created_at": "2026-08-05T14:53:39.409Z",
-    "intake_date": "2026-08-05T14:59:55.712Z",
-    "owner_name": null,
-    "resolved_at": null,
-    "owner_number": null,
-    "proof_url": null
+    "intake_date": "8/5/2026, 10:59:10 PM",
+    "owner_name": "Juan Miguel Blas",
+    "resolved_at": "8/5/2026, 10:59:43 PM",
+    "owner_number": "09123456789",
+    "proof_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785941982/proof_uploads/hztpk2tldbol5mxznzvp.jpg"
   }
 ]

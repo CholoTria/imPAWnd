@@ -665,6 +665,12 @@
           View Impound Records (<span id="modal-records-count">0</span>)
         </button>
 
+        <!-- Cancel Impounding Button (shown when animal was re-impounded and has past records) -->
+        <button id="modal-cancel-impound-btn" type="button"
+                class="w-full mt-2.5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition-colors cursor-pointer hidden">
+          Cancel Impounding
+        </button>
+
       </div>
     </div>
   </div>
@@ -1229,6 +1235,7 @@
       const modalAddImpoundBtn = document.getElementById('modal-add-impound-btn');
       const modalViewRecordsBtn = document.getElementById('modal-view-records-btn');
       const modalRecordsCount = document.getElementById('modal-records-count');
+      const modalCancelImpoundBtn = document.getElementById('modal-cancel-impound-btn');
 
       const impoundSubmodalOverlay = document.getElementById('impound-submodal-overlay');
       const closeImpoundSubmodalBtn = document.getElementById('close-impound-submodal-btn');
@@ -1446,6 +1453,53 @@
         recordsModalOverlay.classList.remove('hidden');
       });
 
+      // Handle Cancel Impounding click
+      modalCancelImpoundBtn.addEventListener('click', async () => {
+        if (!currentCardContext) return;
+        const animalId = currentCardContext.dataset.animalId;
+        if (!animalId) return;
+
+        if (!confirm('Are you sure you want to cancel impounding and revert this animal to its previous status and data?')) return;
+
+        modalCancelImpoundBtn.disabled = true;
+        modalCancelImpoundBtn.textContent = 'Canceling...';
+
+        try {
+          const res = await fetch(`/api/profiling/animals/${animalId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cancel_impound: true })
+          });
+          const data = await res.json();
+          if (data.success && data.animal) {
+            const updated = data.animal;
+            currentCardContext.dataset.status = updated.status;
+            currentCardContext.dataset.ownerName = updated.owner_name || '';
+            currentCardContext.dataset.ownerNumber = updated.owner_number || '';
+            currentCardContext.dataset.proofUrl = updated.proof_url || '';
+            currentCardContext.dataset.intakeDate = updated.intake_date ? new Date(updated.intake_date).toLocaleString() : '-';
+            currentCardContext.dataset.resolvedAt = updated.resolved_at ? new Date(updated.resolved_at).toLocaleString() : '-';
+            currentCardContext.dataset.impoundRecords = JSON.stringify(updated.impound_records || []);
+
+            const badgeSpan = currentCardContext.querySelector('.px-5.pb-5')?.firstElementChild;
+            if (badgeSpan) {
+              badgeSpan.outerHTML = getStatusBadgeInline(updated.status);
+            }
+
+            detailsModalOverlay.classList.add('hidden');
+            alert('Impounding canceled successfully! Reverted to previous status and data.');
+          } else {
+            alert(data.error || 'Failed to cancel impounding.');
+          }
+        } catch (err) {
+          console.error('Failed to cancel impounding:', err);
+          alert('Network error while canceling impounding.');
+        } finally {
+          modalCancelImpoundBtn.disabled = false;
+          modalCancelImpoundBtn.textContent = 'Cancel Impounding';
+        }
+      });
+
       function setAddImpoundBtnState(status) {
         if (status === 'redeemed' || status === 'adopted' || status === 'awaiting_redemption' || status === 'awaiting_adoption') {
           modalAddImpoundBtn.disabled = false;
@@ -1528,6 +1582,7 @@
             // Set button pressable state based on status
             if (status === 'deceased') {
               modalAddImpoundBtn.classList.add('hidden');
+              modalCancelImpoundBtn.classList.add('hidden');
               document.getElementById('modal-proof-container').classList.add('hidden');
               document.getElementById('modal-owner-container').classList.add('hidden');
               document.getElementById('modal-owner-number-container').classList.add('hidden');
@@ -1583,6 +1638,7 @@
                   ? "w-full mt-2.5 py-3 rounded-2xl bg-[#0088FF] hover:bg-[#0077EE] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-1"
                   : "w-full mt-2.5 py-3 rounded-2xl bg-[#0088FF]/50 text-white font-bold text-sm shadow-sm transition-colors cursor-not-allowed opacity-60 flex items-center justify-center gap-1";
                 modalViewRecordsBtn.classList.remove('hidden');
+                modalCancelImpoundBtn.classList.add('hidden');
               } else {
                 // Active profiling (Redeemable/Adoptable) — hide resolved-only fields
                 document.getElementById('modal-resolved-at-container').classList.add('hidden');
@@ -1595,9 +1651,11 @@
                 if (totalRecordsCount > 0) {
                   modalViewRecordsBtn.disabled = false;
                   modalViewRecordsBtn.className = "w-full mt-2.5 py-3 rounded-2xl bg-[#0088FF] hover:bg-[#0077EE] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-1";
+                  modalCancelImpoundBtn.classList.remove('hidden');
                 } else {
                   modalViewRecordsBtn.disabled = true;
                   modalViewRecordsBtn.className = "w-full mt-2.5 py-3 rounded-2xl bg-[#0088FF]/50 text-white font-bold text-sm shadow-sm transition-colors cursor-not-allowed opacity-60 flex items-center justify-center gap-1";
+                  modalCancelImpoundBtn.classList.add('hidden');
                 }
               }
             }

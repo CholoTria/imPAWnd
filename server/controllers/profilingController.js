@@ -254,12 +254,7 @@ async function createAnimal(req, res) {
 async function updateAnimalStatus(req, res) {
   try {
     const { id } = req.params;
-    const { status, owner_name, owner_number } = req.body;
-
-    const allowedStatuses = ['reclaimable', 'adoptable', 'redeemed', 'adopted', 'deceased', 'awaiting_redemption', 'awaiting_adoption'];
-    if (!status || !allowedStatuses.includes(status)) {
-      return res.status(400).json({ error: 'Invalid status value.' });
-    }
+    const { status, owner_name, owner_number, cancel_impound } = req.body;
 
     inMemoryAnimals = loadPersistentAnimals();
     let existingAnimal = inMemoryAnimals.find(a => String(a.id) === String(id));
@@ -271,6 +266,55 @@ async function updateAnimalStatus(req, res) {
       } catch (e) {
         // Supabase query error fallback
       }
+    }
+
+    if (cancel_impound || status === 'cancel_impound') {
+      let impoundRecords = Array.isArray(existingAnimal?.impound_records) ? [...existingAnimal.impound_records] : [];
+      if (impoundRecords.length > 0) {
+        const lastRec = impoundRecords.pop();
+        const restoredStatus = (lastRec.status || 'REDEEMED').toLowerCase();
+        const restoredOwner = (lastRec.owner && lastRec.owner !== '-') ? lastRec.owner : null;
+        const restoredPhone = (lastRec.ownerNumber && lastRec.ownerNumber !== '-') ? lastRec.ownerNumber : null;
+        const restoredProof = lastRec.proofSrc || null;
+        const restoredResolved = (lastRec.resolvedAt && lastRec.resolvedAt !== '-') ? lastRec.resolvedAt : null;
+        const restoredIntake = (lastRec.intakeDate && lastRec.intakeDate !== '-') ? lastRec.intakeDate : existingAnimal.intake_date;
+
+        const updatePayload = {
+          status: restoredStatus,
+          owner_name: restoredOwner,
+          owner_number: restoredPhone,
+          proof_url: restoredProof,
+          resolved_at: restoredResolved,
+          intake_date: restoredIntake,
+          impound_records: impoundRecords
+        };
+
+        const idx = inMemoryAnimals.findIndex(a => String(a.id) === String(id));
+        if (idx !== -1) {
+          inMemoryAnimals[idx] = { ...inMemoryAnimals[idx], ...updatePayload };
+        }
+        savePersistentAnimals(inMemoryAnimals);
+
+        try {
+          const { data, error } = await supabaseAdmin
+            .from('animals')
+            .update(updatePayload)
+            .eq('id', id)
+            .select()
+            .single();
+          if (!error && data) return res.json({ success: true, animal: data });
+        } catch (e) {}
+
+        const updatedItem = inMemoryAnimals.find(a => String(a.id) === String(id)) || existingAnimal;
+        return res.json({ success: true, animal: updatedItem });
+      } else {
+        return res.status(400).json({ error: 'No impound records to cancel.' });
+      }
+    }
+
+    const allowedStatuses = ['reclaimable', 'adoptable', 'redeemed', 'adopted', 'deceased', 'awaiting_redemption', 'awaiting_adoption'];
+    if (!status || !allowedStatuses.includes(status)) {
+      return res.status(400).json({ error: 'Invalid status value.' });
     }
 
     // Upload proof image to Cloudinary if provided
