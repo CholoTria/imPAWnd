@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Overview — imPAWnd Admin</title>
+  <meta name="description" content="Comprehensive overview of city animal control operations and civic outcomes.">
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    html { scroll-behavior: smooth; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    html { scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9; }
+
+    /* Sidebar active link glow */
+    .sidebar-link.active {
+      background: rgba(59, 130, 246, 0.25);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    #sidebar { transition: width 0.25s ease; }
+    .sidebar-transition { transition: width 0.25s ease, padding 0.25s ease; }
+    
+    #sidebar.sidebar-collapsed {
+      width: 4.5rem;
+      min-width: 4.5rem;
+      padding: 0;
+    }
+    #sidebar.sidebar-collapsed .sidebar-logo-row {
+      padding: 1rem;
+      justify-content: center;
+    }
+    #sidebar.sidebar-collapsed .sidebar-logo-row > div:last-child {
+      display: none;
+    }
+    #sidebar.sidebar-collapsed .sidebar-nav {
+      padding: 0.5rem;
+    }
+    #sidebar.sidebar-collapsed .sidebar-nav span,
+    #sidebar.sidebar-collapsed .sidebar-nav p,
+    #sidebar.sidebar-collapsed .sidebar-nav > div,
+    #sidebar.sidebar-collapsed .sidebar-nav > p {
+      display: none !important;
+    }
+    #sidebar.sidebar-collapsed .sidebar-nav .sidebar-link {
+      justify-content: center;
+      padding: 0.75rem;
+      min-height: 2.75rem;
+      margin: 0.25rem 0;
+    }
+    #sidebar.sidebar-collapsed .sidebar-user-wrap {
+      padding: 0.75rem;
+      justify-content: center;
+    }
+    #sidebar.sidebar-collapsed .sidebar-user-info {
+      display: none;
+    }
+    #sidebar.sidebar-collapsed #sidebar-toggle {
+      right: -14px;
+      left: auto;
+    }
+    #sidebar.sidebar-collapsed .toggle-icon-expanded { display: none; }
+    #sidebar.sidebar-collapsed .toggle-icon-collapsed { display: block; }
+    #sidebar:not(.sidebar-collapsed) .toggle-icon-collapsed { display: none; }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased min-h-screen flex">
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SIDEBAR
+  ════════════════════════════════════════════════════════════════════════ -->
+  <aside id="sidebar" class="flex-shrink-0 w-64 bg-gradient-to-b from-blue-900 via-blue-800 to-indigo-900 text-white flex flex-col min-h-screen shadow-2xl z-30 sidebar-transition relative">
+    
+    <!-- Collapse toggle -->
+    <button id="sidebar-toggle" type="button" aria-expanded="true" aria-label="Collapse sidebar"
+      class="absolute -right-3.5 top-4 z-40 w-7 h-7 bg-white border-2 border-slate-300 rounded-full shadow-lg flex items-center justify-center text-slate-600 hover:text-blue-600 hover:border-blue-400 hover:shadow-xl transition-all cursor-pointer">
+      <svg class="toggle-icon-expanded w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+      <svg class="toggle-icon-collapsed w-3.5 h-3.5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+      </svg>
+    </button>
+
+    <!-- Logo -->
+    <div class="sidebar-logo-row flex items-center space-x-3 px-5 py-5">
+      <div class="w-9 h-9 rounded-full overflow-hidden bg-white/90 flex-shrink-0 shadow-md border-2 border-white/30">
+        <img src="../../src/assets/logo.jpg" alt="imPAWnd Seal" class="w-full h-full object-contain">
+      </div>
+      <div>
+        <p class="text-lg font-extrabold tracking-tight leading-none">imPAWnd</p>
+        <p class="text-[10px] text-blue-300 font-medium tracking-wide mt-0.5">Admin Panel</p>
+      </div>
+    </div>
+
+    <!-- Navigation List -->
+    <nav class="sidebar-nav flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+      
+      <!-- Main -->
+      <p class="px-3 pt-1 pb-2 text-[10px] font-bold text-blue-300/70 uppercase tracking-widest">Main</p>
+
+      <!-- ACTIVE LINK: Dashboard -->
+      <a href="home.html" id="nav-home" class="sidebar-link active flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="report-management.html" id="nav-reports" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+        </svg>
+        <span>Report Management</span>
+      </a>
+
+      <a href="incident-management.html" id="nav-incidents" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+        <span>Incident Management</span>
+      </a>
+
+      <a href="animal-profiling.html" id="nav-profiling" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100 fill-current" viewBox="0 0 24 24">
+          <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S18 6.88 18 5.5 16.88 3 15.5 3z"/>
+        </svg>
+        <span>Animal Profiling</span>
+      </a>
+
+      <a href="pound-monitoring.html" id="nav-pound" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+        </svg>
+        <span>Pound Monitoring</span>
+      </a>
+
+      <a href="#" id="nav-analytics" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span>Reports</span>
+      </a>
+
+      <!-- System -->
+      <p class="px-3 pt-5 pb-2 text-[10px] font-bold text-blue-300/70 uppercase tracking-widest">System</p>
+
+      <a href="manage-users.html" id="nav-users" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+        <span>User Management</span>
+      </a>
+    </nav>
+
+    <!-- Admin Footer -->
+    <div class="sidebar-user-wrap px-4 py-4 border-t border-white/10 flex items-center space-x-3">
+      <div class="w-8 h-8 rounded-full bg-blue-400/30 border border-blue-300/30 flex items-center justify-center flex-shrink-0 text-sm font-bold text-white">
+        A
+      </div>
+      <div class="sidebar-user-info flex-1 min-w-0">
+        <p class="text-sm font-semibold text-white truncate" id="admin-name">System Admin</p>
+        <p class="text-[11px] text-blue-300/70 truncate" id="admin-role">Admin</p>
+      </div>
+      <button title="Logout" onclick="handleLogout()" class="p-1.5 rounded-lg hover:bg-white/10 text-blue-300 hover:text-white transition-colors cursor-pointer">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MAIN CONTENT
+  ════════════════════════════════════════════════════════════════════════ -->
+  <main class="flex-1 p-6 md:p-8 max-w-7xl mx-auto overflow-y-auto space-y-8">
+
+    <!-- Header Section -->
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-black text-[#1E70B8] tracking-tight">Dashboard Overview</h1>
+      <p class="text-xs sm:text-sm font-medium text-slate-500 mt-1">
+        Comprehensive overview of city animal control operations and civic outcomes.
+      </p>
+    </div>
+
+    <!-- 5 KPI Stat Cards Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      
+      <!-- Card 1: Unverified Accounts -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-3 hover:shadow-md transition-all">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500 leading-snug">Unverified Accounts</span>
+          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+          </div>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span id="kpi-unverified" class="text-2xl font-black text-[#0A2540]">0</span>
+          <span class="text-xs font-bold text-emerald-600 flex items-center gap-0.5" id="trend-unverified">
+            0%
+          </span>
+        </div>
+      </div>
+
+      <!-- Card 2: Total Reports -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-3 hover:shadow-md transition-all">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500 leading-snug">Total Reports</span>
+          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+          </div>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span id="kpi-reports" class="text-2xl font-black text-[#0A2540]">0</span>
+          <span class="text-xs font-bold text-emerald-600 flex items-center gap-0.5" id="trend-reports">
+            0%
+          </span>
+        </div>
+      </div>
+
+      <!-- Card 3: Total Incidents -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-3 hover:shadow-md transition-all">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500 leading-snug">Total Incidents</span>
+          <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span id="kpi-incidents" class="text-2xl font-black text-[#0A2540]">0</span>
+          <span class="text-xs font-bold text-rose-500 flex items-center gap-0.5" id="trend-incidents">
+            0%
+          </span>
+        </div>
+      </div>
+
+      <!-- Card 4: Completed Incidents Today -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-3 hover:shadow-md transition-all">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500 leading-snug">Completed Incidents Today</span>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span id="kpi-completed-today" class="text-2xl font-black text-[#0A2540]">0</span>
+          <span class="text-xs font-bold text-emerald-600 flex items-center gap-0.5" id="trend-completed">
+            0%
+          </span>
+        </div>
+      </div>
+
+      <!-- Card 5: Pound Capacity -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-3 hover:shadow-md transition-all">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500 leading-snug">Pound Capacity</span>
+          <div class="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center flex-shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+          </div>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span id="kpi-capacity" class="text-2xl font-black text-[#0A2540]">0 / 60</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Middle Section: Top 5 Active Incidents & Incident Severity -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- Left Column: Top Five Active Incidents (8 cols) -->
+      <div class="lg:col-span-8 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+        <div>
+          <!-- Header -->
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-black text-[#1E70B8] tracking-tight">Top Five Active Incidents</h2>
+            <a href="incident-management.html" class="text-xs font-extrabold text-[#1E70B8] hover:text-[#145792] transition-colors">View All</a>
+          </div>
+
+          <!-- Incidents Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <th class="py-2.5 pr-3">Reporter Name</th>
+                  <th class="py-2.5 px-3">Report Type</th>
+                  <th class="py-2.5 px-3">Location</th>
+                  <th class="py-2.5 px-3">Severity</th>
+                  <th class="py-2.5 pl-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="incidents-table-body" class="divide-y divide-slate-100 text-xs">
+                <tr>
+                  <td colspan="5" class="py-8 text-center text-slate-400 italic">Loading active incidents...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Incident Severity (4 cols) -->
+      <div class="lg:col-span-4 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-4">
+        <div>
+          <h2 class="text-lg font-black text-[#1E70B8] tracking-tight">Incident Severity</h2>
+          <p class="text-xs font-bold text-slate-400 mt-0.5">Total Incident: <span id="severity-total" class="font-extrabold text-[#0A2540]">0</span></p>
+
+          <!-- Donut Chart -->
+          <div class="my-6 flex justify-center items-center">
+            <div class="relative w-44 h-44">
+              <svg id="severity-donut-svg" viewBox="0 0 100 100" class="w-full h-full transform -rotate-90">
+                <!-- Segments will be rendered dynamically -->
+              </svg>
+              <!-- Donut inner hole -->
+              <div class="absolute inset-0 m-auto w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-inner"></div>
+            </div>
+          </div>
+
+          <!-- Legend Breakdown -->
+          <div class="space-y-2.5 text-xs font-semibold text-slate-700">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-[#0A2540]"></span>
+                <span class="font-bold text-slate-800">Critical</span>
+              </div>
+              <span id="severity-pct-critical" class="font-extrabold text-[#0A2540]">0%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-[#1E70B8]"></span>
+                <span class="font-bold text-slate-800">High</span>
+              </div>
+              <span id="severity-pct-high" class="font-extrabold text-[#0A2540]">0%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-[#93C5FD]"></span>
+                <span class="font-bold text-slate-800">Medium</span>
+              </div>
+              <span id="severity-pct-medium" class="font-extrabold text-[#0A2540]">0%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-[#0088FF]"></span>
+                <span class="font-bold text-slate-800">Low</span>
+              </div>
+              <span id="severity-pct-low" class="font-extrabold text-[#0A2540]">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Section: Animal Composition & Pound Population -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- Left Column: Animal Composition (4 cols) -->
+      <div class="lg:col-span-4 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-4">
+        <div>
+          <h2 class="text-lg font-black text-[#1E70B8] tracking-tight">Animal Composition</h2>
+          <p class="text-xs font-bold text-slate-400 mt-0.5">Ratio of dog vs. cat in the pound.</p>
+
+          <div class="my-6 flex items-center justify-between">
+            <!-- Donut Chart -->
+            <div class="relative w-36 h-36">
+              <svg id="composition-donut-svg" viewBox="0 0 100 100" class="w-full h-full transform -rotate-90">
+                <!-- Dynamic Segments -->
+              </svg>
+              <div class="absolute inset-0 m-auto w-20 h-20 bg-white rounded-full"></div>
+            </div>
+
+            <!-- Legend Right Side -->
+            <div class="space-y-3 text-xs font-semibold pl-4 flex-1">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-[#0A2540]"></span>
+                  <span class="font-bold text-slate-800">Dogs</span>
+                </div>
+                <span id="composition-pct-dogs" class="font-extrabold text-[#0A2540] text-sm">0%</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-[#0088FF]"></span>
+                  <span class="font-bold text-slate-800">Cats</span>
+                </div>
+                <span id="composition-pct-cats" class="font-extrabold text-[#0A2540] text-sm">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Pound Population Area Chart (8 cols) -->
+      <div class="lg:col-span-8 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-4">
+        <div>
+          <!-- Header -->
+          <div class="flex items-center justify-between mb-1">
+            <h2 class="text-lg font-black text-[#1E70B8] tracking-tight">Pound Population</h2>
+            <span id="chart-capacity-total" class="text-2xl font-black text-[#0A2540]">0 / 60</span>
+          </div>
+          <p class="text-xs font-bold text-slate-400 mb-4">Volume of Impounded animals at the pound.</p>
+
+          <!-- Area Line Chart SVG -->
+          <div class="relative w-full h-48 my-2">
+            <svg id="population-chart-svg" viewBox="0 0 700 180" class="w-full h-full overflow-visible">
+              <defs>
+                <linearGradient id="populationGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.0" />
+                </linearGradient>
+              </defs>
+
+              <!-- Grid Y Lines -->
+              <line x1="40" y1="20" x2="680" y2="20" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="40" y1="60" x2="680" y2="60" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="40" y1="100" x2="680" y2="100" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="40" y1="140" x2="680" y2="140" stroke="#f1f5f9" stroke-width="1" />
+
+              <!-- Y Labels -->
+              <text x="25" y="24" class="text-[10px] fill-slate-400 font-medium" text-anchor="end">60</text>
+              <text x="25" y="64" class="text-[10px] fill-slate-400 font-medium" text-anchor="end">40</text>
+              <text x="25" y="104" class="text-[10px] fill-slate-400 font-medium" text-anchor="end">20</text>
+              <text x="25" y="144" class="text-[10px] fill-slate-400 font-medium" text-anchor="end">0</text>
+
+              <g id="chart-dynamic-elements">
+                <!-- Dynamically rendered chart elements -->
+              </g>
+            </svg>
+          </div>
+
+          <!-- Bottom Filter Pill -->
+          <div class="flex justify-center pt-1">
+            <div class="inline-flex items-center gap-2 bg-slate-100/90 border border-slate-200 rounded-full px-3 py-1 text-[11px] font-bold text-slate-600">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span id="chart-date-range">August 3 - August 10</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer Copyright -->
+    <div class="pt-6 pb-2 text-center border-t border-slate-200/80">
+      <p class="text-xs font-semibold text-slate-400">
+        © 2026 CivicPaws Guardian Pet Control System. All Rights Reserved.
+      </p>
+    </div>
+
+  </main>
+
+  <!-- Dynamic Dashboard Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // Sidebar Toggle
+      const sidebar = document.getElementById('sidebar');
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', () => {
+          sidebar.classList.toggle('sidebar-collapsed');
+        });
+      }
+
+      function getBaseUrl() {
+        return window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+      }
+
+      // Fetch and compute all real dashboard metrics
+      async function loadAllDashboardData() {
+        try {
+          const baseUrl = getBaseUrl();
+
+          // 1. Fetch Animals Data
+          let animals = [];
+          try {
+            const res = await fetch(`${baseUrl}/api/profiling/animals`);
+            const data = await res.json();
+            if (data.success && Array.isArray(data.animals)) {
+              animals = data.animals;
+            }
+          } catch(e) {}
+
+          // 2. Fetch Incidents Data
+          let incidents = [];
+          try {
+            const res = await fetch(`${baseUrl}/api/incidents`);
+            const data = await res.json();
+            if (Array.isArray(data)) incidents = data;
+            else if (data.success && Array.isArray(data.incidents)) incidents = data.incidents;
+          } catch(e) {}
+
+          // 3. Fetch Reports Data
+          let reports = [];
+          try {
+            const res = await fetch(`${baseUrl}/api/admin/reports`);
+            const data = await res.json();
+            if (Array.isArray(data.reports)) reports = data.reports;
+            else if (Array.isArray(data)) reports = data;
+          } catch(e) {}
+
+          // 4. Fetch Verifications Data
+          let unverifiedCount = 0;
+          try {
+            const res = await fetch(`${baseUrl}/api/admin/verifications?status=pending`);
+            const data = await res.json();
+            if (typeof data.total === 'number') unverifiedCount = data.total;
+            else if (Array.isArray(data.verifications)) unverifiedCount = data.verifications.length;
+          } catch(e) {}
+
+          // -------------------------------------------------------------
+          // Compute KPIs
+          // -------------------------------------------------------------
+          const activePoundAnimals = animals.filter(a => {
+            const s = (a.status || '').toLowerCase();
+            return s === 'reclaimable' || s === 'redeemable' || s === 'adoptable' || s === 'awaiting_redemption' || s === 'awaiting_adoption';
+          });
+
+          // Unverified Accounts KPI
+          document.getElementById('kpi-unverified').textContent = unverifiedCount;
+
+          // Total Reports KPI
+          document.getElementById('kpi-reports').textContent = reports.length;
+
+          // Total Incidents KPI
+          document.getElementById('kpi-incidents').textContent = incidents.length;
+
+          // Completed Incidents Today KPI
+          const todayStr = new Date().toISOString().split('T')[0];
+          const completedToday = incidents.filter(inc => {
+            const st = (inc.status || '').toLowerCase();
+            const dateStr = inc.updated_at || inc.created_at || '';
+            return (st === 'completed' || st === 'resolved') && dateStr.startsWith(todayStr);
+          }).length;
+          document.getElementById('kpi-completed-today').textContent = completedToday;
+
+          // Pound Capacity KPI
+          const capacityText = `${activePoundAnimals.length} / 60`;
+          document.getElementById('kpi-capacity').textContent = capacityText;
+          document.getElementById('chart-capacity-total').textContent = capacityText;
+
+          // -------------------------------------------------------------
+          // Top Five Active Incidents Table
+          // -------------------------------------------------------------
+          const tbody = document.getElementById('incidents-table-body');
+          const activeIncidents = incidents.filter(inc => {
+            const st = (inc.status || '').toLowerCase();
+            return st !== 'resolved' && st !== 'completed' && st !== 'rejected';
+          });
+
+          if (activeIncidents.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="5" class="py-8 text-center text-slate-400 font-medium">No active incidents at the moment.</td>
+              </tr>
+            `;
+          } else {
+            const topFive = activeIncidents.slice(0, 5);
+            tbody.innerHTML = topFive.map(inc => {
+              const reporterName = inc.reporter_name || inc.user_name || (inc.user ? `${inc.user.given_name || ''} ${inc.user.last_name || ''}`.trim() : '') || 'Anonymous Resident';
+              const reportType = inc.report_type || inc.type || inc.incident_type || 'Stray Animal';
+              const location = inc.location || inc.barangay || 'Orani, Bataan';
+              const severityRaw = (inc.severity || inc.severity_level || 'LOW').toUpperCase();
+
+              let sevBadgeHTML = '';
+              if (severityRaw === 'CRITICAL') {
+                sevBadgeHTML = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-600 uppercase tracking-wide">CRITICAL</span>`;
+              } else if (severityRaw === 'HIGH') {
+                sevBadgeHTML = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-600 uppercase tracking-wide">HIGH</span>`;
+              } else if (severityRaw === 'MEDIUM') {
+                sevBadgeHTML = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-50 text-amber-500 border border-amber-200/60 uppercase tracking-wide">MEDIUM</span>`;
+              } else {
+                sevBadgeHTML = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-500 uppercase tracking-wide">LOW</span>`;
+              }
+
+              return `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                  <td class="py-3.5 pr-3 font-extrabold text-[#0A2540] uppercase">${reporterName}</td>
+                  <td class="py-3.5 px-3 text-slate-600 font-medium">${reportType}</td>
+                  <td class="py-3.5 px-3 text-slate-600 font-medium">${location}</td>
+                  <td class="py-3.5 px-3">${sevBadgeHTML}</td>
+                  <td class="py-3.5 pl-3 font-bold text-blue-600 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span>In Progress
+                  </td>
+                </tr>
+              `;
+            }).join('');
+          }
+
+          // -------------------------------------------------------------
+          // Incident Severity Donut Chart & Breakdown
+          // -------------------------------------------------------------
+          const totalIncidentsCount = incidents.length;
+          document.getElementById('severity-total').textContent = totalIncidentsCount;
+
+          let critCount = 0, highCount = 0, medCount = 0, lowCount = 0;
+          incidents.forEach(inc => {
+            const sev = (inc.severity || inc.severity_level || 'LOW').toUpperCase();
+            if (sev === 'CRITICAL') critCount++;
+            else if (sev === 'HIGH') highCount++;
+            else if (sev === 'MEDIUM') medCount++;
+            else lowCount++;
+          });
+
+          const critPct = totalIncidentsCount ? Math.round((critCount / totalIncidentsCount) * 100) : 0;
+          const highPct = totalIncidentsCount ? Math.round((highCount / totalIncidentsCount) * 100) : 0;
+          const medPct = totalIncidentsCount ? Math.round((medCount / totalIncidentsCount) * 100) : 0;
+          const lowPct = totalIncidentsCount ? (100 - critPct - highPct - medPct) : 0;
+
+          document.getElementById('severity-pct-critical').textContent = `${critPct}%`;
+          document.getElementById('severity-pct-high').textContent = `${highPct}%`;
+          document.getElementById('severity-pct-medium').textContent = `${medPct}%`;
+          document.getElementById('severity-pct-low').textContent = `${lowPct}%`;
+
+          renderDonutChart('severity-donut-svg', [
+            { pct: lowPct, color: '#0088FF' },
+            { pct: medPct, color: '#93C5FD' },
+            { pct: highPct, color: '#1E70B8' },
+            { pct: critPct, color: '#0A2540' }
+          ]);
+
+          // -------------------------------------------------------------
+          // Animal Composition (Dogs vs Cats)
+          // -------------------------------------------------------------
+          let dogsCount = 0, catsCount = 0;
+          activePoundAnimals.forEach(a => {
+            const type = (a.animal_type || a.species || 'dog').toLowerCase();
+            if (type.includes('cat')) catsCount++;
+            else dogsCount++;
+          });
+          const totalComp = dogsCount + catsCount;
+          const dogsPct = totalComp ? Math.round((dogsCount / totalComp) * 100) : 0;
+          const catsPct = totalComp ? (100 - dogsPct) : 0;
+
+          document.getElementById('composition-pct-dogs').textContent = `${dogsPct}%`;
+          document.getElementById('composition-pct-cats').textContent = `${catsPct}%`;
+
+          renderDonutChart('composition-donut-svg', [
+            { pct: dogsPct, color: '#0A2540' },
+            { pct: catsPct, color: '#0088FF' }
+          ]);
+
+          // -------------------------------------------------------------
+          // Pound Population Line Chart
+          // -------------------------------------------------------------
+          renderPopulationChart(activePoundAnimals);
+
+        } catch (err) {
+          console.error('Failed loading dashboard data:', err);
+        }
+      }
+
+      // Utility: Render SVG Donut Segments
+      function renderDonutChart(svgId, segments) {
+        const svg = document.getElementById(svgId);
+        if (!svg) return;
+        const radius = 38;
+        const circumference = 2 * Math.PI * radius; // ~238.76
+
+        let currentOffset = 0;
+        let html = '';
+
+        segments.forEach(seg => {
+          if (seg.pct <= 0) return;
+          const strokeDash = (seg.pct / 100) * circumference;
+          html += `
+            <circle cx="50" cy="50" r="${radius}" fill="transparent"
+                    stroke="${seg.color}" stroke-width="18"
+                    stroke-dasharray="${strokeDash.toFixed(2)} ${circumference.toFixed(2)}"
+                    stroke-dashoffset="-${currentOffset.toFixed(2)}" />
+          `;
+          currentOffset += strokeDash;
+        });
+
+        if (html === '') {
+          // Empty chart fallback circle
+          html = `<circle cx="50" cy="50" r="${radius}" fill="transparent" stroke="#E2E8F0" stroke-width="18" stroke-dasharray="${circumference} 0" />`;
+        }
+
+        svg.innerHTML = html;
+      }
+
+      // Utility: Render Dynamic Population Line Chart
+      function renderPopulationChart(animals) {
+        const chartGroup = document.getElementById('chart-dynamic-elements');
+        const dateRangeEl = document.getElementById('chart-date-range');
+        if (!chartGroup) return;
+
+        // Generate last 8 dates
+        const dates = [];
+        for (let i = 7; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          dates.push(d);
+        }
+
+        if (dateRangeEl && dates.length >= 8) {
+          const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          dateRangeEl.textContent = `${fmt(dates[0])} - ${fmt(dates[7])}`;
+        }
+
+        // Calculate count per day
+        const counts = dates.map(d => {
+          const dayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+          const dayEnd = dayStart + 24 * 60 * 60 * 1000;
+          return animals.filter(a => {
+            const intakeTime = new Date(a.intake_date || a.created_at || Date.now()).getTime();
+            return intakeTime <= dayEnd;
+          }).length;
+        });
+
+        const maxVal = Math.max(...counts, 60);
+        const xCoords = [40, 120, 200, 280, 360, 440, 520, 680];
+        const points = counts.map((val, idx) => {
+          const x = xCoords[idx];
+          // Map val (0 to 60) to y (140 to 20)
+          const y = 140 - ((val / 60) * 120);
+          return { x, y, val };
+        });
+
+        // Construct SVG path points
+        let dPath = `M ${points[0].x} ${points[0].y}`;
+        for (let i = 1; i < points.length; i++) {
+          dPath += ` L ${points[i].x} ${points[i].y}`;
+        }
+
+        const areaPath = `${dPath} L 680 140 L 40 140 Z`;
+
+        let circlesHTML = '';
+        let xLabelsHTML = '';
+        points.forEach((p, idx) => {
+          const dateStr = dates[idx].toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          circlesHTML += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#ffffff" stroke="#2563EB" stroke-width="2.5" />`;
+          xLabelsHTML += `<text x="${p.x}" y="160" class="text-[10px] fill-slate-500 font-semibold" text-anchor="middle">${dateStr}</text>`;
+        });
+
+        chartGroup.innerHTML = `
+          <path d="${areaPath}" fill="url(#populationGrad)" />
+          <path d="${dPath}" fill="none" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          ${circlesHTML}
+          ${xLabelsHTML}
+        `;
+      }
+
+      loadAllDashboardData();
+    });
+
+    function handleLogout() {
+      if (confirm('Are you sure you want to log out?')) {
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('user');
+        window.location.href = '../login.html';
+      }
+    }
+  </script>
+</body>
+</html>
