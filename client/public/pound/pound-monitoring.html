@@ -601,6 +601,23 @@
         card.dataset.type = type.toLowerCase();
         card.dataset.status = status.toLowerCase();
         card.dataset.animalId = animal.id || '';
+        card.dataset.barangay = animal.barangay_caught || animal.barangay || 'Wawa';
+
+        const intakeRaw = animal.intake_date || animal.created_at;
+        let formattedIntake = '-';
+        if (intakeRaw) {
+          try {
+            const d = new Date(intakeRaw);
+            if (!isNaN(d.getTime())) {
+              const yyyy = d.getFullYear();
+              const mm = String(d.getMonth() + 1).padStart(2, '0');
+              const dd = String(d.getDate()).padStart(2, '0');
+              const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              formattedIntake = `${yyyy}/${mm}/${dd} ${timeStr}`;
+            }
+          } catch(e) {}
+        }
+        card.dataset.intakeDate = formattedIntake;
 
         card.innerHTML = `
           <div class="px-4 pt-4">
@@ -1068,6 +1085,8 @@
             document.getElementById('modal-breed').textContent = breed;
             document.getElementById('modal-color').textContent = color;
             document.getElementById('modal-characteristics').textContent = characteristics;
+            document.getElementById('modal-barangay').textContent = card.dataset.barangay || 'Apollo';
+            document.getElementById('modal-intake-date').textContent = card.dataset.intakeDate || '-';
             document.getElementById('modal-status').innerHTML = getStatusBadgeInline(status);
 
             // Show/hide proof, owner, owner-number sections — only visible when awaiting

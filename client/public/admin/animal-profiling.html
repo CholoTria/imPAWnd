@@ -400,9 +400,9 @@
         <p class="text-xs font-bold text-[#0A2540]">Animal</p>
 
         <!-- Animal Image with Zoom -->
-        <div class="w-full rounded-2xl overflow-hidden bg-slate-100 relative group/modalimg cursor-pointer aspect-square">
-          <img id="modal-animal-img" src="" alt="Animal photo" class="w-full h-full object-cover transition-transform duration-300 group-hover/modalimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
-          <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/modalimg:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1">
+        <div class="w-full rounded-2xl overflow-hidden bg-slate-100/90 relative group/modalimg cursor-pointer flex items-center justify-center p-2 min-h-[220px] max-h-[300px] border border-slate-200/80">
+          <img id="modal-animal-img" src="" alt="Animal photo" class="max-h-[280px] w-auto max-w-full object-contain mx-auto transition-transform duration-300 group-hover/modalimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
+          <div class="absolute inset-0 bg-black/20 opacity-0 group-hover/modalimg:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1 rounded-2xl">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
             </svg>
@@ -509,8 +509,8 @@
           </div>
 
           <!-- Large Image Container for Redeemed / Adopted -->
-          <div id="modal-proof-image-wrap" class="w-full rounded-2xl overflow-hidden bg-slate-200/60 relative group/proofimg cursor-pointer min-h-[150px] items-center justify-center border border-slate-200/80 hidden">
-            <img id="modal-proof-img" src="" alt="Proof of Adoption/Redemption" class="w-full h-full object-cover transition-transform duration-300 group-hover/proofimg:scale-105 hidden" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
+          <div id="modal-proof-image-wrap" class="w-full rounded-2xl overflow-hidden bg-slate-100/90 relative group/proofimg cursor-pointer min-h-[160px] flex items-center justify-center p-2 border border-slate-200/80 hidden">
+            <img id="modal-proof-img" src="" alt="Proof of Adoption/Redemption" class="max-h-[280px] w-auto max-w-full object-contain mx-auto transition-transform duration-300 group-hover/proofimg:scale-105 hidden" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
             
             <div id="modal-proof-placeholder" class="flex flex-col items-center justify-center p-6 text-slate-300">
               <svg class="h-16 w-16 stroke-current" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2">
@@ -719,6 +719,7 @@
 
                   const intakeDate = rec.intakeDate || rec.intake_date || '2026/07/22 11:59 PM';
                   const resolvedAt = rec.resolvedAt || rec.resolved_at || '2026/07/24 11:59 PM';
+                  const recBarangay = rec.barangay || rec.barangay_caught || (activeModalAnimal && (activeModalAnimal.barangay_caught || activeModalAnimal.barangay)) || '-';
                   const owner = rec.owner || rec.owner_name || 'Juan Dela Cruz';
                   const ownerNumber = rec.ownerNumber || rec.owner_phone || rec.owner_number || '0912 345 6789';
                   const proofSrc = rec.proofSrc || rec.proof_url || rec.proof_image || rec.proof || (activeModalAnimal && (activeModalAnimal.proof_url || activeModalAnimal.proof_image || activeModalAnimal.photo_url)) || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=800&q=80';
@@ -733,6 +734,10 @@
                         </div>
                       </div>
                       <div>
+                        <p class="text-blue-500 font-bold text-[11px]">Barangay Caught</p>
+                        <p class="font-extrabold text-slate-800">${recBarangay}</p>
+                      </div>
+                      <div>
                         <p class="text-blue-500 font-bold text-[11px]">Intake Date</p>
                         <p class="font-extrabold text-slate-800">${intakeDate}</p>
                       </div>
@@ -743,8 +748,8 @@
                       ${!statusIsDeceased ? `
                         <div>
                           <p class="text-blue-500 font-bold text-[11px] mb-1.5">${isAdopted ? 'Proof of Adoption' : 'Proof of Redemption'}</p>
-                          <div class="h-44 w-full rounded-xl overflow-hidden bg-slate-200 border border-slate-200 relative group/recproof cursor-pointer">
-                            <img src="${proofSrc}" alt="Proof" class="w-full h-full object-cover transition-transform duration-300 group-hover/recproof:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
+                          <div class="h-48 w-full rounded-xl overflow-hidden bg-slate-100/90 border border-slate-200 relative group/recproof cursor-pointer flex items-center justify-center p-2">
+                            <img src="${proofSrc}" alt="Proof" class="w-auto max-w-full max-h-44 object-contain mx-auto transition-transform duration-300 group-hover/recproof:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
                             <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/recproof:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1">
                               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
@@ -822,8 +827,8 @@
         card.innerHTML = `
           <div>
             <!-- Animal Image -->
-            <div class="h-40 w-full overflow-hidden bg-slate-100 relative group/cardimg cursor-pointer">
-              <img src="${photoSrc}" alt="${breed}" class="w-full h-full object-cover transition-transform duration-300 group-hover/cardimg:scale-105" onclick="if (typeof openImageLightbox === 'function') openImageLightbox(this.src)">
+            <div class="h-44 w-full overflow-hidden bg-slate-100 relative group/cardimg cursor-pointer flex items-center justify-center p-1 border-b border-slate-100">
+              <img src="${photoSrc}" alt="${breed}" class="w-full h-full object-contain transition-transform duration-300 group-hover/cardimg:scale-105" onclick="if (typeof openImageLightbox === 'function') openImageLightbox(this.src)">
             </div>
 
             <div class="p-3.5 space-y-2">
@@ -888,7 +893,7 @@
             document.getElementById('modal-color').textContent = color;
             document.getElementById('modal-characteristics').textContent = characteristics;
 
-            const createdAt = animal.created_at || animal.intake_date;
+            const createdAt = animal.intake_date || animal.created_at;
             let formattedDate = '2026/07/22 11:59 PM';
             if (createdAt) {
               try {
@@ -908,17 +913,29 @@
             const isDeceased = (status === 'deceased');
             const isResolved = (status === 'redeemed' || status === 'adopted');
             const isAwaiting = (status === 'awaiting_redemption' || status === 'awaiting_adoption');
+            const isReclaimableOrAdoptable = (status === 'reclaimable' || status === 'redeemable' || status === 'adoptable');
 
-            // Hide Proof, Owner, and Owner's Number rows if status is deceased (matching user screenshot)
+            const resolvedAtRow = document.getElementById('modal-resolved-at-row');
             const proofRow = document.getElementById('modal-proof-row');
             const ownerRow = document.getElementById('modal-owner-row');
             const ownerPhoneRow = document.getElementById('modal-owner-phone-row');
 
-            if (isDeceased) {
+            // Hide Resolved At, Proof, Owner, and Owner's Number when status is redeemable or adoptable
+            if (isReclaimableOrAdoptable) {
+              if (resolvedAtRow) resolvedAtRow.classList.add('hidden');
               if (proofRow) proofRow.classList.add('hidden');
               if (ownerRow) ownerRow.classList.add('hidden');
               if (ownerPhoneRow) ownerPhoneRow.classList.add('hidden');
-            } else {
+            } else if (isDeceased) {
+              if (resolvedAtRow) resolvedAtRow.classList.remove('hidden');
+              if (proofRow) proofRow.classList.add('hidden');
+              if (ownerRow) ownerRow.classList.add('hidden');
+              if (ownerPhoneRow) ownerPhoneRow.classList.add('hidden');
+            } else { // isResolved or isAwaiting
+              if (resolvedAtRow) {
+                if (isResolved) resolvedAtRow.classList.remove('hidden');
+                else resolvedAtRow.classList.add('hidden');
+              }
               if (proofRow) proofRow.classList.remove('hidden');
               if (ownerRow) ownerRow.classList.remove('hidden');
               if (ownerPhoneRow) ownerPhoneRow.classList.remove('hidden');
@@ -926,7 +943,7 @@
 
             // Resolved At
             let resolvedDate = '-';
-            const resolvedTime = animal.resolved_at || (isResolved || isDeceased ? (animal.created_at || '2026-07-22T23:59:00Z') : null);
+            const resolvedTime = animal.resolved_at || (isResolved || isDeceased ? (animal.created_at || new Date().toISOString()) : null);
             if ((isResolved || isDeceased) && resolvedTime) {
               try {
                 const d = new Date(resolvedTime);
@@ -979,20 +996,15 @@
               document.getElementById('modal-proof-text').textContent = '-';
             }
 
-            // Owner & Phone: Shown for current REDEEMED/ADOPTED or retained from past archived impound record
+            // Owner & Phone
             const archivedRecords = (animal.impound_records && Array.isArray(animal.impound_records)) ? animal.impound_records : [];
-            const hasPastArchivedRecord = archivedRecords.length > 0;
 
             let displayOwner = '-';
             let displayPhone = '-';
 
             if (isResolved || isAwaiting) {
-              displayOwner = animal.owner_name || animal.owner || 'Juan Dela Cruz';
-              displayPhone = animal.owner_phone || animal.owner_number || '0912 345 6789';
-            } else if (hasPastArchivedRecord) {
-              const pastRec = archivedRecords[0];
-              displayOwner = pastRec.owner || pastRec.owner_name || animal.past_owner_name || 'Juan Dela Cruz';
-              displayPhone = pastRec.ownerNumber || pastRec.owner_phone || animal.past_owner_phone || '0912 345 6789';
+              displayOwner = animal.owner_name || animal.owner || '-';
+              displayPhone = animal.owner_phone || animal.owner_number || '-';
             }
 
             document.getElementById('modal-owner').textContent = displayOwner;

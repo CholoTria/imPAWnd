@@ -327,6 +327,14 @@
             <div class="bg-[#e8f2fe]/90 rounded-2xl p-5 border border-blue-100/90 shadow-md space-y-3">
               <div id="payment-type-badge" class="w-full bg-slate-50 border border-slate-200/90 text-xs font-bold text-[#0A2540] py-3.5 px-4 rounded-xl text-center uppercase tracking-widest shadow-sm min-h-[44px]"></div>
               
+              <!-- Inline Warning for Form Generation -->
+              <p id="generate-form-warning" class="hidden text-[11px] font-semibold text-red-500 flex items-center justify-center gap-1.5 bg-red-50 border border-red-200 py-2.5 px-3 rounded-xl transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+                Please generate form first.
+              </p>
+              
               <button type="button" id="btn-confirm-payment"
                       class="w-full bg-white hover:bg-blue-50 text-[#1E70B8] border border-blue-200/90 active:scale-[0.99] font-black text-xs py-3.5 px-4 rounded-xl shadow-xs transition-all flex items-center justify-center uppercase tracking-wider cursor-pointer">
                 Confirm Payment
@@ -537,6 +545,8 @@
           paymentBadge.className = 'w-full bg-[#1E70B8] text-white font-extrabold text-xs py-3.5 px-4 rounded-xl text-center uppercase tracking-widest shadow-md';
           paymentBadge.classList.remove('hidden');
         }
+        const genWarn = document.getElementById('generate-form-warning');
+        if (genWarn) genWarn.classList.add('hidden');
 
         const params = new URLSearchParams({
           owner: user,
@@ -570,6 +580,8 @@
           paymentBadge.className = 'w-full bg-[#10b981] text-white font-extrabold text-xs py-3.5 px-4 rounded-xl text-center uppercase tracking-widest shadow-md';
           paymentBadge.classList.remove('hidden');
         }
+        const genWarn = document.getElementById('generate-form-warning');
+        if (genWarn) genWarn.classList.add('hidden');
         
         const params = new URLSearchParams({
           user: user,
@@ -586,6 +598,14 @@
 
       // Confirm Payment Event Handler
       document.getElementById('btn-confirm-payment').addEventListener('click', async () => {
+        const badge = document.getElementById('payment-type-badge');
+        const badgeText = (badge ? badge.textContent : '').trim().toLowerCase();
+        const genWarning = document.getElementById('generate-form-warning');
+        if (!badgeText || badgeText === '') {
+          if (genWarning) genWarning.classList.remove('hidden');
+          return;
+        }
+        if (genWarning) genWarning.classList.add('hidden');
         const user = document.getElementById('search-user-input').value || 'Juan Dela Cruz';
         if (confirm(`Confirm payment for ${user}?`)) {
           if (currentAnimal && currentAnimal.id) {

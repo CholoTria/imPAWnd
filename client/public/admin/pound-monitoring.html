@@ -328,8 +328,8 @@
           <p class="text-xs font-bold text-[#0A2540]">Animal</p>
 
           <!-- Photo Container -->
-          <div class="w-full rounded-2xl overflow-hidden bg-slate-100 aspect-square border border-slate-100">
-            <img id="view-animal-photo" src="" alt="Animal photo" class="w-full h-full object-cover">
+          <div class="w-full rounded-2xl overflow-hidden bg-slate-100/90 flex items-center justify-center p-2 min-h-[220px] max-h-[300px] border border-slate-200/80">
+            <img id="view-animal-photo" src="" alt="Animal photo" class="max-h-[280px] w-auto max-w-full object-contain mx-auto">
           </div>
 
           <!-- Form Pills Grid -->
@@ -477,6 +477,14 @@
             <div class="bg-[#e8f2fe]/90 rounded-2xl p-5 border border-blue-100/90 shadow-md space-y-3">
               <div id="payment-type-badge" class="w-full bg-slate-50 border border-slate-200/90 text-xs font-bold text-[#0A2540] py-3.5 px-4 rounded-xl text-center uppercase tracking-widest shadow-sm min-h-[44px]"></div>
 
+              <!-- Inline Warning for Form Generation -->
+              <p id="generate-form-warning" class="hidden text-[11px] font-semibold text-red-500 flex items-center justify-center gap-1.5 bg-red-50 border border-red-200 py-2.5 px-3 rounded-xl transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+                Please generate form first.
+              </p>
+
               <!-- Preview Form Button -->
               <button type="button" id="btn-preview-form"
                       class="w-full hidden bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 active:scale-[0.99] font-bold text-xs py-3 px-4 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer">
@@ -589,9 +597,9 @@
         <p class="text-xs font-bold text-[#0A2540]">Animal</p>
 
         <!-- Animal Image with Zoom -->
-        <div class="w-full rounded-2xl overflow-hidden bg-slate-100 relative group/modalimg cursor-pointer aspect-square">
-          <img id="modal-animal-img" src="" alt="Animal photo" class="w-full h-full object-cover transition-transform duration-300 group-hover/modalimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
-          <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/modalimg:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1">
+        <div class="w-full rounded-2xl overflow-hidden bg-slate-100/90 relative group/modalimg cursor-pointer flex items-center justify-center p-2 min-h-[220px] max-h-[300px] border border-slate-200/80">
+          <img id="modal-animal-img" src="" alt="Animal photo" class="max-h-[280px] w-auto max-w-full object-contain mx-auto transition-transform duration-300 group-hover/modalimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
+          <div class="absolute inset-0 bg-black/20 opacity-0 group-hover/modalimg:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1 rounded-2xl">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
             </svg>
@@ -711,9 +719,9 @@
         <!-- Proof of Adoption/Redemption Image -->
         <div id="modal-proof-container" class="pt-1 hidden">
           <p class="text-[11px] font-bold text-[#0A2540] mb-1">Proof of Adoption/Redemption</p>
-          <div id="modal-proof-image-wrap" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 relative group/proofimg cursor-pointer">
-            <img id="modal-proof-img" src="" alt="Proof of Adoption/Redemption" class="w-full max-h-48 object-cover transition-transform duration-300 group-hover/proofimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
-            <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/proofimg:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1">
+          <div id="modal-proof-image-wrap" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100/90 relative group/proofimg cursor-pointer flex items-center justify-center p-2">
+            <img id="modal-proof-img" src="" alt="Proof of Adoption/Redemption" class="max-h-64 w-auto max-w-full object-contain mx-auto transition-transform duration-300 group-hover/proofimg:scale-105" onclick="if (typeof openImageLightbox === 'function' && this.src) openImageLightbox(this.src)">
+            <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/proofimg:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs pointer-events-none gap-1 rounded-xl">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
               </svg>
@@ -809,8 +817,8 @@
         card.innerHTML = `
           <div>
             <!-- Animal Image -->
-            <div class="h-40 w-full overflow-hidden bg-slate-100 relative group/cardimg cursor-pointer">
-              <img src="${photoSrc}" alt="${breed}" class="w-full h-full object-cover transition-transform duration-300 group-hover/cardimg:scale-105" onclick="if (typeof openImageLightbox === 'function') openImageLightbox(this.src)">
+            <div class="h-44 w-full overflow-hidden bg-slate-100 relative group/cardimg cursor-pointer flex items-center justify-center p-1 border-b border-slate-100">
+              <img src="${photoSrc}" alt="${breed}" class="w-full h-full object-contain transition-transform duration-300 group-hover/cardimg:scale-105" onclick="if (typeof openImageLightbox === 'function') openImageLightbox(this.src)">
             </div>
 
             <div class="p-3.5 space-y-2">
@@ -873,7 +881,7 @@
             const barangay = animal.barangay_caught || animal.barangay || 'Bayan';
             document.getElementById('modal-barangay').textContent = barangay;
 
-            const createdAt = animal.created_at || animal.intake_date;
+            const createdAt = animal.intake_date || animal.created_at;
             let formattedDate = '2026/07/22 11:59 PM';
             if (createdAt) {
               try {
@@ -976,7 +984,7 @@
             document.getElementById('view-animal-characteristics').textContent = characteristics;
             document.getElementById('view-animal-barangay').textContent = barangay;
 
-            const createdAt = currentSelectedAnimalObj.created_at || currentSelectedAnimalObj.intake_date;
+            const createdAt = currentSelectedAnimalObj.intake_date || currentSelectedAnimalObj.created_at;
             let formattedDate = '2026/07/22 11:59 PM';
             if (createdAt) {
               try {
@@ -998,6 +1006,10 @@
             document.getElementById('view-animal-cage-no').textContent = currentSelectedAnimalObj.cage_no || '5';
 
             document.getElementById('search-user-input').value = '';
+            const userWarnReset = document.getElementById('search-user-warning');
+            if (userWarnReset) userWarnReset.classList.add('hidden');
+            const genWarnReset = document.getElementById('generate-form-warning');
+            if (genWarnReset) genWarnReset.classList.add('hidden');
             const paymentBadgeReset = document.getElementById('payment-type-badge');
             if (paymentBadgeReset) {
               paymentBadgeReset.textContent = '';
@@ -1137,6 +1149,8 @@
             paymentBadge.className = 'w-full bg-[#1E70B8] text-white font-extrabold text-xs py-3.5 px-4 rounded-xl text-center uppercase tracking-widest shadow-md';
             paymentBadge.classList.remove('hidden');
           }
+          const genWarn = document.getElementById('generate-form-warning');
+          if (genWarn) genWarn.classList.add('hidden');
           
           const params = new URLSearchParams({
             owner: user,
@@ -1175,6 +1189,8 @@
             paymentBadge.className = 'w-full bg-[#10b981] text-white font-extrabold text-xs py-3.5 px-4 rounded-xl text-center uppercase tracking-widest shadow-md';
             paymentBadge.classList.remove('hidden');
           }
+          const genWarn = document.getElementById('generate-form-warning');
+          if (genWarn) genWarn.classList.add('hidden');
           
           const params = new URLSearchParams({
             user: user,
@@ -1263,10 +1279,12 @@
 
           const badge = document.getElementById('payment-type-badge');
           const badgeText = (badge ? badge.textContent : '').trim().toLowerCase();
+          const genWarning = document.getElementById('generate-form-warning');
           if (!badgeText || badgeText === '') {
-            alert('Please generate a Redemption or Adoption form first.');
+            if (genWarning) genWarning.classList.remove('hidden');
             return;
           }
+          if (genWarning) genWarning.classList.add('hidden');
 
           const isAdoption = badgeText.includes('adoption');
           const newStatus = isAdoption ? 'awaiting_adoption' : 'awaiting_redemption';

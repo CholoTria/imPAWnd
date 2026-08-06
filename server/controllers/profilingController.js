@@ -176,7 +176,7 @@ async function getAnimals(req, res) {
  */
 async function createAnimal(req, res) {
   try {
-    const { tag_no, animal_type, breed, primary_color, sex, characteristics, status } = req.body;
+    const { tag_no, animal_type, breed, primary_color, sex, characteristics, status, barangay, barangay_caught, cage_no, dog_cat_no } = req.body;
 
     if (!tag_no || !animal_type) {
       return res.status(400).json({ error: 'Tag number and animal type are required.' });
@@ -193,6 +193,7 @@ async function createAnimal(req, res) {
       }
     }
 
+    const bgy = barangay_caught || barangay || 'Centro I';
     const nowIso = new Date().toISOString();
     const newAnimal = {
       id: `anim-${Date.now()}`,
@@ -203,6 +204,10 @@ async function createAnimal(req, res) {
       sex: sex || 'Unknown',
       characteristics: characteristics || '',
       status: status || 'reclaimable',
+      barangay: bgy,
+      barangay_caught: bgy,
+      cage_no: cage_no || '1',
+      dog_cat_no: dog_cat_no || tag_no,
       photo_url: photoUrl,
       impound_records: [],
       created_at: nowIso,
@@ -225,6 +230,10 @@ async function createAnimal(req, res) {
           sex: sex || 'Unknown',
           characteristics: characteristics || '',
           status: status || 'reclaimable',
+          barangay: bgy,
+          barangay_caught: bgy,
+          cage_no: cage_no || '1',
+          dog_cat_no: dog_cat_no || tag_no,
           photo_url: photoUrl,
           impound_records: [],
           created_at: nowIso,
@@ -254,7 +263,7 @@ async function createAnimal(req, res) {
 async function updateAnimalStatus(req, res) {
   try {
     const { id } = req.params;
-    const { status, owner_name, owner_number, cancel_impound } = req.body;
+    const { status, owner_name, owner_number, cancel_impound, barangay, barangay_caught, cage_no, tag_no, dog_cat_no } = req.body;
 
     inMemoryAnimals = loadPersistentAnimals();
     let existingAnimal = inMemoryAnimals.find(a => String(a.id) === String(id));
@@ -278,6 +287,9 @@ async function updateAnimalStatus(req, res) {
         const restoredProof = lastRec.proofSrc || null;
         const restoredResolved = (lastRec.resolvedAt && lastRec.resolvedAt !== '-') ? lastRec.resolvedAt : null;
         const restoredIntake = (lastRec.intakeDate && lastRec.intakeDate !== '-') ? lastRec.intakeDate : existingAnimal.intake_date;
+        const restoredBarangay = (lastRec.barangay && lastRec.barangay !== '-') ? lastRec.barangay : existingAnimal.barangay;
+        const restoredCage = (lastRec.cage_no && lastRec.cage_no !== '-') ? lastRec.cage_no : existingAnimal.cage_no;
+        const restoredDogCatNo = (lastRec.dog_cat_no && lastRec.dog_cat_no !== '-') ? lastRec.dog_cat_no : existingAnimal.dog_cat_no;
 
         const updatePayload = {
           status: restoredStatus,
@@ -286,6 +298,10 @@ async function updateAnimalStatus(req, res) {
           proof_url: restoredProof,
           resolved_at: restoredResolved,
           intake_date: restoredIntake,
+          barangay: restoredBarangay,
+          barangay_caught: restoredBarangay,
+          cage_no: restoredCage,
+          dog_cat_no: restoredDogCatNo,
           impound_records: impoundRecords
         };
 
@@ -334,11 +350,13 @@ async function updateAnimalStatus(req, res) {
 
     let impoundRecords = Array.isArray(existingAnimal?.impound_records) ? [...existingAnimal.impound_records] : [];
 
-    const wasResolved = ['redeemed', 'adopted', 'deceased'].includes(existingAnimal?.status);
-    const nowActive = ['reclaimable', 'adoptable'].includes(status);
+    const prevStatus = (existingAnimal?.status || '').toLowerCase();
+    const targetStatus = (status || '').toLowerCase();
+    const wasResolved = ['redeemed', 'adopted', 'deceased', 'awaiting_redemption', 'awaiting_adoption'].includes(prevStatus);
+    const nowActive = ['reclaimable', 'redeemable', 'adoptable'].includes(targetStatus);
 
     const origCreatedAt = existingAnimal ? existingAnimal.created_at : new Date().toISOString();
-    let currentIntakeDate = existingAnimal ? (existingAnimal.intake_date || existingAnimal.created_at) : new Date().toISOString();
+    let currentIntakeDate = req.body.intake_date || (existingAnimal ? (existingAnimal.intake_date || existingAnimal.created_at) : new Date().toISOString());
 
     // Archive previous resolved record when re-impounding and update intake_date to current time
     if (wasResolved && nowActive && existingAnimal) {
@@ -351,17 +369,28 @@ async function updateAnimalStatus(req, res) {
         resolvedAt: existingAnimal.resolved_at ? new Date(existingAnimal.resolved_at).toLocaleString() : '-',
         owner: existingAnimal.owner_name || '-',
         ownerNumber: existingAnimal.owner_number || '-',
-        proofSrc: existingAnimal.proof_url || ''
+        proofSrc: existingAnimal.proof_url || '',
+        barangay: existingAnimal.barangay_caught || existingAnimal.barangay || '-',
+        cage_no: existingAnimal.cage_no || '-',
+        dog_cat_no: existingAnimal.dog_cat_no || '-'
       });
 
       // Update intake date to current time for the new impound session (created_at remains original)
       currentIntakeDate = new Date().toISOString();
     }
 
+    const newBarangay = barangay || barangay_caught || (existingAnimal ? (existingAnimal.barangay_caught || existingAnimal.barangay) : null);
+    const newCageNo = cage_no || (existingAnimal ? existingAnimal.cage_no : null);
+    const newDogCatNo = dog_cat_no || tag_no || (existingAnimal ? (existingAnimal.dog_cat_no || existingAnimal.tag_no) : null);
+
     const updatePayload = {
       status,
       created_at: origCreatedAt,
       intake_date: currentIntakeDate,
+      barangay: newBarangay,
+      barangay_caught: newBarangay,
+      cage_no: newCageNo,
+      dog_cat_no: newDogCatNo,
       owner_name: (wasResolved && nowActive) ? null : (owner_name || (existingAnimal ? existingAnimal.owner_name : null)),
       owner_number: (wasResolved && nowActive) ? null : (owner_number || (existingAnimal ? existingAnimal.owner_number : null)),
       resolved_at: resolvedAtTimestamp,
@@ -379,6 +408,12 @@ async function updateAnimalStatus(req, res) {
       inMemoryAnimals[idx].status = status;
       inMemoryAnimals[idx].created_at = origCreatedAt;
       inMemoryAnimals[idx].intake_date = currentIntakeDate;
+      if (newBarangay) {
+        inMemoryAnimals[idx].barangay = newBarangay;
+        inMemoryAnimals[idx].barangay_caught = newBarangay;
+      }
+      if (newCageNo) inMemoryAnimals[idx].cage_no = newCageNo;
+      if (newDogCatNo) inMemoryAnimals[idx].dog_cat_no = newDogCatNo;
       if (wasResolved && nowActive) {
         inMemoryAnimals[idx].owner_name = null;
         inMemoryAnimals[idx].owner_number = null;

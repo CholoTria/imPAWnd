@@ -1305,14 +1305,24 @@
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Saving...'; }
 
         const newStatus = document.getElementById('submodal-status').value || 'reclaimable';
+        const newBarangay = document.getElementById('submodal-barangay').value || '';
+        const newTagNo = document.getElementById('submodal-tag-no').value || '';
+        const newCageNo = document.getElementById('submodal-cage-no').value || '';
         const animalId = currentCardContext.dataset.animalId;
 
-        // Persist new status to backend (backend archives previous resolved record into impound_records)
+        // Persist new status & impound details to backend
         try {
           const res = await fetch(`/api/profiling/animals/${animalId}`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status: newStatus })
+            body: JSON.stringify({
+              status: newStatus,
+              barangay: newBarangay,
+              barangay_caught: newBarangay,
+              tag_no: newTagNo,
+              dog_cat_no: newTagNo,
+              cage_no: newCageNo
+            })
           });
           const data = await res.json();
           if (data.success && data.animal) {
@@ -1325,6 +1335,10 @@
             }
             if (data.animal.status) {
               currentCardContext.dataset.status = data.animal.status;
+            }
+            if (data.animal.barangay || data.animal.barangay_caught) {
+              const bgy = data.animal.barangay_caught || data.animal.barangay;
+              currentCardContext.dataset.barangay = bgy;
             }
             currentCardContext.dataset.ownerName = data.animal.owner_name || '';
             currentCardContext.dataset.ownerNumber = data.animal.owner_number || '';
@@ -1417,6 +1431,10 @@
                 </div>
               </div>
               <div>
+                <p class="text-blue-500 font-bold text-[11px]">Barangay Caught</p>
+                <p class="font-extrabold text-slate-800">${rec.barangay || rec.barangay_caught || '-'}</p>
+              </div>
+              <div>
                 <p class="text-blue-500 font-bold text-[11px]">Intake Date</p>
                 <p class="font-extrabold text-slate-800">${rec.intakeDate}</p>
               </div>
@@ -1477,6 +1495,7 @@
             currentCardContext.dataset.ownerName = updated.owner_name || '';
             currentCardContext.dataset.ownerNumber = updated.owner_number || '';
             currentCardContext.dataset.proofUrl = updated.proof_url || '';
+            currentCardContext.dataset.barangay = updated.barangay_caught || updated.barangay || '';
             currentCardContext.dataset.intakeDate = updated.intake_date ? new Date(updated.intake_date).toLocaleString() : '-';
             currentCardContext.dataset.resolvedAt = updated.resolved_at ? new Date(updated.resolved_at).toLocaleString() : '-';
             currentCardContext.dataset.impoundRecords = JSON.stringify(updated.impound_records || []);
