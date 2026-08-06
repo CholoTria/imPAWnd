@@ -403,6 +403,14 @@
             </div>
 
           </div>
+
+          <!-- Proof required error message -->
+          <p id="modal-proof-error" class="hidden mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+            Please upload a proof photo of the owner with the animal.
+          </p>
         </div>
 
         <!-- Owner -->
@@ -708,6 +716,28 @@
         if (proofPreview) proofPreview.src = '#';
         if (proofPreviewContainer) proofPreviewContainer.classList.add('hidden');
         if (proofPlaceholder) proofPlaceholder.classList.remove('hidden');
+        hideProofError();
+      }
+
+      function showProofError() {
+        const errEl = document.getElementById('modal-proof-error');
+        const box = document.getElementById('modal-proof-box');
+        if (errEl) errEl.classList.remove('hidden');
+        if (box) {
+          box.classList.add('border-rose-400', 'bg-rose-50/40');
+          box.classList.remove('border-slate-300');
+          box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function hideProofError() {
+        const errEl = document.getElementById('modal-proof-error');
+        const box = document.getElementById('modal-proof-box');
+        if (errEl) errEl.classList.add('hidden');
+        if (box) {
+          box.classList.remove('border-rose-400', 'bg-rose-50/40');
+          box.classList.add('border-slate-300');
+        }
       }
 
       function openProofZoomPreview() {
@@ -738,6 +768,7 @@
           if (proofPreview) proofPreview.src = uploadedProofUrl;
           if (proofPlaceholder) proofPlaceholder.classList.add('hidden');
           if (proofPreviewContainer) proofPreviewContainer.classList.remove('hidden');
+          hideProofError();
         };
         reader.readAsDataURL(file);
       }
@@ -822,7 +853,6 @@
       confirmDeceasedBtn.addEventListener('click', async () => {
         if (currentActiveCard) {
           const animalId = currentActiveCard.dataset.animalId;
-          // Persist status to backend
           try {
             await fetch(`/api/profiling/animals/${animalId}`, {
               method: 'PATCH',
@@ -830,7 +860,6 @@
               body: JSON.stringify({ status: 'deceased' })
             });
           } catch (e) { console.error('Failed to update status:', e); }
-          // Remove from pound monitoring and update capacity
           currentActiveCard.remove();
           updateCapacityDisplay();
         }
@@ -838,7 +867,7 @@
         detailsModalOverlay.classList.add('hidden');
       });
 
-      // Validate owner fields using native browser tooltip (same as HTML5 required fields)
+      // Validate owner fields — proof photo is now required
       function validateOwnerFields() {
         const ownerInput = document.getElementById('modal-owner-input');
         const ownerNumberInput = document.getElementById('modal-owner-number-input');
@@ -850,9 +879,15 @@
           return false;
         }
         if (!ownerNumberInput.value.trim()) {
-          ownerNumberInput.setCustomValidity("Please fill out this field.");
+          ownerNumberInput.setCustomValidity('Please fill out this field.');
           ownerNumberInput.reportValidity();
           ownerNumberInput.setCustomValidity('');
+          return false;
+        }
+        // Proof photo is required
+        const proofFile = document.getElementById('modal-proof-input').files[0];
+        if (!proofFile && !uploadedProofUrl) {
+          showProofError();
           return false;
         }
         return true;
@@ -927,7 +962,6 @@
           const owner = document.getElementById('modal-owner-input').value.trim();
           const ownerNumber = document.getElementById('modal-owner-number-input').value.trim();
           const proofFile = proofInput.files[0];
-          // Send as FormData to include optional proof image
           const formData = new FormData();
           formData.append('status', 'redeemed');
           formData.append('owner_name', owner);
@@ -953,7 +987,6 @@
           const owner = document.getElementById('modal-owner-input').value.trim();
           const ownerNumber = document.getElementById('modal-owner-number-input').value.trim();
           const proofFile = proofInput.files[0];
-          // Send as FormData to include optional proof image
           const formData = new FormData();
           formData.append('status', 'adopted');
           formData.append('owner_name', owner);
@@ -973,7 +1006,7 @@
 
       function updateCapacityDisplay() {
         if (!capacityDisplay) return;
-          const activeCards = Array.from(document.querySelectorAll('.animal-card')).filter(c => {
+        const activeCards = Array.from(document.querySelectorAll('.animal-card')).filter(c => {
           const s = (c.dataset.status || '').toLowerCase();
           return s === 'reclaimable' || s === 'redeemable' || s === 'adoptable' || s === 'awaiting_redemption' || s === 'awaiting_adoption';
         });
@@ -1037,13 +1070,25 @@
             document.getElementById('modal-characteristics').textContent = characteristics;
             document.getElementById('modal-status').innerHTML = getStatusBadgeInline(status);
 
-            // Show/hide action buttons based on awaiting status
-            if (btnMarkRedeemed) btnMarkRedeemed.style.display = '';
-            if (btnMarkAdopted) btnMarkAdopted.style.display = '';
-            if (status === 'awaiting_redemption' && btnMarkAdopted) {
-              btnMarkAdopted.style.display = 'none';
-            } else if (status === 'awaiting_adoption' && btnMarkRedeemed) {
-              btnMarkRedeemed.style.display = 'none';
+            // Show/hide proof, owner, owner-number sections — only visible when awaiting
+            const isAwaiting = status === 'awaiting_redemption' || status === 'awaiting_adoption';
+            const proofSection = document.getElementById('modal-proof-box')?.closest('.mb-3');
+            const ownerSection = document.getElementById('modal-owner-input')?.closest('.mb-3');
+            const ownerNumberSection = document.getElementById('modal-owner-number-input')?.closest('.mb-5');
+            if (proofSection) proofSection.style.display = isAwaiting ? '' : 'none';
+            if (ownerSection) ownerSection.style.display = isAwaiting ? '' : 'none';
+            if (ownerNumberSection) ownerNumberSection.style.display = isAwaiting ? '' : 'none';
+
+            // Show only the correct action button based on status:
+            // - reclaimable / adoptable: hide both Mark as Redeemed and Mark as Adopted
+            // - awaiting_redemption: show only Mark as Redeemed
+            // - awaiting_adoption: show only Mark as Adopted
+            if (btnMarkRedeemed) btnMarkRedeemed.style.display = 'none';
+            if (btnMarkAdopted) btnMarkAdopted.style.display = 'none';
+            if (status === 'awaiting_redemption') {
+              if (btnMarkRedeemed) btnMarkRedeemed.style.display = '';
+            } else if (status === 'awaiting_adoption') {
+              if (btnMarkAdopted) btnMarkAdopted.style.display = '';
             }
 
             // Reset proof upload & owner fields for each new card

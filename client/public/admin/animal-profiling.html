@@ -701,8 +701,11 @@
               }
 
               if (recs && recs.length > 0) {
-                listContainer.innerHTML = recs.map((rec, idx) => {
-                  const recId = rec.id || rec.record_no || `#IMPND ${idx + 1}`;
+                // Show latest impound record first
+                const reversedRecs = [...recs].reverse();
+                listContainer.innerHTML = reversedRecs.map((rec, idx) => {
+                  const originalIdx = recs.length - 1 - idx; // map back to original index for fallback ID
+                  const recId = rec.id || rec.record_no || `#IMPND ${originalIdx + 1}`;
                   const recStatus = (rec.status || 'REDEEMED').toUpperCase();
                   const statusIsDeceased = recStatus === 'DECEASED' || rec.isDeceased;
                   const isAdopted = recStatus === 'ADOPTED';

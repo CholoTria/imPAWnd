@@ -476,7 +476,17 @@
             <h3 class="text-lg font-black text-[#0A2540]">Confirm Payment For:</h3>
             <div class="bg-[#e8f2fe]/90 rounded-2xl p-5 border border-blue-100/90 shadow-md space-y-3">
               <div id="payment-type-badge" class="w-full bg-slate-50 border border-slate-200/90 text-xs font-bold text-[#0A2540] py-3.5 px-4 rounded-xl text-center uppercase tracking-widest shadow-sm min-h-[44px]"></div>
-              
+
+              <!-- Preview Form Button -->
+              <button type="button" id="btn-preview-form"
+                      class="w-full hidden bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 active:scale-[0.99] font-bold text-xs py-3 px-4 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                Preview Form
+              </button>
+
               <button type="button" id="btn-confirm-payment"
                       class="w-full bg-white hover:bg-blue-50 text-[#1E70B8] border border-blue-200/90 active:scale-[0.99] font-black text-xs py-3.5 px-4 rounded-xl shadow-xs transition-all flex items-center justify-center uppercase tracking-wider cursor-pointer">
                 Confirm Payment
@@ -490,6 +500,67 @@
 
     </div>
   </main>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       CONFIRM PAYMENT DIALOG MODAL
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="confirm-payment-modal" class="fixed inset-0 bg-black/60 z-[70] hidden backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm shadow-2xl border border-slate-100 overflow-hidden">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-[#1E70B8] to-[#145792] px-6 pt-6 pb-5 text-white">
+        <div class="flex items-center gap-3 mb-1">
+          <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold leading-tight">Confirm Payment</h3>
+            <p class="text-blue-100/80 text-[11px] font-medium mt-0.5">This action cannot be undone</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="px-6 py-5 space-y-4">
+        <!-- Summary info -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Form Type</span>
+            <span id="cpd-form-type" class="text-xs font-extrabold text-[#0A2540]">—</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Animal Tag</span>
+            <span id="cpd-animal-tag" class="text-xs font-extrabold text-[#0A2540]">—</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Owner / User</span>
+            <span id="cpd-owner" class="text-xs font-extrabold text-[#0A2540] text-right max-w-[55%] truncate">—</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">New Status</span>
+            <span id="cpd-new-status" class="text-xs font-extrabold">—</span>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-500 font-medium leading-relaxed">
+          Confirming payment will update the animal's status. Make sure the form has been generated and payment has been received before proceeding.
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" id="cpd-cancel-btn"
+                  class="flex-1 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-bold text-xs transition-all cursor-pointer">
+            Cancel
+          </button>
+          <button type="button" id="cpd-confirm-btn"
+                  class="flex-1 py-3 rounded-xl bg-[#1E70B8] hover:bg-[#155d9b] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer active:scale-[0.98]">
+            Yes, Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ═══════════════════════════════════════════════════════════════════
        VIEW DETAILS MODAL (Matching Screenshot)
@@ -1119,9 +1190,70 @@
         });
       }
 
+      // Track the last-generated form URL so the Preview button can open it
+      let lastGeneratedFormUrl = '';
+
+      // Patch form-generation buttons to also capture the URL
+      const _origGenRedemption = document.getElementById('btn-generate-redemption');
+      const _origGenAdoption = document.getElementById('btn-generate-adoption');
+
+      function hookFormBtn(btn, getUrl) {
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          // Small delay so the original handler runs first and sets paymentBadge
+          setTimeout(() => {
+            const url = getUrl();
+            if (url) {
+              lastGeneratedFormUrl = url;
+              const previewBtn = document.getElementById('btn-preview-form');
+              if (previewBtn) previewBtn.classList.remove('hidden');
+            }
+          }, 50);
+        });
+      }
+
+      hookFormBtn(_origGenRedemption, () => {
+        const user = document.getElementById('search-user-input').value.trim();
+        if (!user || !currentSelectedAnimalObj) return '';
+        const animalType = currentSelectedAnimalObj.animal_type || 'Dog';
+        const rawTagNo = currentSelectedAnimalObj.dog_cat_no || currentSelectedAnimalObj.tag_no || '1';
+        const dogCatNo = String(rawTagNo).replace(/^#?PAW\s*-\s*/i, '').replace(/^0+/, '') || String(rawTagNo);
+        const citation = currentSelectedAnimalObj.citation_ticket || '';
+        const params = new URLSearchParams({ owner: user, address: selectedUserAddress || '', animal_type: animalType, dog_cat_no: dogCatNo, citation_ticket: citation });
+        return `redemption-form-print.html?${params.toString()}`;
+      });
+
+      hookFormBtn(_origGenAdoption, () => {
+        const user = document.getElementById('search-user-input').value.trim();
+        if (!user || !currentSelectedAnimalObj) return '';
+        const rawTagNo = currentSelectedAnimalObj.dog_cat_no || currentSelectedAnimalObj.tag_no || '1';
+        const dogCatNo = String(rawTagNo).replace(/^#?PAW\s*-\s*/i, '').replace(/^0+/, '') || String(rawTagNo);
+        const citation = currentSelectedAnimalObj.citation_ticket || '';
+        const params = new URLSearchParams({ user, address: selectedUserAddress || '', dog_cat_no: dogCatNo, citation_ticket: citation });
+        return `adoption-form-print.html?${params.toString()}`;
+      });
+
+      // Preview Form button
+      const previewFormBtn = document.getElementById('btn-preview-form');
+      if (previewFormBtn) {
+        previewFormBtn.addEventListener('click', () => {
+          if (lastGeneratedFormUrl) {
+            const win = window.open(lastGeneratedFormUrl, '_blank');
+            if (!win || win.closed || typeof win.closed === 'undefined') {
+              window.location.href = lastGeneratedFormUrl;
+            }
+          }
+        });
+      }
+
+      // Confirm Payment — opens dialog instead of processing immediately
       const confirmPayBtn = document.getElementById('btn-confirm-payment');
+      const confirmPayModal = document.getElementById('confirm-payment-modal');
+      const cpdCancelBtn = document.getElementById('cpd-cancel-btn');
+      const cpdConfirmBtn = document.getElementById('cpd-confirm-btn');
+
       if (confirmPayBtn) {
-        confirmPayBtn.addEventListener('click', async () => {
+        confirmPayBtn.addEventListener('click', () => {
           const user = document.getElementById('search-user-input').value.trim();
           if (!user) {
             const warning = document.getElementById('search-user-warning');
@@ -1129,12 +1261,52 @@
             return;
           }
 
-          // Determine status from payment badge
           const badge = document.getElementById('payment-type-badge');
           const badgeText = (badge ? badge.textContent : '').trim().toLowerCase();
+          if (!badgeText || badgeText === '') {
+            alert('Please generate a Redemption or Adoption form first.');
+            return;
+          }
+
           const isAdoption = badgeText.includes('adoption');
           const newStatus = isAdoption ? 'awaiting_adoption' : 'awaiting_redemption';
           const label = isAdoption ? 'Awaiting Adoption' : 'Awaiting Redemption';
+          const formTypeLabel = isAdoption ? 'Adoption Form' : 'Redemption Form';
+          const tagNo = currentSelectedAnimalObj ? (currentSelectedAnimalObj.tag_no || '—') : '—';
+
+          // Populate dialog summary
+          document.getElementById('cpd-form-type').textContent = formTypeLabel;
+          document.getElementById('cpd-animal-tag').textContent = tagNo;
+          document.getElementById('cpd-owner').textContent = user;
+          const statusEl = document.getElementById('cpd-new-status');
+          statusEl.textContent = label;
+          statusEl.className = `text-xs font-extrabold ${isAdoption ? 'text-emerald-600' : 'text-blue-600'}`;
+
+          // Store context for actual confirmation
+          confirmPayModal.dataset.newStatus = newStatus;
+          confirmPayModal.dataset.label = label;
+          confirmPayModal.dataset.user = user;
+
+          confirmPayModal.classList.remove('hidden');
+        });
+      }
+
+      // Close dialog on Cancel or overlay click
+      if (cpdCancelBtn) cpdCancelBtn.addEventListener('click', () => confirmPayModal.classList.add('hidden'));
+      if (confirmPayModal) {
+        confirmPayModal.addEventListener('click', (e) => {
+          if (e.target === confirmPayModal) confirmPayModal.classList.add('hidden');
+        });
+      }
+
+      // Execute confirmed payment
+      if (cpdConfirmBtn) {
+        cpdConfirmBtn.addEventListener('click', async () => {
+          const newStatus = confirmPayModal.dataset.newStatus;
+          const label = confirmPayModal.dataset.label;
+          const user = confirmPayModal.dataset.user;
+
+          confirmPayModal.classList.add('hidden');
 
           if (currentSelectedAnimalObj && currentSelectedAnimalObj.id) {
             try {
