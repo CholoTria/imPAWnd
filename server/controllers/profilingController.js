@@ -72,7 +72,7 @@ function applyThreeDayStatusTransition(animalsList) {
   const list = animalsList.map(animal => {
     const s = (animal.status || '').toLowerCase();
     const refDate = animal.intake_date || animal.created_at;
-    if ((s === 'reclaimable' || s === 'redeemable') && refDate) {
+    if (['reclaimable', 'redeemable', 'impounded', 'unclaimed'].includes(s) && refDate) {
       const intakeTime = new Date(refDate).getTime();
       if (!isNaN(intakeTime) && (now - intakeTime) >= THREE_DAYS_MS) {
         animal.status = 'adoptable';
@@ -438,4 +438,152 @@ async function updateAnimalStatus(req, res) {
   }
 }
 
-module.exports = { getAnimals, createAnimal, searchResidents, updateAnimalStatus };
+/**
+ * GET /api/profiling/my-animals
+ * Retrieve list of animals owned/redeemed/registered by the logged-in resident user.
+ */
+function isNameOrPhoneMatch(claimantName, claimantPhone, claimantUserId, user) {
+  if (!user) return false;
+
+  // 1. User ID / Email match
+  const cUser = (claimantUserId || '').trim().toLowerCase();
+  const uId = (user.user_id || user.id || '').trim().toLowerCase();
+  const uEmail = (user.email || '').trim().toLowerCase();
+
+  if (cUser && (cUser === uId || cUser === uEmail)) return true;
+
+  // 2. Phone number match (clean digits, compare last 7+ digits)
+  const cPhoneClean = (claimantPhone || '').replace(/\D/g, '');
+  const uPhoneClean = (user.phone_number || '').replace(/\D/g, '');
+
+  if (cPhoneClean.length >= 7 && uPhoneClean.length >= 7) {
+    if (cPhoneClean.endsWith(uPhoneClean.slice(-7)) || uPhoneClean.endsWith(cPhoneClean.slice(-7))) {
+      return true;
+    }
+  }
+
+  // 3. Robust Fuzzy Name Matching
+  if (!claimantName) return false;
+
+  const cleanStr = (str) => (str || '')
+    .toLowerCase()
+    .replace(/[^\w\s]/g, '') // remove dots, commas, dashes
+    .replace(/\b[a-z]\b/g, '') // remove single letter middle initials
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const cNorm = cleanStr(claimantName);
+  const uFullName = cleanStr([user.given_name, user.middle_name, user.last_name].filter(Boolean).join(' '));
+  const uShortName = cleanStr([user.given_name, user.last_name].filter(Boolean).join(' '));
+
+  if (!cNorm) return false;
+
+  // Direct normalized equality check
+  if (cNorm === uFullName || cNorm === uShortName) return true;
+
+  // Partial substring check
+  if (cNorm.includes(uShortName) || uShortName.includes(cNorm)) return true;
+
+  // Token-based matching
+  const cTokens = cNorm.split(' ').filter(w => w.length > 1);
+  const uTokens = uShortName.split(' ').filter(w => w.length > 1);
+
+  if (cTokens.length > 0 && uTokens.length > 0) {
+    const givenToken = cleanStr(user.given_name).split(' ').filter(w => w.length > 1)[0];
+    const lastToken = cleanStr(user.last_name).split(' ').filter(w => w.length > 1).pop();
+
+    if (givenToken && lastToken) {
+      const hasGiven = cTokens.some(t => t.includes(givenToken) || givenToken.includes(t));
+      const hasLast = cTokens.some(t => t.includes(lastToken) || lastToken.includes(t));
+      if (hasGiven && hasLast) return true;
+    }
+
+    const matchingTokens = uTokens.filter(uTok => cTokens.some(cTok => cTok.includes(uTok) || uTok.includes(cTok)));
+    if (matchingTokens.length >= 2 || (matchingTokens.length === uTokens.length && uTokens.length > 0)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+async function getMyAnimals(req, res) {
+  try {
+    const user = req.user;
+    if (!user) {
+      return res.status(401).json({ error: 'User authentication required.' });
+    }
+
+    // 1. Fetch all animals from Supabase
+    let allAnimals = [];
+    try {
+      const { data: animalsData } = await supabaseAdmin.from('animals').select('*').order('created_at', { ascending: false });
+      const { data: recordsData } = await supabaseAdmin.from('impound_records').select('*').order('intake_at', { ascending: true });
+
+      const recordsByAnimal = {};
+      if (recordsData) {
+        recordsData.forEach(rec => {
+          const key = String(rec.animal_id);
+          if (!recordsByAnimal[key]) recordsByAnimal[key] = [];
+          recordsByAnimal[key].push(rec);
+        });
+      }
+
+      if (animalsData && animalsData.length > 0) {
+        animalsData.forEach(animal => {
+          const animId = String(animal.animal_id || animal.id);
+          const allRecs = recordsByAnimal[animId] || [];
+
+          // Find any impound record for this animal where claimant matches resident
+          const claimantRec = allRecs.slice().reverse().find(rec => {
+            return isNameOrPhoneMatch(rec.claimant_name, rec.claimant_number, rec.claimant_user_id, user);
+          });
+
+          // Also check animal table direct owner fields
+          const directMatches = isNameOrPhoneMatch(animal.owner_name, animal.owner_number, animal.submitted_by, user);
+
+          if (claimantRec || directMatches) {
+            const activeRec = claimantRec || (allRecs.length > 0 ? allRecs[allRecs.length - 1] : null);
+
+            allAnimals.push({
+              id: animId,
+              animal_id: animId,
+              tag_no: activeRec?.dog_cat_no || animal.tag_no || animal.dog_cat_no || `#PAW-${animId.slice(0, 4)}`,
+              dog_cat_no: activeRec?.dog_cat_no || animal.dog_cat_no || animal.tag_no || '',
+              animal_type: animal.type || animal.animal_type || 'Dog',
+              type: animal.type || animal.animal_type || 'Dog',
+              breed: animal.breed || 'Unknown',
+              primary_color: animal.primary_color || 'Unknown',
+              sex: animal.sex || 'Unknown',
+              characteristics: animal.unique_characteristics || animal.characteristics || '',
+              photo_url: animal.picture_of_animal || animal.photo_url || null,
+              status: (activeRec?.status || animal.status || 'redeemed').toLowerCase(),
+              barangay: activeRec?.barangay_caught || animal.barangay || animal.barangay_caught || 'Centro I',
+              cage_no: activeRec?.cage_no || animal.cage_no || '1',
+              intake_date: activeRec?.intake_at || animal.intake_date || animal.created_at,
+              resolved_at: activeRec?.resolved_at || animal.resolved_at || null,
+              proof_url: activeRec?.proof_of_adoption_redemption || animal.proof_url || null,
+              owner_name: activeRec?.claimant_name || animal.owner_name || (user.given_name + ' ' + (user.last_name || '')).trim(),
+              owner_number: activeRec?.claimant_number || animal.owner_number || user.phone_number || null,
+              submitted_by: activeRec?.submitted_by || animal.submitted_by || null,
+              created_at: animal.created_at
+            });
+          }
+        });
+      }
+    } catch (e) {
+      console.warn('[getMyAnimals] Supabase fetch warning:', e.message);
+    }
+
+    const { list } = applyThreeDayStatusTransition(allAnimals);
+    allAnimals = list;
+
+    return res.json({ success: true, animals: allAnimals });
+  } catch (err) {
+    console.error('[getMyAnimals] error:', err);
+    return res.status(500).json({ error: 'Failed to fetch resident animals.' });
+  }
+}
+
+module.exports = { getAnimals, createAnimal, searchResidents, updateAnimalStatus, getMyAnimals };
+

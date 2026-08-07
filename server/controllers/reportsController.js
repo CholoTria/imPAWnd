@@ -1,5 +1,6 @@
 const { supabaseAdmin } = require('../config/supabaseAdmin');
 const { uploadReportImage } = require('../services/cloudinaryService');
+const { getPoundStatusHelper } = require('./poundController');
 
 /**
  * POST /api/reports/submit
@@ -7,6 +8,17 @@ const { uploadReportImage } = require('../services/cloudinaryService');
  */
 async function submitReport(req, res) {
   try {
+    // 0. Check if stray reporting is currently on hold / frozen
+    const freezeInfo = await getPoundStatusHelper();
+    if (freezeInfo.isFrozen) {
+      return res.status(403).json({
+        error: 'Stray reporting is currently on hold.',
+        message: freezeInfo.reason || 'Reporting is temporarily paused due to pound capacity limits.',
+        isFrozen: true,
+        reason: freezeInfo.reason
+      });
+    }
+
     const {
       animal_type,
       number_of_animal,

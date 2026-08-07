@@ -1,6 +1,6 @@
 const express = require('express');
 const multer = require('multer');
-const { getAnimals, createAnimal, searchResidents, updateAnimalStatus } = require('../controllers/profilingController');
+const { getAnimals, createAnimal, searchResidents, updateAnimalStatus, getMyAnimals } = require('../controllers/profilingController');
 const authMiddleware = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -15,6 +15,9 @@ const upload = multer({
     cb(null, true);
   },
 });
+
+// GET /api/profiling/my-animals - Get logged-in resident's owned animals
+router.get('/my-animals', authMiddleware, getMyAnimals);
 
 // GET /api/profiling/animals - Get all animal profiles
 router.get('/animals', getAnimals);
