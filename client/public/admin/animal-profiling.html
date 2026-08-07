@@ -346,7 +346,7 @@
         <div class="relative">
           <select id="filter-status" class="bg-white border border-[#1E70B8]/60 focus:border-[#1E70B8] rounded-xl pl-3 pr-8 py-1.5 text-xs font-bold text-[#0A2540] focus:outline-none shadow-2xs appearance-none cursor-pointer">
             <option value="all" selected>Status: All</option>
-            <option value="reclaimable">Redeemable</option>
+            <option value="redeemable">Redeemable</option>
             <option value="adoptable">Adoptable</option>
             <option value="redeemed">Redeemed</option>
             <option value="adopted">Adopted</option>
@@ -920,8 +920,8 @@
             const ownerRow = document.getElementById('modal-owner-row');
             const ownerPhoneRow = document.getElementById('modal-owner-phone-row');
 
-            // Hide Resolved At, Proof, Owner, and Owner's Number when status is redeemable or adoptable
-            if (isReclaimableOrAdoptable) {
+            // Hide Resolved At, Proof, Owner, and Owner's Number when status is redeemable, adoptable, or awaiting redemption/adoption
+            if (isReclaimableOrAdoptable || isAwaiting) {
               if (resolvedAtRow) resolvedAtRow.classList.add('hidden');
               if (proofRow) proofRow.classList.add('hidden');
               if (ownerRow) ownerRow.classList.add('hidden');
@@ -931,11 +931,8 @@
               if (proofRow) proofRow.classList.add('hidden');
               if (ownerRow) ownerRow.classList.add('hidden');
               if (ownerPhoneRow) ownerPhoneRow.classList.add('hidden');
-            } else { // isResolved or isAwaiting
-              if (resolvedAtRow) {
-                if (isResolved) resolvedAtRow.classList.remove('hidden');
-                else resolvedAtRow.classList.add('hidden');
-              }
+            } else if (isResolved) {
+              if (resolvedAtRow) resolvedAtRow.classList.remove('hidden');
               if (proofRow) proofRow.classList.remove('hidden');
               if (ownerRow) ownerRow.classList.remove('hidden');
               if (ownerPhoneRow) ownerPhoneRow.classList.remove('hidden');
@@ -1032,7 +1029,6 @@
           const res = await fetch(apiUrl);
           const data = await res.json();
           if (data.success && Array.isArray(data.animals)) {
-            localStorage.setItem('impawnd_animals', JSON.stringify(data.animals));
             return data.animals;
           }
         } catch (e) {
@@ -1040,20 +1036,10 @@
             const res = await fetch('http://localhost:3000/api/profiling/animals');
             const data = await res.json();
             if (data.success && Array.isArray(data.animals)) {
-              localStorage.setItem('impawnd_animals', JSON.stringify(data.animals));
               return data.animals;
             }
           } catch (e2) {}
         }
-
-        const local = localStorage.getItem('impawnd_animals');
-        if (local) {
-          try {
-            const parsed = JSON.parse(local);
-            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-          } catch (e3) {}
-        }
-
         return [];
       }
 

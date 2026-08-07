@@ -1,49 +1,37 @@
 [
   {
-    "id": "anim-1785941619409",
+    "id": "anim-1786073015632",
     "tag_no": "#PAW - 0001",
     "animal_type": "Dog",
     "breed": "Beagle",
     "primary_color": "Black,White and Brown Accents",
     "sex": "Male",
-    "characteristics": "Shorter than average beagle ears",
-    "status": "reclaimable",
-    "barangay": "Doña",
-    "barangay_caught": "Doña",
-    "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1785941618/animal_profiles/z9wt6eaztgjcohy4cxcl.jpg",
+    "characteristics": "Short Tailed",
+    "status": "redeemed",
+    "barangay": "Bagong Paraiso",
+    "barangay_caught": "Bagong Paraiso",
+    "cage_no": "02",
+    "dog_cat_no": "02",
+    "photo_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1786073015/animal_profiles/k66ce3xvgqqy7c2r4bmj.jpg",
     "impound_records": [
       {
         "id": "#IMPND 1",
         "status": "REDEEMED",
-        "intakeDate": "8/6/2026, 9:10:37 PM",
-        "resolvedAt": "8/6/2026, 9:26:51 PM",
+        "intakeDate": "8/7/2026, 11:23:35 AM",
+        "resolvedAt": "8/7/2026, 11:26:21 AM",
         "owner": "Juan Miguel Blas",
         "ownerNumber": "09123456789",
-        "proofSrc": "https://res.cloudinary.com/azvio0mn/image/upload/v1786022810/proof_uploads/glifppysdmbg93x53w7e.jpg",
-        "barangay": "Wawa",
-        "cage_no": "-",
-        "dog_cat_no": "-"
-      },
-      {
-        "id": "#IMPND 2",
-        "status": "REDEEMED",
-        "intakeDate": "8/6/2026, 9:27:04 PM",
-        "resolvedAt": "8/6/2026, 9:35:00 PM",
-        "owner": "Juan Miguel Blas",
-        "ownerNumber": "09123456789",
-        "proofSrc": "https://res.cloudinary.com/azvio0mn/image/upload/v1786023300/proof_uploads/u4uco2ppdpnk2nekbnzu.jpg",
-        "barangay": "Masantol",
-        "cage_no": "06",
-        "dog_cat_no": "06"
+        "proofSrc": "https://res.cloudinary.com/azvio0mn/image/upload/v1786073179/proof_uploads/virq4xykuocwcb8rmoua.jpg",
+        "barangay": "Centro I",
+        "cage_no": "1",
+        "dog_cat_no": "#PAW - 0001"
       }
     ],
-    "created_at": "2026-08-05T14:53:39.409Z",
-    "intake_date": "2026-08-06T13:35:25.404Z",
-    "owner_name": null,
-    "resolved_at": null,
-    "owner_number": null,
-    "proof_url": null,
-    "dog_cat_no": "06",
-    "cage_no": "06"
+    "created_at": "2026-08-07T03:23:35.632Z",
+    "intake_date": "8/7/2026, 11:26:38 AM",
+    "owner_name": "Juan Miguel Blas",
+    "resolved_at": "8/7/2026, 11:27:22 AM",
+    "owner_number": "09123456789",
+    "proof_url": "https://res.cloudinary.com/azvio0mn/image/upload/v1786073242/proof_uploads/i08bfl5ikzdjm1zgnht0.jpg"
   }
 ]

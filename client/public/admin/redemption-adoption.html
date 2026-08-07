@@ -366,23 +366,18 @@
 
       let currentAnimal = null;
       try {
-        const stored = localStorage.getItem('impawnd_animals');
-        if (stored) {
-          const list = JSON.parse(stored);
-          if (Array.isArray(list)) {
-            currentAnimal = list.find(a => String(a.id) === String(animalId)) || list[0];
+        const res = await fetch(`/api/profiling/animals`);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.animals)) {
+          if (animalId) {
+            currentAnimal = data.animals.find(a => String(a.id) === String(animalId) || String(a.animal_id) === String(animalId));
+          }
+          if (!currentAnimal && data.animals.length > 0) {
+            currentAnimal = data.animals[0];
           }
         }
-      } catch(e) {}
-
-      if (!currentAnimal && animalId) {
-        try {
-          const res = await fetch(`/api/profiling/animals`);
-          const data = await res.json();
-          if (data.success && data.animals) {
-            currentAnimal = data.animals.find(a => String(a.id) === String(animalId));
-          }
-        } catch(e) {}
+      } catch(e) {
+        console.error('Failed to fetch animal for redemption-adoption:', e);
       }
 
       if (currentAnimal) {
@@ -607,17 +602,19 @@
         }
         if (genWarning) genWarning.classList.add('hidden');
         const user = document.getElementById('search-user-input').value || 'Juan Dela Cruz';
+        const isAdoption = badgeText.includes('adoption');
+        const targetStatus = isAdoption ? 'awaiting_adoption' : 'awaiting_redemption';
         if (confirm(`Confirm payment for ${user}?`)) {
           if (currentAnimal && currentAnimal.id) {
             try {
               await fetch(`/api/profiling/animals/${currentAnimal.id}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: 'redeemed', owner_name: user, owner_number: '09123456789' })
+                body: JSON.stringify({ status: targetStatus, owner_name: user, owner_number: '09123456789' })
               });
             } catch(e) {}
           }
-          alert(`Payment confirmed! Animal status updated.`);
+          alert(`Payment confirmed! Animal status updated to awaiting ${isAdoption ? 'adoption' : 'redemption'}.`);
           window.location.href = 'pound-monitoring.html';
         }
       });

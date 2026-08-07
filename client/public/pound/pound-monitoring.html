@@ -196,7 +196,7 @@
         <div class="relative">
           <select id="filter-status" class="bg-white border border-slate-300 rounded-full pl-3 pr-7 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs appearance-none">
             <option value="all">Status: All</option>
-            <option value="reclaimable">Redeemable</option>
+            <option value="redeemable">Redeemable</option>
             <option value="adoptable">Adoptable</option>
             <option value="awaiting_redemption">Awaiting Redemption</option>
             <option value="awaiting_adoption">Awaiting Adoption</option>
@@ -971,18 +971,77 @@
         }
       });
 
+      function showToast(message, type = 'warning') {
+        let container = document.getElementById('toast-container');
+        if (!container) {
+          container = document.createElement('div');
+          container.id = 'toast-container';
+          container.className = 'fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 pointer-events-none max-w-sm w-full px-4';
+          document.body.appendChild(container);
+        }
+
+        const colors = {
+          warning: 'bg-amber-600 border-amber-500',
+          error: 'bg-rose-600 border-rose-500',
+          success: 'bg-emerald-600 border-emerald-500',
+          info: 'bg-blue-600 border-blue-500'
+        };
+
+        const icons = {
+          warning: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>',
+          error: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+          success: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+          info: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>'
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto flex items-start gap-3 p-4 rounded-2xl text-white text-xs sm:text-sm font-semibold shadow-2xl border ${colors[type] || colors.warning} transition-all duration-300 transform translate-y-2 opacity-0`;
+        toast.innerHTML = `
+          <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">${icons[type] || icons.warning}</svg>
+          <div class="flex-1 leading-snug">${message}</div>
+          <button type="button" class="text-white/80 hover:text-white ml-1 font-bold text-xs" onclick="this.parentElement.remove()">✕</button>
+        `;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 4500);
+      }
+
+      function showProofError() {
+        showToast('Proof of adoption/redemption photo is required. Please upload a proof photo before proceeding.', 'warning');
+        const proofBox = document.getElementById('modal-proof-box');
+        if (proofBox) {
+          proofBox.classList.add('border-rose-500', 'bg-rose-50/30', 'ring-2', 'ring-rose-400');
+          setTimeout(() => proofBox.classList.remove('border-rose-500', 'bg-rose-50/30', 'ring-2', 'ring-rose-400'), 3500);
+        }
+      }
+
       // Mark as Redeemed action
       btnMarkRedeemed.addEventListener('click', async () => {
-        if (!validateOwnerFields()) return;
         if (currentActiveCard) {
+          const proofFile = proofInput && proofInput.files ? proofInput.files[0] : null;
+          if (!proofFile && !uploadedProofUrl) {
+            showProofError();
+            return;
+          }
+          const owner = document.getElementById('modal-owner-input')?.value.trim() || currentActiveCard.dataset.ownerName || '';
+          const ownerNumber = document.getElementById('modal-owner-number-input')?.value.trim() || currentActiveCard.dataset.ownerNumber || '';
+          if (!owner) {
+            showToast('Owner name is required.', 'warning');
+            document.getElementById('modal-owner-input')?.focus();
+            return;
+          }
           const animalId = currentActiveCard.dataset.animalId;
-          const owner = document.getElementById('modal-owner-input').value.trim();
-          const ownerNumber = document.getElementById('modal-owner-number-input').value.trim();
-          const proofFile = proofInput.files[0];
           const formData = new FormData();
           formData.append('status', 'redeemed');
           formData.append('owner_name', owner);
-          formData.append('owner_number', ownerNumber);
+          if (ownerNumber) formData.append('owner_number', ownerNumber);
           if (proofFile) formData.append('proof', proofFile);
           try {
             await fetch(`/api/profiling/animals/${animalId}`, {
@@ -998,16 +1057,24 @@
 
       // Mark as Adopted action
       btnMarkAdopted.addEventListener('click', async () => {
-        if (!validateOwnerFields()) return;
         if (currentActiveCard) {
+          const proofFile = proofInput && proofInput.files ? proofInput.files[0] : null;
+          if (!proofFile && !uploadedProofUrl) {
+            showProofError();
+            return;
+          }
+          const owner = document.getElementById('modal-owner-input')?.value.trim() || currentActiveCard.dataset.ownerName || '';
+          const ownerNumber = document.getElementById('modal-owner-number-input')?.value.trim() || currentActiveCard.dataset.ownerNumber || '';
+          if (!owner) {
+            showToast('Adopter / Owner name is required.', 'warning');
+            document.getElementById('modal-owner-input')?.focus();
+            return;
+          }
           const animalId = currentActiveCard.dataset.animalId;
-          const owner = document.getElementById('modal-owner-input').value.trim();
-          const ownerNumber = document.getElementById('modal-owner-number-input').value.trim();
-          const proofFile = proofInput.files[0];
           const formData = new FormData();
           formData.append('status', 'adopted');
           formData.append('owner_name', owner);
-          formData.append('owner_number', ownerNumber);
+          if (ownerNumber) formData.append('owner_number', ownerNumber);
           if (proofFile) formData.append('proof', proofFile);
           try {
             await fetch(`/api/profiling/animals/${animalId}`, {
@@ -1033,14 +1100,15 @@
       function getStatusBadgeInline(status) {
         const map = {
           reclaimable: { label: 'Redeemable', color: 'text-blue-600', dot: 'bg-blue-600' },
-          redeemed:    { label: 'REDEEMED',   color: 'text-blue-600', dot: 'bg-blue-600' },
+          redeemable:  { label: 'Redeemable', color: 'text-blue-600', dot: 'bg-blue-600' },
+          redeemed:    { label: 'Redeemed',   color: 'text-blue-600', dot: 'bg-blue-600' },
           adoptable:   { label: 'Adoptable',  color: 'text-emerald-600', dot: 'bg-emerald-600' },
-          adopted:     { label: 'ADOPTED',    color: 'text-emerald-600', dot: 'bg-emerald-600' },
-          deceased:    { label: 'DECEASED',   color: 'text-rose-600', dot: 'bg-rose-600' },
+          adopted:     { label: 'Adopted',    color: 'text-emerald-600', dot: 'bg-emerald-600' },
+          deceased:    { label: 'Deceased',   color: 'text-rose-600', dot: 'bg-rose-600' },
           awaiting_redemption: { label: 'Awaiting Redemption', color: 'text-blue-600', dot: 'bg-blue-500' },
           awaiting_adoption: { label: 'Awaiting Adoption', color: 'text-emerald-600', dot: 'bg-emerald-500' },
         };
-        const s = map[status] || { label: status || '-', color: 'text-slate-600', dot: 'bg-slate-400' };
+        const s = map[(status || '').toLowerCase()] || { label: status || '-', color: 'text-slate-600', dot: 'bg-slate-400' };
         return `<span class="inline-flex items-center gap-1.5 font-bold ${s.color}"><span class="w-2 h-2 rounded-full ${s.dot} inline-block"></span>${s.label}</span>`;
       }
 
@@ -1089,7 +1157,7 @@
             document.getElementById('modal-intake-date').textContent = card.dataset.intakeDate || '-';
             document.getElementById('modal-status').innerHTML = getStatusBadgeInline(status);
 
-            // Show/hide proof, owner, owner-number sections — only visible when awaiting
+            // Show proof upload & owner selection in Pound Monitoring when status is awaiting_redemption or awaiting_adoption
             const isAwaiting = status === 'awaiting_redemption' || status === 'awaiting_adoption';
             const proofSection = document.getElementById('modal-proof-box')?.closest('.mb-3');
             const ownerSection = document.getElementById('modal-owner-input')?.closest('.mb-3');
@@ -1110,10 +1178,10 @@
               if (btnMarkAdopted) btnMarkAdopted.style.display = '';
             }
 
-            // Reset proof upload & owner fields for each new card
+            // Reset proof upload & pre-fill owner fields if saved on card dataset
             resetProofUpload();
-            document.getElementById('modal-owner-input').value = '';
-            document.getElementById('modal-owner-number-input').value = '';
+            document.getElementById('modal-owner-input').value = card.dataset.ownerName || '';
+            document.getElementById('modal-owner-number-input').value = card.dataset.ownerNumber || '';
 
             detailsModalOverlay.classList.remove('hidden');
           });

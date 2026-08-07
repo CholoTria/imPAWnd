@@ -274,7 +274,7 @@
         <div class="relative">
           <select id="filter-status" class="bg-white border border-[#1E70B8]/60 focus:border-[#1E70B8] rounded-xl pl-3 pr-8 py-1.5 text-xs font-bold text-[#0A2540] focus:outline-none shadow-2xs appearance-none cursor-pointer">
             <option value="all" selected>Status: All</option>
-            <option value="reclaimable">Redeemable</option>
+            <option value="redeemable">Redeemable</option>
             <option value="adoptable">Adoptable</option>
             <option value="awaiting_redemption">Awaiting Redemption</option>
             <option value="awaiting_adoption">Awaiting Adoption</option>
@@ -776,6 +776,7 @@
       function getStatusBadgeInline(status) {
         const map = {
           reclaimable:          { label: 'Redeemable',          color: 'text-blue-600',    dot: 'bg-blue-600' },
+          redeemable:           { label: 'Redeemable',          color: 'text-blue-600',    dot: 'bg-blue-600' },
           adoptable:            { label: 'Adoptable',           color: 'text-emerald-600', dot: 'bg-emerald-600' },
           awaiting_redemption:  { label: 'Awaiting Redemption', color: 'text-blue-600',    dot: 'bg-blue-500' },
           awaiting_adoption:    { label: 'Awaiting Adoption',   color: 'text-emerald-600', dot: 'bg-emerald-500' },
@@ -1360,7 +1361,6 @@
           const res = await fetch(apiUrl);
           const data = await res.json();
           if (data.success && Array.isArray(data.animals)) {
-            localStorage.setItem('impawnd_animals', JSON.stringify(data.animals));
             return data.animals;
           }
         } catch (e) {
@@ -1368,20 +1368,10 @@
             const res = await fetch('http://localhost:3000/api/profiling/animals');
             const data = await res.json();
             if (data.success && Array.isArray(data.animals)) {
-              localStorage.setItem('impawnd_animals', JSON.stringify(data.animals));
               return data.animals;
             }
           } catch (e2) {}
         }
-
-        const local = localStorage.getItem('impawnd_animals');
-        if (local) {
-          try {
-            const parsed = JSON.parse(local);
-            if (Array.isArray(parsed)) return parsed;
-          } catch (e3) {}
-        }
-
         return [];
       }
 
