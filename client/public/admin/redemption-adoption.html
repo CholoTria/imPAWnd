@@ -404,7 +404,7 @@
         document.getElementById('animal-barangay').textContent = barangay;
 
         const createdAt = currentAnimal.created_at || currentAnimal.intake_date;
-        let formattedDate = '2026/07/22 11:59 PM';
+        let formattedDate = '-';
         if (createdAt) {
           try {
             const d = new Date(createdAt);

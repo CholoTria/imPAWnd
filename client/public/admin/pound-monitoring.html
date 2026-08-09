@@ -896,7 +896,7 @@
             document.getElementById('modal-barangay').textContent = barangay;
 
             const createdAt = animal.intake_date || animal.created_at;
-            let formattedDate = '2026/07/22 11:59 PM';
+            let formattedDate = '-';
             if (createdAt) {
               try {
                 const d = new Date(createdAt);
@@ -999,7 +999,7 @@
             document.getElementById('view-animal-barangay').textContent = barangay;
 
             const createdAt = currentSelectedAnimalObj.intake_date || currentSelectedAnimalObj.created_at;
-            let formattedDate = '2026/07/22 11:59 PM';
+            let formattedDate = '-';
             if (createdAt) {
               try {
                 const d = new Date(createdAt);

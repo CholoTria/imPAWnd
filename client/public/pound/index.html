@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pound Monitoring — imPAWnd</title>
-  <meta name="description" content="View the reports of impounded dogs and participate in redemption or adoption.">
+  <title>Impounded Animals Catalog — imPAWnd</title>
+  <meta name="description" content="View the catalog of impounded animals in Orani Municipal Pound and participate in redemption or adoption.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -35,12 +35,35 @@
     
     /* Interactive card transitions */
     .dog-card {
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .dog-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
     }
+    .dog-card:hover .card-img {
+      transform: scale(1.04);
+    }
+    .card-img {
+      transition: transform 0.3s ease;
+    }
+
+    /* Skeleton shimmer loader */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f8fafc; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased flex flex-col md:flex-row h-screen overflow-hidden">
@@ -48,7 +71,6 @@
   <!-- Mobile Top Bar -->
   <header class="md:hidden bg-blue-700 text-white px-4 py-3 flex items-center justify-between shadow-md z-40 flex-shrink-0">
     <div class="flex items-center space-x-3">
-      <!-- Hamburger Menu Toggle Button -->
       <button id="mobile-sidebar-toggle" type="button" class="p-1 rounded-lg hover:bg-white/10 transition-colors">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -74,7 +96,6 @@
        SIDEBAR
   ════════════════════════════════════════════════ -->
   <aside id="app-sidebar" class="hidden md:flex w-60 flex-shrink-0 bg-blue-700 flex flex-col justify-between h-full z-30">
-
     <!-- Collapse toggle -->
     <button id="sidebar-toggle" type="button" aria-expanded="true" aria-label="Collapse sidebar"
       class="absolute -right-3 top-20 z-40 w-6 h-6 bg-white border border-slate-200 rounded-full shadow-md flex items-center justify-center text-slate-500 hover:text-blue-600 hover:border-blue-300 transition-colors">
@@ -94,7 +115,6 @@
         </div>
         <span class="sidebar-brand-text text-xl font-extrabold text-white tracking-tight">imPAWnd</span>
       </div>
-      <!-- Mobile Close Button -->
       <button id="mobile-sidebar-close" type="button" class="md:hidden text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -104,7 +124,6 @@
 
     <!-- Navigation -->
     <nav class="flex-1 mt-2 px-3 space-y-1 overflow-y-auto">
-
       <!-- Report Stray Animal -->
       <a href="../reports/report-animal.html"
          class="sidebar-nav-item nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm">
@@ -183,244 +202,330 @@
   </aside>
 
   <!-- ═══════════════════════════════════════════════
-       MAIN CONTENT
+       MAIN CONTENT AREA
   ════════════════════════════════════════════════ -->
-  <div class="flex-1 flex flex-col overflow-hidden bg-slate-50">
+  <div class="flex-1 overflow-y-auto bg-slate-50">
 
     <!-- Scrollable content area -->
-    <main class="flex-1 overflow-y-auto p-6 lg:p-12 space-y-6 max-w-7xl w-full mx-auto pb-20">
+    <main class="p-2.5 sm:p-5 lg:p-6 space-y-2.5 sm:space-y-5 max-w-7xl w-full mx-auto pb-16">
 
-      <!-- Header Top Row -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 class="text-4xl font-extrabold text-[#0f172a] tracking-tight">Pound Monitoring</h1>
-          <p class="text-sm text-slate-500 mt-1">View the reports of impounded dogs and participate in redemption or adoption.</p>
+      <!-- ── Hero Banner Card ── -->
+      <div class="relative overflow-hidden bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 text-white rounded-xl sm:rounded-3xl p-3 sm:p-5 lg:p-6 shadow-xl">
+        <!-- Ambient Paw Pattern Background Overlay -->
+        <div class="absolute -right-8 -bottom-10 opacity-10 text-8xl sm:text-9xl pointer-events-none select-none">
+          <i class="fa-solid fa-paw"></i>
         </div>
-        
-        <!-- Info button matching user screenshot -->
-        <button onclick="openInstructionsModal()" class="flex items-center gap-2 px-4 py-2.5 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200 text-blue-650 font-bold text-sm shadow-2xs transition-all duration-200 cursor-pointer self-start md:self-auto shrink-0 active:scale-98">
-          <i class="fa-solid fa-circle-info text-blue-600 text-lg"></i>
-          <span>How to adopt or redeem?</span>
-        </button>
+
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-4">
+          <div class="space-y-1 sm:space-y-1.5 max-w-2xl">
+            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-blue-100 text-[10px] sm:text-[11px] font-extrabold tracking-wide uppercase">
+              <i class="fa-solid fa-location-dot text-rose-300 text-[9px] sm:text-[10px]"></i> Orani Municipal Pound
+            </div>
+            <h1 class="text-lg sm:text-2xl lg:text-3xl font-black text-white tracking-tight leading-tight">
+              Impounded Animals Catalog
+            </h1>
+            <p class="text-[11px] sm:text-xs text-blue-100 leading-tight sm:leading-relaxed line-clamp-1 sm:line-clamp-none opacity-95">
+              Locate your missing pet for quick redemption or browse rescue animals ready for adoption in Orani, Bataan.
+            </p>
+          </div>
+
+          <!-- Hero Action Shortcut (Mobile Optimized) -->
+          <button onclick="openInstructionsModal()" type="button" 
+                  class="w-full md:w-auto self-stretch md:self-auto shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-lg sm:rounded-2xl bg-white hover:bg-slate-50 text-blue-900 font-extrabold text-xs shadow-md hover:shadow-lg transition-all active:scale-98 cursor-pointer border border-white/20">
+            <i class="fa-solid fa-circle-info text-blue-600 text-xs sm:text-sm"></i>
+            <span>How to Redeem or Adopt?</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Stats Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- ── Stats Overview Grid (Single Row on Mobile) ── -->
+      <div class="grid grid-cols-3 sm:grid-cols-3 gap-1.5 sm:gap-4">
         
         <!-- Card 1: Awaiting Redemption -->
-        <div class="bg-white p-6 rounded-[20px] border border-slate-200/80 shadow-xs flex items-center justify-between">
-          <div>
-            <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Awaiting Redemption</p>
-            <div class="flex items-baseline gap-2.5 mt-2">
-              <span id="stat-awaiting-redemption" class="text-4xl font-black text-slate-800 leading-none">0</span>
+        <div class="bg-white p-2 sm:p-4 rounded-lg sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+              <p class="text-[9px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Redemption</p>
             </div>
+            <p id="stat-awaiting-redemption" class="text-base sm:text-3xl font-black text-slate-900 leading-none">0</p>
+            <p class="hidden sm:block text-[10px] sm:text-[11px] text-slate-400 font-medium">Days 1–3 intake period</p>
           </div>
-          <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-xl shadow-2xs">
+          <div class="hidden sm:flex w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 items-center justify-center text-lg shadow-xs shrink-0">
             <i class="fa-solid fa-shield-dog"></i>
           </div>
         </div>
 
-        <!-- Card 2: For Adoption -->
-        <div class="bg-white p-6 rounded-[20px] border border-slate-200/80 shadow-xs flex items-center justify-between">
-          <div>
-            <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">For Adoption</p>
-            <div class="flex items-baseline gap-2.5 mt-2">
-              <span id="stat-for-adoption" class="text-4xl font-black text-slate-800 leading-none">0</span>
+        <!-- Card 2: Available for Adoption -->
+        <div class="bg-white p-2 sm:p-4 rounded-lg sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+              <p class="text-[9px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Adoption</p>
             </div>
+            <p id="stat-for-adoption" class="text-base sm:text-3xl font-black text-slate-900 leading-none">0</p>
+            <p class="hidden sm:block text-[10px] sm:text-[11px] text-slate-400 font-medium">Open to public adoption</p>
           </div>
-          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-2xs">
-            <i class="fa-solid fa-circle-check"></i>
+          <div class="hidden sm:flex w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 items-center justify-center text-lg shadow-xs shrink-0">
+            <i class="fa-solid fa-heart"></i>
           </div>
         </div>
 
         <!-- Card 3: Pound Capacity -->
-        <div class="bg-white p-6 rounded-[20px] border border-slate-200/80 shadow-xs flex items-center justify-between">
-          <div>
-            <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Pound Capacity</p>
-            <div class="flex items-baseline gap-2.5 mt-2">
-              <span id="stat-pound-capacity" class="text-4xl font-black text-slate-800 leading-none">0 / 60</span>
+        <div class="bg-white p-2 sm:p-4 rounded-lg sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <div class="space-y-0.5 w-full min-w-0 pr-0 sm:pr-2">
+            <p class="text-[9px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Capacity</p>
+            <div class="flex items-baseline justify-between">
+              <p id="stat-pound-capacity" class="text-base sm:text-3xl font-black text-slate-900 leading-none">0 / 60</p>
+            </div>
+            <div class="w-full bg-slate-100 h-1.5 sm:h-2 rounded-full overflow-hidden mt-1">
+              <div id="capacity-bar" class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
           </div>
-          <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shadow-2xs">
-            <i class="fa-solid fa-hotel"></i>
+          <div class="hidden sm:flex w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 items-center justify-center text-lg shadow-xs shrink-0">
+            <i class="fa-solid fa-warehouse"></i>
           </div>
         </div>
       </div>
 
-      <!-- Filters Panel -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-        <div class="flex flex-wrap items-center gap-4 flex-1">
+      <!-- ── Search & Filter Controls Toolbar ── -->
+      <div class="bg-white rounded-xl sm:rounded-2xl p-2 sm:p-3.5 border border-slate-200/80 shadow-xs space-y-2">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 sm:gap-3">
           
-          <!-- Search Box -->
-          <div class="relative w-full sm:max-w-xs">
-            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </span>
-            <input type="text" id="search-input" oninput="filterDogs()" placeholder="Search..." class="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-blue-500 transition-all font-medium text-slate-700 placeholder-slate-400 shadow-2xs">
+          <!-- Left: Search & Select Status -->
+          <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-2.5 flex-1">
+            
+            <!-- Search Box -->
+            <div class="relative w-full sm:w-72">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+              </span>
+              <input type="text" id="search-input" oninput="filterDogs()" placeholder="Search tag, breed, color, name..." 
+                     class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-8 py-1.5 sm:py-2 text-xs font-semibold text-slate-700 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs">
+              <button id="search-clear-btn" onclick="clearSearchInput()" type="button" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
+                <i class="fa-solid fa-circle-xmark text-xs"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 w-full sm:w-auto">
+              <!-- Species Pills -->
+              <div class="flex items-center bg-slate-100 p-0.5 sm:p-1 rounded-xl w-full sm:w-auto shrink-0">
+                <button onclick="setSpeciesFilter('all')" id="species-all" type="button"
+                        class="species-pill flex-1 sm:flex-none px-2 sm:px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer bg-white text-blue-700 shadow-2xs">
+                  <i class="fa-solid fa-border-all text-[9px] sm:text-[10px] mr-0.5 sm:mr-1"></i> All
+                </button>
+                <button onclick="setSpeciesFilter('Dog')" id="species-dog" type="button"
+                        class="species-pill flex-1 sm:flex-none px-2 sm:px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                  <i class="fa-solid fa-dog text-[9px] sm:text-[10px] mr-0.5 sm:mr-1"></i> Dogs
+                </button>
+                <button onclick="setSpeciesFilter('Cat')" id="species-cat" type="button"
+                        class="species-pill flex-1 sm:flex-none px-2 sm:px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                  <i class="fa-solid fa-cat text-[9px] sm:text-[10px] mr-0.5 sm:mr-1"></i> Cats
+                </button>
+              </div>
+
+              <!-- Redesigned Custom Status Selector -->
+              <div class="relative w-full sm:w-52" id="status-dropdown-container">
+                <!-- Hidden input backing filterDogs() -->
+                <input type="hidden" id="filter-status" value="all">
+
+                <!-- Dropdown Trigger Button -->
+                <button id="status-dropdown-btn" onclick="toggleStatusDropdown(event)" type="button"
+                        class="w-full bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs text-slate-700 font-bold flex items-center justify-between transition-all cursor-pointer shadow-2xs group focus:outline-none focus:border-blue-500 focus:bg-white">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span id="status-dot-indicator" class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
+                    <span id="status-selected-text" class="truncate font-extrabold text-slate-800">Status: All</span>
+                  </div>
+                  <i id="status-chevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 group-hover:text-slate-600 transition-transform duration-200 ml-1"></i>
+                </button>
+
+              <!-- Floating Dropdown Menu Card -->
+              <div id="status-dropdown-menu" 
+                   class="hidden absolute right-0 sm:left-0 top-full mt-2 w-60 sm:w-64 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-xl z-40 p-1.5 space-y-1 transform opacity-0 scale-95 transition-all duration-200">
+                
+                <!-- Option 1: All Statuses -->
+                <button onclick="selectStatusFilter('all', 'Status: All Statuses', 'bg-blue-600')" type="button" 
+                        class="status-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="all">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">All Statuses</p>
+                      <p class="text-[10px] text-slate-400 font-medium">Show all active animals</p>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs check-icon"></i>
+                </button>
+
+                <!-- Option 2: Redeemable -->
+                <button onclick="selectStatusFilter('redeemable', 'Redeemable', 'bg-blue-600')" type="button" 
+                        class="status-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="redeemable">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse shrink-0"></span>
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">Redeemable</p>
+                      <p class="text-[10px] text-slate-400 font-medium">Owner claim window (Days 1–3)</p>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
+                </button>
+
+                <!-- Option 3: Adoptable -->
+                <button onclick="selectStatusFilter('adoptable', 'Adoptable', 'bg-emerald-500')" type="button" 
+                        class="status-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="adoptable">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-800 group-hover:text-emerald-700">Adoptable</p>
+                      <p class="text-[10px] text-slate-400 font-medium">Open for public rescue</p>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-check text-emerald-600 text-xs opacity-0 check-icon"></i>
+                </button>
+
+              </div>
+            </div>
+
           </div>
 
-          <!-- Status Dropdown -->
-          <div class="w-full sm:w-48 relative">
-            <select id="filter-status" onchange="filterDogs()" class="w-full bg-white border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-sm text-slate-650 font-bold focus:outline-none focus:border-blue-500 transition-all appearance-none cursor-pointer shadow-2xs">
-              <option value="all">Status: All</option>
-              <option value="redeemable">Redeemable</option>
-              <option value="adoptable">Adoptable</option>
-            </select>
-            <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </span>
+          <!-- Right: Clear Filters & Count Tag -->
+          <div class="flex items-center justify-between sm:justify-end gap-3 pt-1.5 md:pt-0 border-t md:border-t-0 border-slate-100">
+            <span id="results-count" class="text-xs font-bold text-slate-500">Loading catalog...</span>
+            <button onclick="clearFilters()" type="button" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer flex items-center gap-1">
+              <i class="fa-solid fa-rotate-right text-[10px]"></i> Reset
+            </button>
           </div>
 
-          <!-- Clear Filters -->
-          <div class="flex items-center gap-3">
-            <span class="text-slate-350">|</span>
-            <button onclick="clearFilters()" class="text-blue-600 hover:text-blue-750 font-semibold text-sm cursor-pointer transition-colors">Clear Filters</button>
-          </div>
         </div>
       </div>
 
-      <!-- Impounded Animals Grid -->
-      <div id="dogs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pt-2">
-        <!-- Dynamic Cards -->
+      <!-- ── Catalog Grid ── -->
+      <div id="dogs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 pt-1">
+        <!-- Skeleton Loaders rendered during loading -->
       </div>
 
       <!-- Footer -->
-      <footer class="text-center text-xs text-slate-400 pt-8 pb-4">
-        &copy; 2026 imPAWnd. All rights reserved.
+      <footer class="text-center text-xs font-medium text-slate-400 pt-8 pb-4">
+        &copy; 2026 imPAWnd — Municipality of Orani Animal Control & Stray Management System
       </footer>
     </main>
   </div>
 
-  <!-- Dog Details Modal (Matching exact design requested) -->
+  <!-- ═══════════════════════════════════════════════
+       IMAGE LIGHTBOX PREVIEW MODAL (MOBILE & DESKTOP)
+  ════════════════════════════════════════════════ -->
+  <div id="image-lightbox-modal" class="fixed inset-0 z-[70] hidden overflow-y-auto">
+    <div class="flex min-h-full items-center justify-center p-3 sm:p-6">
+      <div class="fixed inset-0 bg-slate-950/95 backdrop-blur-md transition-opacity" onclick="closeImageLightbox()"></div>
+      
+      <div class="relative max-w-4xl w-full flex flex-col items-center justify-center z-10 my-auto pointer-events-none">
+        <!-- Controls Header -->
+        <div class="w-full flex items-center justify-between px-4 py-3 text-white pointer-events-auto bg-slate-900/80 backdrop-blur-md rounded-2xl border border-white/10 mb-3 shadow-2xl">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-blue-600/40 border border-blue-400/40 flex items-center justify-center text-blue-300 shrink-0 text-xs">
+              <i class="fa-solid fa-camera"></i>
+            </div>
+            <div class="min-w-0">
+              <h4 id="lightbox-title" class="font-extrabold text-xs sm:text-sm text-white truncate">Animal Photo View</h4>
+              <p id="lightbox-caption" class="text-[10px] sm:text-[11px] text-slate-300 truncate font-medium">Orani Municipal Pound</p>
+            </div>
+          </div>
+          
+          <button onclick="closeImageLightbox()" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer pointer-events-auto shadow-xs">
+            <span>Close</span>
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+
+        <!-- Full Image Container -->
+        <div class="relative overflow-hidden rounded-3xl border border-white/15 shadow-2xl bg-black/60 flex items-center justify-center max-h-[82vh] pointer-events-auto p-1.5 w-full">
+          <img id="lightbox-img" src="" alt="Photo Full View" 
+               class="max-h-[80vh] max-w-[92vw] object-contain rounded-2xl select-none">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       ANIMAL DETAILS MODAL
+  ════════════════════════════════════════════════ -->
   <div id="dog-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
     <div class="flex min-h-full items-center justify-center p-3 sm:p-6">
-      <div class="fixed inset-0 bg-black/50 backdrop-blur-xs" onclick="closeDogModal()"></div>
-      <div class="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden transform transition-all border border-slate-100 flex flex-col my-auto">
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeDogModal()"></div>
+      <div class="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden transform transition-all border border-slate-100 flex flex-col my-auto z-10">
         
-        <!-- Header: Back arrow & Tag No -->
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-white">
-          <button onclick="closeDogModal()" class="text-[#0A2540] hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer" title="Back">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-          </button>
-          <h3 id="modal-header-tag" class="text-xl sm:text-2xl font-black text-[#0A2540] tracking-tight">#PAW - 0000</h3>
+        <!-- Header -->
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white sticky top-0 z-20">
+          <div class="flex items-center gap-3">
+            <button onclick="closeDogModal()" type="button" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer">
+              <i class="fa-solid fa-arrow-left text-base"></i>
+            </button>
+            <div>
+              <h3 id="modal-header-tag" class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">#PAW - 0000</h3>
+              <p id="modal-header-subtitle" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Animal Details</p>
+            </div>
+          </div>
+          <div id="modal-dog-status-badge"></div>
         </div>
 
         <!-- Body Content -->
-        <div class="p-4 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto bg-white">
-          <!-- Dog Image -->
-          <div class="h-56 sm:h-64 w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-100 relative border border-slate-200/80 shadow-xs">
-            <img id="modal-dog-img" src="" alt="Animal Image" class="w-full h-full object-cover">
+        <div class="p-5 sm:p-6 space-y-4 max-h-[80vh] overflow-y-auto bg-white">
+          
+          <!-- Image Container (Clickable for full view on mobile & desktop) -->
+          <div class="w-full h-52 sm:h-72 rounded-2xl overflow-hidden bg-slate-950/5 border border-slate-200/80 shadow-inner flex items-center justify-center p-2 relative cursor-pointer group"
+               onclick="openLightboxFromModal()" title="Tap to view full photo">
+            <img id="modal-dog-img" src="" alt="Animal Preview" class="max-h-full max-w-full w-auto h-auto object-contain rounded-xl transition-all group-hover:scale-102">
           </div>
 
-          <!-- Fields Section -->
-          <div class="space-y-3 text-xs sm:text-sm text-[#0A2540]">
-            <!-- Row 1: Animal ID & Impound ID -->
-            <div class="grid grid-cols-2 gap-3 sm:gap-4 items-center">
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <span class="font-bold whitespace-nowrap text-slate-800">Animal ID:</span>
-                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-bold text-slate-800">
-                  <span id="modal-animal-id">#PAW - 0000</span>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <span class="font-bold whitespace-nowrap text-slate-800">Impound ID:</span>
-                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-bold text-slate-800">
-                  <span id="modal-impound-id">#PAW - 0000</span>
-                </div>
-              </div>
+          <!-- Structured Info Grid -->
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Tag / Animal ID</p>
+              <p id="modal-animal-id" class="font-black text-slate-800 text-sm mt-0.5">#PAW-0000</p>
             </div>
-
-            <!-- Row 2: Name & Breed -->
-            <div class="grid grid-cols-2 gap-3 sm:gap-4 items-center">
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <span class="font-bold w-12 flex-shrink-0 text-slate-800">Name:</span>
-                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700">
-                  <span id="modal-dog-name">-</span>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <span class="font-bold w-12 flex-shrink-0 text-slate-800">Breed:</span>
-                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700">
-                  <span id="modal-dog-breed">-</span>
-                </div>
-              </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Cage No.</p>
+              <p id="modal-cage-no" class="font-black text-slate-800 text-sm mt-0.5">Cage 1</p>
             </div>
-
-            <!-- Row 3: Type & Sex -->
-            <div class="grid grid-cols-2 gap-3 sm:gap-4 items-center">
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <span class="font-bold w-12 flex-shrink-0 text-slate-800">Type:</span>
-                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700">
-                  <span id="modal-dog-type">-</span>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <span class="font-bold w-12 flex-shrink-0 text-slate-800">Sex:</span>
-                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700">
-                  <span id="modal-dog-sex">-</span>
-                </div>
-              </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Species & Breed</p>
+              <p id="modal-dog-breed" class="font-bold text-slate-700 mt-0.5">-</p>
             </div>
-
-            <!-- Row 4: Color & Intake Date -->
-            <div class="grid grid-cols-2 gap-3 sm:gap-4 items-center">
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <span class="font-bold w-12 flex-shrink-0 text-slate-800">Color:</span>
-                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700 truncate">
-                  <span id="modal-dog-color">-</span>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <span class="font-bold whitespace-nowrap text-slate-800">Intake Date:</span>
-                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700 flex items-center gap-1">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                  <span id="modal-dog-intake-date" class="truncate">-</span>
-                </div>
-              </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Sex & Color</p>
+              <p id="modal-dog-sex-color" class="font-bold text-slate-700 mt-0.5">-</p>
             </div>
-
-            <!-- Section: UNIQUE CHARACTERISTICS -->
-            <div class="pt-1">
-              <p class="font-extrabold text-xs text-[#0A2540] uppercase tracking-wider mb-1.5">UNIQUE CHARACTERISTICS:</p>
-              <div class="w-full bg-slate-50/70 border border-slate-200 rounded-2xl p-3 text-xs text-slate-700 leading-relaxed min-h-[50px]">
-                <span id="modal-dog-characteristics">-</span>
-              </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Intake Date</p>
+              <p id="modal-dog-intake-date" class="font-semibold text-slate-700 mt-0.5">-</p>
             </div>
-
-            <!-- Row 5: Owner -->
-            <div class="pt-1">
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <span class="font-bold w-12 flex-shrink-0 text-slate-800">Owner:</span>
-                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700">
-                  <span id="modal-dog-owner">-</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Row 6: Created At & Status -->
-            <div class="grid grid-cols-2 gap-3 sm:gap-4 items-center">
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <span class="font-bold whitespace-nowrap text-slate-800">Created At:</span>
-                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-700 truncate">
-                  <span id="modal-dog-created-at">-</span>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <span class="font-bold w-12 flex-shrink-0 text-slate-800">Status:</span>
-                <div class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-bold">
-                  <span id="modal-dog-status-badge"></span>
-                </div>
-              </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Registered Owner</p>
+              <p id="modal-dog-owner" class="font-semibold text-slate-700 mt-0.5">-</p>
             </div>
           </div>
+
+          <!-- Characteristics Callout -->
+          <div class="bg-blue-50/60 rounded-2xl p-4 border border-blue-100 space-y-1">
+            <p class="font-extrabold text-[11px] text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-eye text-blue-600"></i> Unique Physical Features:
+            </p>
+            <p id="modal-dog-characteristics" class="text-xs text-slate-700 leading-relaxed font-medium">
+              No specific characteristics noted.
+            </p>
+          </div>
+
+        </div>
+
+        <!-- Modal Action Footer -->
+        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-3">
+          <button onclick="closeDogModal()" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition-all cursor-pointer">
+            Close
+          </button>
+          <button id="modal-action-btn" onclick="triggerAction()" type="button" 
+                  class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer">
+            <span>Proceed</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
         </div>
 
       </div>
@@ -428,120 +533,295 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════
-       HOW TO ADOPT OR REDEEM MODAL
+       HOW TO ADOPT OR REDEEM GUIDANCE MODAL (MOBILE OPTIMIZED)
   ════════════════════════════════════════════════ -->
   <div id="instructions-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-    <div class="flex min-h-full items-center justify-center p-4 py-8">
-      <div class="fixed inset-0 bg-black/45 backdrop-blur-sm" onclick="closeInstructionsModal()"></div>
-      <div class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+    <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 py-0 sm:py-8">
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeInstructionsModal()"></div>
+      <div class="relative w-full max-w-xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh] sm:max-h-[85vh] border-t sm:border border-slate-100 transform transition-all duration-300">
         
+        <!-- Mobile Top Drag Bar Indicator -->
+        <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto my-2.5 sm:hidden shrink-0"></div>
+
         <!-- Header -->
-        <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <i class="fa-solid fa-circle-info text-blue-600 text-xl"></i>
-            <h3 class="text-lg font-extrabold text-[#0f172a] tracking-tight">How to adopt or redeem?</h3>
+        <div class="px-4 sm:px-6 py-3.5 sm:py-5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-tight">How to Redeem or Adopt</h3>
+              <p class="text-[11px] sm:text-xs text-slate-400 font-medium">Official guidelines for Orani Municipal Pound</p>
+            </div>
           </div>
-          <button onclick="closeInstructionsModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg transition-colors cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+          <button onclick="closeInstructionsModal()" type="button" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer">
+            <i class="fa-solid fa-xmark text-lg"></i>
           </button>
         </div>
 
-        <!-- Body -->
-        <div class="px-6 py-6 space-y-6 text-sm text-slate-700">
-
-          <!-- How to Redeem -->
-          <div>
-            <h4 class="font-extrabold text-slate-900 text-base mb-3">How to redeem?</h4>
-            <ol class="list-decimal pl-5 space-y-2 text-slate-650 leading-relaxed">
-              <li>Check which barangay the animal was caught.</li>
-              <li>Find the citation ticket of the animal in the barangay hall.</li>
-              <li>Go to MAO office with the citation ticket.</li>
-              <li>Take note of the Dog/Cat number and fill out the redemption form.</li>
-              <li>Pay the <strong>&#8369;2,500</strong> fine.</li>
-              <li>Go to the pound with the receipt and form, then redeem your pet.</li>
-            </ol>
+        <!-- Body with Tabs -->
+        <div class="p-4 sm:p-6 space-y-5 sm:space-y-6 overflow-y-auto">
+          
+          <!-- Instructions Tab Switcher -->
+          <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl gap-1">
+            <button onclick="switchGuideTab('redemption')" id="guide-tab-redemption" type="button"
+                    class="py-2.5 px-2 rounded-xl font-extrabold text-xs transition-all cursor-pointer bg-white text-blue-700 shadow-xs flex items-center justify-center gap-1.5 text-center">
+              <i class="fa-solid fa-shield-dog text-xs"></i>
+              <span>Pet Redemption</span>
+            </button>
+            <button onclick="switchGuideTab('adoption')" id="guide-tab-adoption" type="button"
+                    class="py-2.5 px-2 rounded-xl font-extrabold text-xs transition-all cursor-pointer text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5 text-center">
+              <i class="fa-solid fa-heart text-xs"></i>
+              <span>Animal Adoption</span>
+            </button>
           </div>
 
-          <div class="border-t border-slate-100"></div>
+          <!-- Section: Redemption Guide -->
+          <div id="guide-sec-redemption" class="space-y-4">
+            
+            <div class="bg-amber-50 rounded-2xl p-3.5 sm:p-4 border border-amber-200/80 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0">
+                  <i class="fa-solid fa-receipt"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-extrabold text-amber-900">Standard Redemption Fee</p>
+                  <p class="text-[10px] sm:text-[11px] text-amber-700 font-medium">Payable at MAO Office</p>
+                </div>
+              </div>
+              <span class="text-lg sm:text-xl font-black text-amber-900 shrink-0">₱2,500</span>
+            </div>
 
-          <!-- How to Adopt -->
-          <div>
-            <h4 class="font-extrabold text-slate-900 text-base mb-3">How to adopt?</h4>
-            <ol class="list-decimal pl-5 space-y-2 text-slate-650 leading-relaxed">
-              <li>Take note of the Dog/Cat No. of the animal you want to adopt.</li>
-              <li>Go to MAO office and fill out the adoption form.</li>
-              <li>Pay the <strong>&#8369;300</strong> fee.</li>
-              <li>Go to the pound with the receipt and form, then adopt your pet.</li>
+            <ol class="space-y-2.5 sm:space-y-3">
+              <li class="flex items-start gap-3 text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-xs shrink-0 mt-0.5">1</span>
+                <div>
+                  <p class="font-bold text-slate-900">Verify Barangay Location</p>
+                  <p class="text-slate-500 mt-0.5">Check the animal profile tag and verify which barangay caught your pet.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3 text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-xs shrink-0 mt-0.5">2</span>
+                <div>
+                  <p class="font-bold text-slate-900">Retrieve Citation Ticket</p>
+                  <p class="text-slate-500 mt-0.5">Obtain the citation ticket reference from your local Barangay Hall.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3 text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-xs shrink-0 mt-0.5">3</span>
+                <div>
+                  <p class="font-bold text-slate-900">Fill Out Form & Pay at MAO</p>
+                  <p class="text-slate-500 mt-0.5">Visit the MAO Office with ticket details, complete the redemption form, and pay the ₱2,500 fee.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3 text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-xs shrink-0 mt-0.5">4</span>
+                <div>
+                  <p class="font-bold text-slate-900">Claim Pet at Municipal Pound</p>
+                  <p class="text-slate-500 mt-0.5">Present your official receipt and redemption form to the Pound Caretaker to take your pet home.</p>
+                </div>
+              </li>
             </ol>
+
           </div>
+
+          <!-- Section: Adoption Guide -->
+          <div id="guide-sec-adoption" class="hidden space-y-4">
+            
+            <div class="bg-emerald-50 rounded-2xl p-3.5 sm:p-4 border border-emerald-200/80 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+                  <i class="fa-solid fa-heart"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-extrabold text-emerald-900">Standard Adoption Fee</p>
+                  <p class="text-[10px] sm:text-[11px] text-emerald-700 font-medium">Covers vaccination & processing</p>
+                </div>
+              </div>
+              <span class="text-lg sm:text-xl font-black text-emerald-900 shrink-0">₱300</span>
+            </div>
+
+            <ol class="space-y-2.5 sm:space-y-3">
+              <li class="flex items-start gap-3 text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-xs shrink-0 mt-0.5">1</span>
+                <div>
+                  <p class="font-bold text-slate-900">Note Animal Tag No.</p>
+                  <p class="text-slate-500 mt-0.5">Select an animal marked with <strong>Adoptable</strong> status and copy its Tag / Animal ID.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3 text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-xs shrink-0 mt-0.5">2</span>
+                <div>
+                  <p class="font-bold text-slate-900">Fill Out Adoption Form</p>
+                  <p class="text-slate-500 mt-0.5">Visit the MAO Office to complete the adoption application form and submit proof of residence.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3 text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-xs shrink-0 mt-0.5">3</span>
+                <div>
+                  <p class="font-bold text-slate-900">Pay Processing Fee</p>
+                  <p class="text-slate-500 mt-0.5">Pay the ₱300 adoption fee at the municipal cashier.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3 text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-xs shrink-0 mt-0.5">4</span>
+                <div>
+                  <p class="font-bold text-slate-900">Welcome Your New Pet</p>
+                  <p class="text-slate-500 mt-0.5">Bring your official receipt to the Pound to finalize adoption and bring home your new companion.</p>
+                </div>
+              </li>
+            </ol>
+
+          </div>
+
         </div>
 
         <!-- Footer -->
-        <div class="px-6 py-4 border-t border-slate-100 flex justify-end bg-slate-50/60">
-          <button onclick="closeInstructionsModal()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl cursor-pointer transition-all shadow-md">
-            Got it!
+        <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-slate-100 flex justify-end bg-slate-50 shrink-0">
+          <button onclick="closeInstructionsModal()" type="button" class="w-full sm:w-auto px-6 py-3 sm:py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold rounded-xl cursor-pointer transition-all shadow-md active:scale-98 text-center">
+            Got it, thanks!
           </button>
         </div>
+
       </div>
     </div>
   </div>
 
   <!-- ═══════════════════════════════════════════════
-       SCRIPTS
+       SCRIPTS & LOGIC
   ════════════════════════════════════════════════ -->
   <script>
-    /* ─── State & Mockup Data ────────────────────────── */
     const $ = id => document.getElementById(id);
     let selectedDogId = null;
-
     let dogs = [];
+    let currentSpeciesFilter = 'all';
 
+    /* ─── Render Skeleton Loading State ─── */
+    function renderSkeletons() {
+      const container = $('dogs-grid');
+      if (!container) return;
+      
+      let html = '';
+      for (let i = 0; i < 4; i++) {
+        html += `
+          <div class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs p-3.5 sm:p-4 space-y-3">
+            <div class="h-40 sm:h-44 w-full skeleton rounded-2xl"></div>
+            <div class="space-y-2">
+              <div class="h-5 w-1/2 skeleton rounded-md"></div>
+              <div class="h-3 w-1/3 skeleton rounded-md"></div>
+              <div class="h-3 w-3/4 skeleton rounded-md"></div>
+              <div class="h-3 w-2/3 skeleton rounded-md"></div>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
+              <div class="h-4 w-20 skeleton rounded-full"></div>
+              <div class="h-8 w-24 skeleton rounded-xl"></div>
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function formatTagNo(rawTag, fallbackId = 1) {
+      if (!rawTag) {
+        const num = String(fallbackId).replace(/[^0-9]/g, '') || '1';
+        return `#PAW - ${num.padStart(4, '0')}`;
+      }
+      const str = String(rawTag).trim();
+      const digits = str.replace(/[^0-9]/g, '');
+      if (digits) {
+        return `#PAW - ${digits.padStart(4, '0')}`;
+      }
+      return str;
+    }
+
+    function formatDateDisplay(dateStr) {
+      if (!dateStr) return '-';
+      try {
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return dateStr;
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `${yyyy}/${mm}/${dd} ${timeStr}`;
+      } catch (e) {
+        return dateStr;
+      }
+    }
+
+    /* ─── Fetch Dogs from Backend ─── */
     async function loadDogsFromBackend() {
+      renderSkeletons();
       try {
         const res = await fetch('/api/profiling/animals');
         const data = await res.json();
+        
         if (data.success && data.animals) {
           const processedAnimals = data.animals.map(a => {
-            let s = (a.status || 'reclaimable').toLowerCase();
+            let s = (a.status || 'redeemable').toLowerCase();
             const refDate = a.intake_date || a.created_at;
+            
+            // Auto transition to adoptable if > 3 days in pound
             if ((s === 'reclaimable' || s === 'redeemable') && refDate) {
               const intakeTime = new Date(refDate).getTime();
               if (!isNaN(intakeTime) && (Date.now() - intakeTime) >= 3 * 24 * 60 * 60 * 1000) {
-                a.status = 'adoptable';
+                s = 'adoptable';
               }
             }
+            a.status = s;
             return a;
           });
-          // Only show animals currently in pound (reclaimable or adoptable)
-          const activeAnimals = processedAnimals.filter(a => a.status === 'reclaimable' || a.status === 'adoptable');
+
+          // Only include active animals in pound
+          const activeAnimals = processedAnimals.filter(a => 
+            a.status === 'redeemable' || 
+            a.status === 'reclaimable' || 
+            a.status === 'adoptable' ||
+            a.status === 'awaiting_redemption' ||
+            a.status === 'awaiting_adoption' ||
+            a.status === 'impounded'
+          );
 
           dogs = activeAnimals.map((a, idx) => ({
             id: a.id || idx + 1,
-            tag: a.tag_no || '#PAW - 0000',
+            tag: formatTagNo(a.tag_no || a.dog_cat_no, idx + 1),
             breed: a.breed || 'Unknown Breed',
             name: a.name || '-',
-            type: a.animal_type || 'Dog',
+            type: a.animal_type || a.type || 'Dog',
             sex: a.sex || 'Unknown',
             color: a.primary_color || 'Unknown',
-            location: 'Orani Pound',
-            date: (a.intake_date || a.created_at) ? new Date(a.intake_date || a.created_at).toLocaleString() : '-',
-            createdAt: a.created_at ? new Date(a.created_at).toLocaleString() : '-',
-            status: (a.status === 'adoptable' || a.status === 'adopted') ? 'adoptable' : 'redeemable',
-            characteristics: a.characteristics || 'No specific characteristics noted.',
+            location: a.barangay_caught || a.barangay || 'Orani Pound',
+            cageNo: a.cage_no || '1',
+            date: formatDateDisplay(a.intake_date || a.created_at),
+            intakeTimestamp: (a.intake_date || a.created_at) ? new Date(a.intake_date || a.created_at).getTime() : Date.now(),
+            createdAt: a.created_at ? formatDateDisplay(a.created_at) : '-',
+            status: a.status,
+            characteristics: a.characteristics || 'No specific physical characteristics noted.',
             image: a.photo_url || (a.animal_type === 'Cat' ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80'),
             owner: a.owner_name || '-'
           }));
 
-          // Calculate stats counters
-          const awaitingRedemptionCount = dogs.filter(d => d.status === 'redeemable').length;
-          const forAdoptionCount = dogs.filter(d => d.status === 'adoptable').length;
+          // Calculate counters
+          const awaitingRedemptionCount = dogs.filter(d => d.status === 'redeemable' || d.status === 'reclaimable' || d.status === 'awaiting_redemption').length;
+          const forAdoptionCount = dogs.filter(d => d.status === 'adoptable' || d.status === 'awaiting_adoption').length;
           const activeInPound = awaitingRedemptionCount + forAdoptionCount;
+
+          let capThreshold = 60;
+          try {
+            const setRes = await fetch('/api/pound/settings');
+            const setData = await setRes.json();
+            if (setData.success && setData.capacityThreshold) {
+              capThreshold = setData.capacityThreshold;
+            }
+          } catch (e) {}
 
           if ($('stat-awaiting-redemption')) $('stat-awaiting-redemption').textContent = awaitingRedemptionCount;
           if ($('stat-for-adoption')) $('stat-for-adoption').textContent = forAdoptionCount;
-          if ($('stat-pound-capacity')) $('stat-pound-capacity').textContent = `${activeInPound} / 60`;
+          if ($('stat-pound-capacity')) $('stat-pound-capacity').textContent = `${activeInPound} / ${capThreshold}`;
+
+          const pct = Math.min(100, Math.round((activeInPound / capThreshold) * 100));
+          if ($('capacity-bar')) $('capacity-bar').style.width = `${pct}%`;
 
           renderDogs();
         }
@@ -550,7 +830,7 @@
       }
     }
 
-    /* ─── Render Catalog ────────────────────────────── */
+    /* ─── Render Animal Catalog ─── */
     function renderDogs() {
       const container = $('dogs-grid');
       if (!container) return;
@@ -560,26 +840,43 @@
       const query = $('search-input').value.toLowerCase().trim();
       const statusFilter = $('filter-status').value;
 
+      // Show/Hide clear button
+      const clearBtn = $('search-clear-btn');
+      if (clearBtn) {
+        if (query.length > 0) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      }
+
       const filtered = dogs.filter(dog => {
         const matchesQuery = !query || 
           dog.breed.toLowerCase().includes(query) || 
           dog.tag.toLowerCase().includes(query) || 
           dog.name.toLowerCase().includes(query) || 
-          dog.color.toLowerCase().includes(query);
+          dog.color.toLowerCase().includes(query) ||
+          dog.location.toLowerCase().includes(query);
         
         const matchesStatus = statusFilter === 'all' || dog.status === statusFilter;
+        const matchesSpecies = currentSpeciesFilter === 'all' || dog.type.toLowerCase() === currentSpeciesFilter.toLowerCase();
 
-        return matchesQuery && matchesStatus;
+        return matchesQuery && matchesStatus && matchesSpecies;
       });
+
+      // Update count text
+      if ($('results-count')) {
+        $('results-count').textContent = `Showing ${filtered.length} of ${dogs.length} animals`;
+      }
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="col-span-full flex flex-col items-center justify-center p-12 text-center bg-white rounded-[24px] border border-slate-200/80 shadow-xs">
-            <div class="w-14 h-14 rounded-full bg-slate-50 flex items-center justify-center mb-3 text-slate-400">
-              <i class="fa-solid fa-dog text-2xl"></i>
+          <div class="col-span-full flex flex-col items-center justify-center p-12 text-center bg-white rounded-3xl border border-slate-200/80 shadow-xs">
+            <div class="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center mb-4 text-blue-600 text-2xl">
+              <i class="fa-solid fa-paw"></i>
             </div>
-            <h4 class="font-bold text-slate-700 text-sm">No dogs found</h4>
-            <p class="text-xs text-slate-400 mt-1">Try refining your search text or filter options.</p>
+            <h4 class="font-extrabold text-slate-800 text-base">No impounded animals found</h4>
+            <p class="text-xs text-slate-500 mt-1 max-w-sm">No animals matched your search criteria. Try resetting your search filters or check back later.</p>
+            <button onclick="clearFilters()" type="button" class="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-md transition-all cursor-pointer">
+              Reset Filters
+            </button>
           </div>
         `;
         return;
@@ -587,46 +884,106 @@
 
       filtered.forEach(dog => {
         const card = document.createElement('div');
-        card.className = `dog-card bg-white rounded-[24px] border border-slate-200/85 overflow-hidden flex flex-col justify-between`;
+        card.className = `dog-card bg-white rounded-3xl border border-slate-200/80 overflow-hidden flex flex-col justify-between shadow-xs`;
         
-        const statusHTML = dog.status === 'redeemable' 
-          ? `<span class="flex items-center gap-1.5 text-xs font-bold text-blue-600">
-               <span class="w-2 h-2 rounded-full bg-blue-500"></span>Redeemable
-             </span>`
-          : `<span class="flex items-center gap-1.5 text-xs font-bold text-emerald-600">
-               <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Adoptable
-             </span>`;
+        // Status Badge Overlay HTML
+        let statusBadgeHTML = '';
+        if (dog.status === 'awaiting_redemption') {
+          statusBadgeHTML = `<span class="bg-blue-700/90 backdrop-blur-md text-white text-[11px] font-extrabold px-3 py-1 rounded-full shadow-md flex items-center gap-1.5">
+                               <span class="w-2 h-2 rounded-full bg-blue-300 animate-pulse"></span>Awaiting Redemption
+                             </span>`;
+        } else if (dog.status === 'awaiting_adoption') {
+          statusBadgeHTML = `<span class="bg-emerald-600/90 backdrop-blur-md text-white text-[11px] font-extrabold px-3 py-1 rounded-full shadow-md flex items-center gap-1.5">
+                               <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>Awaiting Adoption
+                             </span>`;
+        } else if (dog.status === 'adoptable' || dog.status === 'adopted') {
+          statusBadgeHTML = `<span class="bg-emerald-600/90 backdrop-blur-md text-white text-[11px] font-extrabold px-3 py-1 rounded-full shadow-md flex items-center gap-1.5">
+                               <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>Adoptable
+                             </span>`;
+        } else {
+          statusBadgeHTML = `<span class="bg-blue-700/90 backdrop-blur-md text-white text-[11px] font-extrabold px-3 py-1 rounded-full shadow-md flex items-center gap-1.5">
+                               <span class="w-2 h-2 rounded-full bg-blue-300 animate-pulse"></span>Redeemable
+                             </span>`;
+        }
+
+        // Calculate time chip
+        let timeChipHTML = '';
+        if (dog.status === 'awaiting_redemption') {
+          timeChipHTML = `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/80"><i class="fa-solid fa-clock text-[9px]"></i> Awaiting Redemption</span>`;
+        } else if (dog.status === 'awaiting_adoption') {
+          timeChipHTML = `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/80"><i class="fa-solid fa-heart text-[9px]"></i> Awaiting Adoption</span>`;
+        } else if (dog.status === 'redeemable' || dog.status === 'reclaimable') {
+          const daysElapsed = Math.floor((Date.now() - dog.intakeTimestamp) / (24 * 60 * 60 * 1000));
+          const daysLeft = Math.max(0, 3 - daysElapsed);
+          timeChipHTML = `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/80"><i class="fa-solid fa-clock text-[9px]"></i> ${daysLeft}d left to claim</span>`;
+        } else {
+          timeChipHTML = `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/80"><i class="fa-solid fa-heart text-[9px]"></i> Ready for adoption</span>`;
+        }
+
+        // Primary action button
+        let primaryBtnHTML = '';
+        if (dog.status === 'awaiting_redemption') {
+          primaryBtnHTML = `<button onclick="performStatusTransition('${dog.id}', 'redeemed')" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-98">
+                              <i class="fa-solid fa-check text-xs"></i> Mark as Redeemed
+                            </button>`;
+        } else if (dog.status === 'awaiting_adoption') {
+          primaryBtnHTML = `<button onclick="performStatusTransition('${dog.id}', 'adopted')" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-98">
+                              <i class="fa-solid fa-check text-xs"></i> Mark as Adopted
+                            </button>`;
+        } else if (dog.status === 'adoptable') {
+          primaryBtnHTML = `<button onclick="openDogModal('${dog.id}')" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-98">
+                              <i class="fa-solid fa-heart text-xs"></i> Adopt
+                            </button>`;
+        }
 
         card.innerHTML = `
           <div>
-            <div class="h-56 w-full overflow-hidden bg-slate-100 relative shadow-inner">
-              <img src="${dog.image}" alt="${dog.breed}" class="w-full h-full object-cover">
-            </div>
-            <div class="p-6 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-xl font-black text-slate-900 tracking-tight leading-none">${dog.tag}</h3>
-                <button onclick="openDogModal('${dog.id}')" type="button" class="text-slate-400 hover:text-slate-650 p-1 cursor-pointer">
-                  <i class="fa-solid fa-circle-info text-sm"></i>
-                </button>
+            <!-- Resizable & Responsive Image Container (Mobile & Desktop Fit - Tap to View Full) -->
+            <div class="w-full h-40 sm:h-44 bg-slate-950/5 relative overflow-hidden flex items-center justify-center border-b border-slate-100/80 group rounded-t-3xl p-1 cursor-pointer"
+                 onclick="openImageLightbox('${dog.image}', '${dog.tag}', '${dog.breed} — ${dog.type}')" title="Tap to view full photo">
+              <img src="${dog.image}" alt="${dog.breed}" 
+                   onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80'" 
+                   class="card-img max-h-full max-w-full w-auto h-auto object-contain rounded-2xl transition-transform duration-300 group-hover:scale-102">
+
+              <!-- Status Badge Overlay (Top-Right) -->
+              <div class="absolute top-2.5 right-2.5 z-10">
+                ${statusBadgeHTML}
               </div>
-              <p class="text-[10px] font-black text-slate-500 uppercase tracking-wider pb-2">${dog.breed}</p>
-              
-              <!-- Properties -->
-              <div class="space-y-1 text-xs sm:text-sm text-slate-650 leading-relaxed font-medium">
-                <p><span class="text-slate-400">Name:</span> ${dog.name}</p>
-                <p><span class="text-slate-400">Type:</span> ${dog.type}</p>
-                <p><span class="text-slate-400">Sex:</span> ${dog.sex}</p>
-                <p><span class="text-slate-400">Color:</span> ${dog.color}</p>
+            </div>
+
+            <!-- Content Details -->
+            <div class="p-3.5 sm:p-4 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-none">${dog.tag}</h3>
+                ${timeChipHTML}
+              </div>
+              <p class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">${dog.breed}</p>
+
+              <!-- Quick Meta List -->
+              <div class="space-y-1 text-xs text-slate-650 leading-relaxed font-semibold pt-0.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400 font-medium">Species & Sex:</span>
+                  <span class="text-slate-800">${dog.type} (${dog.sex})</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400 font-medium">Primary Color:</span>
+                  <span class="text-slate-800 truncate max-w-[130px] text-right">${dog.color}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400 font-medium">Intake Date:</span>
+                  <span class="text-slate-800">${dog.date}</span>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="px-6 pb-6 pt-3">
-            <div class="border-t border-slate-100 pt-4 flex items-center justify-between">
-              ${statusHTML}
-              <button onclick="openDogModal('${dog.id}')" type="button" class="text-xs font-bold text-[#0f2942] hover:underline cursor-pointer">
+          <!-- Footer Actions -->
+          <div class="px-3.5 sm:px-4 pb-3.5 sm:pb-4 pt-1.5">
+            <div class="border-t border-slate-100 pt-2.5 flex items-center justify-between gap-2">
+              <button onclick="openDogModal('${dog.id}')" type="button" class="text-xs font-bold text-slate-600 hover:text-blue-700 transition-colors cursor-pointer">
                 View Details
               </button>
+              ${primaryBtnHTML}
             </div>
           </div>
         `;
@@ -635,17 +992,125 @@
       });
     }
 
+    async function performStatusTransition(id, targetStatus) {
+      try {
+        const res = await fetch(`/api/profiling/animals/${id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: targetStatus })
+        });
+        const result = await res.json();
+        if (!res.ok) {
+          showToast(result.error || 'Failed to update status', 'error');
+          return;
+        }
+        showToast(`Animal status updated to ${targetStatus === 'redeemed' ? 'Redeemed' : 'Adopted'} successfully!`, 'success');
+        closeDogModal();
+        fetchImpoundedAnimals();
+      } catch (err) {
+        console.error('Error updating status:', err);
+        showToast('Failed to connect to server', 'error');
+      }
+    }
+
     function filterDogs() {
       renderDogs();
     }
 
-    function clearFilters() {
-      $('search-input').value = '';
-      $('filter-status').value = 'all';
+    function setSpeciesFilter(species) {
+      currentSpeciesFilter = species;
+      ['all', 'dog', 'cat'].forEach(s => {
+        const btn = $(`species-${s}`);
+        if (!btn) return;
+        if ((s === 'all' && species === 'all') || (s.toLowerCase() === species.toLowerCase())) {
+          btn.className = 'species-pill flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-white text-blue-700 shadow-2xs';
+        } else {
+          btn.className = 'species-pill flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+        }
+      });
       renderDogs();
     }
 
-    /* ─── Modal Details Controls ─────────────────────── */
+    function clearSearchInput() {
+      $('search-input').value = '';
+      filterDogs();
+    }
+
+    function clearFilters() {
+      $('search-input').value = '';
+      selectStatusFilter('all', 'Status: All Statuses', 'bg-blue-600', false);
+      setSpeciesFilter('all');
+    }
+
+    /* ─── Custom Status Dropdown Controls ─── */
+    function toggleStatusDropdown(e) {
+      if (e) e.stopPropagation();
+      const menu = $('status-dropdown-menu');
+      const chevron = $('status-chevron');
+      if (!menu) return;
+
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        setTimeout(() => {
+          menu.classList.remove('opacity-0', 'scale-95');
+          menu.classList.add('opacity-100', 'scale-100');
+        }, 10);
+        chevron?.classList.add('rotate-180');
+      } else {
+        closeStatusDropdown();
+      }
+    }
+
+    function closeStatusDropdown() {
+      const menu = $('status-dropdown-menu');
+      const chevron = $('status-chevron');
+      if (!menu) return;
+
+      menu.classList.remove('opacity-100', 'scale-100');
+      menu.classList.add('opacity-0', 'scale-95');
+      chevron?.classList.remove('rotate-180');
+      setTimeout(() => {
+        menu.classList.add('hidden');
+      }, 200);
+    }
+
+    function selectStatusFilter(value, labelText, dotColorClass, triggerRender = true) {
+      const input = $('filter-status');
+      const text = $('status-selected-text');
+      const dot = $('status-dot-indicator');
+
+      if (input) input.value = value;
+      if (text) text.textContent = labelText;
+      if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${dotColorClass} shrink-0`;
+
+      // Update checkmark visibility
+      document.querySelectorAll('.status-opt-btn').forEach(btn => {
+        const check = btn.querySelector('.check-icon');
+        if (check) {
+          if (btn.getAttribute('data-value') === value) {
+            check.classList.remove('opacity-0');
+            check.classList.add('opacity-100');
+          } else {
+            check.classList.remove('opacity-100');
+            check.classList.add('opacity-0');
+          }
+        }
+      });
+
+      closeStatusDropdown();
+      if (triggerRender) filterDogs();
+    }
+
+    // Close status dropdown on outside click
+    document.addEventListener('click', (e) => {
+      const container = $('status-dropdown-container');
+      if (container && !container.contains(e.target)) {
+        closeStatusDropdown();
+      }
+    });
+
+    /* ─── Modal Details Controls ─── */
     function openDogModal(id) {
       const dog = dogs.find(d => String(d.id) === String(id));
       if (!dog) return;
@@ -653,26 +1118,57 @@
       selectedDogId = id;
       if ($('modal-header-tag')) $('modal-header-tag').textContent = dog.tag;
       if ($('modal-animal-id')) $('modal-animal-id').textContent = dog.tag;
-      if ($('modal-impound-id')) $('modal-impound-id').textContent = dog.tag;
-      if ($('modal-dog-img')) $('modal-dog-img').src = dog.image;
-      if ($('modal-dog-name')) $('modal-dog-name').textContent = dog.name || '-';
-      if ($('modal-dog-breed')) $('modal-dog-breed').textContent = dog.breed || '-';
-      if ($('modal-dog-type')) $('modal-dog-type').textContent = dog.type || '-';
-      if ($('modal-dog-sex')) $('modal-dog-sex').textContent = dog.sex || '-';
-      if ($('modal-dog-color')) $('modal-dog-color').textContent = dog.color || '-';
+      if ($('modal-cage-no')) $('modal-cage-no').textContent = `Cage ${dog.cageNo}`;
+      if ($('modal-dog-img')) {
+        $('modal-dog-img').src = dog.image;
+        $('modal-dog-img').onerror = function() {
+          this.onerror = null;
+          this.src = 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80';
+        };
+      }
+      if ($('modal-dog-breed')) $('modal-dog-breed').textContent = `${dog.type} — ${dog.breed}`;
+      if ($('modal-dog-sex-color')) $('modal-dog-sex-color').textContent = `${dog.sex} (${dog.color})`;
       if ($('modal-dog-intake-date')) $('modal-dog-intake-date').textContent = dog.date || '-';
-      if ($('modal-dog-characteristics')) $('modal-dog-characteristics').textContent = dog.characteristics || '-';
+      if ($('modal-dog-characteristics')) $('modal-dog-characteristics').textContent = dog.characteristics || 'No specific physical characteristics noted.';
       if ($('modal-dog-owner')) $('modal-dog-owner').textContent = dog.owner || '-';
-      if ($('modal-dog-created-at')) $('modal-dog-created-at').textContent = dog.createdAt || '-';
 
       const badgeSpan = $('modal-dog-status-badge');
+      const actionBtn = $('modal-action-btn');
+
       if (badgeSpan) {
-        if (dog.status === 'redeemable') {
-          badgeSpan.className = 'inline-flex items-center gap-1.5 font-bold text-xs text-blue-600';
-          badgeSpan.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span>Redeemable`;
+        if (dog.status === 'awaiting_redemption') {
+          badgeSpan.className = 'inline-flex items-center gap-1.5 font-extrabold text-xs text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200';
+          badgeSpan.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>Awaiting Redemption`;
+        } else if (dog.status === 'awaiting_adoption') {
+          badgeSpan.className = 'inline-flex items-center gap-1.5 font-extrabold text-xs text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200';
+          badgeSpan.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>Awaiting Adoption`;
+        } else if (dog.status === 'adoptable') {
+          badgeSpan.className = 'inline-flex items-center gap-1.5 font-extrabold text-xs text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200';
+          badgeSpan.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>Adoptable`;
         } else {
-          badgeSpan.className = 'inline-flex items-center gap-1.5 font-bold text-xs text-emerald-600';
-          badgeSpan.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600 inline-block"></span>Adoptable`;
+          badgeSpan.className = 'inline-flex items-center gap-1.5 font-extrabold text-xs text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200';
+          badgeSpan.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>Redeemable`;
+        }
+      }
+
+      if (actionBtn) {
+        if (dog.status === 'awaiting_redemption') {
+          actionBtn.classList.remove('hidden');
+          actionBtn.className = 'px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-98';
+          actionBtn.innerHTML = `<span>Mark as Redeemed</span> <i class="fa-solid fa-check text-xs"></i>`;
+          actionBtn.onclick = () => performStatusTransition(dog.id, 'redeemed');
+        } else if (dog.status === 'awaiting_adoption') {
+          actionBtn.classList.remove('hidden');
+          actionBtn.className = 'px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-98';
+          actionBtn.innerHTML = `<span>Mark as Adopted</span> <i class="fa-solid fa-check text-xs"></i>`;
+          actionBtn.onclick = () => performStatusTransition(dog.id, 'adopted');
+        } else if (dog.status === 'adoptable') {
+          actionBtn.classList.remove('hidden');
+          actionBtn.className = 'px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-98';
+          actionBtn.innerHTML = `<span>Apply for Adoption</span> <i class="fa-solid fa-heart text-xs"></i>`;
+          actionBtn.onclick = () => triggerAction();
+        } else {
+          actionBtn.classList.add('hidden');
         }
       }
 
@@ -691,17 +1187,17 @@
     }
 
     function claimOrAdopt(id) {
-      const dog = dogs.find(d => d.id === id);
+      const dog = dogs.find(d => String(d.id) === String(id));
       if (!dog) return;
 
       if (dog.status === 'redeemable') {
-        showToast(`Inquiry sent for lost pet claim: Tag ${dog.tag}. Please visit the Municipal Pound with proof of ownership.`, 'info');
+        showToast(`Inquiry sent for lost pet claim (Tag: ${dog.tag}). Please visit the MAO Office with your citation ticket.`, 'info');
       } else {
-        showToast(`Inquiry sent for adoption request: Tag ${dog.tag}. Our staff will contact you shortly with adoption guidelines.`, 'success');
+        showToast(`Inquiry sent for adoption request (Tag: ${dog.tag}). Our staff will contact you shortly with guidelines.`, 'success');
       }
     }
 
-    /* ─── Toast System ────────────────────────────────── */
+    /* ─── Toast Notification System ─── */
     function showToast(message, type = 'success') {
       const container = $('toast-container');
       if (!container) return;
@@ -709,28 +1205,28 @@
       const colors = {
         success: 'bg-emerald-600',
         error:   'bg-rose-600',
-        info:    'bg-blue-650',
+        info:    'bg-blue-700',
         warning: 'bg-amber-600'
       };
 
       const icons = {
-        success: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
-        error:   '<path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
-        info:    '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
-        warning: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>'
+        success: '<i class="fa-solid fa-circle-check"></i>',
+        error:   '<i class="fa-solid fa-circle-xmark"></i>',
+        info:    '<i class="fa-solid fa-circle-info"></i>',
+        warning: '<i class="fa-solid fa-triangle-exclamation"></i>'
       };
 
       const toast = document.createElement('div');
-      toast.className = `toast pointer-events-auto flex items-center gap-3 px-5 py-3.5 rounded-2xl text-white text-sm font-semibold shadow-xl bg-slate-805 max-w-xs`;
+      toast.className = `toast pointer-events-auto flex items-center gap-3 px-5 py-3.5 rounded-2xl text-white text-xs font-bold shadow-2xl ${colors[type] || colors.info} max-w-sm transition-all transform translate-y-2`;
       toast.innerHTML = `
-        <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">${icons[type]}</svg>
+        <span class="text-base">${icons[type]}</span>
         <span>${message}</span>
       `;
       container.appendChild(toast);
       setTimeout(() => toast.remove(), 5000);
     }
 
-    /* ─── Sign Out ────────────────────────────────────── */
+    /* ─── Sign Out ─── */
     function handleSignOut() {
       fetch('/api/auth/logout', { 
         method: 'POST', 
@@ -742,7 +1238,7 @@
       });
     }
 
-    /* ─── Session Loading ────────────────────────────── */
+    /* ─── Session Initialization ─── */
     async function initSession() {
       const token = localStorage.getItem('access_token');
       if (!token) {
@@ -750,7 +1246,6 @@
         return;
       }
 
-      // Check role
       const localUser = JSON.parse(localStorage.getItem('user') || '{}');
       const roleLower = (localUser.role || '').toLowerCase();
       if (roleLower !== 'resident') {
@@ -782,8 +1277,6 @@
         if (mobAv && initials) mobAv.textContent = initials;
       } catch (err) {
         console.error('Session load error:', err);
-        // Fallback
-        const localUser = JSON.parse(localStorage.getItem('user') || '{}');
         const fullName = [localUser.given_name, localUser.middle_name, localUser.last_name].filter(Boolean).join(' ');
         const nameEl = $('sidebar-user-name');
         if (nameEl) nameEl.textContent = fullName || 'Resident User';
@@ -798,7 +1291,7 @@
       initSession();
       loadDogsFromBackend();
 
-      // Mobile Sidebar drawer toggle logic
+      // Mobile Sidebar drawer toggle
       const mobileToggle = $('mobile-sidebar-toggle');
       const mobileClose = $('mobile-sidebar-close');
       const sideBackdrop = $('sidebar-backdrop');
@@ -821,13 +1314,67 @@
       }
     });
 
-    /* ─── Instructions Modal ─────────────────────────── */
+    /* ─── Lightbox Fullscreen Photo Controls (Mobile & Desktop) ─── */
+    function openImageLightbox(src, title, caption) {
+      const modal = $('image-lightbox-modal');
+      const img = $('lightbox-img');
+      if (!modal || !img) return;
+
+      img.src = src;
+      if ($('lightbox-title')) $('lightbox-title').textContent = title || 'Animal Photo View';
+      if ($('lightbox-caption')) $('lightbox-caption').textContent = caption || 'Orani Municipal Pound';
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeImageLightbox() {
+      $('image-lightbox-modal')?.classList.add('hidden');
+    }
+
+    function openLightboxFromModal() {
+      if (selectedDogId) {
+        const dog = dogs.find(d => String(d.id) === String(selectedDogId));
+        if (dog) {
+          openImageLightbox(dog.image, dog.tag, `${dog.breed} — ${dog.type}`);
+        }
+      }
+    }
+
+    /* ─── Keyboard Listeners for Modals ─── */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeImageLightbox();
+        closeDogModal();
+        closeInstructionsModal();
+      }
+    });
+
+    /* ─── Instructions & Guidance Modal Tab Controls ─── */
     function openInstructionsModal() {
       $('instructions-modal')?.classList.remove('hidden');
     }
 
     function closeInstructionsModal() {
       $('instructions-modal')?.classList.add('hidden');
+    }
+
+    function switchGuideTab(tab) {
+      const redBtn = $('guide-tab-redemption');
+      const adpBtn = $('guide-tab-adoption');
+      const redSec = $('guide-sec-redemption');
+      const adpSec = $('guide-sec-adoption');
+
+      if (tab === 'redemption') {
+        redBtn.className = 'flex-1 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer bg-white text-blue-700 shadow-xs flex items-center justify-center gap-2';
+        adpBtn.className = 'flex-1 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2';
+        redSec.classList.remove('hidden');
+        adpSec.classList.add('hidden');
+      } else {
+        adpBtn.className = 'flex-1 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer bg-white text-emerald-700 shadow-xs flex items-center justify-center gap-2';
+        redBtn.className = 'flex-1 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2';
+        adpSec.classList.remove('hidden');
+        redSec.classList.add('hidden');
+      }
     }
   </script>
   <script src="../src/js/sidebar.js"></script>

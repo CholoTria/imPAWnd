@@ -26,7 +26,7 @@ router.get('/animals', getAnimals);
 router.get('/residents', searchResidents);
 
 // POST /api/profiling/animals - Create animal profile with photo upload
-router.post('/animals', upload.single('photo'), createAnimal);
+router.post('/animals', authMiddleware, upload.single('photo'), createAnimal);
 
 // PATCH /api/profiling/animals/:id - Update animal status (with optional proof image upload)
 router.patch('/animals/:id', upload.single('proof'), updateAnimalStatus);

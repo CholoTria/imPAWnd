@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../src/css/sidebar.css" />
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <!-- Tailwind v4 CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
@@ -18,7 +20,7 @@
     }
     body { font-family: 'Inter', system-ui, sans-serif; }
 
-    /* Active Sidebar Nav Item matching Image 1 */
+    /* Active Sidebar Nav Item */
     .nav-item-active-pill {
       background-color: #ffffff !important;
       color: #1d4ed8 !important;
@@ -35,6 +37,15 @@
     }
     .nav-item:hover:not(.nav-item-active-pill) {
       background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Interactive card transitions */
+    .report-card {
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .report-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 30px -10px rgba(15, 23, 42, 0.12);
     }
 
     /* Severity badges */
@@ -59,14 +70,22 @@
       border: 1px solid #e2e8f0;
     }
 
-    /* Skeleton Animation */
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: .5; }
+    /* Skeleton shimmer loader */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
     }
-    .animate-pulse {
-      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    .skeleton {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
     }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f8fafc; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
 <body class="bg-[#f8fafc] text-slate-800 antialiased flex flex-col md:flex-row h-screen overflow-hidden">
@@ -92,6 +111,9 @@
 
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-[60] space-y-3 pointer-events-none"></div>
 
   <!-- ═══════════════════════════════════════════════
        SIDEBAR
@@ -138,7 +160,7 @@
         <span class="sidebar-label">Report Stray Animal</span>
       </a>
 
-      <!-- My Reports (Active - Pill matching Image 1) -->
+      <!-- My Reports (Active) -->
       <a href="my-reports.html"
          class="sidebar-nav-item nav-item nav-item-active-pill flex items-center space-x-3 px-4 py-3 text-sm">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -181,7 +203,7 @@
 
       <!-- Sign out -->
       <button onclick="handleSignOut()"
-         class="sidebar-nav-item nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm text-left">
+         class="sidebar-nav-item nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm text-left cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
         </svg>
@@ -207,205 +229,492 @@
   </aside>
 
   <!-- ═══════════════════════════════════════════════
-       MAIN CONTENT
+       MAIN CONTENT AREA
   ════════════════════════════════════════════════ -->
-  <div class="flex-1 flex flex-col overflow-hidden">
-    
-    <main class="flex-1 overflow-y-auto p-4 md:p-8">
-      <div class="max-w-7xl mx-auto w-full space-y-6">
+  <div class="flex-1 overflow-y-auto bg-slate-50">
 
-        <!-- Page Header -->
-        <div>
-          <h1 class="text-3xl font-extrabold tracking-tight text-[#0b3a60]">My Reports</h1>
+    <main class="p-2.5 sm:p-5 lg:p-6 space-y-2.5 sm:space-y-5 max-w-7xl w-full mx-auto pb-16">
+
+      <!-- ── Hero Banner Card ── -->
+      <div class="relative overflow-hidden bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 text-white rounded-xl sm:rounded-3xl p-3 sm:p-5 lg:p-6 shadow-xl">
+        <!-- Ambient Paw Pattern Overlay -->
+        <div class="absolute -right-8 -bottom-10 opacity-10 text-8xl sm:text-9xl pointer-events-none select-none">
+          <i class="fa-solid fa-file-invoice"></i>
         </div>
 
-        <!-- Filter Controls Bar matching Image 2 -->
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
-          <div class="flex items-center gap-3">
-            <!-- Status Dropdown -->
-            <div class="relative">
-              <select id="filter-status"
-                class="appearance-none bg-blue-50/60 border border-blue-200 text-blue-900 text-xs font-semibold rounded-xl px-3.5 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-2xs">
-                <option value="all">All Reports</option>
-                <option value="pending">Pending</option>
-                <option value="in_progress">In progress</option>
-                <option value="resolved">Resolved</option>
-                <option value="rejected">Rejected</option>
-                <option value="unsuccessful">Unsuccessful</option>
-              </select>
-              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-blue-700">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-6">
+          <div class="space-y-1 sm:space-y-1.5 max-w-2xl">
+            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-blue-100 text-[10px] sm:text-[11px] font-bold tracking-wide uppercase">
+              <i class="fa-solid fa-location-dot text-rose-300 text-[9px] sm:text-[10px]"></i> Orani Municipal Stray Control
             </div>
-
-            <!-- Date Filter Dropdown -->
-            <div class="relative">
-              <select id="filter-date"
-                class="appearance-none bg-blue-50/60 border border-blue-200 text-blue-900 text-xs font-semibold rounded-xl px-3.5 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-2xs">
-                <option value="all" selected>All Time</option>
-                <option value="7days">Last 7 Days</option>
-                <option value="30days">Last 30 Days</option>
-                <option value="90days">Last 90 Days</option>
-              </select>
-              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-blue-700">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-            </div>
+            <h1 class="text-lg sm:text-2xl lg:text-3xl font-black text-white tracking-tight leading-tight">
+              My Submitted Reports
+            </h1>
+            <p class="text-[11px] sm:text-sm text-blue-100 leading-tight sm:leading-normal line-clamp-1 sm:line-clamp-none opacity-95">
+              Track real-time dispatch progress, severity ratings, and investigation status for all your reported stray animal sightings in Orani, Bataan.
+            </p>
           </div>
 
-          <!-- Filter Reset Action Button -->
-          <button id="btn-reset-filters" title="Reset Filters"
-            class="p-2 bg-blue-50/60 border border-blue-200 text-blue-700 rounded-xl hover:bg-blue-100 transition-colors shadow-2xs flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-            </svg>
-          </button>
+          <!-- Hero Action Shortcut -->
+          <a href="report-animal.html" 
+             class="w-full md:w-auto self-stretch md:self-auto shrink-0 inline-flex items-center justify-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-lg sm:rounded-2xl bg-white hover:bg-slate-50 text-blue-900 font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all active:scale-98 cursor-pointer border border-white/20">
+            <i class="fa-solid fa-plus-circle text-blue-600 text-xs sm:text-base"></i>
+            <span>Report Stray Animal</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- ── Stats Overview Grid Cards (Single Row on Mobile) ── -->
+      <div class="grid grid-cols-4 lg:grid-cols-4 gap-1.5 sm:gap-4">
+        
+        <!-- Card 1: Total Submitted -->
+        <div class="bg-white p-2 sm:p-4 rounded-lg sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <div class="space-y-0.5 min-w-0">
+            <p class="text-[9px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Total</p>
+            <p id="stat-total-reports" class="text-base sm:text-2xl font-black text-slate-900 leading-none">0</p>
+            <p class="hidden sm:block text-[10px] text-slate-400 font-medium">Submitted by you</p>
+          </div>
+          <div class="hidden sm:flex w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 text-blue-600 items-center justify-center text-base sm:text-lg shadow-xs shrink-0">
+            <i class="fa-solid fa-folder-open"></i>
+          </div>
         </div>
 
-        <!-- Reports Grid Container -->
-        <div id="reports-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          <!-- Skeleton Loading Cards -->
-          <div class="bg-white border border-blue-200/80 rounded-2xl p-4 shadow-sm space-y-4 animate-pulse">
-            <div class="h-6 bg-slate-200 rounded-full w-3/4 mx-auto"></div>
-            <div class="h-44 bg-slate-200 rounded-xl w-full"></div>
-            <div class="h-6 bg-slate-200 rounded-md w-1/3"></div>
-            <div class="h-4 bg-slate-200 rounded-md w-1/2"></div>
+        <!-- Card 2: Pending Review -->
+        <div class="bg-white p-2 sm:p-4 rounded-lg sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-slate-400 animate-pulse shrink-0"></span>
+              <p class="text-[9px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Pending</p>
+            </div>
+            <p id="stat-pending-reports" class="text-base sm:text-2xl font-black text-slate-900 leading-none">0</p>
+            <p class="hidden sm:block text-[10px] text-slate-400 font-medium">Awaiting evaluation</p>
           </div>
-          <div class="bg-white border border-blue-200/80 rounded-2xl p-4 shadow-sm space-y-4 animate-pulse hidden sm:block">
-            <div class="h-6 bg-slate-200 rounded-full w-3/4 mx-auto"></div>
-            <div class="h-44 bg-slate-200 rounded-xl w-full"></div>
-            <div class="h-6 bg-slate-200 rounded-md w-1/3"></div>
-            <div class="h-4 bg-slate-200 rounded-md w-1/2"></div>
+          <div class="hidden sm:flex w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 text-slate-600 items-center justify-center text-base sm:text-lg shadow-xs shrink-0">
+            <i class="fa-solid fa-clock flex-shrink-0"></i>
+          </div>
+        </div>
+
+        <!-- Card 3: In Progress / Dispatched -->
+        <div class="bg-white p-2 sm:p-4 rounded-lg sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-blue-500 animate-pulse shrink-0"></span>
+              <p class="text-[9px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Progress</p>
+            </div>
+            <p id="stat-progress-reports" class="text-base sm:text-2xl font-black text-slate-900 leading-none">0</p>
+            <p class="hidden sm:block text-[10px] text-slate-400 font-medium">Catchers dispatched</p>
+          </div>
+          <div class="hidden sm:flex w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 text-blue-600 items-center justify-center text-base sm:text-lg shadow-xs shrink-0">
+            <i class="fa-solid fa-truck-fast"></i>
+          </div>
+        </div>
+
+        <!-- Card 4: Resolved -->
+        <div class="bg-white p-2 sm:p-4 rounded-lg sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+              <p class="text-[9px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Resolved</p>
+            </div>
+            <p id="stat-resolved-reports" class="text-base sm:text-2xl font-black text-slate-900 leading-none">0</p>
+            <p class="hidden sm:block text-[10px] text-slate-400 font-medium">Impounded / closed</p>
+          </div>
+          <div class="hidden sm:flex w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-600 items-center justify-center text-base sm:text-lg shadow-xs shrink-0">
+            <i class="fa-solid fa-circle-check"></i>
           </div>
         </div>
 
       </div>
+
+      <!-- ── Search & Filter Controls Toolbar ── -->
+      <div class="bg-white rounded-xl sm:rounded-2xl p-2 sm:p-3.5 border border-slate-200/80 shadow-xs space-y-2">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 sm:gap-4">
+          
+          <!-- Left: Search Box + Filter Dropdowns -->
+          <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 flex-1">
+            
+            <!-- Instant Search Input -->
+            <div class="relative w-full sm:w-72">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+              </span>
+              <input type="text" id="search-input" oninput="renderFilteredReports()" placeholder="Search ID (#ASDBS1), barangay, type..." 
+                     class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-8 py-1.5 sm:py-2 text-xs font-semibold text-slate-700 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs">
+              <button id="search-clear-btn" onclick="clearSearchInput()" type="button" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
+                <i class="fa-solid fa-circle-xmark text-xs"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 w-full sm:w-auto">
+              <!-- Redesigned Custom Status Filter Dropdown Menu -->
+              <div id="status-dropdown-container" class="relative w-full sm:w-48">
+                <input type="hidden" id="filter-status" value="all">
+                
+                <button onclick="toggleStatusDropdown()" type="button" id="status-dropdown-btn"
+                        class="w-full bg-slate-50 hover:bg-slate-100/80 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex items-center justify-between transition-all shadow-2xs cursor-pointer group active:scale-98">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span id="status-badge-dot" class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
+                    <span id="status-badge-text" class="truncate font-extrabold text-slate-800">All Statuses</span>
+                  </div>
+                  <i id="status-chevron" class="fa-solid fa-chevron-down text-slate-400 group-hover:text-slate-600 text-[11px] transition-transform duration-200"></i>
+                </button>
+
+              <!-- Dropdown Popover Panel -->
+              <div id="status-dropdown-menu" class="hidden absolute top-full left-0 mt-2 w-full sm:w-60 bg-white rounded-2xl shadow-xl border border-slate-200/80 py-1.5 z-40 space-y-0.5 transform transition-all duration-200">
+                
+                <!-- Option 1: All Statuses -->
+                <button onclick="selectStatusFilter('all', 'All Statuses', 'bg-blue-600')" type="button" 
+                        class="status-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="all">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">All Statuses</p>
+                      <p class="text-[10px] text-slate-400 font-medium">Show all submitted reports</p>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs check-icon"></i>
+                </button>
+
+                <!-- Option 2: Pending -->
+                <button onclick="selectStatusFilter('pending', 'Pending Review', 'bg-slate-400')" type="button" 
+                        class="status-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="pending">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">Pending Review</p>
+                      <p class="text-[10px] text-slate-400 font-medium">Awaiting evaluation</p>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
+                </button>
+
+                <!-- Option 3: In Progress -->
+                <button onclick="selectStatusFilter('in_progress', 'In progress', 'bg-blue-500')" type="button" 
+                        class="status-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="in_progress">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse shrink-0"></span>
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">In progress</p>
+                      <p class="text-[10px] text-slate-400 font-medium">Catchers dispatched to site</p>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
+                </button>
+
+                <!-- Option 4: Resolved -->
+                <button onclick="selectStatusFilter('resolved', 'Resolved', 'bg-emerald-500')" type="button" 
+                        class="status-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="resolved">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-800 group-hover:text-emerald-700">Resolved</p>
+                      <p class="text-[10px] text-slate-400 font-medium">Animal captured / case closed</p>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
+                </button>
+
+                <!-- Option 5: Rejected -->
+                <button onclick="selectStatusFilter('rejected', 'Rejected', 'bg-red-500')" type="button" 
+                        class="status-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="rejected">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500 shrink-0"></span>
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-800 group-hover:text-red-700">Rejected</p>
+                      <p class="text-[10px] text-slate-400 font-medium">Invalid or duplicate report</p>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
+                </button>
+
+                <!-- Option 6: Unsuccessful -->
+                <button onclick="selectStatusFilter('unsuccessful', 'Unsuccessful', 'bg-amber-400')" type="button" 
+                        class="status-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="unsuccessful">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-800 group-hover:text-amber-700">Unsuccessful</p>
+                      <p class="text-[10px] text-slate-400 font-medium">Animal not found on site</p>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
+                </button>
+
+              </div>
+            </div>
+
+            <!-- Redesigned Custom Date Range Filter Dropdown Menu -->
+            <div id="date-dropdown-container" class="relative w-full sm:w-44">
+              <input type="hidden" id="filter-date" value="all">
+              
+              <button onclick="toggleDateDropdown()" type="button" id="date-dropdown-btn"
+                      class="w-full bg-slate-50 hover:bg-slate-100/80 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex items-center justify-between transition-all shadow-2xs cursor-pointer group active:scale-98">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <i class="fa-solid fa-calendar-days text-blue-600 text-[11px]"></i>
+                  <span id="date-badge-text" class="truncate font-extrabold text-slate-800">All Time</span>
+                </div>
+                <i id="date-chevron" class="fa-solid fa-chevron-down text-slate-400 group-hover:text-slate-600 text-[11px] transition-transform duration-200"></i>
+              </button>
+
+              <!-- Dropdown Popover Panel -->
+              <div id="date-dropdown-menu" class="hidden absolute top-full left-0 mt-2 w-full sm:w-52 bg-white rounded-2xl shadow-xl border border-slate-200/80 py-1.5 z-40 space-y-0.5 transform transition-all duration-200">
+                
+                <!-- Option 1: All Time -->
+                <button onclick="selectDateFilter('all', 'All Time')" type="button" 
+                        class="date-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="all">
+                  <div>
+                    <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">All Time</p>
+                    <p class="text-[10px] text-slate-400 font-medium">Show all historical reports</p>
+                  </div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs check-icon"></i>
+                </button>
+
+                <!-- Option 2: Last 7 Days -->
+                <button onclick="selectDateFilter('7days', 'Last 7 Days')" type="button" 
+                        class="date-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="7days">
+                  <div>
+                    <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">Last 7 Days</p>
+                    <p class="text-[10px] text-slate-400 font-medium">Reports from past week</p>
+                  </div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
+                </button>
+
+                <!-- Option 3: Last 30 Days -->
+                <button onclick="selectDateFilter('30days', 'Last 30 Days')" type="button" 
+                        class="date-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="30days">
+                  <div>
+                    <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">Last 30 Days</p>
+                    <p class="text-[10px] text-slate-400 font-medium">Reports from past month</p>
+                  </div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
+                </button>
+
+                <!-- Option 4: Last 90 Days -->
+                <button onclick="selectDateFilter('90days', 'Last 90 Days')" type="button" 
+                        class="date-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="90days">
+                  <div>
+                    <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">Last 90 Days</p>
+                    <p class="text-[10px] text-slate-400 font-medium">Reports from past 3 months</p>
+                  </div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
+                </button>
+
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right: Clear Filters & Match Counter -->
+          <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
+            <span id="results-count" class="text-xs font-bold text-slate-500">Loading reports...</span>
+            <button id="btn-reset-filters" type="button" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer flex items-center gap-1">
+              <i class="fa-solid fa-rotate-right text-[10px]"></i> Reset
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── Reports Catalog Grid ── -->
+      <div id="reports-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+        <!-- Skeleton Loaders rendered during loading -->
+      </div>
+
+      <!-- Footer -->
+      <footer class="text-center text-xs font-medium text-slate-400 pt-8 pb-4">
+        &copy; 2026 imPAWnd — Municipality of Orani Animal Control & Stray Management System
+      </footer>
     </main>
   </div>
 
   <!-- ═══════════════════════════════════════════════
-       REPORT DETAILS MODAL
+       IMAGE LIGHTBOX PREVIEW MODAL (MOBILE & DESKTOP)
   ════════════════════════════════════════════════ -->
-  <div id="report-details-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-8 transform transition-all border border-slate-100">
+  <div id="image-lightbox-modal" class="fixed inset-0 z-[70] hidden overflow-y-auto">
+    <div class="flex min-h-full items-center justify-center p-3 sm:p-6">
+      <div class="fixed inset-0 bg-slate-950/95 backdrop-blur-md transition-opacity" onclick="closeImageLightbox()"></div>
       
-      <!-- Modal Header -->
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
-        <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
+      <div class="relative max-w-4xl w-full flex flex-col items-center justify-center z-10 my-auto pointer-events-none">
+        <!-- Controls Header -->
+        <div class="w-full flex items-center justify-between px-4 py-3 text-white pointer-events-auto bg-slate-900/80 backdrop-blur-md rounded-2xl border border-white/10 mb-3 shadow-2xl">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-blue-600/40 border border-blue-400/40 flex items-center justify-center text-blue-300 shrink-0 text-xs">
+              <i class="fa-solid fa-camera"></i>
+            </div>
+            <div class="min-w-0">
+              <h4 id="lightbox-title" class="font-extrabold text-xs sm:text-sm text-white truncate">Report Photo View</h4>
+              <p id="lightbox-caption" class="text-[10px] sm:text-[11px] text-slate-300 truncate font-medium">Orani Stray Animal Incident Report</p>
+            </div>
           </div>
-          <div>
-            <h3 class="text-lg font-bold text-slate-900">Report Details</h3>
-            <p class="text-xs text-blue-700 font-bold" id="modal-tracking-id">#ASDBS1</p>
-          </div>
+          
+          <button onclick="closeImageLightbox()" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer pointer-events-auto shadow-xs">
+            <span>Close</span>
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
         </div>
-        
-        <button type="button" onclick="closeReportDetailsModal()"
-          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 flex items-center justify-center transition-colors">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+
+        <!-- Full Image Container -->
+        <div class="relative overflow-hidden rounded-3xl border border-white/15 shadow-2xl bg-black/60 flex items-center justify-center max-h-[82vh] pointer-events-auto p-1.5 w-full">
+          <img id="lightbox-img" src="" alt="Photo Full View" 
+               class="max-h-[80vh] max-w-[92vw] object-contain rounded-2xl select-none">
+        </div>
       </div>
-
-      <!-- Modal Body -->
-      <div class="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
-        
-        <!-- Image Box with Severity Badge -->
-        <div id="modal-img-container" class="relative w-full h-72 rounded-2xl overflow-hidden bg-slate-900 flex items-center justify-center border border-slate-200 shadow-inner">
-          <img id="modal-img-blur" src="" alt="" class="absolute inset-0 w-full h-full object-cover blur-md opacity-40 scale-110 pointer-events-none" />
-          <img id="modal-img-main" src="" alt="Stray Animal Photo" class="relative z-10 max-w-full max-h-full object-contain drop-shadow-md" />
-          <span id="modal-severity-badge" class="absolute top-3 right-3 z-20 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider shadow-md">
-            CRITICAL
-          </span>
-        </div>
-
-        <!-- Status & Submitted At Banner -->
-        <div class="flex flex-wrap items-center justify-between gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200/80">
-          <div>
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Current Status</p>
-            <div class="flex items-center space-x-2 mt-0.5">
-              <span id="modal-status-dot" class="w-3 h-3 rounded-full bg-slate-400"></span>
-              <span id="modal-status-label" class="text-sm font-extrabold text-slate-800">Pending</span>
-            </div>
-          </div>
-          <div class="text-right">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Submitted At</p>
-            <p id="modal-submitted-at" class="text-sm font-semibold text-slate-800">2026/07/20 11:10 AM</p>
-          </div>
-        </div>
-
-        <!-- Case Details Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-          <div class="bg-blue-50/50 p-3 rounded-xl border border-blue-100">
-            <p class="text-slate-400 font-bold uppercase text-[10px]">Animal Type</p>
-            <p id="modal-animal-type" class="font-bold text-slate-800 text-sm mt-0.5">Dog</p>
-          </div>
-          <div class="bg-blue-50/50 p-3 rounded-xl border border-blue-100">
-            <p class="text-slate-400 font-bold uppercase text-[10px]">Number of Animals</p>
-            <p id="modal-number-of-animals" class="font-bold text-slate-800 text-sm mt-0.5">1</p>
-          </div>
-          <div class="bg-blue-50/50 p-3 rounded-xl border border-blue-100">
-            <p class="text-slate-400 font-bold uppercase text-[10px]">Primary Color</p>
-            <p id="modal-color" class="font-bold text-slate-800 text-sm mt-0.5">Black</p>
-          </div>
-          <div class="bg-blue-50/50 p-3 rounded-xl border border-blue-100 col-span-2 sm:col-span-3">
-            <p class="text-slate-400 font-bold uppercase text-[10px]">Type of Report</p>
-            <p id="modal-report-type" class="font-bold text-blue-900 text-sm mt-0.5">Suspicion of Rabies</p>
-          </div>
-        </div>
-
-        <!-- Reason / Description -->
-        <div class="space-y-1">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Reason / Details</p>
-          <p id="modal-reason" class="text-sm text-slate-800 bg-white p-3.5 rounded-xl border border-slate-200 leading-relaxed font-medium">-</p>
-        </div>
-
-        <!-- Location Information -->
-        <div class="space-y-3 pt-2 border-t border-slate-100">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-blue-900">Location Information</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <p class="text-slate-400 font-bold uppercase text-[10px]">Barangay</p>
-              <p id="modal-barangay" class="font-bold text-slate-800 text-sm mt-0.5">Balut</p>
-            </div>
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <p class="text-slate-400 font-bold uppercase text-[10px]">Last Seen</p>
-              <p id="modal-last-seen" class="font-semibold text-slate-800 text-xs mt-0.5">N/A</p>
-            </div>
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 sm:col-span-2">
-              <p class="text-slate-400 font-bold uppercase text-[10px]">Location Description</p>
-              <p id="modal-location-desc" class="font-medium text-slate-800 text-xs mt-0.5 leading-relaxed">-</p>
-            </div>
-            <div id="modal-usual-time-wrap" class="bg-slate-50 p-3 rounded-xl border border-slate-200 sm:col-span-2 hidden">
-              <p class="text-slate-400 font-bold uppercase text-[10px]">Usual Time Seen</p>
-              <p id="modal-usual-time" class="font-medium text-slate-800 text-xs mt-0.5">-</p>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Modal Footer -->
-      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end">
-        <button type="button" onclick="closeReportDetailsModal()"
-          class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer">
-          Close
-        </button>
-      </div>
-
     </div>
   </div>
 
+  <!-- ═══════════════════════════════════════════════
+       REPORT DETAILS MODAL (MOBILE BOTTOM-SHEET DRAWER & DESKTOP MODAL)
+  ════════════════════════════════════════════════ -->
+  <div id="report-details-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 py-0 sm:py-8">
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeReportDetailsModal()"></div>
+      <div class="relative w-full max-w-2xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh] sm:max-h-[85vh] border-t sm:border border-slate-100 transform transition-all duration-300">
+        
+        <!-- Mobile Top Drag Bar Indicator -->
+        <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto my-2.5 sm:hidden shrink-0"></div>
+
+        <!-- Modal Header -->
+        <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+          <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-base shrink-0">
+              <i class="fa-solid fa-file-lines"></i>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-tight">Report Details</h3>
+              <p class="text-xs text-blue-700 font-extrabold" id="modal-tracking-id">#ASDBS1</p>
+            </div>
+          </div>
+          
+          <button type="button" onclick="closeReportDetailsModal()"
+            class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto bg-white">
+          
+          <!-- Image Box with Severity Badge (Tap for full lightbox preview) -->
+          <div id="modal-img-container" class="w-full h-48 sm:h-64 rounded-2xl overflow-hidden bg-slate-950/5 border border-slate-200/80 shadow-inner flex items-center justify-center p-2 relative cursor-pointer group"
+               onclick="openLightboxFromModal()" title="Tap to view full photo">
+            <img id="modal-img-main" src="" alt="Stray Animal Photo" class="max-h-full max-w-full w-auto h-auto object-contain rounded-xl transition-all group-hover:scale-102" />
+            <span id="modal-severity-badge" class="absolute top-3 right-3 z-20 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider shadow-md">
+              CRITICAL
+            </span>
+          </div>
+
+          <!-- Status & Submitted At Banner -->
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 sm:p-4 bg-slate-50 rounded-2xl border border-slate-100">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Current Status</p>
+              <div class="flex items-center space-x-2 mt-0.5">
+                <span id="modal-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                <span id="modal-status-label" class="text-xs sm:text-sm font-extrabold text-slate-800">Pending</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Submitted At</p>
+              <p id="modal-submitted-at" class="text-xs sm:text-sm font-bold text-slate-800">2026/07/20 11:10 AM</p>
+            </div>
+          </div>
+
+          <!-- Case Details Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <p class="text-slate-400 font-extrabold uppercase text-[10px]">Animal Type</p>
+              <p id="modal-animal-type" class="font-black text-slate-800 text-xs sm:text-sm mt-0.5">Dog</p>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <p class="text-slate-400 font-extrabold uppercase text-[10px]">Number of Animals</p>
+              <p id="modal-number-of-animals" class="font-black text-slate-800 text-xs sm:text-sm mt-0.5">1</p>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <p class="text-slate-400 font-extrabold uppercase text-[10px]">Primary Color</p>
+              <p id="modal-color" class="font-black text-slate-800 text-xs sm:text-sm mt-0.5">Black</p>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 col-span-2 sm:col-span-3">
+              <p class="text-slate-400 font-extrabold uppercase text-[10px]">Type of Report</p>
+              <p id="modal-report-type" class="font-black text-blue-900 text-xs sm:text-sm mt-0.5">Suspicion of Rabies</p>
+            </div>
+          </div>
+
+          <!-- Reason / Description -->
+          <div class="space-y-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Reason / Incident Details</p>
+            <p id="modal-reason" class="text-xs text-slate-800 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed font-medium">-</p>
+          </div>
+
+          <!-- Location Information -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-location-dot text-rose-500"></i> Location Information
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <p class="text-slate-400 font-extrabold uppercase text-[10px]">Barangay</p>
+                <p id="modal-barangay" class="font-black text-slate-800 text-xs sm:text-sm mt-0.5">Balut</p>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <p class="text-slate-400 font-extrabold uppercase text-[10px]">Last Seen Date</p>
+                <p id="modal-last-seen" class="font-bold text-slate-800 text-xs mt-0.5">N/A</p>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 sm:col-span-2">
+                <p class="text-slate-400 font-extrabold uppercase text-[10px]">Location Description</p>
+                <p id="modal-location-desc" class="font-medium text-slate-800 text-xs mt-0.5 leading-relaxed">-</p>
+              </div>
+              <div id="modal-usual-time-wrap" class="bg-slate-50 p-3 rounded-xl border border-slate-100 sm:col-span-2 hidden">
+                <p class="text-slate-400 font-extrabold uppercase text-[10px]">Usual Time Seen</p>
+                <p id="modal-usual-time" class="font-medium text-slate-800 text-xs mt-0.5">-</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
+          <button type="button" onclick="closeReportDetailsModal()"
+            class="w-full sm:w-auto px-6 py-3 sm:py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-xs rounded-xl shadow-md transition-all cursor-pointer active:scale-98 text-center">
+            Close
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SCRIPTS & LOGIC
+  ════════════════════════════════════════════════ -->
   <script>
+    const $ = id => document.getElementById(id);
     let loadedReports = [];
+
+    /* ─── Render Skeleton Loading Cards ─── */
+    function renderSkeletons() {
+      const container = $('reports-container');
+      if (!container) return;
+
+      let html = '';
+      for (let i = 0; i < 4; i++) {
+        html += `
+          <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs p-3.5 sm:p-4 space-y-3">
+            <div class="h-40 sm:h-44 w-full skeleton rounded-xl sm:rounded-2xl"></div>
+            <div class="space-y-2">
+              <div class="h-4 w-1/2 skeleton rounded-md"></div>
+              <div class="h-3 w-1/3 skeleton rounded-md"></div>
+              <div class="h-3 w-3/4 skeleton rounded-md"></div>
+              <div class="h-3 w-2/3 skeleton rounded-md"></div>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
+              <div class="h-4 w-20 skeleton rounded-full"></div>
+              <div class="h-7 w-20 skeleton rounded-lg"></div>
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
 
     // Severity Calculation Helper
     function getSeverity(reportType) {
@@ -424,14 +733,14 @@
 
     // Status Display Helper
     function getStatusConfig(status) {
-      const st = (status || 'pending').toLowerCase().replace('_', ' ');
+      const st = (status || 'pending').toLowerCase().trim().replace(/[-_]/g, ' ');
       if (st === 'pending') {
         return { dot: 'bg-slate-400', label: 'Pending', text: 'text-slate-500' };
       }
       if (st === 'in progress') {
         return { dot: 'bg-blue-500', label: 'In progress', text: 'text-blue-600' };
       }
-      if (st === 'resolved') {
+      if (st === 'resolved' || st === 'accomplished') {
         return { dot: 'bg-emerald-500', label: 'Resolved', text: 'text-emerald-600' };
       }
       if (st === 'rejected') {
@@ -440,7 +749,7 @@
       if (st === 'unsuccessful') {
         return { dot: 'bg-amber-400', label: 'Unsuccessful', text: 'text-amber-500' };
       }
-      return { dot: 'bg-slate-400', label: st, text: 'text-slate-600' };
+      return { dot: 'bg-slate-400', label: st.charAt(0).toUpperCase() + st.slice(1), text: 'text-slate-600' };
     }
 
     // Format Date Helper: YYYY/MM/DD HH:MM AM/PM
@@ -471,6 +780,33 @@
         });
     }
 
+    /* ─── Lightbox Fullscreen Photo Controls ─── */
+    function openImageLightbox(src, title, caption) {
+      const modal = $('image-lightbox-modal');
+      const img = $('lightbox-img');
+      if (!modal || !img) return;
+
+      img.src = src;
+      if ($('lightbox-title')) $('lightbox-title').textContent = title || 'Report Photo View';
+      if ($('lightbox-caption')) $('lightbox-caption').textContent = caption || 'Orani Stray Animal Incident Report';
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeImageLightbox() {
+      $('image-lightbox-modal')?.classList.add('hidden');
+    }
+
+    function openLightboxFromModal() {
+      const mainImg = $('modal-img-main');
+      const trackId = $('modal-tracking-id')?.textContent || '';
+      const reportType = $('modal-report-type')?.textContent || '';
+
+      if (mainImg && mainImg.src) {
+        openImageLightbox(mainImg.src, trackId, reportType);
+      }
+    }
+
     // Modal Control Functions
     function openReportDetailsModal(reportId) {
       const r = loadedReports.find(item => item.report_id === reportId);
@@ -488,44 +824,219 @@
 
       const photoUrl = r.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=800&q=80';
 
-      document.getElementById('modal-tracking-id').textContent = '#' + trackId;
-      document.getElementById('modal-img-blur').src = photoUrl;
-      document.getElementById('modal-img-main').src = photoUrl;
+      $('modal-tracking-id').textContent = '#' + trackId;
+      $('modal-img-main').src = photoUrl;
       
-      const badgeEl = document.getElementById('modal-severity-badge');
-      badgeEl.textContent = severity.text;
-      badgeEl.className = `absolute top-3 right-3 z-20 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider shadow-md ${severity.class}`;
+      const badgeEl = $('modal-severity-badge');
+      if (badgeEl) {
+        badgeEl.textContent = severity.text;
+        badgeEl.className = `absolute top-3 right-3 z-20 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider shadow-md ${severity.class}`;
+      }
 
-      document.getElementById('modal-status-dot').className = `w-3 h-3 rounded-full ${statusConfig.dot}`;
-      document.getElementById('modal-status-label').textContent = statusConfig.label;
-      document.getElementById('modal-status-label').className = `text-sm font-extrabold ${statusConfig.text}`;
-      document.getElementById('modal-submitted-at').textContent = formattedSubmitted;
+      $('modal-status-dot').className = `w-2.5 h-2.5 rounded-full ${statusConfig.dot}`;
+      $('modal-status-label').textContent = statusConfig.label;
+      $('modal-status-label').className = `text-xs sm:text-sm font-extrabold ${statusConfig.text}`;
+      $('modal-submitted-at').textContent = formattedSubmitted;
 
-      document.getElementById('modal-animal-type').textContent = r.animal_type || 'Dog';
-      document.getElementById('modal-number-of-animals').textContent = r.number_of_animal || 1;
-      document.getElementById('modal-color').textContent = r.color || 'N/A';
-      document.getElementById('modal-report-type').textContent = r.report_type || 'N/A';
-      document.getElementById('modal-reason').textContent = cleanReason || 'No additional reason specified.';
+      $('modal-animal-type').textContent = r.animal_type || 'Dog';
+      $('modal-number-of-animals').textContent = r.number_of_animal || 1;
+      $('modal-color').textContent = r.color || 'N/A';
+      $('modal-report-type').textContent = r.report_type || 'N/A';
+      $('modal-reason').textContent = cleanReason || 'No additional reason specified.';
 
-      document.getElementById('modal-barangay').textContent = r.barangay || 'N/A';
-      document.getElementById('modal-last-seen').textContent = formatDate(r.last_seen);
-      document.getElementById('modal-location-desc').textContent = r.location_description || 'No location description provided.';
+      $('modal-barangay').textContent = r.barangay || 'N/A';
+      $('modal-last-seen').textContent = formatDate(r.last_seen);
+      $('modal-location-desc').textContent = r.location_description || 'No location description provided.';
 
-      const usualWrap = document.getElementById('modal-usual-time-wrap');
-      if (r.usual_time_seen) {
-        document.getElementById('modal-usual-time').textContent = r.usual_time_seen;
+      const usualWrap = $('modal-usual-time-wrap');
+      if (r.usual_time_seen && usualWrap) {
+        $('modal-usual-time').textContent = r.usual_time_seen;
         usualWrap.classList.remove('hidden');
-      } else {
+      } else if (usualWrap) {
         usualWrap.classList.add('hidden');
       }
 
-      const modal = document.getElementById('report-details-modal');
-      modal.classList.remove('hidden');
+      $('report-details-modal')?.classList.remove('hidden');
     }
 
     function closeReportDetailsModal() {
-      const modal = document.getElementById('report-details-modal');
-      modal.classList.add('hidden');
+      $('report-details-modal')?.classList.add('hidden');
+    }
+
+    function clearSearchInput() {
+      if ($('search-input')) $('search-input').value = '';
+      renderFilteredReports();
+    }
+
+    // Status normalization helper
+    const normalizeStatus = (st) => {
+      const s = (st || '').toLowerCase().trim().replace(/[-_]/g, ' ');
+      if (s === 'in progress') return 'in_progress';
+      if (s === 'accomplished') return 'resolved';
+      return s;
+    };
+
+    /* ─── Client-side Search & Filter Logic ─── */
+    function renderFilteredReports() {
+      const container = $('reports-container');
+      if (!container) return;
+
+      const query = ($('search-input')?.value || '').toLowerCase().trim();
+      const statusFilter = ($('filter-status')?.value || 'all').toLowerCase().trim();
+      const dateFilter = ($('filter-date')?.value || 'all').toLowerCase().trim();
+      const now = Date.now();
+
+      // Toggle search clear button
+      const clearBtn = $('search-clear-btn');
+      if (clearBtn) {
+        if (query.length > 0) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      }
+
+      const filtered = loadedReports.filter(r => {
+        // 1. Status Filter
+        if (statusFilter !== 'all') {
+          const s = normalizeStatus(r.status);
+          if (statusFilter === 'in_progress') {
+            if (s !== 'in_progress') return false;
+          } else if (s !== statusFilter) {
+            return false;
+          }
+        }
+
+        // 2. Date Range Filter
+        if (dateFilter !== 'all' && r.submitted_at) {
+          const submittedMs = new Date(r.submitted_at).getTime();
+          if (!isNaN(submittedMs)) {
+            let maxAgeMs = 0;
+            if (dateFilter === '7days') maxAgeMs = 7 * 24 * 60 * 60 * 1000;
+            else if (dateFilter === '30days') maxAgeMs = 30 * 24 * 60 * 60 * 1000;
+            else if (dateFilter === '90days') maxAgeMs = 90 * 24 * 60 * 60 * 1000;
+
+            if (maxAgeMs > 0 && (now - submittedMs > maxAgeMs)) {
+              return false;
+            }
+          }
+        }
+
+        // 3. Search Query Filter
+        if (query) {
+          const trackId = (r.report_id || '').replace(/-/g, '').slice(0, 6).toLowerCase();
+          const fullId = (r.report_id || '').toLowerCase();
+          const barangay = (r.barangay || '').toLowerCase();
+          const animalType = (r.animal_type || '').toLowerCase();
+          const reportType = (r.report_type || '').toLowerCase();
+          const reason = (r.reason || '').toLowerCase();
+          const locationDesc = (r.location_description || '').toLowerCase();
+          const statusStr = (r.status || '').toLowerCase().replace(/[-_]/g, ' ');
+
+          const matchesSearch = 
+            trackId.includes(query) || 
+            fullId.includes(query) || 
+            barangay.includes(query) || 
+            animalType.includes(query) || 
+            reportType.includes(query) || 
+            reason.includes(query) || 
+            locationDesc.includes(query) ||
+            statusStr.includes(query);
+
+          if (!matchesSearch) return false;
+        }
+
+        return true;
+      });
+
+      // Update match counter
+      if ($('results-count')) {
+        $('results-count').textContent = `Showing ${filtered.length} of ${loadedReports.length} reports`;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full flex flex-col items-center justify-center p-12 text-center bg-white rounded-3xl border border-slate-200/80 shadow-xs">
+            <div class="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center mb-4 text-blue-600 text-2xl">
+              <i class="fa-solid fa-folder-open"></i>
+            </div>
+            <h4 class="font-extrabold text-slate-800 text-base">No matching reports found</h4>
+            <p class="text-xs text-slate-500 mt-1 max-w-sm">No reports matched your search term or filter criteria. Try resetting your search filters.</p>
+            <button onclick="clearSearchInput()" type="button" class="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-md transition-all cursor-pointer">
+              Clear Search
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const severity = getSeverity(r.report_type);
+        const statusConfig = getStatusConfig(r.status);
+        const formattedSubmitted = formatDate(r.submitted_at);
+        const trackId = (r.report_id || '').replace(/-/g, '').slice(0, 6).toUpperCase() || 'ASDBS1';
+
+        let cleanReason = r.reason || r.report_type || '';
+        if (cleanReason.startsWith('[Breed:')) {
+          cleanReason = cleanReason.replace(/^\[Breed:[^\]]+\]\s*/, '');
+        }
+
+        const photoUrl = r.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=800&q=80';
+
+        return `
+          <!-- Report Card (Mobile & Desktop Natural Fit) -->
+          <div onclick="openReportDetailsModal('${r.report_id}')"
+               class="report-card bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-xs flex flex-col justify-between space-y-2.5 hover:border-blue-400 transition-all cursor-pointer group">
+            
+            <div class="space-y-2.5">
+              <!-- Submitted At Pill Badge -->
+              <div class="self-center w-full text-center bg-slate-100/90 border border-slate-200/80 text-slate-700 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold tracking-tight">
+                Submitted At: ${formattedSubmitted}
+              </div>
+
+              <!-- Animal Image Box with Severity Badge (Uncropped Responsive Fit) -->
+              <div class="relative w-full h-40 sm:h-44 rounded-xl sm:rounded-2xl overflow-hidden bg-slate-950/5 border border-slate-100 shadow-xs flex items-center justify-center p-1">
+                <img src="${photoUrl}" alt="${r.animal_type || 'Stray Animal'}" 
+                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=800&q=80'"
+                     class="max-h-full max-w-full w-auto h-auto object-contain rounded-lg sm:rounded-xl transition-transform duration-300 group-hover:scale-103" />
+                
+                <!-- Severity Badge -->
+                <span class="absolute top-2 right-2 z-20 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${severity.class} shadow-xs">
+                  ${severity.text}
+                </span>
+              </div>
+
+              <!-- Tracking ID & Main Reason -->
+              <div class="px-0.5 pt-0.5 space-y-0.5">
+                <h3 class="text-lg sm:text-xl font-black text-blue-700 tracking-tight group-hover:text-blue-800 transition-colors">#${trackId}</h3>
+                <p class="text-xs font-bold text-slate-800 leading-snug line-clamp-1">${cleanReason || r.report_type}</p>
+              </div>
+
+              <!-- Location & Details -->
+              <div class="px-0.5 space-y-1 text-xs text-slate-600 font-medium">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400 font-semibold">Barangay:</span>
+                  <span class="text-slate-800 font-bold">${r.barangay || 'N/A'}</span>
+                </div>
+                <div class="space-y-0.5 pt-0.5">
+                  <span class="text-slate-400 font-semibold block text-[11px]">Location Description:</span>
+                  <p class="text-slate-700 leading-relaxed line-clamp-2 text-xs font-semibold bg-slate-50 p-1.5 sm:p-2 rounded-lg sm:rounded-xl border border-slate-100">${r.location_description || 'No location description provided.'}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Status Indicator Row & View Details prompt -->
+            <div class="px-0.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold">
+              <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full ${statusConfig.dot}"></span>
+                <span class="${statusConfig.text}">${statusConfig.label}</span>
+              </div>
+              <span class="text-[11px] text-blue-700 font-bold group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
+                Details
+                <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              </span>
+            </div>
+
+          </div>
+        `;
+      }).join('');
     }
 
     // Fetch and render user reports
@@ -536,17 +1047,10 @@
         return;
       }
 
-      const statusFilter = document.getElementById('filter-status').value;
-      const dateFilter = document.getElementById('filter-date').value;
-      const container = document.getElementById('reports-container');
+      renderSkeletons();
 
       try {
-        const queryParams = new URLSearchParams({
-          status: statusFilter,
-          date_range: dateFilter
-        });
-
-        const res = await fetch(`/api/reports/my-reports?${queryParams.toString()}`, {
+        const res = await fetch('/api/reports/my-reports?status=all&date_range=all', {
           headers: { 'Authorization': 'Bearer ' + token }
         });
 
@@ -563,102 +1067,29 @@
         const reports = data.reports || [];
         loadedReports = reports;
 
-        if (reports.length === 0) {
-          container.innerHTML = `
-            <div class="col-span-full max-w-md mx-auto py-12 w-full">
-              <div class="bg-white border border-blue-200/80 rounded-2xl p-8 text-center shadow-xs space-y-4">
-                <div class="w-14 h-14 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mx-auto">
-                  <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </div>
-                <h3 class="text-lg font-bold text-slate-800">No Reports Found</h3>
-                <p class="text-xs text-slate-500 leading-relaxed">You haven't submitted any stray animal reports matching the selected filters.</p>
-                <a href="report-animal.html" class="inline-block mt-2 px-5 py-2.5 bg-blue-600 text-white font-semibold text-xs rounded-xl shadow-xs hover:bg-blue-700 transition-colors">
-                  Report a Stray Animal
-                </a>
-              </div>
-            </div>
-          `;
-          return;
-        }
+        // Calculate Stats Summary for ALL user reports
+        const totalCount = reports.length;
+        const pendingCount = reports.filter(r => normalizeStatus(r.status) === 'pending').length;
+        const progressCount = reports.filter(r => normalizeStatus(r.status) === 'in_progress').length;
+        const resolvedCount = reports.filter(r => normalizeStatus(r.status) === 'resolved').length;
 
-        container.innerHTML = reports.map(r => {
-          const severity = getSeverity(r.report_type);
-          const statusConfig = getStatusConfig(r.status);
-          const formattedSubmitted = formatDate(r.submitted_at);
-          
-          // Generate 6-char tracking ID matching #ASDBS1 in design screenshot
-          const trackId = (r.report_id || '').replace(/-/g, '').slice(0, 6).toUpperCase() || 'ASDBS1';
+        if ($('stat-total-reports')) $('stat-total-reports').textContent = totalCount;
+        if ($('stat-pending-reports')) $('stat-pending-reports').textContent = pendingCount;
+        if ($('stat-progress-reports')) $('stat-progress-reports').textContent = progressCount;
+        if ($('stat-resolved-reports')) $('stat-resolved-reports').textContent = resolvedCount;
 
-          // Clean reason text
-          let cleanReason = r.reason || r.report_type || '';
-          if (cleanReason.startsWith('[Breed:')) {
-            cleanReason = cleanReason.replace(/^\[Breed:[^\]]+\]\s*/, '');
-          }
-
-          const photoUrl = r.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=800&q=80';
-
-          return `
-            <!-- Report Card matching Image 2 -->
-            <div onclick="openReportDetailsModal('${r.report_id}')"
-                 class="bg-[#f0f7ff] border border-blue-200/90 rounded-2xl p-4 shadow-xs flex flex-col space-y-3 hover:shadow-md hover:border-blue-400 transition-all cursor-pointer group">
-              
-              <!-- Submitted At Pill Badge -->
-              <div class="self-center bg-blue-50/80 border border-blue-300/80 text-blue-900 rounded-full px-3.5 py-1 text-[11px] font-semibold tracking-tight shadow-2xs">
-                Submitted At: ${formattedSubmitted}
-              </div>
-
-              <!-- Animal Image Box with Severity Badge (Portrait & Landscape Compatible) -->
-              <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-900 border border-blue-200/60 shadow-xs flex items-center justify-center">
-                <!-- Ambient blurred background matching photo color tone -->
-                <img src="${photoUrl}" alt="" class="absolute inset-0 w-full h-full object-cover blur-md opacity-40 scale-110 pointer-events-none" />
-                <!-- Full foreground image fitting portrait or landscape -->
-                <img src="${photoUrl}" alt="${r.animal_type || 'Stray Animal'}" class="relative z-10 max-w-full max-h-full object-contain drop-shadow-md group-hover:scale-105 transition-transform" />
-                <!-- Severity Badge -->
-                <span class="absolute top-2.5 right-2.5 z-20 px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${severity.class} shadow-2xs">
-                  ${severity.text}
-                </span>
-              </div>
-
-              <!-- Tracking ID -->
-              <div class="px-1 pt-1">
-                <h2 class="text-xl font-extrabold text-[#1d4ed8] tracking-tight group-hover:text-blue-700 transition-colors">#${trackId}</h2>
-                <p class="text-sm font-bold text-slate-800 mt-0.5">${cleanReason || r.report_type}</p>
-              </div>
-
-              <!-- Location & Details -->
-              <div class="px-1 space-y-1 text-xs text-slate-600">
-                <p><span class="font-semibold text-blue-700">Barangay:</span> ${r.barangay || 'N/A'}</p>
-                <p><span class="font-semibold text-blue-700">Location Description:</span></p>
-                <p class="text-slate-700 pl-0.5 leading-relaxed line-clamp-2">${r.location_description || 'No location description provided.'}</p>
-              </div>
-
-              <!-- Status Indicator Row & View Details prompt -->
-              <div class="px-1 pt-2 border-t border-blue-200/60 flex items-center justify-between text-xs font-semibold">
-                <div class="flex items-center space-x-2">
-                  <span class="w-2.5 h-2.5 rounded-full ${statusConfig.dot}"></span>
-                  <span class="${statusConfig.text}">${statusConfig.label}</span>
-                </div>
-                <span class="text-[11px] text-blue-600 font-bold group-hover:underline flex items-center gap-1">
-                  Details
-                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
-                </span>
-              </div>
-
-            </div>
-          `;
-        }).join('');
+        renderFilteredReports();
 
       } catch (err) {
         console.error('Error loading reports:', err);
-        container.innerHTML = `
-          <div class="col-span-full bg-red-50 border border-red-200 rounded-2xl p-4 text-center text-red-600 text-xs">
-            Failed to load reports. Please try refreshing the page.
-          </div>
-        `;
+        const container = $('reports-container');
+        if (container) {
+          container.innerHTML = `
+            <div class="col-span-full bg-rose-50 border border-rose-200 rounded-3xl p-6 text-center text-rose-700 text-xs font-bold shadow-xs">
+              Failed to load your stray animal reports. Please check your connection and try refreshing the page.
+            </div>
+          `;
+        }
       }
     }
 
@@ -670,11 +1101,11 @@
       const userData = JSON.parse(localStorage.getItem('user') || '{}');
       if (userData.name || userData.given_name) {
         const name = userData.name || [userData.given_name, userData.last_name].filter(Boolean).join(' ') || 'Resident';
-        document.getElementById('sidebar-user-name').textContent = name;
-        document.getElementById('sidebar-user-role').textContent = userData.role || 'Resident';
+        if ($('sidebar-user-name')) $('sidebar-user-name').textContent = name;
+        if ($('sidebar-user-role')) $('sidebar-user-role').textContent = userData.role || 'Resident';
         const initials = name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
-        document.getElementById('user-avatar-initials').textContent = initials;
-        const mobileAv = document.getElementById('mobile-user-avatar');
+        if ($('user-avatar-initials')) $('user-avatar-initials').textContent = initials;
+        const mobileAv = $('mobile-user-avatar');
         if (mobileAv) mobileAv.textContent = initials;
       }
 
@@ -686,12 +1117,12 @@
           const data = await res.json();
           const user = data.user || data;
           const name = [user.given_name, user.last_name].filter(Boolean).join(' ') || 'Resident';
-          document.getElementById('sidebar-user-name').textContent = name;
-          document.getElementById('sidebar-user-role').textContent = user.role || 'Resident';
+          if ($('sidebar-user-name')) $('sidebar-user-name').textContent = name;
+          if ($('sidebar-user-role')) $('sidebar-user-role').textContent = user.role || 'Resident';
           
           const initials = ((user.given_name?.[0] || '') + (user.last_name?.[0] || '')).toUpperCase() || 'R';
-          document.getElementById('user-avatar-initials').textContent = initials;
-          const mobileAv = document.getElementById('mobile-user-avatar');
+          if ($('user-avatar-initials')) $('user-avatar-initials').textContent = initials;
+          const mobileAv = $('mobile-user-avatar');
           if (mobileAv) mobileAv.textContent = initials;
         }
       } catch (err) {
@@ -699,33 +1130,128 @@
       }
     }
 
+    /* ─── Status Custom Dropdown Controls ─── */
+    function toggleStatusDropdown() {
+      const menu = $('status-dropdown-menu');
+      const chevron = $('status-chevron');
+      closeDateDropdown();
+      if (menu) {
+        const isHidden = menu.classList.contains('hidden');
+        if (isHidden) {
+          menu.classList.remove('hidden');
+          chevron?.classList.add('rotate-180');
+        } else {
+          menu.classList.add('hidden');
+          chevron?.classList.remove('rotate-180');
+        }
+      }
+    }
+
+    function closeStatusDropdown() {
+      $('status-dropdown-menu')?.classList.add('hidden');
+      $('status-chevron')?.classList.remove('rotate-180');
+    }
+
+    function selectStatusFilter(val, label, dotColor) {
+      if ($('filter-status')) $('filter-status').value = val;
+      if ($('status-badge-text')) $('status-badge-text').textContent = label;
+      if ($('status-badge-dot')) $('status-badge-dot').className = `w-2.5 h-2.5 rounded-full ${dotColor} shrink-0`;
+
+      // Update checkmark state in dropdown
+      document.querySelectorAll('.status-opt-btn').forEach(btn => {
+        const check = btn.querySelector('.check-icon');
+        if (btn.getAttribute('data-value') === val) {
+          check?.classList.remove('opacity-0');
+        } else {
+          check?.classList.add('opacity-0');
+        }
+      });
+
+      closeStatusDropdown();
+      renderFilteredReports();
+    }
+
+    /* ─── Date Custom Dropdown Controls ─── */
+    function toggleDateDropdown() {
+      const menu = $('date-dropdown-menu');
+      const chevron = $('date-chevron');
+      closeStatusDropdown();
+      if (menu) {
+        const isHidden = menu.classList.contains('hidden');
+        if (isHidden) {
+          menu.classList.remove('hidden');
+          chevron?.classList.add('rotate-180');
+        } else {
+          menu.classList.add('hidden');
+          chevron?.classList.remove('rotate-180');
+        }
+      }
+    }
+
+    function closeDateDropdown() {
+      $('date-dropdown-menu')?.classList.add('hidden');
+      $('date-chevron')?.classList.remove('rotate-180');
+    }
+
+    function selectDateFilter(val, label) {
+      if ($('filter-date')) $('filter-date').value = val;
+      if ($('date-badge-text')) $('date-badge-text').textContent = label;
+
+      document.querySelectorAll('.date-opt-btn').forEach(btn => {
+        const check = btn.querySelector('.check-icon');
+        if (btn.getAttribute('data-value') === val) {
+          check?.classList.remove('opacity-0');
+        } else {
+          check?.classList.add('opacity-0');
+        }
+      });
+
+      closeDateDropdown();
+      renderFilteredReports();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       // Load Data
       loadUserProfile();
       loadReports();
 
-      // Filter Change Event Listeners
-      document.getElementById('filter-status').addEventListener('change', loadReports);
-      document.getElementById('filter-date').addEventListener('change', loadReports);
-      document.getElementById('btn-reset-filters').addEventListener('click', () => {
-        document.getElementById('filter-status').value = 'all';
-        document.getElementById('filter-date').value = 'all';
-        loadReports();
+      // Filter Reset Event Listener
+      $('btn-reset-filters')?.addEventListener('click', () => {
+        if ($('search-input')) $('search-input').value = '';
+        selectStatusFilter('all', 'All Statuses', 'bg-blue-600');
+        selectDateFilter('all', 'All Time');
       });
 
-      // Close modal on Escape key or clicking outside modal box
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeReportDetailsModal();
+      // Click outside to dismiss popovers
+      document.addEventListener('click', (e) => {
+        const statusWrap = $('status-dropdown-container');
+        if (statusWrap && !statusWrap.contains(e.target)) {
+          closeStatusDropdown();
+        }
+        const dateWrap = $('date-dropdown-container');
+        if (dateWrap && !dateWrap.contains(e.target)) {
+          closeDateDropdown();
+        }
       });
-      document.getElementById('report-details-modal')?.addEventListener('click', (e) => {
+
+      // Close modal on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeStatusDropdown();
+          closeDateDropdown();
+          closeImageLightbox();
+          closeReportDetailsModal();
+        }
+      });
+      $('report-details-modal')?.addEventListener('click', (e) => {
         if (e.target.id === 'report-details-modal') closeReportDetailsModal();
       });
 
       // Mobile Sidebar sliding drawer toggle logic
-      const mobileToggle = document.getElementById('mobile-sidebar-toggle');
-      const mobileClose = document.getElementById('mobile-sidebar-close');
-      const sideBackdrop = document.getElementById('sidebar-backdrop');
-      const appSidebar = document.getElementById('app-sidebar');
+      const mobileToggle = $('mobile-sidebar-toggle');
+      const mobileClose = $('mobile-sidebar-close');
+      const sideBackdrop = $('sidebar-backdrop');
+      const appSidebar = $('app-sidebar');
 
       if (sideBackdrop && appSidebar) {
         const toggleMobileMenu = (open) => {

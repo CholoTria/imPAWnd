@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register Owned Pet — imPAWnd</title>
+  <meta name="description" content="Register your owned pet with the Orani Municipal Stray Control system for digital profiling and municipal protection." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../src/css/sidebar.css" />
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Tailwind v4 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: 'Inter', system-ui, sans-serif;
+    }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+
+    /* Sidebar active item */
+    .nav-item-active {
+      background: rgba(255,255,255,0.18);
+      border-left: 3px solid #fff;
+    }
+    .nav-item {
+      border-left: 3px solid transparent;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .nav-item:hover {
+      background: rgba(255,255,255,0.10);
+      border-left-color: rgba(255,255,255,0.4);
+    }
+
+    /* Drag zone */
+    .drag-over {
+      border-color: #2563eb !important;
+      background: #eff6ff !important;
+    }
+
+    /* Custom form styles */
+    .input-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #0b3c5d;
+      margin-bottom: 0.375rem;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+    }
+
+    .custom-input {
+      width: 100%;
+      padding: 0.625rem 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.875rem;
+      background-color: #ffffff;
+      color: #1e293b;
+      font-size: 0.875rem;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.2s;
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+    }
+    .custom-input:focus {
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+      background-color: #ffffff;
+    }
+    .card-container {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1.5rem;
+      padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+    @media (min-width: 640px) {
+      .card-container { padding: 1.5rem; }
+    }
+
+    /* Toast Notifications */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: all;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 320px;
+      max-width: 400px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+      border-left: 4px solid #3b82f6;
+      transform: translateX(calc(100% + 30px));
+      opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .toast.show { transform: translateX(0); opacity: 1; }
+    .toast.hide { transform: translateX(calc(100% + 30px)); opacity: 0; transition: transform 0.3s ease, opacity 0.3s ease; }
+    .toast.success { border-left-color: #10b981; }
+    .toast.error   { border-left-color: #ef4444; }
+    .toast.warning { border-left-color: #f59e0b; }
+    .toast.info    { border-left-color: #3b82f6; }
+    .toast-icon {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 16px;
+    }
+    .toast.success .toast-icon { background: #ecfdf5; color: #10b981; }
+    .toast.error   .toast-icon { background: #fef2f2; color: #ef4444; }
+    .toast.warning .toast-icon { background: #fffbeb; color: #f59e0b; }
+    .toast.info    .toast-icon { background: #eff6ff; color: #3b82f6; }
+    .toast-title { font-weight: 700; font-size: 13px; color: #0f172a; line-height: 1.4; }
+    .toast-msg { font-size: 12px; color: #64748b; line-height: 1.5; margin-top: 2px; }
+    .toast-close { margin-left: auto; flex-shrink: 0; cursor: pointer; color: #94a3b8; background: none; border: none; font-size: 16px; padding: 0 2px; }
+    .toast-close:hover { color: #475569; }
+    .toast-progress { position: absolute; bottom: 0; left: 0; height: 3px; border-radius: 0 0 16px 16px; animation: toast-shrink linear forwards; }
+    .toast.success .toast-progress { background: #10b981; }
+    .toast.error   .toast-progress { background: #ef4444; }
+    .toast.warning .toast-progress { background: #f59e0b; }
+    .toast.info    .toast-progress { background: #3b82f6; }
+    @keyframes toast-shrink { from { width: 100%; } to { width: 0%; } }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased flex flex-col md:flex-row h-screen overflow-hidden">
+
+  <!-- Mobile Top Bar -->
+  <header class="md:hidden bg-[#1e40af] text-white px-4 py-3 flex items-center justify-between shadow-md z-40 flex-shrink-0">
+    <div class="flex items-center space-x-3">
+      <button id="mobile-sidebar-toggle" type="button" class="p-1 rounded-lg hover:bg-white/10 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <div class="w-8 h-8 rounded-full overflow-hidden bg-white border border-white/20">
+        <img src="../../src/assets/logo.jpg" alt="imPAWnd Logo" class="w-full h-full object-contain" />
+      </div>
+      <span class="text-lg font-black tracking-tight">imPAWnd</span>
+    </div>
+    <div class="w-8 h-8 rounded-full bg-blue-300 flex items-center justify-center text-blue-900 font-bold text-xs" id="mobile-user-avatar">
+      ?
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- ═══════════════════════════════════════════════
+       SIDEBAR
+  ════════════════════════════════════════════════ -->
+  <aside id="app-sidebar" class="hidden md:flex w-60 flex-shrink-0 bg-[#1e40af] flex flex-col justify-between h-full z-30">
+
+    <button id="sidebar-toggle" type="button" aria-expanded="true" aria-label="Collapse sidebar"
+      class="absolute -right-3 top-20 z-40 w-6 h-6 bg-white border border-slate-200 rounded-full shadow-md flex items-center justify-center text-slate-500 hover:text-blue-600 hover:border-blue-300 transition-colors">
+      <svg class="toggle-icon-expanded w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+      <svg class="toggle-icon-collapsed w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+      </svg>
+    </button>
+
+    <div class="sidebar-logo-row flex items-center justify-between px-5 py-6">
+      <div class="flex items-center space-x-3">
+        <div class="w-11 h-11 rounded-full overflow-hidden flex-shrink-0 bg-white border-2 border-white/40 shadow-md">
+          <img src="../../src/assets/logo.jpg" alt="Bayan ng Orani Seal" class="w-full h-full object-contain" />
+        </div>
+        <span class="sidebar-brand-text text-xl font-extrabold text-white tracking-tight">imPAWnd</span>
+      </div>
+      <button id="mobile-sidebar-close" type="button" class="md:hidden text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="flex-1 mt-2 px-3 space-y-1 overflow-y-auto">
+      <a href="../reports/report-animal.html" class="sidebar-nav-item nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <circle cx="12" cy="12" r="3" stroke-width="2"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+        <span class="sidebar-label">Report Stray Animal</span>
+      </a>
+
+      <a href="../reports/my-reports.html" class="sidebar-nav-item nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3" />
+        </svg>
+        <span class="sidebar-label">My Reports</span>
+      </a>
+
+      <a href="../pound/index.html" class="sidebar-nav-item nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm5.5-3c1.38 0 2.5-1.12 2.5-2.5S18.88 6 17.5 6s-2.5 1.12-2.5 2.5 1.12 2.5 2.5 2.5zM6.5 11C7.88 11 9 9.88 9 8.5S7.88 6 6.5 6 4 7.12 4 8.5 5.12 11 6.5 11zm5.5 4c-3.07 0-9 1.54-9 4.5V21h18v-1.5c0-2.96-5.93-4.5-9-4.5z"/>
+        </svg>
+        <span class="sidebar-label">Impounded Dogs</span>
+      </a>
+
+      <a href="../dashboard/notifications.html" class="sidebar-nav-item nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+        </svg>
+        <span class="sidebar-label">Notifications</span>
+      </a>
+
+      <a href="../dashboard/user-dashboard.html" class="sidebar-nav-item nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+        </svg>
+        <span class="sidebar-label">Profile & My Pets</span>
+      </a>
+
+      <div class="border-t border-white/10 my-2"></div>
+
+      <button onclick="handleSignOut()" class="sidebar-nav-item nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm text-left cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+        <span class="sidebar-label">Sign out</span>
+      </button>
+    </nav>
+
+    <div class="px-3 pb-5 sidebar-user-wrap">
+      <div class="border-t border-white/10 pt-4">
+        <div class="sidebar-user-card flex items-center space-x-2 bg-white/10 rounded-xl px-2 py-2">
+          <div class="w-10 h-10 rounded-full bg-blue-300 flex-shrink-0 overflow-hidden flex items-center justify-center text-blue-900 font-bold text-sm" id="user-avatar-initials">
+            ?
+          </div>
+          <div class="sidebar-user-info min-w-0">
+            <p class="text-white font-semibold text-sm truncate" id="sidebar-user-name">Loading...</p>
+            <p class="text-blue-200 text-xs truncate" id="sidebar-user-role">Resident</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════
+       MAIN CONTENT
+  ════════════════════════════════════════════════ -->
+  <div class="flex-1 flex flex-col overflow-hidden bg-slate-50">
+
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-10 space-y-6 max-w-5xl w-full mx-auto pb-24 sm:pb-20">
+
+      <!-- Hero Banner Card -->
+      <div class="relative overflow-hidden bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-blue-100 text-xs font-bold tracking-wide uppercase">
+              <i class="fa-solid fa-id-card text-emerald-300"></i> Municipal Pet Registry
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+              Register Owned Pet
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100 leading-relaxed opacity-95">
+              Register your pet under your household account to issue a municipal tag number and protect against accidental impoundment.
+            </p>
+          </div>
+
+          <a href="../dashboard/user-dashboard.html" 
+             class="w-full md:w-auto shrink-0 inline-flex items-center justify-center gap-2.5 px-5 py-3.5 sm:py-3 rounded-2xl bg-white hover:bg-slate-50 text-blue-900 font-extrabold text-xs sm:text-sm shadow-md transition-all cursor-pointer border border-white/20">
+            <i class="fa-solid fa-paw text-blue-600 text-base"></i>
+            <span>View My Owned Pets</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 3-Step Progress Header -->
+      <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/80 shadow-xs">
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="flex items-center justify-center gap-1.5 p-2 rounded-xl bg-blue-50/80 border border-blue-100">
+            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-black text-[11px] flex items-center justify-center shrink-0">1</span>
+            <span class="font-extrabold text-blue-900 text-[11px] sm:text-xs">1. Photo</span>
+          </div>
+          <div class="flex items-center justify-center gap-1.5 p-2 rounded-xl bg-blue-50/80 border border-blue-100">
+            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-black text-[11px] flex items-center justify-center shrink-0">2</span>
+            <span class="font-extrabold text-blue-900 text-[11px] sm:text-xs">2. Profile</span>
+          </div>
+          <div class="flex items-center justify-center gap-1.5 p-2 rounded-xl bg-blue-50/80 border border-blue-100">
+            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-black text-[11px] flex items-center justify-center shrink-0">3</span>
+            <span class="font-extrabold text-blue-900 text-[11px] sm:text-xs">3. Health & Marks</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Registration Form -->
+      <form id="pet-register-form" class="space-y-6">
+
+        <!-- Step 1: Pet Photo -->
+        <div class="card-container">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-camera"></i>
+              </div>
+              <div>
+                <h2 class="text-sm sm:text-base font-black text-slate-900">Step 1: Pet Photo</h2>
+                <p class="text-[11px] text-slate-400 font-medium">Attach a clear photo of your pet</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">Required</span>
+          </div>
+
+          <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden" />
+
+          <div id="drop-zone"
+               class="border-2 border-dashed border-slate-300 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50/30 transition-all duration-200 group bg-slate-50/50">
+
+            <div id="upload-icon-area" class="text-slate-400 group-hover:text-blue-600 transition-colors mb-3 flex flex-col items-center justify-center">
+              <div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl shadow-xs group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+              </div>
+            </div>
+
+            <div id="photo-preview-container" class="hidden w-full max-w-sm mb-4 relative group/preview">
+              <img id="photo-preview" src="#" alt="Preview" class="w-full h-auto max-h-72 object-contain rounded-xl border border-slate-200 shadow-md bg-slate-900/5 p-1" />
+              <button type="button" id="remove-photo-btn" class="absolute top-3 right-3 bg-rose-600 hover:bg-rose-700 text-white w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition-all cursor-pointer">
+                <i class="fa-solid fa-xmark text-sm"></i>
+              </button>
+            </div>
+
+            <p class="text-sm font-extrabold text-slate-800 group-hover:text-blue-800 transition-colors">Tap or Drag Photo Here</p>
+            <p class="text-xs text-slate-400 mt-1 mb-4 font-medium">Supports JPG, PNG, WEBP (5MB Limit)</p>
+
+            <button type="button" id="select-image-btn"
+                    class="px-6 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold rounded-xl transition-all shadow-md active:scale-98 cursor-pointer flex items-center gap-2">
+              <i class="fa-solid fa-image text-xs"></i>
+              <span>Choose Image</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Pet Details -->
+        <div class="card-container space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 mb-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-paw"></i>
+              </div>
+              <div>
+                <h2 class="text-sm sm:text-base font-black text-slate-900">Step 2: Pet Profile & Identity</h2>
+                <p class="text-[11px] text-slate-400 font-medium">Pet tag, species, breed, and primary color</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Tag No / Microchip No -->
+            <div>
+              <label class="input-label" for="dog_cat_no">
+                <i class="fa-solid fa-tag text-blue-600"></i> Tag / Microchip No. <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="dog_cat_no" name="dog_cat_no" required maxlength="60" placeholder="e.g. ORANI-PET-1049" class="custom-input" />
+            </div>
+
+            <!-- Species Custom Popover -->
+            <div id="species-dropdown-container" class="relative w-full">
+              <label class="input-label" for="animal_type">
+                <i class="fa-solid fa-dog text-blue-600"></i> Animal Species <span class="text-rose-500">*</span>
+              </label>
+
+              <input type="hidden" id="animal_type" name="animal_type" required value="Dog">
+
+              <button onclick="toggleSpeciesDropdown()" type="button" id="species-dropdown-btn"
+                      class="w-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold rounded-xl px-3.5 py-3 flex items-center justify-between transition-all shadow-2xs cursor-pointer group active:scale-98">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span id="species-badge-icon" class="text-base shrink-0">🐶</span>
+                  <span id="species-badge-text" class="truncate font-extrabold text-slate-800">Dog</span>
+                </div>
+                <i id="species-chevron" class="fa-solid fa-chevron-down text-slate-400 group-hover:text-slate-600 text-xs transition-transform duration-200"></i>
+              </button>
+
+              <div id="species-dropdown-menu" class="hidden absolute top-full left-0 mt-2 w-full bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-1.5 z-50 space-y-0.5 transform transition-all duration-200">
+                <button onclick="selectSpecies('Dog', 'Dog', '🐶')" type="button" class="w-full px-3 py-2.5 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group">
+                  <div class="flex items-center gap-2.5"><span class="text-lg">🐶</span><span class="text-xs font-extrabold text-slate-800">Dog</span></div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs check-icon"></i>
+                </button>
+                <button onclick="selectSpecies('Cat', 'Cat', '🐱')" type="button" class="w-full px-3 py-2.5 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group">
+                  <div class="flex items-center gap-2.5"><span class="text-lg">🐱</span><span class="text-xs font-extrabold text-slate-800">Cat</span></div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
+                </button>
+                <button onclick="selectSpecies('Other', 'Other Species', '🐾')" type="button" class="w-full px-3 py-2.5 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group">
+                  <div class="flex items-center gap-2.5"><span class="text-lg">🐾</span><span class="text-xs font-extrabold text-slate-800">Other Species</span></div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Breed -->
+            <div>
+              <label class="input-label" for="breed">
+                <i class="fa-solid fa-dna text-blue-600"></i> Breed <span class="text-slate-400 font-normal text-[11px]">(Optional)</span>
+              </label>
+              <input type="text" id="breed" name="breed" maxlength="60" placeholder="e.g. Aspin, Shih Tzu, Persian" class="custom-input" />
+            </div>
+
+            <!-- Primary Color -->
+            <div>
+              <label class="input-label" for="primary_color">
+                <i class="fa-solid fa-palette text-blue-600"></i> Primary Color <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="primary_color" name="primary_color" required maxlength="60" placeholder="e.g. Black & White, Brown" class="custom-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Health & Marks -->
+        <div class="card-container space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 mb-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-notes-medical"></i>
+              </div>
+              <div>
+                <h2 class="text-sm sm:text-base font-black text-slate-900">Step 3: Health & Markings</h2>
+                <p class="text-[11px] text-slate-400 font-medium">Sex and distinguishing physical features</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Sex Custom Popover -->
+            <div id="sex-dropdown-container" class="relative w-full">
+              <label class="input-label" for="sex">
+                <i class="fa-solid fa-venus-mars text-blue-600"></i> Sex <span class="text-rose-500">*</span>
+              </label>
+
+              <input type="hidden" id="sex" name="sex" required value="Male">
+
+              <button onclick="toggleSexDropdown()" type="button" id="sex-dropdown-btn"
+                      class="w-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold rounded-xl px-3.5 py-3 flex items-center justify-between transition-all shadow-2xs cursor-pointer group active:scale-98">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span id="sex-badge-icon" class="text-base shrink-0">♂️</span>
+                  <span id="sex-badge-text" class="truncate font-extrabold text-slate-800">Male</span>
+                </div>
+                <i id="sex-chevron" class="fa-solid fa-chevron-down text-slate-400 group-hover:text-slate-600 text-xs transition-transform duration-200"></i>
+              </button>
+
+              <div id="sex-dropdown-menu" class="hidden absolute top-full left-0 mt-2 w-full bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-1.5 z-50 space-y-0.5 transform transition-all duration-200">
+                <button onclick="selectSex('Male', 'Male', '♂️')" type="button" class="w-full px-3 py-2.5 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group">
+                  <div class="flex items-center gap-2.5"><span class="text-lg">♂️</span><span class="text-xs font-extrabold text-slate-800">Male</span></div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs check-icon"></i>
+                </button>
+                <button onclick="selectSex('Female', 'Female', '♀️')" type="button" class="w-full px-3 py-2.5 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group">
+                  <div class="flex items-center gap-2.5"><span class="text-lg">♀️</span><span class="text-xs font-extrabold text-slate-800">Female</span></div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Barangay / Residence -->
+            <div>
+              <label class="input-label" for="barangay">
+                <i class="fa-solid fa-building-flag text-blue-600"></i> Barangay / Residence
+              </label>
+              <input type="text" id="barangay" name="barangay" placeholder="e.g. Centro I, Orani" class="custom-input" />
+            </div>
+          </div>
+
+          <!-- Characteristics / Unique Marks -->
+          <div>
+            <label class="input-label" for="characteristics">
+              <i class="fa-solid fa-signature text-blue-600"></i> Unique Physical Characteristics / Collar Marks
+            </label>
+            <textarea id="characteristics" name="characteristics" rows="3" maxlength="300"
+                      placeholder="e.g. Red collar with bell, white patch on chest, left ear notch..."
+                      class="custom-input resize-none"></textarea>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2 flex justify-end">
+          <button type="submit" id="submit-btn"
+                  class="w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 py-3.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-black rounded-2xl shadow-lg transition-all cursor-pointer active:scale-98">
+            <span>Register Owned Pet</span>
+            <i class="fa-solid fa-paw text-xs"></i>
+          </button>
+        </div>
+
+      </form>
+
+    </main>
+
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    function showToast(type, title, message, duration = 4000) {
+      const container = $('toast-container');
+      if (!container) return;
+      container.innerHTML = '';
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `
+        <div class="toast-icon">${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="toast-title">${title}</div>
+          ${message ? `<div class="toast-msg">${message}</div>` : ''}
+        </div>
+        <button class="toast-close" onclick="this.closest('.toast').remove()">&times;</button>
+        <div class="toast-progress" style="animation-duration:${duration}ms"></div>
+      `;
+      container.appendChild(toast);
+      requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add('show')));
+      setTimeout(() => {
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 350);
+      }, duration);
+    }
+
+    let userData = JSON.parse(localStorage.getItem('user') || '{}');
+    const updatePetProfileAvatar = (user) => {
+      if (!user) return;
+      const name = [user.given_name, user.last_name].filter(Boolean).join(' ') || user.name || 'Resident';
+      if ($('sidebar-user-name')) $('sidebar-user-name').textContent = name;
+      if ($('sidebar-user-role')) $('sidebar-user-role').textContent = user.role || 'Resident';
+      const initials = ((user.given_name?.[0] || '') + (user.last_name?.[0] || '')).toUpperCase() || 
+                        name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'R';
+      if ($('user-avatar-initials')) $('user-avatar-initials').textContent = initials;
+      if ($('mobile-user-avatar')) $('mobile-user-avatar').textContent = initials;
+      if ($('barangay') && user.barangay) $('barangay').value = user.barangay;
+    };
+    updatePetProfileAvatar(userData);
+
+    function handleSignOut() {
+      fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('access_token') } })
+        .finally(() => { localStorage.clear(); window.location.href = '../login.html'; });
+    }
+
+    // Photo Upload
+    const dropZone = $('drop-zone');
+    const photoInput = $('photo-input');
+    const selectBtn = $('select-image-btn');
+    const iconArea = $('upload-icon-area');
+    const previewContainer = $('photo-preview-container');
+    const previewImage = $('photo-preview');
+    let selectedFile = null;
+
+    selectBtn.addEventListener('click', (e) => { e.stopPropagation(); photoInput.click(); });
+    dropZone.addEventListener('click', () => { if (!selectedFile) photoInput.click(); });
+    $('remove-photo-btn').addEventListener('click', (e) => {
+      e.stopPropagation(); selectedFile = null; photoInput.value = '';
+      previewImage.src = '#'; previewContainer.classList.add('hidden'); iconArea.classList.remove('hidden');
+    });
+    ['dragenter', 'dragover'].forEach(e => dropZone.addEventListener(e, (ev) => { ev.preventDefault(); dropZone.classList.add('drag-over'); }));
+    ['dragleave', 'drop'].forEach(e => dropZone.addEventListener(e, (ev) => { ev.preventDefault(); dropZone.classList.remove('drag-over'); }));
+    dropZone.addEventListener('drop', (e) => handleFiles(e.dataTransfer.files));
+    photoInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+    function handleFiles(files) {
+      const file = Array.from(files).find(f => f.type.startsWith('image/'));
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) { showToast('warning', 'File Too Large', 'Please upload a photo smaller than 5MB.'); return; }
+      selectedFile = file;
+      iconArea.classList.add('hidden');
+      previewContainer.classList.remove('hidden');
+      const reader = new FileReader();
+      reader.onload = (e) => { previewImage.src = e.target.result; };
+      reader.readAsDataURL(file);
+    }
+
+    // Species Popover
+    function toggleSpeciesDropdown() {
+      closeSexDropdown();
+      const menu = $('species-dropdown-menu');
+      const chevron = $('species-chevron');
+      menu?.classList.toggle('hidden');
+      chevron?.classList.toggle('rotate-180');
+    }
+    function closeSpeciesDropdown() { $('species-dropdown-menu')?.classList.add('hidden'); $('species-chevron')?.classList.remove('rotate-180'); }
+    function selectSpecies(val, label, icon) {
+      if ($('animal_type')) $('animal_type').value = val;
+      if ($('species-badge-icon')) $('species-badge-icon').textContent = icon;
+      if ($('species-badge-text')) $('species-badge-text').textContent = label;
+      closeSpeciesDropdown();
+    }
+
+    // Sex Popover
+    function toggleSexDropdown() {
+      closeSpeciesDropdown();
+      const menu = $('sex-dropdown-menu');
+      const chevron = $('sex-chevron');
+      menu?.classList.toggle('hidden');
+      chevron?.classList.toggle('rotate-180');
+    }
+    function closeSexDropdown() { $('sex-dropdown-menu')?.classList.add('hidden'); $('sex-chevron')?.classList.remove('rotate-180'); }
+    function selectSex(val, label, icon) {
+      if ($('sex')) $('sex').value = val;
+      if ($('sex-badge-icon')) $('sex-badge-icon').textContent = icon;
+      if ($('sex-badge-text')) $('sex-badge-text').textContent = label;
+      closeSexDropdown();
+    }
+
+    // Form Submit
+    $('pet-register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const tagNo = $('dog_cat_no').value.trim();
+      const animalType = $('animal_type').value;
+      const breed = $('breed').value.trim();
+      const primaryColor = $('primary_color').value.trim();
+      const sex = $('sex').value;
+      const characteristics = $('characteristics').value.trim();
+      const barangay = $('barangay').value.trim();
+
+      if (!tagNo || !animalType || !primaryColor) {
+        showToast('warning', 'Missing Fields', 'Please fill in all required fields.');
+        return;
+      }
+
+      const btn = $('submit-btn');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Registering Pet...</span>`;
+
+      try {
+        const formData = new FormData();
+        formData.append('dog_cat_no', tagNo);
+        formData.append('animal_type', animalType);
+        formData.append('breed', breed || 'Unknown');
+        formData.append('primary_color', primaryColor);
+        formData.append('sex', sex);
+        formData.append('characteristics', characteristics);
+        formData.append('barangay_caught', barangay || userData.barangay || 'Centro I');
+        formData.append('status', 'redeemed');
+        if (selectedFile) formData.append('photo', selectedFile);
+
+        const res = await fetch('/api/profiling/animals', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('access_token') },
+          body: formData
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || 'Failed to register pet.');
+        }
+
+        showToast('success', 'Pet Registered!', 'Your pet has been successfully registered under your municipal profile.');
+        $('pet-register-form').reset();
+        $('photo-preview-container').classList.add('hidden');
+        $('upload-icon-area').classList.remove('hidden');
+        selectedFile = null;
+        setTimeout(() => window.location.href = '../dashboard/user-dashboard.html', 1500);
+      } catch (err) {
+        showToast('error', 'Registration Failed', err.message || 'An unexpected error occurred.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.addEventListener('click', (e) => {
+        const speciesWrap = $('species-dropdown-container');
+        const sexWrap = $('sex-dropdown-container');
+        if (speciesWrap && !speciesWrap.contains(e.target)) closeSpeciesDropdown();
+        if (sexWrap && !sexWrap.contains(e.target)) closeSexDropdown();
+      });
+
+      const mobileToggle = $('mobile-sidebar-toggle');
+      const mobileClose = $('mobile-sidebar-close');
+      const sideBackdrop = $('sidebar-backdrop');
+      const appSidebar = $('app-sidebar');
+      if (sideBackdrop && appSidebar) {
+        const toggleMobileMenu = (open) => {
+          if (open) { appSidebar.classList.add('mobile-open'); sideBackdrop.classList.add('show'); }
+          else { appSidebar.classList.remove('mobile-open'); sideBackdrop.classList.remove('show'); }
+        };
+        mobileToggle?.addEventListener('click', () => toggleMobileMenu(true));
+        mobileClose?.addEventListener('click', () => toggleMobileMenu(false));
+        sideBackdrop.addEventListener('click', () => toggleMobileMenu(false));
+      }
+    });
+  </script>
+
+  <script src="../../src/js/sidebar.js"></script>
+</body>
+</html>

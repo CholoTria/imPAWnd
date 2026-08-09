@@ -139,11 +139,13 @@ async function getAnimals(req, res) {
         dog_cat_no: rec.dog_cat_no || '-'
       }));
 
+      const formattedTag = formatTagNo(activeRec?.dog_cat_no || animal.tag_no || animal.dog_cat_no, animId);
+
       return {
         id: animId,
         animal_id: animId,
-        tag_no: activeRec?.dog_cat_no || animal.tag_no || animal.dog_cat_no || `#PAW-${animId.slice(0, 4)}`,
-        dog_cat_no: activeRec?.dog_cat_no || animal.dog_cat_no || animal.tag_no || '',
+        tag_no: formattedTag,
+        dog_cat_no: formattedTag,
         animal_type: animal.type || animal.animal_type || 'Dog',
         type: animal.type || animal.animal_type || 'Dog',
         breed: animal.breed || 'Unknown',
@@ -239,6 +241,10 @@ async function createAnimal(req, res) {
     const animId = insertedAnim.animal_id || insertedAnim.id;
 
     // 2. Insert into Transactional `impound_records` Table
+    const claimantUser = req.user || null;
+    const claimantName = claimantUser ? ([claimantUser.given_name, claimantUser.last_name].filter(Boolean).join(' ') || claimantUser.email) : null;
+    const claimantPhone = claimantUser ? (claimantUser.phone_number || null) : null;
+
     const { data: insertedRecord, error: recErr } = await supabaseAdmin
       .from('impound_records')
       .insert({
@@ -246,7 +252,10 @@ async function createAnimal(req, res) {
         dog_cat_no: dog_cat_no || tagVal,
         cage_no: cage_no || '1',
         barangay_caught: bgy,
-        submitted_by: 'Caretaker',
+        submitted_by: claimantUser ? claimantUser.user_id : 'Caretaker',
+        claimant_user_id: claimantUser ? claimantUser.user_id : null,
+        claimant_name: claimantName,
+        claimant_number: claimantPhone,
         status: formatStatusForDb(status || 'Redeemable'),
         intake_at: nowIso
       })
@@ -283,6 +292,22 @@ async function createAnimal(req, res) {
     console.error('[createAnimal] error:', err);
     return res.status(500).json({ error: 'Failed to save animal profile.' });
   }
+}
+
+/**
+ * Helper to format animal tag numbers into standard #PAW - XXXX format.
+ */
+function formatTagNo(rawTag, fallbackId = 1) {
+  if (!rawTag) {
+    const num = String(fallbackId).replace(/[^0-9]/g, '') || '1';
+    return `#PAW - ${num.padStart(4, '0')}`;
+  }
+  const str = String(rawTag).trim();
+  const digits = str.replace(/[^0-9]/g, '');
+  if (digits) {
+    return `#PAW - ${digits.padStart(4, '0')}`;
+  }
+  return str;
 }
 
 /**
@@ -370,6 +395,26 @@ async function updateAnimalStatus(req, res) {
 
     const latestRec = activeRecs && activeRecs.length > 0 ? activeRecs[0] : null;
     const prevStatus = (latestRec?.status || existingAnimal?.status || '').toLowerCase();
+
+    // Enforce Backend Status Transition Rules
+    if (targetStatus === 'redeemed') {
+      if (['awaiting_adoption', 'adopted', 'deceased'].includes(prevStatus)) {
+        return res.status(400).json({ error: `Cannot mark as redeemed when current status is ${prevStatus.replace('_', ' ')}.` });
+      }
+    } else if (targetStatus === 'adopted') {
+      if (['awaiting_redemption', 'redeemed', 'deceased'].includes(prevStatus)) {
+        return res.status(400).json({ error: `Cannot mark as adopted when current status is ${prevStatus.replace('_', ' ')}.` });
+      }
+    } else if (targetStatus === 'awaiting_redemption') {
+      if (['awaiting_adoption', 'adopted', 'redeemed', 'deceased'].includes(prevStatus)) {
+        return res.status(400).json({ error: `Cannot set awaiting redemption when current status is ${prevStatus.replace('_', ' ')}.` });
+      }
+    } else if (targetStatus === 'awaiting_adoption') {
+      if (['awaiting_redemption', 'adopted', 'redeemed', 'deceased'].includes(prevStatus)) {
+        return res.status(400).json({ error: `Cannot set awaiting adoption when current status is ${prevStatus.replace('_', ' ')}.` });
+      }
+    }
+
     const wasResolved = ['redeemed', 'adopted', 'deceased', 'awaiting_redemption', 'awaiting_adoption'].includes(prevStatus);
     const nowActive = ['reclaimable', 'redeemable', 'adoptable'].includes(targetStatus);
 
@@ -377,6 +422,12 @@ async function updateAnimalStatus(req, res) {
     const newCageNo = cage_no || latestRec?.cage_no || '1';
     const newDogCatNo = dog_cat_no || tag_no || latestRec?.dog_cat_no || null;
     const currentIntakeDate = new Date().toISOString();
+
+    // Update animals table status column as well for DB consistency
+    await supabaseAdmin
+      .from('animals')
+      .update({ status: dbStatus })
+      .eq('animal_id', id);
 
     if (wasResolved && nowActive) {
       // Insert NEW impound_records row for re-impounded animal

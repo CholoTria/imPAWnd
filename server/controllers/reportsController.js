@@ -35,7 +35,7 @@ async function submitReport(req, res) {
     } = req.body;
 
     // Validate required fields
-    if (!animal_type || !report_type) {
+    if (!animal_type || !animal_type.trim() || !report_type || !report_type.trim()) {
       return res.status(400).json({ error: 'Animal Type and Type of Report are required.' });
     }
 
@@ -134,16 +134,20 @@ async function getMyReports(req, res) {
     }
 
     let mappedReports = (data || []).map(r => {
-      let effectiveStatus = r.status || 'pending';
-      const incidentStatus = r.incidents?.status;
+      let rawStatus = (r.status || 'pending').toLowerCase().trim();
+      const incidentStatus = (r.incidents?.status || '').toLowerCase().trim();
 
-      if (incidentStatus === 'accomplished') {
+      let effectiveStatus = rawStatus;
+
+      if (incidentStatus === 'accomplished' || incidentStatus === 'resolved') {
         effectiveStatus = 'resolved';
       } else if (incidentStatus === 'unsuccessful') {
         effectiveStatus = 'unsuccessful';
-      } else if (incidentStatus === 'in-progress') {
+      } else if (incidentStatus === 'in-progress' || incidentStatus === 'in_progress') {
         effectiveStatus = 'in_progress';
       } else if (effectiveStatus === 'pending' && r.incident_id) {
+        effectiveStatus = 'in_progress';
+      } else if (effectiveStatus === 'in-progress' || effectiveStatus === 'in progress') {
         effectiveStatus = 'in_progress';
       }
 
@@ -155,11 +159,13 @@ async function getMyReports(req, res) {
     });
 
     if (status && status !== 'all') {
+      const reqStatus = (status || '').toLowerCase().trim();
       mappedReports = mappedReports.filter(r => {
-        if (status === 'in_progress') {
-          return r.status === 'in_progress' || r.status === 'in progress';
+        const curStatus = (r.status || '').toLowerCase().trim();
+        if (reqStatus === 'in_progress' || reqStatus === 'in-progress' || reqStatus === 'in progress') {
+          return curStatus === 'in_progress' || curStatus === 'in-progress' || curStatus === 'in progress';
         }
-        return r.status === status;
+        return curStatus === reqStatus;
       });
     }
 

@@ -663,7 +663,7 @@
               const activeStatus = activeModalAnimal ? (activeModalAnimal.status || '').toLowerCase() : '';
               if (activeStatus === 'deceased' && recs.length === 0) {
                 const createdAt = activeModalAnimal.created_at || activeModalAnimal.intake_date;
-                let formattedIntake = '2026/07/22 11:59 PM';
+                let formattedIntake = '-';
                 if (createdAt) {
                   try {
                     const d = new Date(createdAt);
@@ -677,7 +677,7 @@
                   } catch(e) {}
                 }
                 const resolvedTime = activeModalAnimal.resolved_at || createdAt;
-                let formattedResolved = '2026/07/22 11:59 PM';
+                let formattedResolved = '-';
                 if (resolvedTime) {
                   try {
                     const d = new Date(resolvedTime);
@@ -717,8 +717,8 @@
                     statusColorClass = 'text-emerald-600';
                   }
 
-                  const intakeDate = rec.intakeDate || rec.intake_date || '2026/07/22 11:59 PM';
-                  const resolvedAt = rec.resolvedAt || rec.resolved_at || '2026/07/24 11:59 PM';
+                  const intakeDate = rec.intakeDate || rec.intake_date || '-';
+                  const resolvedAt = rec.resolvedAt || rec.resolved_at || '-';
                   const recBarangay = rec.barangay || rec.barangay_caught || (activeModalAnimal && (activeModalAnimal.barangay_caught || activeModalAnimal.barangay)) || '-';
                   const owner = rec.owner || rec.owner_name || 'Juan Dela Cruz';
                   const ownerNumber = rec.ownerNumber || rec.owner_phone || rec.owner_number || '0912 345 6789';
@@ -894,7 +894,7 @@
             document.getElementById('modal-characteristics').textContent = characteristics;
 
             const createdAt = animal.intake_date || animal.created_at;
-            let formattedDate = '2026/07/22 11:59 PM';
+            let formattedDate = '-';
             if (createdAt) {
               try {
                 const d = new Date(createdAt);

@@ -440,13 +440,16 @@
        VIEW DETAILS / VERIFICATION REAPPLICATION MODAL
   ════════════════════════════════════════════════ -->
   <div id="details-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-    <div class="flex min-h-full items-center justify-center p-4 py-8">
+    <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="fixed inset-0 bg-black/40 backdrop-blur-sm" id="details-modal-overlay"></div>
-      <div id="details-modal-box" data-mode="default" class="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden modal-box">
+      <div id="details-modal-box" data-mode="default" class="relative w-full max-w-4xl bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden modal-box max-h-[90vh] sm:max-h-[85vh] flex flex-col my-0 sm:my-auto">
+
+        <!-- Mobile Bottom Sheet Handle -->
+        <div class="sm:hidden w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-2.5 mb-1 shrink-0"></div>
 
         <!-- Header -->
-        <div class="px-8 pt-8 pb-4 flex items-start justify-between">
-          <h3 id="details-modal-title" class="text-2xl font-extrabold text-blue-900 tracking-tight">Account Details</h3>
+        <div class="px-6 sm:px-8 pt-4 sm:pt-8 pb-4 flex items-start justify-between shrink-0">
+          <h3 id="details-modal-title" class="text-xl sm:text-2xl font-extrabold text-blue-900 tracking-tight">Account Details</h3>
           <button id="close-details-modal" class="p-1.5 rounded-lg text-blue-900 hover:bg-slate-100 transition-colors">
             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -454,7 +457,7 @@
           </button>
         </div>
 
-        <div class="px-8 pb-6 space-y-5">
+        <div class="px-6 sm:px-8 pb-6 space-y-5 overflow-y-auto flex-1">
           <!-- Row 1: Names -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
@@ -609,8 +612,8 @@
           </div>
         </div>
 
-        <!-- Footer (always visible) -->
-        <div id="details-modal-footer" class="px-8 py-5 border-t border-slate-100 flex items-center justify-end gap-3">
+        <!-- Footer (always visible at bottom of drawer) -->
+        <div id="details-modal-footer" class="px-6 sm:px-8 py-4 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0 bg-white">
           <button id="btn-change-password-modal" type="button"
                   class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-lg border border-slate-200 transition-colors">
             Change Password
