@@ -100,15 +100,26 @@ async function getPoundSettings(req, res) {
  */
 async function updatePoundSettings(req, res) {
   try {
-    const { manualFreeze, capacityThreshold } = req.body;
+    const { manualFreeze, capacityThreshold, thresholdEnabled } = req.body;
+
+    const currentPopulation = await getPoundPopulation();
 
     if (typeof manualFreeze === 'boolean') {
       cachedSettings.manualFreeze = manualFreeze;
     }
 
+    if (typeof thresholdEnabled === 'boolean') {
+      cachedSettings.thresholdEnabled = thresholdEnabled;
+    }
+
     if (capacityThreshold !== undefined) {
       const parsedNum = parseInt(capacityThreshold, 10);
       if (!isNaN(parsedNum) && parsedNum > 0) {
+        if (parsedNum < currentPopulation) {
+          return res.status(400).json({
+            error: `Threshold cannot be set lower than current pound population (${currentPopulation}). Minimum allowed threshold is ${currentPopulation}.`
+          });
+        }
         cachedSettings.capacityThreshold = parsedNum;
       }
     }
@@ -118,7 +129,7 @@ async function updatePoundSettings(req, res) {
 
     return res.json({
       success: true,
-      message: 'Pound capacity & freeze settings updated successfully.',
+      message: 'Pound capacity & reporting settings updated successfully.',
       ...updatedStatus
     });
   } catch (err) {

@@ -395,7 +395,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
             <div>
-              <label class="block text-xs font-bold text-[#0F2942] mb-1.5">Dog/Cat No.</label>
+              <label class="block text-xs font-bold text-[#0F2942] mb-1.5">Dog/Cat Number</label>
               <input type="text" id="add-tag-no" required placeholder="01"
                      class="w-full bg-white border border-slate-200/90 rounded-xl px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm text-slate-700 font-medium placeholder-slate-400 focus:outline-none focus:border-blue-500 shadow-2xs transition-all">
             </div>
@@ -445,9 +445,12 @@
               <label class="block text-xs font-bold text-[#0F2942] mb-1.5">Status</label>
               <div class="relative">
                 <select id="add-status" required class="custom-select w-full bg-slate-50 hover:bg-slate-100/80 border border-slate-200/90 rounded-xl pl-3.5 pr-8 sm:pr-10 py-2.5 text-xs sm:text-sm text-slate-800 font-semibold focus:outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 shadow-2xs appearance-none cursor-pointer transition-all">
-                  <option value="" disabled selected hidden>Select Status</option>
-                  <option value="reclaimable">Redeemable</option>
-                  <option value="adoptable">Adoptable</option>
+                  <option value="Redeemable" selected>Redeemable</option>
+                  <option value="Awaiting Redemption">Awaiting Redemption</option>
+                  <option value="Awaiting Adoption">Awaiting Adoption</option>
+                  <option value="Impounded">Impounded</option>
+                  <option value="Redeemed">Redeemed</option>
+                  <option value="Adopted">Adopted</option>
                 </select>
               </div>
             </div>
@@ -1117,7 +1120,7 @@
           const breed = document.getElementById('add-breed').value.trim() || 'Unknown Breed';
           const color = document.getElementById('add-color').value.trim() || 'Unknown Color';
           const characteristics = document.getElementById('add-characteristics').value.trim() || 'No specific characteristics noted.';
-          const status = document.getElementById('add-status').value || 'reclaimable';
+          const status = document.getElementById('add-status').value || 'Redeemable';
           const barangayVal = (document.getElementById('add-barangay')?.value) || 'Centro I';
 
           const formData = new FormData();
@@ -1483,24 +1486,28 @@
             body: JSON.stringify({ cancel_impound: true })
           });
           const data = await res.json();
-          if (data.success && data.animal) {
-            const updated = data.animal;
-            currentCardContext.dataset.status = updated.status;
-            currentCardContext.dataset.ownerName = updated.owner_name || '';
-            currentCardContext.dataset.ownerNumber = updated.owner_number || '';
-            currentCardContext.dataset.proofUrl = updated.proof_url || '';
-            currentCardContext.dataset.barangay = updated.barangay_caught || updated.barangay || '';
-            currentCardContext.dataset.intakeDate = updated.intake_date ? new Date(updated.intake_date).toLocaleString() : '-';
-            currentCardContext.dataset.resolvedAt = updated.resolved_at ? new Date(updated.resolved_at).toLocaleString() : '-';
-            currentCardContext.dataset.impoundRecords = JSON.stringify(updated.impound_records || []);
+          if (data.success) {
+            if (data.animal) {
+              const updated = data.animal;
+              currentCardContext.dataset.status = updated.status;
+              currentCardContext.dataset.ownerName = updated.owner_name || '';
+              currentCardContext.dataset.ownerNumber = updated.owner_number || '';
+              currentCardContext.dataset.proofUrl = updated.proof_url || '';
+              currentCardContext.dataset.barangay = updated.barangay_caught || updated.barangay || '';
+              currentCardContext.dataset.intakeDate = updated.intake_date ? new Date(updated.intake_date).toLocaleString() : '-';
+              currentCardContext.dataset.resolvedAt = updated.resolved_at ? new Date(updated.resolved_at).toLocaleString() : '-';
+              currentCardContext.dataset.impoundRecords = JSON.stringify(updated.impound_records || []);
 
-            const badgeSpan = currentCardContext.querySelector('.px-5.pb-5')?.firstElementChild;
-            if (badgeSpan) {
-              badgeSpan.outerHTML = getStatusBadgeInline(updated.status);
+              const badgeSpan = currentCardContext.querySelector('.px-5.pb-5')?.firstElementChild;
+              if (badgeSpan) {
+                badgeSpan.outerHTML = getStatusBadgeInline(updated.status);
+              }
+            } else {
+              currentCardContext.remove();
             }
 
             detailsModalOverlay.classList.add('hidden');
-            alert('Impounding canceled successfully! Reverted to previous status and data.');
+            alert(data.message || 'Impounding cancelled successfully.');
           } else {
             alert(data.error || 'Failed to cancel impounding.');
           }

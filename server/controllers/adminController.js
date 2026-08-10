@@ -437,10 +437,13 @@ async function getReports(req, res) {
 
     // Filter by status if specified
     if (status) {
-      if (status === 'verified') {
-        query = query.eq('status', 'pending').not('incident_id', 'is', null);
-      } else if (status === 'pending') {
-        query = query.eq('status', 'pending').is('incident_id', null);
+      const st = status.toLowerCase();
+      if (st === 'verified') {
+        query = query.or('status.eq.verified,status.eq.in_progress,not.incident_id.is.null');
+      } else if (st === 'pending') {
+        query = query.or('status.eq.pending,status.is.null').is('incident_id', null);
+      } else if (st === 'rejected') {
+        query = query.eq('status', 'rejected');
       } else {
         query = query.eq('status', status);
       }
@@ -468,11 +471,16 @@ async function getReports(req, res) {
 
     if (error) throw error;
 
-    // Map database pending status to verified if linked to an incident
+    // Map database statuses accurately so verified and rejected reports display properly
     const mappedReports = (data || []).map(r => {
-      let mappedStatus = r.status;
-      if (r.status === 'pending' && r.incident_id) {
+      const st = (r.status || '').toLowerCase();
+      let mappedStatus = st;
+      if (r.incident_id || st === 'verified' || st === 'in_progress' || st === 'approved') {
         mappedStatus = 'verified';
+      } else if (st === 'rejected') {
+        mappedStatus = 'rejected';
+      } else {
+        mappedStatus = 'pending';
       }
       return {
         ...r,

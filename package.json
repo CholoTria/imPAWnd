@@ -4,7 +4,6 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon --ignore server/data/ server/index.js",
     "build:css": "npx @tailwindcss/cli -i client/src/css/tailwind.css -o client/src/css/output.css",
     "watch:css": "npx @tailwindcss/cli -i client/src/css/tailwind.css -o client/src/css/output.css --watch"
@@ -25,8 +24,10 @@
     "pg": "^8.22.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.62.1",
     "@tailwindcss/cli": "^4.3.2",
     "@tailwindcss/postcss": "^4.3.2",
+    "@types/node": "^26.2.0",
     "nodemon": "^3.1.14",
     "tailwindcss": "^4.3.2"
   }

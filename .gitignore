@@ -3,3 +3,10 @@ node_modules/
 .DS_Store
 dist/
 client/src/css/output.css
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

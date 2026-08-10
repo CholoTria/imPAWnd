@@ -156,7 +156,7 @@ async function getAnimals(req, res) {
         status: (activeRec?.status || animal.status || 'redeemable').toLowerCase(),
         barangay: activeRec?.barangay_caught || animal.barangay || animal.barangay_caught || 'Centro I',
         barangay_caught: activeRec?.barangay_caught || animal.barangay_caught || animal.barangay || 'Centro I',
-        cage_no: activeRec?.cage_no || animal.cage_no || '1',
+        cage_no: activeRec?.cage_no || animal.cage_no || null,
         intake_date: activeRec?.intake_at || animal.intake_date || animal.created_at,
         resolved_at: activeRec?.resolved_at || animal.resolved_at || null,
         proof_url: activeRec?.proof_of_adoption_redemption || animal.proof_url || null,
@@ -250,7 +250,7 @@ async function createAnimal(req, res) {
       .insert({
         animal_id: animId,
         dog_cat_no: dog_cat_no || tagVal,
-        cage_no: cage_no || '1',
+        cage_no: cage_no || null,
         barangay_caught: bgy,
         submitted_by: claimantUser ? claimantUser.user_id : 'Caretaker',
         claimant_user_id: claimantUser ? claimantUser.user_id : null,
@@ -281,7 +281,7 @@ async function createAnimal(req, res) {
       status: (status || 'Redeemable').toLowerCase(),
       barangay: bgy,
       barangay_caught: bgy,
-      cage_no: cage_no || '1',
+      cage_no: cage_no || null,
       intake_date: nowIso,
       created_at: insertedAnim.created_at || nowIso,
       impound_records: []
@@ -354,14 +354,80 @@ async function updateAnimalStatus(req, res) {
         .eq('animal_id', id)
         .order('intake_at', { ascending: false });
 
-      if (recs && recs.length > 1) {
+      if (recs && recs.length > 0) {
         // Delete latest active impound record row
-        await supabaseAdmin
+        const { error: delErr } = await supabaseAdmin
           .from('impound_records')
           .delete()
           .eq('impound_id', recs[0].impound_id);
+
+        if (delErr) {
+          console.error('[cancel_impound] Delete error:', delErr);
+          return res.status(500).json({ error: 'Failed to cancel impounding record.' });
+        }
       }
-      return res.json({ success: true });
+
+      // Fetch remaining records to determine reverted state
+      const { data: remainingRecs } = await supabaseAdmin
+        .from('impound_records')
+        .select('*')
+        .eq('animal_id', id)
+        .order('intake_at', { ascending: false });
+
+      if (!remainingRecs || remainingRecs.length === 0) {
+        // If all impound records were cancelled, remove master animal record to avoid orphaned rows
+        await supabaseAdmin
+          .from('animals')
+          .delete()
+          .eq('animal_id', id);
+
+        return res.json({
+          success: true,
+          cancelled: true,
+          message: 'Impounding cancelled successfully.',
+          animal: null
+        });
+      }
+
+      const activeRec = remainingRecs[0];
+      const { data: updatedAnim } = await supabaseAdmin
+        .from('animals')
+        .select('*')
+        .eq('animal_id', id)
+        .single();
+
+      const formattedTag = formatTagNo(activeRec.dog_cat_no || updatedAnim?.animal_id, id);
+
+      const finalItem = {
+        id: String(id),
+        animal_id: String(id),
+        tag_no: formattedTag,
+        dog_cat_no: formattedTag,
+        animal_type: updatedAnim?.type || 'Dog',
+        type: updatedAnim?.type || 'Dog',
+        breed: updatedAnim?.breed || 'Unknown',
+        primary_color: updatedAnim?.primary_color || 'Unknown',
+        sex: updatedAnim?.sex || 'Unknown',
+        characteristics: updatedAnim?.unique_characteristics || '',
+        photo_url: updatedAnim?.picture_of_animal,
+        status: (activeRec.status || 'Redeemable').toLowerCase(),
+        barangay: activeRec.barangay_caught || 'Centro I',
+        barangay_caught: activeRec.barangay_caught || 'Centro I',
+        cage_no: activeRec.cage_no || null,
+        intake_date: activeRec.intake_at,
+        created_at: updatedAnim?.created_at,
+        owner_name: activeRec.claimant_name || null,
+        owner_number: activeRec.claimant_number || null,
+        proof_url: activeRec.proof_of_adoption_redemption || null,
+        resolved_at: activeRec.resolved_at || null,
+        impound_records: remainingRecs
+      };
+
+      return res.json({
+        success: true,
+        message: 'Impounding cancelled successfully.',
+        animal: finalItem
+      });
     }
 
     const allowedStatuses = ['reclaimable', 'adoptable', 'redeemed', 'adopted', 'deceased', 'awaiting_redemption', 'awaiting_adoption', 'redeemable'];
@@ -419,7 +485,7 @@ async function updateAnimalStatus(req, res) {
     const nowActive = ['reclaimable', 'redeemable', 'adoptable'].includes(targetStatus);
 
     const newBarangay = barangay || barangay_caught || latestRec?.barangay_caught || 'Centro I';
-    const newCageNo = cage_no || latestRec?.cage_no || '1';
+    const newCageNo = cage_no || latestRec?.cage_no || null;
     const newDogCatNo = dog_cat_no || tag_no || latestRec?.dog_cat_no || null;
     const currentIntakeDate = new Date().toISOString();
 
@@ -631,7 +697,7 @@ async function getMyAnimals(req, res) {
               photo_url: animal.picture_of_animal || animal.photo_url || null,
               status: effectiveStatus,
               barangay: activeRec?.barangay_caught || animal.barangay || animal.barangay_caught || 'Centro I',
-              cage_no: activeRec?.cage_no || animal.cage_no || '1',
+              cage_no: activeRec?.cage_no || animal.cage_no || null,
               intake_date: activeRec?.intake_at || animal.intake_date || animal.created_at,
               resolved_at: activeRec?.resolved_at || animal.resolved_at || null,
               proof_url: activeRec?.proof_of_adoption_redemption || animal.proof_url || null,
