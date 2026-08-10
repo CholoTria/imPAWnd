@@ -139,7 +139,11 @@ async function getMyReports(req, res) {
 
       let effectiveStatus = rawStatus;
 
-      if (incidentStatus === 'accomplished' || incidentStatus === 'resolved') {
+      if (rawStatus === 'awaiting_redemption' || rawStatus === 'awaiting redemption') {
+        effectiveStatus = 'awaiting_redemption';
+      } else if (rawStatus === 'awaiting_adoption' || rawStatus === 'awaiting adoption') {
+        effectiveStatus = 'awaiting_adoption';
+      } else if (incidentStatus === 'accomplished' || incidentStatus === 'resolved') {
         effectiveStatus = 'resolved';
       } else if (incidentStatus === 'unsuccessful') {
         effectiveStatus = 'unsuccessful';

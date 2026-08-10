@@ -253,63 +253,78 @@
         </div>
       </div>
 
-      <!-- ── Stats Overview Grid Cards (2x2 Grid on Mobile, 4 Columns on Desktop) ── -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+      <!-- ── Stats Overview Grid Cards (5 Columns on Desktop) ── -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         
         <!-- Card 1: Total Submitted -->
-        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
-          <div class="space-y-1 min-w-0">
-            <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Total Reports</p>
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md min-w-0">
+          <div class="space-y-1 min-w-0 pr-1">
+            <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider leading-tight">Total Reports</p>
             <p id="stat-total-reports" class="text-xl sm:text-2xl font-black text-slate-900 leading-none">0</p>
-            <p class="text-[10px] text-slate-400 font-medium hidden sm:block">Submitted by you</p>
+            <p class="text-[10px] text-slate-400 font-medium hidden sm:block truncate">Submitted by you</p>
           </div>
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm sm:text-lg shadow-2xs shrink-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xs sm:text-base shadow-2xs shrink-0">
             <i class="fa-solid fa-folder-open"></i>
           </div>
         </div>
 
         <!-- Card 2: Pending Review -->
-        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
-          <div class="space-y-1 min-w-0">
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md min-w-0">
+          <div class="space-y-1 min-w-0 pr-1">
             <div class="flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-slate-400 animate-pulse shrink-0"></span>
-              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Pending</p>
+              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider leading-tight">Pending</p>
             </div>
             <p id="stat-pending-reports" class="text-xl sm:text-2xl font-black text-slate-900 leading-none">0</p>
-            <p class="text-[10px] text-slate-400 font-medium hidden sm:block">Awaiting evaluation</p>
+            <p class="text-[10px] text-slate-400 font-medium hidden sm:block truncate">Awaiting evaluation</p>
           </div>
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-sm sm:text-lg shadow-2xs shrink-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-xs sm:text-base shadow-2xs shrink-0">
             <i class="fa-solid fa-clock"></i>
           </div>
         </div>
 
         <!-- Card 3: In Progress / Dispatched -->
-        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
-          <div class="space-y-1 min-w-0">
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md min-w-0">
+          <div class="space-y-1 min-w-0 pr-1">
             <div class="flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse shrink-0"></span>
-              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">In Progress</p>
+              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider leading-tight">In Progress</p>
             </div>
             <p id="stat-progress-reports" class="text-xl sm:text-2xl font-black text-slate-900 leading-none">0</p>
-            <p class="text-[10px] text-slate-400 font-medium hidden sm:block">Catchers dispatched</p>
+            <p class="text-[10px] text-slate-400 font-medium hidden sm:block truncate">Catchers dispatched</p>
           </div>
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm sm:text-lg shadow-2xs shrink-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xs sm:text-base shadow-2xs shrink-0">
             <i class="fa-solid fa-truck-fast"></i>
           </div>
         </div>
 
         <!-- Card 4: Resolved -->
-        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
-          <div class="space-y-1 min-w-0">
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md min-w-0">
+          <div class="space-y-1 min-w-0 pr-1">
             <div class="flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Resolved</p>
+              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider leading-tight">Resolved</p>
             </div>
             <p id="stat-resolved-reports" class="text-xl sm:text-2xl font-black text-slate-900 leading-none">0</p>
-            <p class="text-[10px] text-slate-400 font-medium hidden sm:block">Impounded / closed</p>
+            <p class="text-[10px] text-slate-400 font-medium hidden sm:block truncate">Impounded / closed</p>
           </div>
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm sm:text-lg shadow-2xs shrink-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs sm:text-base shadow-2xs shrink-0">
             <i class="fa-solid fa-circle-check"></i>
+          </div>
+        </div>
+
+        <!-- Card 5: Unsuccessful Reports -->
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md min-w-0 col-span-2 sm:col-span-1">
+          <div class="space-y-1 min-w-0 pr-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider leading-tight">Unsuccessful Reports</p>
+            </div>
+            <p id="stat-unsuccessful-reports" class="text-xl sm:text-2xl font-black text-slate-900 leading-none">0</p>
+            <p class="text-[10px] text-slate-400 font-medium hidden sm:block truncate">Not found / rejected</p>
+          </div>
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xs sm:text-base shadow-2xs shrink-0">
+            <i class="fa-solid fa-triangle-exclamation"></i>
           </div>
         </div>
 
@@ -424,6 +439,32 @@
                     <div>
                       <p class="text-xs font-extrabold text-slate-800 group-hover:text-amber-700">Unsuccessful</p>
                       <p class="text-[10px] text-slate-400 font-medium">Animal not found on site</p>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
+                </button>
+
+                <!-- Option 7: Awaiting Redemption -->
+                <button onclick="selectStatusFilter('awaiting_redemption', 'Awaiting Redemption', 'bg-blue-600')" type="button" 
+                        class="status-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="awaiting_redemption">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse shrink-0"></span>
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">Awaiting Redemption</p>
+                      <p class="text-[10px] text-slate-400 font-medium">Pending claim at pound</p>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
+                </button>
+
+                <!-- Option 8: Awaiting Adoption -->
+                <button onclick="selectStatusFilter('awaiting_adoption', 'Awaiting Adoption', 'bg-emerald-500')" type="button" 
+                        class="status-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="awaiting_adoption">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-800 group-hover:text-emerald-700">Awaiting Adoption</p>
+                      <p class="text-[10px] text-slate-400 font-medium">Pending adoption claim</p>
                     </div>
                   </div>
                   <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
@@ -745,6 +786,12 @@
       if (st === 'unsuccessful') {
         return { dot: 'bg-amber-400', label: 'Unsuccessful', text: 'text-amber-500' };
       }
+      if (st === 'awaiting redemption') {
+        return { dot: 'bg-blue-600', label: 'Awaiting Redemption', text: 'text-blue-700' };
+      }
+      if (st === 'awaiting adoption') {
+        return { dot: 'bg-emerald-600', label: 'Awaiting Adoption', text: 'text-emerald-700' };
+      }
       return { dot: 'bg-slate-400', label: st.charAt(0).toUpperCase() + st.slice(1), text: 'text-slate-600' };
     }
 
@@ -868,6 +915,8 @@
     const normalizeStatus = (st) => {
       const s = (st || '').toLowerCase().trim().replace(/[-_]/g, ' ');
       if (s === 'in progress') return 'in_progress';
+      if (s === 'awaiting redemption') return 'awaiting_redemption';
+      if (s === 'awaiting adoption') return 'awaiting_adoption';
       if (s === 'accomplished') return 'resolved';
       return s;
     };
@@ -1069,11 +1118,13 @@
         const pendingCount = reports.filter(r => normalizeStatus(r.status) === 'pending').length;
         const progressCount = reports.filter(r => normalizeStatus(r.status) === 'in_progress').length;
         const resolvedCount = reports.filter(r => normalizeStatus(r.status) === 'resolved').length;
+        const unsuccessfulCount = reports.filter(r => normalizeStatus(r.status) === 'unsuccessful' || normalizeStatus(r.status) === 'rejected').length;
 
         if ($('stat-total-reports')) $('stat-total-reports').textContent = totalCount;
         if ($('stat-pending-reports')) $('stat-pending-reports').textContent = pendingCount;
         if ($('stat-progress-reports')) $('stat-progress-reports').textContent = progressCount;
         if ($('stat-resolved-reports')) $('stat-resolved-reports').textContent = resolvedCount;
+        if ($('stat-unsuccessful-reports')) $('stat-unsuccessful-reports').textContent = unsuccessfulCount;
 
         renderFilteredReports();
 

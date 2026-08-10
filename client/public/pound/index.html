@@ -238,51 +238,81 @@
         </div>
       </div>
 
-      <!-- ── Stats Overview Grid (Responsive Mobile Layout) ── -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+      <!-- ── Stats Overview Grid (5 Stat Cards, Responsive Grid Layout) ── -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         
-        <!-- Card 1: Awaiting Redemption -->
-        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
-          <div class="space-y-1 min-w-0">
+        <!-- Card 1: Redeemable -->
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md min-w-0">
+          <div class="space-y-1 min-w-0 pr-1">
             <div class="flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
-              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Redemption</p>
+              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider leading-tight">Redeemable</p>
             </div>
-            <p id="stat-awaiting-redemption" class="text-2xl sm:text-3xl font-black text-slate-900 leading-none">0</p>
-            <p class="text-[10px] sm:text-[11px] text-slate-400 font-medium">Days 1–3 intake period</p>
+            <p id="stat-redeemable" class="text-xl sm:text-2xl font-black text-slate-900 leading-none">0</p>
+            <p class="text-[10px] text-slate-400 font-medium hidden sm:block truncate">Days 1–3 intake period</p>
           </div>
-          <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shadow-2xs shrink-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-base sm:text-lg shadow-2xs shrink-0">
             <i class="fa-solid fa-shield-dog"></i>
           </div>
         </div>
 
-        <!-- Card 2: Available for Adoption -->
-        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
-          <div class="space-y-1 min-w-0">
+        <!-- Card 2: Adoptable -->
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md min-w-0">
+          <div class="space-y-1 min-w-0 pr-1">
             <div class="flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Adoption</p>
+              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider leading-tight">Adoptable</p>
             </div>
-            <p id="stat-for-adoption" class="text-2xl sm:text-3xl font-black text-slate-900 leading-none">0</p>
-            <p class="text-[10px] sm:text-[11px] text-slate-400 font-medium">Open to public adoption</p>
+            <p id="stat-for-adoption" class="text-xl sm:text-2xl font-black text-slate-900 leading-none">0</p>
+            <p class="text-[10px] text-slate-400 font-medium hidden sm:block truncate">Open for adoption</p>
           </div>
-          <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shadow-2xs shrink-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base sm:text-lg shadow-2xs shrink-0">
             <i class="fa-solid fa-heart"></i>
           </div>
         </div>
 
-        <!-- Card 3: Pound Capacity -->
-        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+        <!-- Card 3: Awaiting Redemption -->
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md min-w-0">
+          <div class="space-y-1 min-w-0 pr-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse shrink-0"></span>
+              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider leading-tight">Awaiting Redemption</p>
+            </div>
+            <p id="stat-awaiting-redemption" class="text-xl sm:text-2xl font-black text-slate-900 leading-none">0</p>
+            <p class="text-[10px] text-slate-400 font-medium hidden sm:block truncate">Claim in progress</p>
+          </div>
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-base sm:text-lg shadow-2xs shrink-0">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+        </div>
+
+        <!-- Card 4: Awaiting Adoption -->
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md min-w-0">
+          <div class="space-y-1 min-w-0 pr-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0"></span>
+              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider leading-tight">Awaiting Adoption</p>
+            </div>
+            <p id="stat-awaiting-adoption" class="text-xl sm:text-2xl font-black text-slate-900 leading-none">0</p>
+            <p class="text-[10px] text-slate-400 font-medium hidden sm:block truncate">Adoption in progress</p>
+          </div>
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base sm:text-lg shadow-2xs shrink-0">
+            <i class="fa-solid fa-paw"></i>
+          </div>
+        </div>
+
+        <!-- Card 5: Pound Capacity -->
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md min-w-0 col-span-2 sm:col-span-1">
           <div class="space-y-1 w-full min-w-0 pr-2">
-            <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Pound Capacity</p>
+            <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider leading-tight truncate">Pound Capacity</p>
             <div class="flex items-baseline justify-between">
-              <p id="stat-pound-capacity" class="text-2xl sm:text-3xl font-black text-slate-900 leading-none">0 / 60</p>
+              <p id="stat-pound-capacity" class="text-xl sm:text-2xl font-black text-slate-900 leading-none">0 / 60</p>
             </div>
             <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-1.5">
               <div id="capacity-bar" class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
           </div>
-          <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg shadow-2xs shrink-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-base sm:text-lg shadow-2xs shrink-0">
             <i class="fa-solid fa-warehouse"></i>
           </div>
         </div>
@@ -477,12 +507,12 @@
           <!-- Structured Info Grid -->
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-              <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Tag / Animal ID</p>
+              <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Dog/Cat Number</p>
               <p id="modal-animal-id" class="font-black text-slate-800 text-sm mt-0.5">#PAW-0000</p>
             </div>
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-              <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Cage No.</p>
-              <p id="modal-cage-no" class="font-black text-slate-800 text-sm mt-0.5">Cage 1</p>
+              <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Barangay Caught</p>
+              <p id="modal-cage-no" class="font-black text-slate-800 text-sm mt-0.5">-</p>
             </div>
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
               <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Species & Breed</p>
@@ -801,9 +831,11 @@
           }));
 
           // Calculate counters
-          const awaitingRedemptionCount = dogs.filter(d => d.status === 'redeemable' || d.status === 'reclaimable' || d.status === 'awaiting_redemption').length;
-          const forAdoptionCount = dogs.filter(d => d.status === 'adoptable' || d.status === 'awaiting_adoption').length;
-          const activeInPound = awaitingRedemptionCount + forAdoptionCount;
+          const redeemableCount = dogs.filter(d => d.status === 'redeemable' || d.status === 'reclaimable').length;
+          const forAdoptionCount = dogs.filter(d => d.status === 'adoptable').length;
+          const awaitingRedemptionCount = dogs.filter(d => d.status === 'awaiting_redemption').length;
+          const awaitingAdoptionCount = dogs.filter(d => d.status === 'awaiting_adoption').length;
+          const activeInPound = redeemableCount + forAdoptionCount + awaitingRedemptionCount + awaitingAdoptionCount;
 
           let capThreshold = 60;
           try {
@@ -814,8 +846,10 @@
             }
           } catch (e) {}
 
-          if ($('stat-awaiting-redemption')) $('stat-awaiting-redemption').textContent = awaitingRedemptionCount;
+          if ($('stat-redeemable')) $('stat-redeemable').textContent = redeemableCount;
           if ($('stat-for-adoption')) $('stat-for-adoption').textContent = forAdoptionCount;
+          if ($('stat-awaiting-redemption')) $('stat-awaiting-redemption').textContent = awaitingRedemptionCount;
+          if ($('stat-awaiting-adoption')) $('stat-awaiting-adoption').textContent = awaitingAdoptionCount;
           if ($('stat-pound-capacity')) $('stat-pound-capacity').textContent = `${activeInPound} / ${capThreshold}`;
 
           const pct = Math.min(100, Math.round((activeInPound / capThreshold) * 100));
@@ -964,12 +998,12 @@
             <!-- Metadata Key-Value List -->
             <div class="space-y-1.5 pt-2 border-t border-slate-100 text-xs">
               <div class="flex items-baseline justify-between gap-2">
-                <span class="text-slate-400 font-extrabold text-[11px] uppercase tracking-wider">Pound Location:</span>
+                <span class="text-slate-400 font-extrabold text-[11px] uppercase tracking-wider">Barangay Caught:</span>
                 <span class="text-slate-800 font-extrabold text-xs truncate">${dog.location}</span>
               </div>
               <div class="flex items-baseline justify-between gap-2">
-                <span class="text-slate-400 font-extrabold text-[11px] uppercase tracking-wider">Cage Number:</span>
-                <span class="text-slate-800 font-extrabold text-xs">Cage #${dog.cageNo}</span>
+                <span class="text-slate-400 font-extrabold text-[11px] uppercase tracking-wider">Dog/Cat Number:</span>
+                <span class="text-slate-800 font-black text-xs text-blue-700">${dog.tag}</span>
               </div>
               <div class="flex items-baseline justify-between gap-2">
                 <span class="text-slate-400 font-extrabold text-[11px] uppercase tracking-wider">Intake Date:</span>
@@ -1118,7 +1152,7 @@
       selectedDogId = id;
       if ($('modal-header-tag')) $('modal-header-tag').textContent = dog.tag;
       if ($('modal-animal-id')) $('modal-animal-id').textContent = dog.tag;
-      if ($('modal-cage-no')) $('modal-cage-no').textContent = `Cage ${dog.cageNo}`;
+      if ($('modal-cage-no')) $('modal-cage-no').textContent = dog.location || '-';
       if ($('modal-dog-img')) {
         $('modal-dog-img').src = dog.image;
         $('modal-dog-img').onerror = function() {

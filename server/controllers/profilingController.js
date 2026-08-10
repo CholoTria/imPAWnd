@@ -594,7 +594,26 @@ async function getMyAnimals(req, res) {
           const directMatches = isNameOrPhoneMatch(animal.owner_name, animal.owner_number, animal.submitted_by, user);
 
           if (claimantRec || directMatches) {
-            const activeRec = claimantRec || (allRecs.length > 0 ? allRecs[allRecs.length - 1] : null);
+            const latestRec = allRecs.length > 0 ? allRecs[allRecs.length - 1] : null;
+
+            // If animal was adopted by SOMEONE ELSE, remove from current user's owned list
+            if (latestRec) {
+              const latestSt = (latestRec.status || '').toLowerCase();
+              if (latestSt === 'adopted') {
+                const isClaimedByMe = isNameOrPhoneMatch(latestRec.claimant_name, latestRec.claimant_number, latestRec.claimant_user_id, user);
+                if (!isClaimedByMe) {
+                  return; // Adopted by someone else -> remove from previous owner's list
+                }
+              }
+            }
+
+            const activeRec = latestRec || claimantRec;
+            const rawStatus = (activeRec?.status || animal.status || 'redeemed').toLowerCase();
+
+            let effectiveStatus = rawStatus;
+            if (['redeemable', 'reclaimable', 'adoptable', 'awaiting_redemption', 'awaiting_adoption', 'impounded'].includes(rawStatus)) {
+              effectiveStatus = 'impounded';
+            }
 
             const formattedTag = formatTagNo(animal.tag_no || activeRec?.dog_cat_no || animal.dog_cat_no, animId);
 
@@ -610,7 +629,7 @@ async function getMyAnimals(req, res) {
               sex: animal.sex || 'Unknown',
               characteristics: animal.unique_characteristics || animal.characteristics || '',
               photo_url: animal.picture_of_animal || animal.photo_url || null,
-              status: (activeRec?.status || animal.status || 'redeemed').toLowerCase(),
+              status: effectiveStatus,
               barangay: activeRec?.barangay_caught || animal.barangay || animal.barangay_caught || 'Centro I',
               cage_no: activeRec?.cage_no || animal.cage_no || '1',
               intake_date: activeRec?.intake_at || animal.intake_date || animal.created_at,
