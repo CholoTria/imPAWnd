@@ -1318,7 +1318,8 @@
 
       const selector = document.getElementById('report-selector');
       selector.innerHTML = inc.reports.map(rep => {
-        return `<option value="${rep.report_id}">Report ID: ${rep.report_id} — Submitted at: ${formatDate(rep.submitted_at)}</option>`;
+        const repNum = rep.report_id ? `#REP-${rep.report_id.slice(0, 5).toUpperCase()}` : 'N/A';
+        return `<option value="${rep.report_id}">Report No: ${repNum} — Submitted at: ${formatDate(rep.submitted_at)}</option>`;
       }).join('');
 
       if (inc.reports && inc.reports.length > 0) {
@@ -1348,7 +1349,8 @@
     function loadReportDetails(rep) {
       selectedReport = rep;
 
-      document.getElementById('detail-report-id').textContent = `Report ID: (${rep.report_id})`;
+      const repNum = rep && rep.report_id ? `#REP-${rep.report_id.slice(0, 5).toUpperCase()}` : 'N/A';
+      document.getElementById('detail-report-id').textContent = `Report Number: ${repNum}`;
       document.getElementById('detail-reported-by').textContent = rep.user ? `${rep.user.given_name || ''} ${rep.user.last_name || ''}`.trim() || 'Anonymous' : 'Anonymous';
       
       const photoEl = document.getElementById('detail-photo');

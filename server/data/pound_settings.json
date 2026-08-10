@@ -1,10 +1,5 @@
 {
   "manualFreeze": false,
-<<<<<<< HEAD
   "capacityThreshold": 60,
-  "updatedAt": "2026-08-07T13:46:48.049Z"
-=======
-  "capacityThreshold": 1,
-  "updatedAt": "2026-08-08T14:56:16.854Z"
->>>>>>> c37bee724c3f157aa04943116eb3c98bb8753dd5
+  "updatedAt": "2026-08-09T12:50:30.330Z"
 }

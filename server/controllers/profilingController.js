@@ -139,7 +139,7 @@ async function getAnimals(req, res) {
         dog_cat_no: rec.dog_cat_no || '-'
       }));
 
-      const formattedTag = formatTagNo(activeRec?.dog_cat_no || animal.tag_no || animal.dog_cat_no, animId);
+      const formattedTag = formatTagNo(animal.tag_no || activeRec?.dog_cat_no || animal.dog_cat_no, animId);
 
       return {
         id: animId,
@@ -596,11 +596,13 @@ async function getMyAnimals(req, res) {
           if (claimantRec || directMatches) {
             const activeRec = claimantRec || (allRecs.length > 0 ? allRecs[allRecs.length - 1] : null);
 
+            const formattedTag = formatTagNo(animal.tag_no || activeRec?.dog_cat_no || animal.dog_cat_no, animId);
+
             allAnimals.push({
               id: animId,
               animal_id: animId,
-              tag_no: activeRec?.dog_cat_no || animal.tag_no || animal.dog_cat_no || `#PAW-${animId.slice(0, 4)}`,
-              dog_cat_no: activeRec?.dog_cat_no || animal.dog_cat_no || animal.tag_no || '',
+              tag_no: formattedTag,
+              dog_cat_no: formattedTag,
               animal_type: animal.type || animal.animal_type || 'Dog',
               type: animal.type || animal.animal_type || 'Dog',
               breed: animal.breed || 'Unknown',

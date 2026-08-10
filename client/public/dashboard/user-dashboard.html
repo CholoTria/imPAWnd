@@ -1174,7 +1174,7 @@
         }
       }
 
-      setText('modal-animal-tag', pet.tag_no || pet.dog_cat_no || `#PAW-${String(pet.id).slice(0, 4)}`);
+      setText('modal-animal-tag', formatTagNo(pet.tag_no || pet.dog_cat_no, pet.id));
       setText('modal-animal-breed', pet.breed || pet.animal_type || 'Unknown Breed');
       setText('modal-animal-type-sex', `${pet.animal_type || 'Dog'} • ${pet.sex || 'Unknown'}`);
       setText('modal-animal-color', pet.primary_color || '—');

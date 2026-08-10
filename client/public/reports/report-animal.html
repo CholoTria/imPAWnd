@@ -43,8 +43,47 @@
       background: #eff6ff !important;
     }
 
-    /* Map pin styling */
-    #report-map { height: 100%; width: 100%; border-radius: 1.25rem; }
+    /* Map pin & Container Stacking Isolation */
+    .map-wrapper-container {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      z-index: 1;
+      contain: paint;
+      -webkit-mask-image: -webkit-radial-gradient(white, black);
+      border-radius: 1rem;
+    }
+    #report-map {
+      height: 100%;
+      width: 100%;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    #report-map .leaflet-control-container {
+      z-index: 10 !important;
+    }
+    #report-map .leaflet-pane {
+      z-index: 1 !important;
+    }
+    #report-map .leaflet-tile-pane {
+      z-index: 2 !important;
+    }
+    #report-map .leaflet-overlay-pane {
+      z-index: 3 !important;
+    }
+    #report-map .leaflet-shadow-pane {
+      z-index: 4 !important;
+    }
+    #report-map .leaflet-marker-pane {
+      z-index: 5 !important;
+    }
+    #report-map .leaflet-tooltip-pane {
+      z-index: 6 !important;
+    }
+    #report-map .leaflet-popup-pane {
+      z-index: 7 !important;
+    }
 
     /* Custom form styles */
     .brand-title { color: #0b3a60; }
@@ -53,17 +92,17 @@
       font-size: 0.75rem;
       font-weight: 800;
       color: #0b3c5d;
-      margin-bottom: 0.375rem;
+      margin-bottom: 0.5rem;
       display: flex;
       align-items: center;
       gap: 0.375rem;
       text-transform: uppercase;
-      letter-spacing: 0.025em;
+      letter-spacing: 0.03em;
     }
 
     .custom-input {
       width: 100%;
-      padding: 0.625rem 1rem;
+      padding: 0.75rem 1rem;
       border: 1px solid #cbd5e1;
       border-radius: 0.875rem;
       background-color: #ffffff;
@@ -189,7 +228,7 @@
 <body class="bg-[#f8fafc] text-slate-800 antialiased flex flex-col md:flex-row h-screen overflow-hidden">
 
   <!-- Mobile Top Bar -->
-  <header class="md:hidden bg-[#1e40af] text-white px-4 py-3 flex items-center justify-between shadow-md z-40 flex-shrink-0">
+  <header class="md:hidden bg-[#1e40af] text-white px-4 py-3 flex items-center justify-between shadow-md z-50 flex-shrink-0">
     <div class="flex items-center space-x-3">
       <!-- Hamburger Menu Toggle Button -->
       <button id="mobile-sidebar-toggle" type="button" class="p-1 rounded-lg hover:bg-white/10 transition-colors">
@@ -208,7 +247,7 @@
   </header>
 
   <!-- Mobile Sidebar Backdrop -->
-  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop z-45"></div>
 
   <!-- Toast Notification Container -->
   <div id="toast-container"></div>
@@ -353,33 +392,6 @@
             </p>
           </div>
 
-          <!-- Hero Action Shortcut -->
-          <a href="my-reports.html" 
-             class="w-full md:w-auto self-stretch md:self-auto shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-blue-900 font-extrabold text-xs shadow-md hover:shadow-lg transition-all active:scale-98 cursor-pointer border border-white/20">
-            <i class="fa-solid fa-list-check text-blue-600 text-sm"></i>
-            <span>View My Reports</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- ── 3-Step Progress Indicator Header ── -->
-      <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200/80 shadow-xs">
-        <div class="grid grid-cols-3 gap-2 text-center text-xs">
-          <!-- Step 1 -->
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5 p-1.5 sm:p-2 rounded-xl bg-blue-50/80 border border-blue-100">
-            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-black text-[11px] flex items-center justify-center shrink-0">1</span>
-            <span class="font-extrabold text-blue-900 text-[10px] sm:text-xs">1. Stray Photo</span>
-          </div>
-          <!-- Step 2 -->
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5 p-1.5 sm:p-2 rounded-xl bg-blue-50/80 border border-blue-100">
-            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-black text-[11px] flex items-center justify-center shrink-0">2</span>
-            <span class="font-extrabold text-blue-900 text-[10px] sm:text-xs">2. Animal Details</span>
-          </div>
-          <!-- Step 3 -->
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5 p-1.5 sm:p-2 rounded-xl bg-blue-50/80 border border-blue-100">
-            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-black text-[11px] flex items-center justify-center shrink-0">3</span>
-            <span class="font-extrabold text-blue-900 text-[10px] sm:text-xs">3. Pin Location</span>
-          </div>
         </div>
       </div>
 
@@ -406,78 +418,91 @@
       </div>
 
       <!-- ── FORM CONTENT ── -->
-      <form id="report-form" class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 lg:gap-5 items-start">
+      <form id="report-form" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
-        <!-- ── LEFT COLUMN: Step 1 & Step 2 (6 cols on LG) ── -->
-        <div class="lg:col-span-6 space-y-3.5 sm:space-y-4">
+        <!-- ── LEFT COLUMN: Step 1 Photo & Step 2 Animal Details (6 cols on LG) ── -->
+        <div class="lg:col-span-6 space-y-3 sm:space-y-3.5">
 
-          <!-- Photo Upload Card (Step 1 - Ultra Compact Viewport Fit) -->
-          <div class="card-container p-3 sm:p-3.5">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
-              <div class="flex items-center gap-2">
-                <div class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs">
+          <!-- Photo Upload Card (Step 1 - Full Image Preview Experience) -->
+          <div class="card-container p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm">
                   <i class="fa-solid fa-camera"></i>
                 </div>
                 <div>
-                  <h2 class="text-xs sm:text-sm font-black text-slate-900 leading-tight">Step 1: Stray Animal Photo</h2>
-                  <p class="text-[10px] text-slate-400 font-medium">Attach 1 clear photo (Max 5MB)</p>
+                  <h2 class="text-sm sm:text-base font-black text-slate-900 leading-tight">Step 1: Stray Animal Photo</h2>
+                  <p class="text-xs text-slate-400 font-medium">Attach 1 clear photo (Max 5MB)</p>
                 </div>
               </div>
-              <span class="text-[9px] font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">Required</span>
+              <span class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">Required</span>
             </div>
 
             <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden" />
-            
+
+            <!-- Initial Empty Dropzone State -->
             <div id="drop-zone"
-                 class="border-2 border-dashed border-slate-300 rounded-xl p-2 sm:p-2.5 flex items-center justify-between gap-2.5 cursor-pointer hover:border-blue-500 hover:bg-blue-50/30 transition-all duration-200 group bg-slate-50/50">
+                 class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center gap-2.5 cursor-pointer hover:bg-blue-50/40 transition-all duration-200 group bg-slate-50/60 text-center">
+              <div id="upload-icon-area" class="w-12 h-12 rounded-2xl bg-blue-100/80 text-blue-600 flex items-center justify-center text-xl group-hover:scale-110 transition-transform shadow-xs">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+              </div>
+              <div class="space-y-1">
+                <p id="upload-instruction-text" class="text-sm font-extrabold text-slate-800 group-hover:text-blue-700 transition-colors">Tap or Drag Stray Photo Here</p>
+                <p id="upload-limit-text" class="text-xs text-slate-400 font-medium">JPG, PNG, WEBP (Max 5MB)</p>
+              </div>
+              <button type="button" id="select-image-btn"
+                      class="mt-1 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold rounded-xl transition-all shadow-sm active:scale-98 cursor-pointer inline-flex items-center gap-2">
+                <i class="fa-solid fa-image text-xs"></i>
+                <span>Choose Photo</span>
+              </button>
+            </div>
 
-              <div class="flex items-center gap-2.5 min-w-0">
-                <!-- Camera Icon Area -->
-                <div id="upload-icon-area" class="text-slate-400 group-hover:text-blue-600 transition-colors shrink-0">
-                  <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm shadow-2xs group-hover:scale-105 transition-transform">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                  </div>
-                </div>
-
-                <!-- Preview image container -->
-                <div id="photo-preview-container" class="hidden relative shrink-0">
-                  <img id="photo-preview" src="#" alt="Preview" class="w-10 h-10 object-cover rounded-lg border border-slate-200 shadow-xs bg-slate-900/5 p-0.5" />
-                  <button type="button" id="remove-photo-btn" class="absolute -top-1.5 -right-1.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white w-5 h-5 rounded-full flex items-center justify-center shadow-md transition-all cursor-pointer" title="Remove Photo">
-                    <i class="fa-solid fa-xmark text-[10px]"></i>
-                  </button>
-                </div>
-
-                <div class="min-w-0">
-                  <p id="upload-instruction-text" class="text-xs font-extrabold text-slate-800 group-hover:text-blue-800 transition-colors truncate">Tap or Drag Photo Here</p>
-                  <p id="upload-limit-text" class="text-[10px] text-slate-400 font-medium truncate">JPG, PNG, WEBP (5MB)</p>
+            <!-- FULL PHOTO PREVIEW CONTAINER (Shown immediately after photo selection) -->
+            <div id="photo-preview-container" class="hidden space-y-3">
+              <div class="relative w-full max-h-72 sm:max-h-80 min-h-[220px] rounded-2xl overflow-hidden bg-slate-950/5 border border-slate-200/90 flex items-center justify-center p-3 shadow-inner group">
+                <img id="photo-preview" src="#" alt="Stray Animal Photo Preview" class="max-h-72 sm:max-h-80 w-full object-contain rounded-xl shadow-md transition-transform duration-300" />
+                
+                <!-- Attached Badge Overlay -->
+                <div class="absolute top-3 left-3 bg-emerald-600/90 backdrop-blur-md text-white text-xs font-extrabold px-3 py-1 rounded-full shadow-md flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-check text-xs"></i>
+                  <span>Photo Attached</span>
                 </div>
               </div>
 
-              <button type="button" id="select-image-btn"
-                      class="shrink-0 px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold rounded-lg transition-all shadow-xs active:scale-98 cursor-pointer flex items-center gap-1.5">
-                <i class="fa-solid fa-image text-[10px]"></i>
-                <span>Choose Photo</span>
-              </button>
+              <!-- Photo Controls: Remove & Change -->
+              <div class="flex items-center justify-between gap-3 pt-1">
+                <button type="button" id="remove-photo-btn"
+                        class="flex-1 px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs rounded-xl border border-rose-200/80 transition-all cursor-pointer flex items-center justify-center gap-2 shadow-2xs active:scale-98">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                  <span>Remove Photo</span>
+                </button>
+                
+                <button type="button" id="change-photo-btn"
+                        class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs rounded-xl border border-slate-200 transition-all cursor-pointer flex items-center justify-center gap-2 shadow-2xs active:scale-98">
+                  <i class="fa-solid fa-arrow-rotate-right text-xs"></i>
+                  <span>Change Photo</span>
+                </button>
+              </div>
             </div>
           </div>
 
           <!-- Animal Details Card (Step 2) -->
-          <div class="card-container p-3 sm:p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-1">
-              <div class="flex items-center gap-2">
-                <div class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs">
+          <div class="card-container p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm">
                   <i class="fa-solid fa-paw"></i>
                 </div>
                 <div>
-                  <h2 class="text-xs sm:text-sm font-black text-slate-900 leading-tight">Step 2: Animal & Incident Details</h2>
-                  <p class="text-[10px] text-slate-400 font-medium">Physical features and behavior</p>
+                  <h2 class="text-sm sm:text-base font-black text-slate-900 leading-tight">Step 2: Animal & Incident Details</h2>
+                  <p class="text-xs text-slate-400 font-medium">Physical features and observed behavior</p>
                 </div>
               </div>
             </div>
 
-            <div class="space-y-2.5">
+            <div class="space-y-4">
               <!-- Animal Type + Number of Animals -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 
                 <!-- Custom Animal Type Dropdown Menu (No Default Selection) -->
                 <div id="animal-type-dropdown-container" class="relative w-full">
@@ -490,25 +515,25 @@
 
                   <!-- Custom Trigger Button -->
                   <button onclick="toggleAnimalTypeDropdown()" type="button" id="animal-type-dropdown-btn"
-                          class="w-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold rounded-xl px-3 py-1.5 flex items-center justify-between transition-all shadow-2xs cursor-pointer group active:scale-98">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <span id="animal-type-badge-icon" class="text-sm shrink-0">🐾</span>
+                          class="w-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-sm font-bold rounded-xl px-3.5 py-2.5 flex items-center justify-between transition-all shadow-2xs cursor-pointer group active:scale-98">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span id="animal-type-badge-icon" class="text-base shrink-0">🐾</span>
                       <span id="animal-type-badge-text" class="truncate font-extrabold text-slate-400">Select Animal</span>
                     </div>
-                    <i id="animal-type-chevron" class="fa-solid fa-chevron-down text-slate-400 group-hover:text-slate-600 text-[11px] transition-transform duration-200"></i>
+                    <i id="animal-type-chevron" class="fa-solid fa-chevron-down text-slate-400 group-hover:text-slate-600 text-xs transition-transform duration-200"></i>
                   </button>
 
                   <!-- Dropdown Popover Panel -->
-                  <div id="animal-type-dropdown-menu" class="hidden absolute top-full left-0 mt-1.5 w-full bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-1.5 z-50 space-y-0.5 transform transition-all duration-200">
+                  <div id="animal-type-dropdown-menu" class="hidden absolute top-full left-0 mt-2 w-full bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 space-y-1 transform transition-all duration-200">
                     
                     <!-- Option 1: Dog -->
                     <button onclick="selectAnimalType('Dog', 'Dog', '🐶')" type="button" 
-                            class="animal-type-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Dog">
-                      <div class="flex items-center gap-2">
-                        <span class="text-base shrink-0">🐶</span>
+                            class="animal-type-opt-btn w-full px-3.5 py-2.5 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Dog">
+                      <div class="flex items-center gap-2.5">
+                        <span class="text-lg shrink-0">🐶</span>
                         <div>
-                          <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">Dog</p>
-                          <p class="text-[10px] text-slate-400 font-medium">Stray canine / dog sighting</p>
+                          <p class="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-blue-700">Dog</p>
+                          <p class="text-[11px] text-slate-400 font-medium">Stray canine / dog sighting</p>
                         </div>
                       </div>
                       <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
@@ -516,12 +541,12 @@
 
                     <!-- Option 2: Cat -->
                     <button onclick="selectAnimalType('Cat', 'Cat', '🐱')" type="button" 
-                            class="animal-type-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Cat">
-                      <div class="flex items-center gap-2">
-                        <span class="text-base shrink-0">🐱</span>
+                            class="animal-type-opt-btn w-full px-3.5 py-2.5 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Cat">
+                      <div class="flex items-center gap-2.5">
+                        <span class="text-lg shrink-0">🐱</span>
                         <div>
-                          <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">Cat</p>
-                          <p class="text-[10px] text-slate-400 font-medium">Stray feline / cat sighting</p>
+                          <p class="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-blue-700">Cat</p>
+                          <p class="text-[11px] text-slate-400 font-medium">Stray feline / cat sighting</p>
                         </div>
                       </div>
                       <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
@@ -529,12 +554,12 @@
 
                     <!-- Option 3: Other -->
                     <button onclick="selectAnimalType('Other', 'Other Stray Animal', '🐾')" type="button" 
-                            class="animal-type-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Other">
-                      <div class="flex items-center gap-2">
-                        <span class="text-base shrink-0">🐾</span>
+                            class="animal-type-opt-btn w-full px-3.5 py-2.5 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Other">
+                      <div class="flex items-center gap-2.5">
+                        <span class="text-lg shrink-0">🐾</span>
                         <div>
-                          <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">Other Stray Animal</p>
-                          <p class="text-[10px] text-slate-400 font-medium">Livestock or other species</p>
+                          <p class="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-blue-700">Other Stray Animal</p>
+                          <p class="text-[11px] text-slate-400 font-medium">Livestock or other species</p>
                         </div>
                       </div>
                       <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
@@ -547,12 +572,12 @@
                   <label class="input-label" for="number_of_animal">
                     <i class="fa-solid fa-arrow-up-1-9 text-blue-600"></i> Number of Animal/s <span class="text-rose-500">*</span>
                   </label>
-                  <input type="number" id="number_of_animal" name="number_of_animal" min="1" value="1" placeholder="e.g. 1" required class="custom-input py-1.5 px-3 text-xs" />
+                  <input type="number" id="number_of_animal" name="number_of_animal" min="1" value="1" placeholder="e.g. 1" required class="custom-input py-2.5 px-3.5 text-sm" />
                 </div>
               </div>
 
               <!-- Type of Report + Primary Color -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 
                 <!-- Custom Report Type Dropdown Menu (No Default Selection) -->
                 <div id="report-type-dropdown-container" class="relative w-full">
@@ -565,25 +590,25 @@
 
                   <!-- Custom Trigger Button -->
                   <button onclick="toggleReportTypeDropdown()" type="button" id="report-type-dropdown-btn"
-                          class="w-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold rounded-xl px-3 py-1.5 flex items-center justify-between transition-all shadow-2xs cursor-pointer group active:scale-98">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <span id="report-type-badge-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span>
+                          class="w-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-sm font-bold rounded-xl px-3.5 py-2.5 flex items-center justify-between transition-all shadow-2xs cursor-pointer group active:scale-98">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span id="report-type-badge-dot" class="w-3 h-3 rounded-full bg-slate-300 shrink-0"></span>
                       <span id="report-type-badge-text" class="truncate font-extrabold text-slate-400">Select Type of Report</span>
                     </div>
-                    <i id="report-type-chevron" class="fa-solid fa-chevron-down text-slate-400 group-hover:text-slate-600 text-[11px] transition-transform duration-200"></i>
+                    <i id="report-type-chevron" class="fa-solid fa-chevron-down text-slate-400 group-hover:text-slate-600 text-xs transition-transform duration-200"></i>
                   </button>
 
                   <!-- Dropdown Popover Panel -->
-                  <div id="report-type-dropdown-menu" class="hidden absolute top-full left-0 mt-1.5 w-full bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-1.5 z-50 space-y-0.5 transform transition-all duration-200">
+                  <div id="report-type-dropdown-menu" class="hidden absolute top-full left-0 mt-2 w-full bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-50 space-y-1 transform transition-all duration-200">
                     
                     <!-- Option 1: Loitering -->
                     <button onclick="selectReportType('Loitering', 'Loitering / Loose Stray', 'bg-amber-500')" type="button" 
-                            class="report-type-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Loitering">
-                      <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                            class="report-type-opt-btn w-full px-3.5 py-2.5 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Loitering">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span>
                         <div>
-                          <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">Loitering / Loose Stray</p>
-                          <p class="text-[10px] text-slate-400 font-medium">Animal roaming freely in public area</p>
+                          <p class="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-blue-700">Loitering / Loose Stray</p>
+                          <p class="text-[11px] text-slate-400 font-medium">Animal roaming freely in public area</p>
                         </div>
                       </div>
                       <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
@@ -591,12 +616,12 @@
 
                     <!-- Option 2: Chasing -->
                     <button onclick="selectReportType('Chasing', 'Chasing Passersby / Vehicles', 'bg-amber-600')" type="button" 
-                            class="report-type-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Chasing">
-                      <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-amber-600 shrink-0"></span>
+                            class="report-type-opt-btn w-full px-3.5 py-2.5 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Chasing">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-amber-600 shrink-0"></span>
                         <div>
-                          <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">Chasing Passersby / Vehicles</p>
-                          <p class="text-[10px] text-slate-400 font-medium">Following or chasing people/motorcycles</p>
+                          <p class="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-blue-700">Chasing Passersby / Vehicles</p>
+                          <p class="text-[11px] text-slate-400 font-medium">Following or chasing people/motorcycles</p>
                         </div>
                       </div>
                       <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
@@ -604,12 +629,12 @@
 
                     <!-- Option 3: Biting -->
                     <button onclick="selectReportType('Biting', 'Biting Incident / Aggressive', 'bg-rose-600')" type="button" 
-                            class="report-type-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Biting">
-                      <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-rose-600 shrink-0"></span>
+                            class="report-type-opt-btn w-full px-3.5 py-2.5 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Biting">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-rose-600 shrink-0"></span>
                         <div>
-                          <p class="text-xs font-extrabold text-slate-800 group-hover:text-rose-700">Biting Incident / Aggressive</p>
-                          <p class="text-[10px] text-slate-400 font-medium">Active biting or hostile aggression</p>
+                          <p class="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-rose-700">Biting Incident / Aggressive</p>
+                          <p class="text-[11px] text-slate-400 font-medium">Active biting or hostile aggression</p>
                         </div>
                       </div>
                       <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
@@ -617,15 +642,15 @@
 
                     <!-- Option 4: Rabies -->
                     <button onclick="selectReportType('Suspicion of Rabies', 'Suspicion of Rabies (Critical)', 'bg-rose-600 animate-pulse')" type="button" 
-                            class="report-type-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Suspicion of Rabies">
-                      <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
+                            class="report-type-opt-btn w-full px-3.5 py-2.5 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Suspicion of Rabies">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
                         <div>
-                          <p class="text-xs font-extrabold text-rose-700 group-hover:text-rose-800 flex items-center gap-1">
+                          <p class="text-xs sm:text-sm font-extrabold text-rose-700 group-hover:text-rose-800 flex items-center gap-1.5">
                             <span>Suspicion of Rabies</span>
                             <span class="text-[9px] bg-rose-100 text-rose-800 font-black px-1.5 py-0.5 rounded-md uppercase">Critical</span>
                           </p>
-                          <p class="text-[10px] text-slate-400 font-medium">Foaming mouth, disorientation, extreme aggression</p>
+                          <p class="text-[11px] text-slate-400 font-medium">Foaming mouth, disorientation, extreme aggression</p>
                         </div>
                       </div>
                       <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
@@ -633,12 +658,12 @@
 
                     <!-- Option 5: Surrender -->
                     <button onclick="selectReportType('Surrender', 'Owner Surrender Request', 'bg-blue-600')" type="button" 
-                            class="report-type-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Surrender">
-                      <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
+                            class="report-type-opt-btn w-full px-3.5 py-2.5 rounded-xl text-left flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer group" data-value="Surrender">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-blue-600 shrink-0"></span>
                         <div>
-                          <p class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700">Owner Surrender Request</p>
-                          <p class="text-[10px] text-slate-400 font-medium">Voluntary surrender of owned animal</p>
+                          <p class="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-blue-700">Owner Surrender Request</p>
+                          <p class="text-[11px] text-slate-400 font-medium">Voluntary surrender of owned animal</p>
                         </div>
                       </div>
                       <i class="fa-solid fa-check text-blue-600 text-xs opacity-0 check-icon"></i>
@@ -649,13 +674,13 @@
 
                 <div>
                   <label class="input-label" for="primary_color">
-                    <i class="fa-solid fa-palette text-blue-600"></i> Primary Color <span class="text-slate-400 font-normal text-[10px]">(Optional)</span>
+                    <i class="fa-solid fa-palette text-blue-600"></i> Primary Color <span class="text-slate-400 font-normal text-[11px]">(Optional)</span>
                   </label>
-                  <input type="text" id="primary_color" name="primary_color" placeholder="e.g. Black & White" class="custom-input py-1.5 px-3 text-xs" />
+                  <input type="text" id="primary_color" name="primary_color" placeholder="e.g. Black & White" class="custom-input py-2.5 px-3.5 text-sm" />
                 </div>
               </div>
 
-              <!-- Breed (Hidden input) -->
+              <!-- Breed (Hidden input preserved) -->
               <div class="hidden">
                 <input type="text" id="breed" name="breed" value="" />
               </div>
@@ -665,47 +690,47 @@
                 <label class="input-label" for="reason">
                   <i class="fa-solid fa-comment-dots text-blue-600"></i> Reason & Behavior Details <span class="text-rose-500">*</span>
                 </label>
-                <textarea id="reason" name="reason" rows="2" required
+                <textarea id="reason" name="reason" rows="3" required
                           placeholder="Describe specific animal actions (e.g. barking at vehicles, roaming near school gate...)"
-                          class="custom-input py-1.5 px-3 text-xs resize-none"></textarea>
+                          class="custom-input py-2.5 px-3.5 text-sm resize-none leading-relaxed"></textarea>
               </div>
             </div>
           </div>
         </div>
 
         <!-- ── RIGHT COLUMN: Step 3 Pin Location & Submission (6 cols on LG) ── -->
-        <div class="lg:col-span-6 space-y-3.5 sm:space-y-4">
+        <div class="lg:col-span-6 space-y-5 sm:space-y-6">
 
           <!-- Pin Location Card -->
-          <div class="card-container p-3 sm:p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-1">
-              <div class="flex items-center gap-2">
-                <div class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs">
+          <div class="card-container p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm">
                   <i class="fa-solid fa-map-location-dot"></i>
                 </div>
                 <div>
-                  <h2 class="text-xs sm:text-sm font-black text-slate-900 leading-tight">Step 3: Pin Sighting Location</h2>
-                  <p class="text-[10px] text-slate-400 font-medium">Map bounded to Orani, Bataan</p>
+                  <h2 class="text-sm sm:text-base font-black text-slate-900 leading-tight">Step 3: Pin Sighting Location</h2>
+                  <p class="text-xs text-slate-400 font-medium">Map bounded to Orani, Bataan</p>
                 </div>
               </div>
-              <span class="text-[9px] font-extrabold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-100">Orani Bataan Only</span>
+              <span class="text-xs font-extrabold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-100">Orani Bataan Only</span>
             </div>
 
-            <!-- Leaflet Map Container (Responsive Fit) -->
-            <div class="relative w-full h-40 sm:h-44 rounded-xl overflow-hidden bg-slate-950/5 border border-slate-200/80 shadow-inner">
+            <!-- Leaflet Map Container (Responsive Fit with Balanced Height & Strict Stacking Isolation) -->
+            <div class="map-wrapper-container relative w-full h-64 sm:h-72 lg:h-80 rounded-2xl bg-slate-950/5 border border-slate-200/90 shadow-inner">
               <div id="report-map" class="w-full h-full"></div>
             </div>
 
             <!-- Use Precise Location GPS button -->
             <button type="button" id="use-location-btn"
-                    class="w-full flex items-center justify-center gap-2 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-extrabold rounded-xl transition-all cursor-pointer border border-blue-200/80 shadow-2xs active:scale-98">
-              <i class="fa-solid fa-location-crosshairs text-xs text-blue-600"></i>
+                    class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs sm:text-sm font-extrabold rounded-xl transition-all cursor-pointer border border-blue-200/80 shadow-2xs active:scale-98">
+              <i class="fa-solid fa-location-crosshairs text-sm text-blue-600"></i>
               <span id="use-location-label">Use Precise GPS Location</span>
             </button>
 
-            <div class="space-y-2.5">
+            <div class="space-y-4">
               <!-- Custom Searchable Barangay Selection Dropdown + Landmark -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div id="barangay-dropdown-container" class="relative w-full">
                   <label class="input-label" for="barangay">
                     <i class="fa-solid fa-building-flag text-blue-600"></i> Select Barangay <span class="text-rose-500">*</span>
@@ -716,30 +741,30 @@
 
                   <!-- Custom Trigger Button -->
                   <button onclick="toggleBarangayDropdown()" type="button" id="barangay-dropdown-btn"
-                          class="w-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold rounded-xl px-3 py-1.5 flex items-center justify-between transition-all shadow-2xs cursor-pointer group active:scale-98">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <div class="w-4 h-4 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 text-[9px]">
+                          class="w-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-sm font-bold rounded-xl px-3.5 py-2.5 flex items-center justify-between transition-all shadow-2xs cursor-pointer group active:scale-98">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-5 h-5 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 text-xs">
                         <i class="fa-solid fa-location-dot"></i>
                       </div>
                       <span id="barangay-badge-text" class="truncate font-extrabold text-slate-400">Select barangay...</span>
                     </div>
-                    <i id="barangay-chevron" class="fa-solid fa-chevron-down text-slate-400 group-hover:text-slate-600 text-[11px] transition-transform duration-200"></i>
+                    <i id="barangay-chevron" class="fa-solid fa-chevron-down text-slate-400 group-hover:text-slate-600 text-xs transition-transform duration-200"></i>
                   </button>
 
                   <!-- Dropdown Popover Panel with Live Search -->
-                  <div id="barangay-dropdown-menu" class="hidden absolute top-full left-0 mt-1.5 w-full bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2 z-50 space-y-1.5 transform transition-all duration-200">
+                  <div id="barangay-dropdown-menu" class="hidden absolute top-full left-0 mt-2 w-full bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2.5 z-50 space-y-2 transform transition-all duration-200">
                     
                     <!-- Search Bar inside Dropdown -->
                     <div class="relative px-1 pt-1">
-                      <span class="absolute inset-y-0 left-0 pl-3 pt-0.5 flex items-center pointer-events-none text-slate-400">
-                        <i class="fa-solid fa-magnifying-glass text-[11px]"></i>
+                      <span class="absolute inset-y-0 left-0 pl-3.5 pt-0.5 flex items-center pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
                       </span>
                       <input type="text" id="barangay-search-input" oninput="filterBarangayOptions()" placeholder="Search barangay..." 
-                             class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-2 py-1.5 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all">
+                             class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all">
                     </div>
 
                     <!-- Scrollable List of Barangays -->
-                    <div id="barangay-options-list" class="max-h-48 overflow-y-auto space-y-0.5 pr-1">
+                    <div id="barangay-options-list" class="max-h-52 overflow-y-auto space-y-1 pr-1">
                       <!-- Populated dynamically via JS -->
                     </div>
 
@@ -751,7 +776,7 @@
                   <label class="input-label" for="location_description">
                     <i class="fa-solid fa-map-pin text-rose-500"></i> Specific Landmark
                   </label>
-                  <input type="text" id="location_description" name="location_description" placeholder="e.g. Near Plaza, near school" class="custom-input py-1.5 px-3 text-xs" />
+                  <input type="text" id="location_description" name="location_description" placeholder="e.g. Near Plaza, near school" class="custom-input py-2.5 px-3.5 text-sm" />
                 </div>
               </div>
 
@@ -760,26 +785,26 @@
               <input type="hidden" id="longitude" name="longitude" value="" />
 
               <!-- Last Seen Date & Usual Time Grid -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="input-label" for="last_seen">
                     <i class="fa-solid fa-clock text-blue-600"></i> Last Seen Timestamp <span class="text-rose-500">*</span>
                   </label>
-                  <input type="datetime-local" id="last_seen" name="last_seen" required class="custom-input py-1.5 px-3 text-xs" />
+                  <input type="datetime-local" id="last_seen" name="last_seen" required class="custom-input py-2.5 px-3.5 text-sm" />
                 </div>
 
                 <div>
                   <label class="input-label" for="usual_time_seen">
-                    <i class="fa-solid fa-hourglass-half text-blue-600"></i> Usual Time Seen <span class="text-slate-400 font-normal text-[10px]">(Optional)</span>
+                    <i class="fa-solid fa-hourglass-half text-blue-600"></i> Usual Time Seen <span class="text-slate-400 font-normal text-[11px]">(Optional)</span>
                   </label>
-                  <input type="text" id="usual_time_seen" name="usual_time_seen" placeholder="e.g. 7:00 AM - 9:00 AM" class="custom-input py-1.5 px-3 text-xs" />
+                  <input type="text" id="usual_time_seen" name="usual_time_seen" placeholder="e.g. 7:00 AM - 9:00 AM" class="custom-input py-2.5 px-3.5 text-sm" />
                 </div>
               </div>
 
               <!-- Desktop Submit Report Action Button -->
-              <div class="hidden sm:flex justify-end pt-1">
+              <div class="hidden sm:flex justify-end pt-2">
                 <button type="submit" form="report-form" id="submit-btn"
-                        class="w-full flex items-center justify-center gap-2 px-6 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-black rounded-xl shadow-md transition-all cursor-pointer active:scale-98">
+                        class="w-full flex items-center justify-center gap-2.5 px-6 py-3.5 bg-blue-700 hover:bg-blue-800 text-white text-sm font-black rounded-2xl shadow-lg transition-all cursor-pointer active:scale-98">
                   <span>Submit Stray Animal Report</span>
                   <i class="fa-solid fa-paper-plane text-xs"></i>
                 </button>
@@ -792,7 +817,7 @@
       </form>
 
       <!-- Mobile Sticky Bottom Submit Bar -->
-      <div class="sm:hidden fixed bottom-0 left-0 right-0 p-3 bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-2xl z-40">
+      <div class="sm:hidden fixed bottom-0 left-0 right-0 p-3.5 bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-2xl z-50">
         <button type="submit" form="report-form" id="mobile-submit-btn"
                 class="w-full flex items-center justify-center gap-2 py-3.5 bg-blue-700 active:bg-blue-800 text-white text-xs font-black rounded-2xl shadow-md transition-all cursor-pointer">
           <span>Submit Stray Animal Report</span>
@@ -889,29 +914,39 @@
     const dropZone = $('drop-zone');
     const photoInput = $('photo-input');
     const selectBtn = $('select-image-btn');
-    const iconArea = $('upload-icon-area');
+    const changePhotoBtn = $('change-photo-btn');
+    const removePhotoBtn = $('remove-photo-btn');
     const previewContainer = $('photo-preview-container');
     const previewImage = $('photo-preview');
     let selectedFile = null;
 
-    selectBtn.addEventListener('click', (e) => { e.stopPropagation(); photoInput.click(); });
-    dropZone.addEventListener('click', () => {
-      if (!selectedFile) photoInput.click();
-    });
+    if (selectBtn) selectBtn.addEventListener('click', (e) => { e.stopPropagation(); photoInput.click(); });
+    if (changePhotoBtn) changePhotoBtn.addEventListener('click', (e) => { e.stopPropagation(); photoInput.click(); });
+    if (dropZone) {
+      dropZone.addEventListener('click', () => {
+        if (!selectedFile) photoInput.click();
+      });
+    }
 
-    $('remove-photo-btn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      selectedFile = null;
-      photoInput.value = '';
-      previewImage.src = '#';
-      previewContainer.classList.add('hidden');
-      iconArea.classList.remove('hidden');
-    });
+    if (removePhotoBtn) {
+      removePhotoBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectedFile = null;
+        photoInput.value = '';
+        previewImage.src = '#';
+        previewContainer.classList.add('hidden');
+        dropZone.classList.remove('hidden');
+      });
+    }
 
-    ['dragenter', 'dragover'].forEach(e => dropZone.addEventListener(e, (ev) => { ev.preventDefault(); dropZone.classList.add('drag-over'); }));
-    ['dragleave', 'drop'].forEach(e => dropZone.addEventListener(e, (ev) => { ev.preventDefault(); dropZone.classList.remove('drag-over'); }));
-    dropZone.addEventListener('drop', (e) => handleFiles(e.dataTransfer.files));
-    photoInput.addEventListener('change', (e) => handleFiles(e.target.files));
+    ['dragenter', 'dragover'].forEach(e => {
+      if (dropZone) dropZone.addEventListener(e, (ev) => { ev.preventDefault(); dropZone.classList.add('drag-over'); });
+    });
+    ['dragleave', 'drop'].forEach(e => {
+      if (dropZone) dropZone.addEventListener(e, (ev) => { ev.preventDefault(); dropZone.classList.remove('drag-over'); });
+    });
+    if (dropZone) dropZone.addEventListener('drop', (e) => handleFiles(e.dataTransfer.files));
+    if (photoInput) photoInput.addEventListener('change', (e) => handleFiles(e.target.files));
 
     function handleFiles(files) {
       const file = Array.from(files).find(f => f.type.startsWith('image/'));
@@ -923,7 +958,7 @@
       }
 
       selectedFile = file;
-      iconArea.classList.add('hidden');
+      dropZone.classList.add('hidden');
       previewContainer.classList.remove('hidden');
 
       const reader = new FileReader();
@@ -1487,7 +1522,7 @@
         showToast('success', 'Report Submitted!', 'Our municipal animal control catchers have been notified.');
         $('report-form').reset();
         $('photo-preview-container').classList.add('hidden');
-        $('upload-icon-area').classList.remove('hidden');
+        $('drop-zone').classList.remove('hidden');
         selectedFile = null;
 
         // Reset custom dropdown UI states

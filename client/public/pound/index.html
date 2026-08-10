@@ -207,136 +207,134 @@
   <div class="flex-1 overflow-y-auto bg-slate-50">
 
     <!-- Scrollable content area -->
-    <main class="p-2.5 sm:p-5 lg:p-6 space-y-2.5 sm:space-y-5 max-w-7xl w-full mx-auto pb-16">
+    <main class="p-3.5 sm:p-5 lg:p-6 space-y-3.5 sm:space-y-5 max-w-7xl w-full mx-auto pb-16">
 
       <!-- ── Hero Banner Card ── -->
-      <div class="relative overflow-hidden bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 text-white rounded-xl sm:rounded-3xl p-3 sm:p-5 lg:p-6 shadow-xl">
+      <div class="relative overflow-hidden bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 text-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 lg:p-6 shadow-xl">
         <!-- Ambient Paw Pattern Background Overlay -->
         <div class="absolute -right-8 -bottom-10 opacity-10 text-8xl sm:text-9xl pointer-events-none select-none">
           <i class="fa-solid fa-paw"></i>
         </div>
 
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-4">
-          <div class="space-y-1 sm:space-y-1.5 max-w-2xl">
-            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-blue-100 text-[10px] sm:text-[11px] font-extrabold tracking-wide uppercase">
-              <i class="fa-solid fa-location-dot text-rose-300 text-[9px] sm:text-[10px]"></i> Orani Municipal Pound
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+          <div class="space-y-1.5 max-w-2xl">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-blue-100 text-xs font-extrabold tracking-wide uppercase">
+              <i class="fa-solid fa-location-dot text-rose-300 text-xs"></i> Orani Municipal Pound
             </div>
-            <h1 class="text-lg sm:text-2xl lg:text-3xl font-black text-white tracking-tight leading-tight">
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight leading-tight">
               Impounded Animals Catalog
             </h1>
-            <p class="text-[11px] sm:text-xs text-blue-100 leading-tight sm:leading-relaxed line-clamp-1 sm:line-clamp-none opacity-95">
+            <p class="text-xs sm:text-sm text-blue-100/90 leading-relaxed font-medium">
               Locate your missing pet for quick redemption or browse rescue animals ready for adoption in Orani, Bataan.
             </p>
           </div>
 
           <!-- Hero Action Shortcut (Mobile Optimized) -->
           <button onclick="openInstructionsModal()" type="button" 
-                  class="w-full md:w-auto self-stretch md:self-auto shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-lg sm:rounded-2xl bg-white hover:bg-slate-50 text-blue-900 font-extrabold text-xs shadow-md hover:shadow-lg transition-all active:scale-98 cursor-pointer border border-white/20">
+                  class="w-full md:w-auto self-stretch md:self-auto shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl sm:rounded-2xl bg-white hover:bg-slate-50 text-blue-900 font-extrabold text-xs shadow-md hover:shadow-lg transition-all active:scale-98 cursor-pointer border border-white/20">
             <i class="fa-solid fa-circle-info text-blue-600 text-xs sm:text-sm"></i>
             <span>How to Redeem or Adopt?</span>
           </button>
         </div>
       </div>
 
-      <!-- ── Stats Overview Grid (Single Row on Mobile) ── -->
-      <div class="grid grid-cols-3 sm:grid-cols-3 gap-1.5 sm:gap-4">
+      <!-- ── Stats Overview Grid (Responsive Mobile Layout) ── -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         
         <!-- Card 1: Awaiting Redemption -->
-        <div class="bg-white p-2 sm:p-4 rounded-lg sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
-          <div class="space-y-0.5 min-w-0">
-            <div class="flex items-center gap-1">
-              <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
-              <p class="text-[9px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Redemption</p>
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <div class="space-y-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Redemption</p>
             </div>
-            <p id="stat-awaiting-redemption" class="text-base sm:text-3xl font-black text-slate-900 leading-none">0</p>
-            <p class="hidden sm:block text-[10px] sm:text-[11px] text-slate-400 font-medium">Days 1–3 intake period</p>
+            <p id="stat-awaiting-redemption" class="text-2xl sm:text-3xl font-black text-slate-900 leading-none">0</p>
+            <p class="text-[10px] sm:text-[11px] text-slate-400 font-medium">Days 1–3 intake period</p>
           </div>
-          <div class="hidden sm:flex w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 items-center justify-center text-lg shadow-xs shrink-0">
+          <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shadow-2xs shrink-0">
             <i class="fa-solid fa-shield-dog"></i>
           </div>
         </div>
 
         <!-- Card 2: Available for Adoption -->
-        <div class="bg-white p-2 sm:p-4 rounded-lg sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
-          <div class="space-y-0.5 min-w-0">
-            <div class="flex items-center gap-1">
-              <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-              <p class="text-[9px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Adoption</p>
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <div class="space-y-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+              <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Adoption</p>
             </div>
-            <p id="stat-for-adoption" class="text-base sm:text-3xl font-black text-slate-900 leading-none">0</p>
-            <p class="hidden sm:block text-[10px] sm:text-[11px] text-slate-400 font-medium">Open to public adoption</p>
+            <p id="stat-for-adoption" class="text-2xl sm:text-3xl font-black text-slate-900 leading-none">0</p>
+            <p class="text-[10px] sm:text-[11px] text-slate-400 font-medium">Open to public adoption</p>
           </div>
-          <div class="hidden sm:flex w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 items-center justify-center text-lg shadow-xs shrink-0">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shadow-2xs shrink-0">
             <i class="fa-solid fa-heart"></i>
           </div>
         </div>
 
         <!-- Card 3: Pound Capacity -->
-        <div class="bg-white p-2 sm:p-4 rounded-lg sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
-          <div class="space-y-0.5 w-full min-w-0 pr-0 sm:pr-2">
-            <p class="text-[9px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Capacity</p>
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <div class="space-y-1 w-full min-w-0 pr-2">
+            <p class="text-[10px] sm:text-[11px] text-slate-400 font-extrabold uppercase tracking-wider truncate">Pound Capacity</p>
             <div class="flex items-baseline justify-between">
-              <p id="stat-pound-capacity" class="text-base sm:text-3xl font-black text-slate-900 leading-none">0 / 60</p>
+              <p id="stat-pound-capacity" class="text-2xl sm:text-3xl font-black text-slate-900 leading-none">0 / 60</p>
             </div>
-            <div class="w-full bg-slate-100 h-1.5 sm:h-2 rounded-full overflow-hidden mt-1">
+            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-1.5">
               <div id="capacity-bar" class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
           </div>
-          <div class="hidden sm:flex w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 items-center justify-center text-lg shadow-xs shrink-0">
+          <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg shadow-2xs shrink-0">
             <i class="fa-solid fa-warehouse"></i>
           </div>
         </div>
       </div>
 
       <!-- ── Search & Filter Controls Toolbar ── -->
-      <div class="bg-white rounded-xl sm:rounded-2xl p-2 sm:p-3.5 border border-slate-200/80 shadow-xs space-y-2">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 sm:gap-3">
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-xs space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
           
-          <!-- Left: Search & Select Status -->
-          <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-2.5 flex-1">
+          <!-- Left: Search Box, Species Pills, and Status Select -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 flex-1">
             
             <!-- Search Box -->
             <div class="relative w-full sm:w-72">
-              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                 <i class="fa-solid fa-magnifying-glass text-xs"></i>
               </span>
               <input type="text" id="search-input" oninput="filterDogs()" placeholder="Search tag, breed, color, name..." 
-                     class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-8 py-1.5 sm:py-2 text-xs font-semibold text-slate-700 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs">
+                     class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-8 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs">
               <button id="search-clear-btn" onclick="clearSearchInput()" type="button" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
                 <i class="fa-solid fa-circle-xmark text-xs"></i>
               </button>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 w-full sm:w-auto">
+            <div class="grid grid-cols-2 gap-2.5 w-full sm:w-auto">
               <!-- Species Pills -->
-              <div class="flex items-center bg-slate-100 p-0.5 sm:p-1 rounded-xl w-full sm:w-auto shrink-0">
+              <div class="flex items-center bg-slate-100 p-1 rounded-xl w-full sm:w-auto shrink-0">
                 <button onclick="setSpeciesFilter('all')" id="species-all" type="button"
-                        class="species-pill flex-1 sm:flex-none px-2 sm:px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer bg-white text-blue-700 shadow-2xs">
-                  <i class="fa-solid fa-border-all text-[9px] sm:text-[10px] mr-0.5 sm:mr-1"></i> All
+                        class="species-pill flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer bg-white text-blue-700 shadow-2xs">
+                  <i class="fa-solid fa-border-all text-[10px] mr-1"></i> All
                 </button>
                 <button onclick="setSpeciesFilter('Dog')" id="species-dog" type="button"
-                        class="species-pill flex-1 sm:flex-none px-2 sm:px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
-                  <i class="fa-solid fa-dog text-[9px] sm:text-[10px] mr-0.5 sm:mr-1"></i> Dogs
+                        class="species-pill flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                  <i class="fa-solid fa-dog text-[10px] mr-1"></i> Dogs
                 </button>
                 <button onclick="setSpeciesFilter('Cat')" id="species-cat" type="button"
-                        class="species-pill flex-1 sm:flex-none px-2 sm:px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
-                  <i class="fa-solid fa-cat text-[9px] sm:text-[10px] mr-0.5 sm:mr-1"></i> Cats
+                        class="species-pill flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                  <i class="fa-solid fa-cat text-[10px] mr-1"></i> Cats
                 </button>
               </div>
 
-              <!-- Redesigned Custom Status Selector -->
+              <!-- Custom Status Selector -->
               <div class="relative w-full sm:w-52" id="status-dropdown-container">
-                <!-- Hidden input backing filterDogs() -->
                 <input type="hidden" id="filter-status" value="all">
 
-                <!-- Dropdown Trigger Button -->
                 <button id="status-dropdown-btn" onclick="toggleStatusDropdown(event)" type="button"
-                        class="w-full bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs text-slate-700 font-bold flex items-center justify-between transition-all cursor-pointer shadow-2xs group focus:outline-none focus:border-blue-500 focus:bg-white">
+                        class="w-full bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-slate-700 font-extrabold flex items-center justify-between transition-all cursor-pointer shadow-2xs group focus:outline-none focus:border-blue-500 focus:bg-white">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <span id="status-dot-indicator" class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
                     <span id="status-selected-text" class="truncate font-extrabold text-slate-800">Status: All</span>
                   </div>
-                  <i id="status-chevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 group-hover:text-slate-600 transition-transform duration-200 ml-1"></i>
+                  <i id="status-chevron" class="fa-solid fa-chevron-down text-xs text-slate-400 group-hover:text-slate-600 transition-transform duration-200 ml-1"></i>
                 </button>
 
               <!-- Floating Dropdown Menu Card -->
@@ -388,7 +386,7 @@
           </div>
 
           <!-- Right: Clear Filters & Count Tag -->
-          <div class="flex items-center justify-between sm:justify-end gap-3 pt-1.5 md:pt-0 border-t md:border-t-0 border-slate-100">
+          <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
             <span id="results-count" class="text-xs font-bold text-slate-500">Loading catalog...</span>
             <button onclick="clearFilters()" type="button" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer flex items-center gap-1">
               <i class="fa-solid fa-rotate-right text-[10px]"></i> Reset
@@ -399,7 +397,7 @@
       </div>
 
       <!-- ── Catalog Grid ── -->
-      <div id="dogs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 pt-1">
+      <div id="dogs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 pt-1">
         <!-- Skeleton Loaders rendered during loading -->
       </div>
 
@@ -884,7 +882,7 @@
 
       filtered.forEach(dog => {
         const card = document.createElement('div');
-        card.className = `dog-card bg-white rounded-3xl border border-slate-200/80 overflow-hidden flex flex-col justify-between shadow-xs`;
+        card.className = `dog-card bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 overflow-hidden flex flex-col justify-between shadow-xs p-4 sm:p-5 space-y-4 hover:border-blue-400 hover:shadow-md transition-all`;
         
         // Status Badge Overlay HTML
         let statusBadgeHTML = '';
@@ -906,44 +904,44 @@
                              </span>`;
         }
 
-        // Calculate time chip
+        // Time chip HTML
         let timeChipHTML = '';
         if (dog.status === 'awaiting_redemption') {
-          timeChipHTML = `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/80"><i class="fa-solid fa-clock text-[9px]"></i> Awaiting Redemption</span>`;
+          timeChipHTML = `<span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200/80"><i class="fa-solid fa-clock text-[10px]"></i> Awaiting Redemption</span>`;
         } else if (dog.status === 'awaiting_adoption') {
-          timeChipHTML = `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/80"><i class="fa-solid fa-heart text-[9px]"></i> Awaiting Adoption</span>`;
+          timeChipHTML = `<span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/80"><i class="fa-solid fa-heart text-[10px]"></i> Awaiting Adoption</span>`;
         } else if (dog.status === 'redeemable' || dog.status === 'reclaimable') {
           const daysElapsed = Math.floor((Date.now() - dog.intakeTimestamp) / (24 * 60 * 60 * 1000));
           const daysLeft = Math.max(0, 3 - daysElapsed);
-          timeChipHTML = `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/80"><i class="fa-solid fa-clock text-[9px]"></i> ${daysLeft}d left to claim</span>`;
+          timeChipHTML = `<span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/80"><i class="fa-solid fa-clock text-[10px]"></i> ${daysLeft}d left to claim</span>`;
         } else {
-          timeChipHTML = `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/80"><i class="fa-solid fa-heart text-[9px]"></i> Ready for adoption</span>`;
+          timeChipHTML = `<span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/80"><i class="fa-solid fa-heart text-[10px]"></i> Ready for adoption</span>`;
         }
 
-        // Primary action button
+        // Primary action button (STRICT WORKFLOW PRESERVED)
         let primaryBtnHTML = '';
         if (dog.status === 'awaiting_redemption') {
-          primaryBtnHTML = `<button onclick="performStatusTransition('${dog.id}', 'redeemed')" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-98">
-                              <i class="fa-solid fa-check text-xs"></i> Mark as Redeemed
+          primaryBtnHTML = `<button onclick="performStatusTransition('${dog.id}', 'redeemed')" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98">
+                              <i class="fa-solid fa-circle-check text-xs"></i> Mark as Redeemed
                             </button>`;
         } else if (dog.status === 'awaiting_adoption') {
-          primaryBtnHTML = `<button onclick="performStatusTransition('${dog.id}', 'adopted')" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-98">
-                              <i class="fa-solid fa-check text-xs"></i> Mark as Adopted
+          primaryBtnHTML = `<button onclick="performStatusTransition('${dog.id}', 'adopted')" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98">
+                              <i class="fa-solid fa-circle-check text-xs"></i> Mark as Adopted
                             </button>`;
         } else if (dog.status === 'adoptable') {
-          primaryBtnHTML = `<button onclick="openDogModal('${dog.id}')" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-98">
+          primaryBtnHTML = `<button onclick="openDogModal('${dog.id}')" type="button" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98">
                               <i class="fa-solid fa-heart text-xs"></i> Adopt
                             </button>`;
         }
 
         card.innerHTML = `
-          <div>
-            <!-- Resizable & Responsive Image Container (Mobile & Desktop Fit - Tap to View Full) -->
-            <div class="w-full h-40 sm:h-44 bg-slate-950/5 relative overflow-hidden flex items-center justify-center border-b border-slate-100/80 group rounded-t-3xl p-1 cursor-pointer"
+          <div class="space-y-3.5">
+            <!-- Animal Image Container (Uncropped Aspect Fit with Overlay) -->
+            <div class="relative w-full h-44 sm:h-48 rounded-2xl overflow-hidden bg-slate-950/5 border border-slate-100 shadow-inner flex items-center justify-center p-2 cursor-pointer group"
                  onclick="openImageLightbox('${dog.image}', '${dog.tag}', '${dog.breed} — ${dog.type}')" title="Tap to view full photo">
               <img src="${dog.image}" alt="${dog.breed}" 
                    onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80'" 
-                   class="card-img max-h-full max-w-full w-auto h-auto object-contain rounded-2xl transition-transform duration-300 group-hover:scale-102">
+                   class="card-img max-h-full max-w-full w-auto h-auto object-contain rounded-xl transition-transform duration-300 group-hover:scale-103">
 
               <!-- Status Badge Overlay (Top-Right) -->
               <div class="absolute top-2.5 right-2.5 z-10">
@@ -951,40 +949,42 @@
               </div>
             </div>
 
-            <!-- Content Details -->
-            <div class="p-3.5 sm:p-4 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-none">${dog.tag}</h3>
-                ${timeChipHTML}
-              </div>
-              <p class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">${dog.breed}</p>
+            <!-- Animal Tag & Intake Status Chip -->
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <h3 class="text-lg sm:text-xl font-black text-blue-700 tracking-tight">${dog.tag}</h3>
+              ${timeChipHTML}
+            </div>
 
-              <!-- Quick Meta List -->
-              <div class="space-y-1 text-xs text-slate-650 leading-relaxed font-semibold pt-0.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-slate-400 font-medium">Species & Sex:</span>
-                  <span class="text-slate-800">${dog.type} (${dog.sex})</span>
-                </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-slate-400 font-medium">Primary Color:</span>
-                  <span class="text-slate-800 truncate max-w-[130px] text-right">${dog.color}</span>
-                </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-slate-400 font-medium">Intake Date:</span>
-                  <span class="text-slate-800">${dog.date}</span>
-                </div>
+            <!-- Animal Name / Breed Header -->
+            <div class="space-y-0.5">
+              <p class="text-sm font-bold text-slate-900 leading-snug">${dog.breed}</p>
+              <p class="text-xs text-slate-500 font-medium">${dog.type} • ${dog.sex} • Color: ${dog.color}</p>
+            </div>
+
+            <!-- Metadata Key-Value List -->
+            <div class="space-y-1.5 pt-2 border-t border-slate-100 text-xs">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-slate-400 font-extrabold text-[11px] uppercase tracking-wider">Pound Location:</span>
+                <span class="text-slate-800 font-extrabold text-xs truncate">${dog.location}</span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-slate-400 font-extrabold text-[11px] uppercase tracking-wider">Cage Number:</span>
+                <span class="text-slate-800 font-extrabold text-xs">Cage #${dog.cageNo}</span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-slate-400 font-extrabold text-[11px] uppercase tracking-wider">Intake Date:</span>
+                <span class="text-slate-800 font-extrabold text-xs">${dog.date}</span>
               </div>
             </div>
           </div>
 
-          <!-- Footer Actions -->
-          <div class="px-3.5 sm:px-4 pb-3.5 sm:pb-4 pt-1.5">
-            <div class="border-t border-slate-100 pt-2.5 flex items-center justify-between gap-2">
-              <button onclick="openDogModal('${dog.id}')" type="button" class="text-xs font-bold text-slate-600 hover:text-blue-700 transition-colors cursor-pointer">
-                View Details
-              </button>
-              ${primaryBtnHTML}
-            </div>
+          <!-- Card Footer Action Buttons -->
+          <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 text-xs font-extrabold">
+            <button onclick="openDogModal('${dog.id}')" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>View Details</span>
+              <i class="fa-solid fa-circle-info text-[11px]"></i>
+            </button>
+            ${primaryBtnHTML}
           </div>
         `;
 
@@ -1006,7 +1006,7 @@
         }
         showToast(`Animal status updated to ${targetStatus === 'redeemed' ? 'Redeemed' : 'Adopted'} successfully!`, 'success');
         closeDogModal();
-        fetchImpoundedAnimals();
+        loadDogsFromBackend();
       } catch (err) {
         console.error('Error updating status:', err);
         showToast('Failed to connect to server', 'error');
