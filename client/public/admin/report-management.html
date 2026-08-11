@@ -213,6 +213,13 @@
         <span>Pound Monitoring</span>
       </a>
 
+      <a href="report-generation.html" id="nav-analytics" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span>Analytics</span>
+      </a>
+
       <a href="notifications.html" id="nav-notifications" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
         <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
@@ -802,8 +809,14 @@
         const roleLower = (localUser.role || '').toLowerCase();
         if (roleLower === 'dog catcher') {
           window.location.href = '../dashboard/catcher-dashboard.html';
+        } else if (roleLower === 'resident') {
+          window.location.href = '../dashboard/resident-profile.html';
+        } else if (roleLower !== 'admin') {
+          window.location.href = '../login.html';
         }
-      } catch (e) {}
+      } catch (e) {
+        window.location.href = '../login.html';
+      }
     }
 
     const API_HEADERS = {
@@ -893,15 +906,25 @@
     // Fetch reports from API
     async function fetchReports() {
       try {
-        let url = `/api/admin/reports?page=1&limit=1000`; // Fetch all and filter/paginate locally to easily construct duplicate lists
-        const res = await fetch(url, { headers: API_HEADERS });
-        if (!res.ok) throw new Error('Could not fetch reports.');
+        let url = `/api/admin/reports?page=1&limit=1000`; // Fetch all and filter/paginate locally
+        let res = await fetch(url, { headers: API_HEADERS });
+        
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user');
+            window.location.href = '../login.html?expired=true';
+            return;
+          }
+          throw new Error(`Could not fetch reports (Status ${res.status}).`);
+        }
         
         const data = await res.json();
         reports = data.reports || [];
         
         applyLocalFiltering();
       } catch (err) {
+        console.error('[fetchReports] Caught error:', err);
         showToast('error', err.message || 'Error loading reports.');
       }
     }
@@ -935,7 +958,7 @@
         if (barangayFilter && r.barangay !== barangayFilter) return false;
         // Search filter (searches ID, barangay, animal type, and reason)
         if (searchVal) {
-          const shortId = `#REP-${r.report_id.slice(0, 5).toUpperCase()}`;
+          const shortId = `#REP-${String(r.report_id || '').slice(0, 5).toUpperCase()}`;
           const matchId = shortId.toLowerCase().includes(searchVal);
           const matchBarangay = (r.barangay || '').toLowerCase().includes(searchVal);
           const matchAnimal = (r.animal_type || '').toLowerCase().includes(searchVal);
@@ -984,7 +1007,7 @@
       const paginatedData = filteredReports.slice(startIndex, endIndex);
 
       paginatedData.forEach(r => {
-        const shortId = `#REP-${r.report_id.slice(0, 5).toUpperCase()}`;
+        const repNum = r.report_id ? `#REP-${String(r.report_id).slice(0, 5).toUpperCase()}` : 'N/A';
         const severity = getSeverity(r.report_type);
         const picUrl = r.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=640';
         
@@ -1000,7 +1023,7 @@
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50 border-b border-slate-100 transition-colors text-sm';
         tr.innerHTML = `
-          <td class="px-6 py-4 font-bold text-blue-900">${shortId}</td>
+          <td class="px-6 py-4 font-bold text-blue-900">${repNum}</td>
           <td class="px-6 py-4">
             <div class="w-12 h-12 rounded-xl overflow-hidden border-2 border-blue-900/10 flex items-center justify-center bg-slate-50 shadow-sm">
               <img src="${picUrl}" alt="Photo" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-300" onclick="openLightbox('${picUrl}')">
@@ -1061,7 +1084,7 @@
 
     // Toggle to details view
     function openReportDetails(reportId) {
-      currentReport = reports.find(r => r.report_id === reportId);
+      currentReport = reports.find(r => String(r.report_id) === String(reportId));
       if (!currentReport) return;
 
       document.getElementById('view-list').classList.add('hidden');
@@ -1072,7 +1095,7 @@
       document.getElementById('page-subtitle').textContent = 'Review stray animal case files and confirm action.';
 
       // Populate elements
-      const shortId = `#REP-${currentReport.report_id.slice(0, 5).toUpperCase()}`;
+      const shortId = `#REP-${String(currentReport.report_id).slice(0, 5).toUpperCase()}`;
       document.getElementById('detail-rep-id').textContent = shortId;
       
       const reporterName = currentReport.user ? `${currentReport.user.given_name} ${currentReport.user.last_name}` : 'Resident';
@@ -1375,7 +1398,7 @@
           const dateStr = formatDate(rep.submitted_at);
           const option = document.createElement('option');
           option.value = rep.report_id;
-          option.textContent = `Report ID: #${rep.report_id.slice(0, 8).toUpperCase()} (Submitted: ${dateStr})`;
+          option.textContent = `Report ID: #${String(rep.report_id).slice(0, 8).toUpperCase()} (Submitted: ${dateStr})`;
           if (idx === 0) option.selected = true;
           selector.appendChild(option);
         });
@@ -1404,7 +1427,7 @@
       const report = selectedIncident.reports.find(r => r.report_id === reportId);
       if (!report) return;
 
-      document.getElementById('inc-modal-report-id').textContent = `#${report.report_id.slice(0, 8).toUpperCase()}`;
+      document.getElementById('modal-report-id').textContent = `#${String(report.report_id).slice(0, 8).toUpperCase()}`;
       const name = report.user ? `${report.user.given_name} ${report.user.last_name}` : 'Resident';
       document.getElementById('inc-modal-reporter-name').textContent = name;
       document.getElementById('inc-modal-img').src = report.picture_url || '../../src/assets/logo.jpg';
@@ -1417,7 +1440,7 @@
       document.getElementById('inc-modal-last-seen').textContent = formatDate(report.last_seen) || '-';
       document.getElementById('inc-modal-location').textContent = report.location_description || '-';
       document.getElementById('inc-modal-usual-time').textContent = report.usual_time_seen || '-';
-      document.getElementById('inc-meta-report-id').textContent = `#${report.report_id.slice(0, 8).toUpperCase()}`;
+      document.getElementById('meta-report-id').textContent = `#${String(report.report_id).slice(0, 8).toUpperCase()}`;
       document.getElementById('inc-meta-submitted').textContent = formatDate(report.submitted_at) || '-';
       document.getElementById('inc-meta-verified').textContent = formatDate(selectedIncident.verified_at) || '-';
       document.getElementById('inc-meta-incident-id').textContent = `#${selectedIncident.incident_id.slice(0, 8).toUpperCase()}`;
@@ -1444,9 +1467,25 @@
       window.location.href = '../login.html';
     }
 
+    // Refresh handler
+    async function refreshReports() {
+      const icon = document.getElementById('refresh-icon');
+      const btn = document.getElementById('btn-refresh-reports');
+      if (icon) icon.classList.add('animate-spin');
+      if (btn) btn.disabled = true;
+      await fetchReports();
+      await loadStats();
+      if (icon) icon.classList.remove('animate-spin');
+      if (btn) btn.disabled = false;
+      const el = document.getElementById('reports-last-updated');
+      if (el) el.textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+    }
+
     // Init
     loadStats();
     fetchReports();
+    // Auto-refresh every 30 seconds to pick up new resident reports
+    setInterval(refreshReports, 30000);
 
     let currentPoundPopulation = 0;
 
