@@ -256,13 +256,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const street = document.getElementById('street').value.trim();
       const barangay = document.getElementById('barangay').value;
       const idType = document.getElementById('id_type').value;
+      const idNumberEl = document.getElementById('id_number');
+      const idNumber = idNumberEl ? idNumberEl.value.trim() : '';
       const idFront = document.getElementById('id_front').files[0];
       const idBack = document.getElementById('id_back').files[0];
       const password = passwordInput.value;
 
       // Basic field checks
-      if (!givenName || !lastName || !sex || !phoneNumber || !email || !houseNumber || !street || !barangay || !idType || !idFront || !idBack || !password) {
-        showToast('warning', 'Missing Fields', 'Please fill in all fields and upload both ID front and back photos.');
+      if (!givenName || !lastName || !sex || !phoneNumber || !email || !houseNumber || !street || !barangay || !idType || !idNumber || !idFront || !idBack || !password) {
+        showToast('warning', 'Missing Fields', 'Please fill in all fields (including ID number) and upload both ID front and back photos.');
         return;
       }
 
@@ -288,6 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
       formData.append('street', street);
       formData.append('barangay', barangay);
       formData.append('id_type', idType);
+      formData.append('id_number', idNumber);
       formData.append('id_front', idFront);
       formData.append('id_back', idBack);
       formData.append('password', password);

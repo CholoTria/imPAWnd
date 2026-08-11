@@ -5,14 +5,19 @@ const {
   getIncidents,
   getIncidentById,
   updateIncidentStatus,
-  linkReportToIncident
+  linkReportToIncident,
+  getPublicIncidents
 } = require('../controllers/incidentsController');
 
 const router = express.Router();
 
-// Apply auth and admin/catcher role check on all incident routes
+// GET /api/incidents/public - Public map markers endpoint for Landing Page
+router.get('/public', getPublicIncidents);
+
+// Apply auth and admin/catcher role check on remaining incident routes
 router.use(authMiddleware);
 router.use(roleMiddleware('Admin', 'Dog Catcher'));
+
 
 // GET /api/incidents
 router.get('/', getIncidents);

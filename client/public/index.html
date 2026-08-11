@@ -12,9 +12,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Leaflet Map Assets -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     body {
       font-family: 'Inter', sans-serif;
+    }
+    .leaflet-container {
+      border-radius: 1rem;
+      z-index: 1;
     }
   </style>
 </head>
@@ -189,21 +196,11 @@
   <section id="about" class="py-24 bg-slate-50 border-y border-slate-200/50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-        <!-- Left: Image (Placeholder map display matching layout) -->
+        <!-- Left: Real Interactive Leaflet Map -->
         <div class="lg:col-span-6">
           <div class="relative rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white p-2">
-            <div class="bg-slate-100 rounded-2xl h-80 sm:h-96 relative flex items-center justify-center overflow-hidden">
-              <!-- Leaflet Map Container styling -->
-              <div id="leaflet-landing-placeholder" class="absolute inset-0 bg-slate-200 flex flex-col items-center justify-center p-6 text-center space-y-4">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-blue-500 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
-                <div class="space-y-1">
-                  <p class="text-slate-800 font-bold text-lg">Interactive Incident Map</p>
-                  <p class="text-slate-500 text-sm max-w-sm">OpenStreetMap & Leaflet.js routing displays real-time pins and optimized capture paths</p>
-                </div>
-              </div>
+            <div class="bg-slate-100 rounded-2xl h-80 sm:h-96 relative overflow-hidden">
+              <div id="landing-map" class="w-full h-full rounded-2xl"></div>
             </div>
           </div>
         </div>
@@ -337,13 +334,11 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-12 gap-12">
       <!-- Left Column: Branding -->
       <div class="md:col-span-5 space-y-4">
-        <a href="#" class="flex items-center space-x-3 text-white">
-          <div class="bg-blue-600 p-2 rounded-xl text-white shadow-md shadow-blue-500/20">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 14c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm5.5-3c1.38 0 2.5-1.12 2.5-2.5S18.88 6 17.5 6s-2.5 1.12-2.5 2.5 1.12 2.5 2.5 2.5zM6.5 11C7.88 11 9 9.88 9 8.5S7.88 6 6.5 6 4 7.12 4 8.5 5.12 11 6.5 11zm5.5 4c-3.07 0-9 1.54-9 4.5V21h18v-1.5c0-2.96-5.93-4.5-9-4.5z"/>
-            </svg>
+        <a href="#" class="flex items-center space-x-3 group">
+          <div class="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 bg-white/95 border-2 border-slate-100 shadow-md group-hover:scale-105 transition-transform duration-200">
+            <img src="../src/assets/logo.jpg" alt="Bayan ng Orani Seal" class="w-full h-full object-contain">
           </div>
-          <span class="text-2xl font-bold tracking-tight">imPAWnd</span>
+          <span class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-blue-400 to-blue-200 bg-clip-text text-transparent">imPAWnd</span>
         </a>
         <p class="text-sm text-slate-400 max-w-sm leading-relaxed">
           Modernizing animal control with interactive technology, bringing transparency and efficiency to municipal pound operations.
@@ -423,6 +418,65 @@
       link.addEventListener('click', () => {
         mobileMenu.classList.add('hidden');
       });
+    });
+
+    // ─── Real Leaflet Landing Map Initialization ─────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      const mapContainer = document.getElementById('landing-map');
+      if (!mapContainer || typeof L === 'undefined') return;
+
+      const ORANI_CENTER = [14.7950, 120.5200];
+      const isMobile = window.innerWidth < 640;
+      const initialZoom = isMobile ? 12 : 12.5;
+
+      const landingMap = L.map('landing-map', {
+        center: ORANI_CENTER,
+        zoom: initialZoom,
+        minZoom: 10,
+        maxZoom: 19,
+        scrollWheelZoom: false
+      });
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+      }).addTo(landingMap);
+
+      // Default Town Center Marker
+      const townMarker = L.marker(ORANI_CENTER).addTo(landingMap);
+      townMarker.bindPopup(`
+        <div style="font-family: Inter, sans-serif; padding: 4px;">
+          <strong style="font-size: 13px; color: #1e3a8a;">🏛️ Orani Municipal Hall</strong><br>
+          <span style="font-size: 11px; color: #475569;">Orani, Bataan, Philippines</span>
+        </div>
+      `);
+
+      // Fetch public incident markers from API
+      fetch('/api/incidents/public')
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.pins && Array.isArray(data.pins)) {
+            data.pins.forEach(pin => {
+              if (pin.latitude && pin.longitude) {
+                const marker = L.marker([pin.latitude, pin.longitude]).addTo(landingMap);
+                marker.bindPopup(`
+                  <div style="font-family: Inter, sans-serif; min-width: 170px; padding: 4px;">
+                    <strong style="font-size: 13px; color: #2563eb;">🐾 ${pin.report_type || 'Stray Report'}</strong><br>
+                    <span style="font-size: 11px; color: #334155;">📍 <strong>Barangay:</strong> ${pin.barangay || 'Orani'}</span><br>
+                    <span style="font-size: 11px; color: #334155;">⚡ <strong>Status:</strong> <span style="text-transform: capitalize;">${pin.status || 'Active'}</span></span>
+                    ${pin.location_description ? `<p style="font-size: 11px; color: #64748b; margin-top: 4px; margin-bottom: 0;">${pin.location_description}</p>` : ''}
+                  </div>
+                `);
+              }
+            });
+          }
+        })
+        .catch(err => console.log('Landing map public pins notice:', err));
+
+      // Trigger map invalidateSize after layout render
+      setTimeout(() => {
+        landingMap.invalidateSize();
+      }, 300);
     });
   </script>
 </body>

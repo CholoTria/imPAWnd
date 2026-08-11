@@ -32,10 +32,10 @@
     // Create Trigger Button
     const trigger = document.createElement('button');
     trigger.type = 'button';
-    trigger.className = 'custom-select-trigger w-full bg-slate-50 hover:bg-slate-100/90 border border-slate-200/90 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 flex items-center justify-between transition-all cursor-pointer shadow-2xs focus:outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20';
+    trigger.className = 'custom-select-trigger w-full bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold text-slate-800 flex items-center justify-between transition-all cursor-pointer shadow-2xs focus:outline-none focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-500/10';
     
     const labelSpan = document.createElement('span');
-    labelSpan.className = 'custom-select-label truncate font-semibold';
+    labelSpan.className = 'custom-select-label truncate font-semibold text-left';
     
     const chevronSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     chevronSvg.setAttribute('class', 'chevron-icon h-4 w-4 text-slate-400 shrink-0 ml-2 transition-transform duration-200');
@@ -51,8 +51,8 @@
 
     // Create Opened Options Menu Card
     const menu = document.createElement('div');
-    menu.className = 'custom-select-menu hidden absolute left-0 w-full min-w-[200px] overflow-y-auto bg-white/98 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-2xl z-[9999] p-1.5 space-y-0.5 transform opacity-0 scale-95 transition-all duration-200';
-    menu.style.maxHeight = '220px';
+    menu.className = 'custom-select-menu hidden absolute left-0 w-full min-w-[200px] overflow-y-auto bg-white/98 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-2xl z-[9999] p-1.5 space-y-1 transform opacity-0 scale-95 transition-all duration-200';
+    menu.style.maxHeight = '240px';
     menu.style.overscrollBehavior = 'contain';
     wrapper.appendChild(menu);
 
@@ -64,7 +64,7 @@
         if (opt.hidden || opt.disabled && !opt.value) return;
 
         const item = document.createElement('div');
-        item.className = 'custom-select-option px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors cursor-pointer flex items-center justify-between group';
+        item.className = 'custom-select-option px-4 py-3 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors cursor-pointer flex items-center justify-between group';
         item.dataset.value = opt.value;
 
         const textSpan = document.createElement('span');
@@ -74,9 +74,14 @@
 
         if (selectEl.value === opt.value) {
           item.classList.add('bg-blue-50', 'text-blue-700', 'font-extrabold');
-          const checkIcon = document.createElement('i');
-          checkIcon.className = 'fa-solid fa-check text-blue-600 text-xs ml-2';
-          item.appendChild(checkIcon);
+          const checkSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          checkSvg.setAttribute('class', 'h-4 w-4 text-blue-600 ml-2 shrink-0');
+          checkSvg.setAttribute('fill', 'none');
+          checkSvg.setAttribute('viewBox', '0 0 24 24');
+          checkSvg.setAttribute('stroke', 'currentColor');
+          checkSvg.setAttribute('stroke-width', '2.5');
+          checkSvg.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>';
+          item.appendChild(checkSvg);
         }
 
         item.addEventListener('click', (e) => {

@@ -292,9 +292,69 @@ async function linkReportToIncident(req, res) {
   }
 }
 
+/**
+ * GET /api/incidents/public
+ * Retrieve sanitized public incident and report marker data for landing page map.
+ */
+async function getPublicIncidents(req, res) {
+  try {
+    const { data: incidents, error } = await supabaseAdmin
+      .from('incidents')
+      .select(`
+        incident_id,
+        status,
+        created_at,
+        reports (
+          report_id,
+          report_type,
+          barangay,
+          latitude,
+          longitude,
+          location_description,
+          created_at
+        )
+      `)
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (error) throw error;
+
+    // Format pins with valid latitude and longitude
+    const pins = [];
+    (incidents || []).forEach(inc => {
+      const summary = getIncidentSummary(inc);
+      (inc.reports || []).forEach(rep => {
+        if (rep.latitude && rep.longitude) {
+          pins.push({
+            incident_id: inc.incident_id,
+            status: inc.status,
+            report_type: rep.report_type || 'Incident',
+            barangay: rep.barangay || summary.barangay || 'Orani',
+            location_description: rep.location_description || summary.location_description || '',
+            latitude: parseFloat(rep.latitude),
+            longitude: parseFloat(rep.longitude),
+            severity: summary.severity,
+            created_at: rep.created_at || inc.created_at
+          });
+        }
+      });
+    });
+
+    return res.json({
+      status: 'ok',
+      pins
+    });
+  } catch (err) {
+    console.error('[getPublicIncidents] error:', err);
+    return res.status(500).json({ error: 'Failed to fetch public map markers.' });
+  }
+}
+
 module.exports = {
   getIncidents,
   getIncidentById,
   updateIncidentStatus,
-  linkReportToIncident
+  linkReportToIncident,
+  getPublicIncidents
 };
+
