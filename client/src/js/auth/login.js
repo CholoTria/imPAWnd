@@ -57,13 +57,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const isPassword = passwordInput.getAttribute('type') === 'password';
       passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
       
-      // Toggle eye icons
+      // Toggle eye icons: show open eye when revealed as text, show eye-with-slash when masked as password
       if (isPassword) {
-        eyeOpenIcon.classList.add('hidden');
-        eyeClosedIcon.classList.remove('hidden');
-      } else {
         eyeOpenIcon.classList.remove('hidden');
         eyeClosedIcon.classList.add('hidden');
+      } else {
+        eyeOpenIcon.classList.add('hidden');
+        eyeClosedIcon.classList.remove('hidden');
       }
     });
   }
