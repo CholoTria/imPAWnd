@@ -433,7 +433,7 @@ async function getReports(req, res) {
     const from = (pageNum - 1) * limitNum;
     const to = from + limitNum - 1;
 
-    // 1. Primary query attempt
+    // 1. Primary query — fetch all reports without status collapsing
     let data = [];
     let count = 0;
 
@@ -441,21 +441,37 @@ async function getReports(req, res) {
       let query = supabaseAdmin
         .from('reports')
         .select('*', { count: 'exact' })
-        .range(from, to);
+        .range(from, to)
+        .order('submitted_at', { ascending: false });
 
+      // Status filtering: map UI status names to DB values
       if (status) {
-        const st = status.toLowerCase();
-        if (st === 'verified') {
-          query = query.or('status.eq.verified,status.eq.in_progress,status.eq.Approved');
-        } else if (st === 'pending') {
-          query = query.or('status.eq.pending,status.is.null');
+        const st = status.toLowerCase().trim();
+        if (st === 'pending') {
+          // Truly unreviewed: no incident_id and status pending/null
+          query = query.or('status.eq.pending,status.is.null').is('incident_id', null);
+        } else if (st === 'verified' || st === 'in_progress') {
+          // Verified = has been dispatched (has incident_id OR status in_progress/verified/approved)
+          query = query.or('status.eq.verified,status.eq.in_progress,status.eq.approved,status.eq.Approved').not('incident_id', 'is', null);
         } else if (st === 'rejected') {
           query = query.eq('status', 'rejected');
+        } else if (st === 'resolved' || st === 'accomplished') {
+          query = query.or('status.eq.resolved,status.eq.accomplished');
+        } else if (st === 'awaiting_redemption') {
+          query = query.or('status.eq.awaiting_redemption,status.eq.awaiting redemption');
+        } else if (st === 'awaiting_adoption') {
+          query = query.or('status.eq.awaiting_adoption,status.eq.awaiting adoption');
         }
+        // If 'all' or empty, no status filter
       }
 
       if (barangay) {
         query = query.eq('barangay', barangay);
+      }
+
+      if (search) {
+        const q = `%${search}%`;
+        query = query.or(`barangay.ilike.${q},animal_type.ilike.${q},report_type.ilike.${q},reason.ilike.${q}`);
       }
 
       const resQuery = await query;
@@ -464,13 +480,13 @@ async function getReports(req, res) {
         count = resQuery.count || resQuery.data.length;
       } else {
         // Simple fallback
-        const simple = await supabaseAdmin.from('reports').select('*');
+        const simple = await supabaseAdmin.from('reports').select('*').order('submitted_at', { ascending: false });
         data = simple.data || [];
         count = data.length;
       }
     } catch (e) {
       console.warn('[getReports] Query fallback triggered:', e.message);
-      const simple = await supabaseAdmin.from('reports').select('*');
+      const simple = await supabaseAdmin.from('reports').select('*').order('submitted_at', { ascending: false });
       data = simple.data || [];
       count = data.length;
     }
@@ -488,21 +504,27 @@ async function getReports(req, res) {
       });
     }
 
-    // Map database statuses accurately so verified and rejected reports display properly
+    // Preserve real status values — do NOT collapse them into only 3 buckets.
+    // Apply a minimal normalization only for display consistency:
     const mappedReports = (data || []).map(r => {
-      const st = (r.status || '').toLowerCase();
-      let mappedStatus = st;
-      if (r.incident_id || st === 'verified' || st === 'in_progress' || st === 'approved') {
-        mappedStatus = 'verified';
-      } else if (st === 'rejected') {
-        mappedStatus = 'rejected';
-      } else {
-        mappedStatus = 'pending';
+      const st = (r.status || '').toLowerCase().trim();
+      let displayStatus = st;
+
+      // Normalize variations
+      if (st === 'approved') displayStatus = 'verified';
+      else if (st === 'in-progress' || st === 'in progress') displayStatus = 'in_progress';
+      else if (st === 'awaiting redemption') displayStatus = 'awaiting_redemption';
+      else if (st === 'awaiting adoption') displayStatus = 'awaiting_adoption';
+      else if (st === 'accomplished') displayStatus = 'resolved';
+      else if (!st || st === '') {
+        // Null/empty status: if has incident, treat as in_progress; else pending
+        displayStatus = r.incident_id ? 'in_progress' : 'pending';
       }
+
       return {
         ...r,
         user: usersMap[r.user_id] || null,
-        status: mappedStatus
+        status: displayStatus
       };
     });
 

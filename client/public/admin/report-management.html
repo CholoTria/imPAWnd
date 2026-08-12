@@ -374,45 +374,59 @@
               </div>
               
               <!-- Status Select -->
-              <select id="filter-status" onchange="handleFilterChange()"
-                class="px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all">
-                <option value="">All Status</option>
-                <option value="pending" selected>Pending</option>
-                <option value="verified">Verified</option>
-                <option value="rejected">Rejected</option>
-              </select>
+              <div class="relative">
+                <select id="filter-status" onchange="handleFilterChange()"
+                  class="appearance-none pl-3 pr-8 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 cursor-pointer transition-all duration-200 shadow-sm">
+                  <option value="">All Status</option>
+                  <option value="pending">Pending</option>
+                  <option value="in_progress">In Progress / Verified</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="awaiting_redemption">Awaiting Redemption</option>
+                  <option value="awaiting_adoption">Awaiting Adoption</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-400">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </div>
+              </div>
 
               <!-- Barangay Select -->
-              <select id="filter-barangay" onchange="handleFilterChange()"
-                class="px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all">
-                <option value="">All Barangays</option>
-                <option value="Apollo">Apollo</option>
-                <option value="Bagong Paraiso">Bagong Paraiso</option>
-                <option value="Balut">Balut</option>
-                <option value="Bayan">Bayan</option>
-                <option value="Calero">Calero</option>
-                <option value="Centro I">Centro I</option>
-                <option value="Centro II">Centro II</option>
-                <option value="Doña">Doña</option>
-                <option value="Kabalutan">Kabalutan</option>
-                <option value="Kaparangan">Kaparangan</option>
-                <option value="Maria Fe">Maria Fe</option>
-                <option value="Masantol">Masantol</option>
-                <option value="Mulawin">Mulawin</option>
-                <option value="Pag-asa">Pag-asa</option>
-                <option value="Palo Alto">Palo Alto</option>
-                <option value="Pantalan Bago">Pantalan Bago</option>
-                <option value="Pantalan Luma">Pantalan Luma</option>
-                <option value="Paraiso">Paraiso</option>
-                <option value="Pukgo">Pukgo</option>
-                <option value="Sibul">Sibul</option>
-                <option value="Silahis">Silahis</option>
-                <option value="Tagumpay">Tagumpay</option>
-                <option value="Tala">Tala</option>
-                <option value="Talimundoc">Talimundoc</option>
-                <option value="Tugatog">Tugatog</option>
-                <option value="Wawa">Wawa</option>
-              </select>
+              <div class="relative">
+                <select id="filter-barangay" onchange="handleFilterChange()"
+                  class="appearance-none pl-3 pr-8 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 cursor-pointer transition-all duration-200 shadow-sm">
+                  <option value="">All Barangays</option>
+                  <option value="Apollo">Apollo</option>
+                  <option value="Bagong Paraiso">Bagong Paraiso</option>
+                  <option value="Balut">Balut</option>
+                  <option value="Bayan">Bayan</option>
+                  <option value="Calero">Calero</option>
+                  <option value="Centro I">Centro I</option>
+                  <option value="Centro II">Centro II</option>
+                  <option value="Doña">Doña</option>
+                  <option value="Kabalutan">Kabalutan</option>
+                  <option value="Kaparangan">Kaparangan</option>
+                  <option value="Maria Fe">Maria Fe</option>
+                  <option value="Masantol">Masantol</option>
+                  <option value="Mulawin">Mulawin</option>
+                  <option value="Pag-asa">Pag-asa</option>
+                  <option value="Palo Alto">Palo Alto</option>
+                  <option value="Pantalan Bago">Pantalan Bago</option>
+                  <option value="Pantalan Luma">Pantalan Luma</option>
+                  <option value="Paraiso">Paraiso</option>
+                  <option value="Pukugo">Pukugo</option>
+                  <option value="Sibul">Sibul</option>
+                  <option value="Silahis">Silahis</option>
+                  <option value="Tagumpay">Tagumpay</option>
+                  <option value="Tala">Tala</option>
+                  <option value="Talimundoc">Talimundoc</option>
+                  <option value="Tenejero">Tenejero</option>
+                  <option value="Tugatog">Tugatog</option>
+                  <option value="Wawa">Wawa</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-400">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -930,45 +944,52 @@
     }
 
     function updateStatsSummary() {
-      let pending = 0, verified = 0, rejected = 0;
+      let pending = 0, inProgress = 0, resolved = 0, rejected = 0;
       reports.forEach(r => {
         const s = (r.status || '').toLowerCase();
-        if (s === 'verified') verified++;
+        if (s === 'pending') pending++;
+        else if (s === 'in_progress' || s === 'verified') inProgress++;
+        else if (s === 'resolved' || s === 'accomplished') resolved++;
         else if (s === 'rejected') rejected++;
-        else pending++;
+        else pending++; // awaiting_redemption, awaiting_adoption, etc. are counted under pending
       });
       const elP = document.getElementById('stat-pending');
       const elV = document.getElementById('stat-verified');
       const elR = document.getElementById('stat-rejected');
       if (elP) elP.textContent = pending;
-      if (elV) elV.textContent = verified;
+      if (elV) elV.textContent = inProgress;
       if (elR) elR.textContent = rejected;
     }
 
     function applyLocalFiltering() {
       updateStatsSummary();
-      const statusFilter = document.getElementById('filter-status').value.toLowerCase();
+      const statusFilter = (document.getElementById('filter-status').value || '').toLowerCase().trim();
       const barangayFilter = document.getElementById('filter-barangay').value;
       const searchVal = document.getElementById('search-reports').value.toLowerCase();
 
       filteredReports = reports.filter(r => {
-        // Status filter
-        if (statusFilter && r.status !== statusFilter) return false;
+        // Status filter — match the normalized status value
+        if (statusFilter) {
+          const rStatus = (r.status || '').toLowerCase().trim();
+          // 'in_progress' filter should also catch 'verified' since they're both dispatched
+          if (statusFilter === 'in_progress') {
+            if (rStatus !== 'in_progress' && rStatus !== 'verified') return false;
+          } else {
+            if (rStatus !== statusFilter) return false;
+          }
+        }
         // Barangay filter
         if (barangayFilter && r.barangay !== barangayFilter) return false;
-        // Search filter (searches ID, barangay, animal type, and reason)
+        // Search filter (searches ID, barangay, animal type, report type, reason, reporter name)
         if (searchVal) {
           const shortId = `#REP-${String(r.report_id || '').slice(0, 5).toUpperCase()}`;
-          const matchId = shortId.toLowerCase().includes(searchVal);
+          const matchId       = shortId.toLowerCase().includes(searchVal);
           const matchBarangay = (r.barangay || '').toLowerCase().includes(searchVal);
-          const matchAnimal = (r.animal_type || '').toLowerCase().includes(searchVal);
-          const matchType = (r.report_type || '').toLowerCase().includes(searchVal);
-          const matchReason = (r.reason || '').toLowerCase().includes(searchVal);
+          const matchAnimal   = (r.animal_type || '').toLowerCase().includes(searchVal);
+          const matchType     = (r.report_type || '').toLowerCase().includes(searchVal);
+          const matchReason   = (r.reason || '').toLowerCase().includes(searchVal);
           const matchReporter = r.user ? `${r.user.given_name} ${r.user.last_name}`.toLowerCase().includes(searchVal) : false;
-          
-          if (!matchId && !matchBarangay && !matchAnimal && !matchType && !matchReason && !matchReporter) {
-            return false;
-          }
+          if (!matchId && !matchBarangay && !matchAnimal && !matchType && !matchReason && !matchReporter) return false;
         }
         return true;
       });
@@ -1012,12 +1033,21 @@
         const picUrl = r.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=640';
         
         let statusBadge = '';
-        if (r.status === 'pending') {
+        const st = (r.status || '').toLowerCase();
+        if (st === 'pending') {
           statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-1.5 h-1.5 rounded-full dot-pending"></span><span class="text-xs text-slate-500 font-medium">Pending</span></span>`;
-        } else if (r.status === 'verified') {
-          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-1.5 h-1.5 rounded-full dot-verified"></span><span class="text-xs text-emerald-600 font-semibold">Verified</span></span>`;
-        } else {
+        } else if (st === 'in_progress' || st === 'verified') {
+          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-1.5 h-1.5 rounded-full dot-verified"></span><span class="text-xs text-blue-600 font-semibold">In Progress</span></span>`;
+        } else if (st === 'resolved' || st === 'accomplished') {
+          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="text-xs text-emerald-600 font-semibold">Resolved</span></span>`;
+        } else if (st === 'rejected') {
           statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-1.5 h-1.5 rounded-full dot-rejected"></span><span class="text-xs text-rose-600 font-semibold">Rejected</span></span>`;
+        } else if (st === 'awaiting_redemption') {
+          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span><span class="text-xs text-violet-600 font-semibold">Awaiting Redemption</span></span>`;
+        } else if (st === 'awaiting_adoption') {
+          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-1.5 h-1.5 rounded-full bg-cyan-500"></span><span class="text-xs text-cyan-600 font-semibold">Awaiting Adoption</span></span>`;
+        } else {
+          statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span><span class="text-xs text-slate-500 font-medium">${r.status || 'Unknown'}</span></span>`;
         }
 
         const tr = document.createElement('tr');

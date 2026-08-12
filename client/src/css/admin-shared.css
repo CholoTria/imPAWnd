@@ -1,0 +1,167 @@
+/*
+ * imPAWnd Admin — Unified Dropdown Design System
+ * client/src/css/admin-shared.css
+ *
+ * One consistent <select> style across ALL Admin pages.
+ *
+ * HTML Usage:
+ *   <div class="adm-sel">
+ *     <select class="adm-sel__field"> ... </select>
+ *   </div>
+ *
+ * Variants (add to .adm-sel wrapper):
+ *   .adm-sel--form     — form inputs (taller, 13px text)
+ *   .adm-sel--wide     — 100% width for full-width contexts
+ *   .adm-sel--accent   — blue text for status/accentuated selects
+ */
+
+/* ─── Wrapper ──────────────────────────────────────────────────────────────── */
+.adm-sel {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  isolation: isolate;   /* prevent stacking context bleed */
+}
+
+.adm-sel--wide,
+.adm-sel.w-full {
+  display: flex;
+  width: 100%;
+}
+
+/* ─── The <select> ─────────────────────────────────────────────────────────── */
+.adm-sel__field {
+  /* Strip native */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+
+  /* Layout */
+  display: block;
+  width: 100%;
+  min-height: 2.25rem;    /* 36px — comfortable touch target */
+
+  /* Padding: left normal, right wider for chevron */
+  padding: 0.4375rem 2.125rem 0.4375rem 0.75rem;
+
+  /* Typography */
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 0.75rem;     /* 12px */
+  font-weight: 600;
+  line-height: 1.45;
+  color: #334155;         /* slate-700 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  /* Visual */
+  background-color: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 0.75rem; /* 12px */
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+
+  /* Transition */
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+/* Hover */
+.adm-sel__field:hover {
+  border-color: #94a3b8;
+  background-color: #f8fafc;
+}
+
+/* Focus */
+.adm-sel__field:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+  background-color: #ffffff;
+}
+
+/* Disabled */
+.adm-sel__field:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+}
+
+/* Options */
+.adm-sel__field option {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #1e293b;
+  background-color: #ffffff;
+  padding: 6px 12px;
+}
+
+.adm-sel__field option:disabled {
+  color: #94a3b8;
+}
+
+/* ─── Custom Chevron ───────────────────────────────────────────────────────── */
+.adm-sel::after {
+  content: '';
+  position: absolute;
+  right: 0.5625rem;   /* 9px */
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0.875rem;    /* 14px */
+  height: 0.875rem;
+  pointer-events: none;
+  flex-shrink: 0;
+  background-color: #94a3b8;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  transition: background-color 0.15s ease;
+}
+
+.adm-sel:hover::after {
+  background-color: #64748b;
+}
+
+.adm-sel:focus-within::after {
+  background-color: #3b82f6;
+}
+
+/* ─── Form Variant ─────────────────────────────────────────────────────────── */
+.adm-sel--form .adm-sel__field {
+  font-size: 0.8125rem;   /* 13px */
+  font-weight: 500;
+  min-height: 2.625rem;   /* 42px */
+  padding: 0.5625rem 2.25rem 0.5625rem 0.875rem;
+  color: #334155;
+}
+
+/* ─── Accent (blue text) Variant ─────────────────────────────────────────── */
+.adm-sel--accent .adm-sel__field {
+  color: #2563eb;
+  font-weight: 700;
+}
+
+/* ─── Mobile optimizations ─────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .adm-sel__field {
+    font-size: 0.8125rem;
+    min-height: 2.625rem;  /* 42px minimum touch target on mobile */
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-radius: 0.75rem;
+  }
+
+  .adm-sel--form .adm-sel__field {
+    min-height: 2.875rem;
+  }
+}
