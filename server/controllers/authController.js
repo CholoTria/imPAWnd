@@ -414,6 +414,20 @@ async function reapplyVerification(req, res) {
 
     if (updateErr) throw updateErr;
 
+    // Trigger automatic notification for Admins
+    try {
+      const { createNotificationHelper } = require('./notificationController');
+      const uName = [req.user.given_name, req.user.last_name].filter(Boolean).join(' ') || 'Resident';
+      await createNotificationHelper({
+        title: 'Account Reverification Request',
+        body: `User ${uName} has submitted a reverification request. Please review the application in the User Management module to update their status.`,
+        type: 'Accounts',
+        targetRoles: ['admin', 'administrator', 'system_admin']
+      });
+    } catch (notifErr) {
+      console.warn('[reapplyVerification] Notification trigger warning:', notifErr.message);
+    }
+
     return res.json({ message: 'Verification resubmitted successfully. Please wait for admin review.' });
   } catch (err) {
     console.error('[reapplyVerification] error:', err);

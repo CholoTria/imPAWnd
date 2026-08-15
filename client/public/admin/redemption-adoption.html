@@ -156,7 +156,7 @@
         <div class="lg:col-span-5 bg-white rounded-[2rem] p-6 shadow-xl border border-slate-100 space-y-3.5">
           <div class="text-center">
             <h2 class="text-base font-extrabold text-[#0A2540] leading-tight">Animal Details</h2>
-            <p id="animal-tag-title" class="text-xs font-extrabold text-[#0A2540] leading-tight">(#PAW - 0001)</p>
+            <p id="animal-tag-title" class="text-xs font-extrabold text-[#0A2540] leading-tight">(1)</p>
           </div>
 
           <hr class="border-slate-200/80 my-1">
@@ -387,8 +387,9 @@
         console.error('Failed to fetch animal for redemption-adoption:', e);
       }
 
-      if (currentAnimal) {
-        const tagNo = currentAnimal.tag_no || '#PAW - 0001';
+        const rawTagDigits = (currentAnimal.tag_no || currentAnimal.dog_cat_no || '').replace(/[^0-9]/g, '') || '1';
+        const numStr = String(parseInt(rawTagDigits, 10) || 1);
+        const tagNo = numStr;
         const type = currentAnimal.animal_type || 'Dog';
         const breed = currentAnimal.breed || 'Golden Retriever';
         const sex = currentAnimal.sex || 'Male';
@@ -426,9 +427,8 @@
         }
         document.getElementById('animal-intake-date').textContent = formattedDate;
 
-        const rawNum = (tagNo.match(/\d+/) || ['1'])[0];
-        const numStr = String(parseInt(rawNum, 10) || 1);
-        document.getElementById('animal-dog-cat-no').textContent = currentAnimal.dog_cat_no || numStr;
+        const dogCatNoVal = currentAnimal.dog_cat_no ? (String(currentAnimal.dog_cat_no).replace(/[^0-9]/g, '') || numStr) : numStr;
+        document.getElementById('animal-dog-cat-no').textContent = dogCatNoVal;
         document.getElementById('animal-cage-no').textContent = currentAnimal.cage_no || '5';
 
         document.getElementById('search-user-input').value = '';
@@ -621,6 +621,15 @@
         }
       });
     });
+
+    function handleLogout() {
+      try {
+        fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } }).catch(() => {});
+      } catch (e) {}
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('user');
+      window.location.href = '../login.html';
+    }
   </script>
 </body>
 </html>

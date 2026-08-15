@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,35 +11,81 @@
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    * { font-family: 'Inter', sans-serif; }
-    html { scroll-behavior: smooth; }
+    * {
+      font-family: 'Inter', sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
 
     /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    html { scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9; }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 #f1f5f9;
+    }
 
     /* Sidebar active link glow */
     .sidebar-link.active {
-      background: rgba(59,130,246,0.15);
+      background: rgba(59, 130, 246, 0.15);
       color: #3b82f6;
       font-weight: 600;
     }
 
-    .badge-critical { background:#fee2e2; color:#dc2626; }
-    .badge-high     { background:#ffedd5; color:#ea580c; }
-    .badge-medium   { background:#fef9c3; color:#ca8a04; }
-    .badge-low      { background:#f1f5f9; color:#475569; }
+    .badge-critical {
+      background: #fee2e2;
+      color: #dc2626;
+    }
 
-    .dot-in-progress { background:#3b82f6; }
-    .dot-resolved    { background:#22c55e; }
-    .dot-unsuccessful { background:#eab308; }
+    .badge-high {
+      background: #ffedd5;
+      color: #ea580c;
+    }
+
+    .badge-medium {
+      background: #fef9c3;
+      color: #ca8a04;
+    }
+
+    .badge-low {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .dot-in-progress {
+      background: #3b82f6;
+    }
+
+    .dot-resolved {
+      background: #22c55e;
+    }
+
+    .dot-unsuccessful {
+      background: #eab308;
+    }
 
     #incident-map {
       height: 320px;
@@ -46,70 +93,97 @@
     }
 
     /* Transition classes */
-    #sidebar { transition: width 0.25s ease; }
-    .sidebar-transition { transition: width 0.25s ease, padding 0.25s ease; }
-    
+    #sidebar {
+      transition: width 0.25s ease;
+    }
+
+    .sidebar-transition {
+      transition: width 0.25s ease, padding 0.25s ease;
+    }
+
     #sidebar.sidebar-collapsed {
       width: 4rem;
       min-width: 4rem;
       padding: 0;
     }
+
     #sidebar.sidebar-collapsed .sidebar-logo-row {
       padding: 0.75rem;
       justify-content: center;
     }
-    #sidebar.sidebar-collapsed .sidebar-logo-row > div:last-child {
+
+    #sidebar.sidebar-collapsed .sidebar-logo-row>div:last-child {
       display: none;
     }
+
     #sidebar.sidebar-collapsed .sidebar-nav {
       padding: 0;
     }
+
     #sidebar.sidebar-collapsed .sidebar-nav span,
     #sidebar.sidebar-collapsed .sidebar-nav p,
-    #sidebar.sidebar-collapsed .sidebar-nav > div,
-    #sidebar.sidebar-collapsed .sidebar-nav > p {
+    #sidebar.sidebar-collapsed .sidebar-nav>div,
+    #sidebar.sidebar-collapsed .sidebar-nav>p {
       display: none !important;
     }
+
     #sidebar.sidebar-collapsed .sidebar-nav .sidebar-link {
       justify-content: center;
       padding: 0.75rem;
       min-height: 2.75rem;
       margin: 0;
     }
+
     #sidebar.sidebar-collapsed .sidebar-nav .sidebar-link svg {
       margin: 0;
     }
+
     #sidebar.sidebar-collapsed .sidebar-user-wrap {
       padding: 0.75rem;
       justify-content: center;
     }
+
     #sidebar.sidebar-collapsed .sidebar-user-info,
     #sidebar.sidebar-collapsed .sidebar-user-wrap button {
       display: none;
     }
+
     #sidebar.sidebar-collapsed #sidebar-toggle {
       right: -14px;
       left: auto;
     }
-    #sidebar.sidebar-collapsed .toggle-icon-expanded { display: none; }
-    #sidebar.sidebar-collapsed .toggle-icon-collapsed { display: block; }
-    #sidebar:not(.sidebar-collapsed) .toggle-icon-collapsed { display: none; }
+
+    #sidebar.sidebar-collapsed .toggle-icon-expanded {
+      display: none;
+    }
+
+    #sidebar.sidebar-collapsed .toggle-icon-collapsed {
+      display: block;
+    }
+
+    #sidebar:not(.sidebar-collapsed) .toggle-icon-collapsed {
+      display: none;
+    }
   </style>
 </head>
+
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex">
 
   <!-- ═══════════════════════════════════════════════════════════════════
        SIDEBAR
   ════════════════════════════════════════════════════════════════════════ -->
-  <aside id="sidebar" class="flex-shrink-0 w-64 bg-gradient-to-b from-blue-900 via-blue-800 to-indigo-900 text-white flex flex-col min-h-screen shadow-2xl z-30 sidebar-transition relative">
+  <aside id="sidebar"
+    class="flex-shrink-0 w-64 bg-gradient-to-b from-blue-900 via-blue-800 to-indigo-900 text-white flex flex-col min-h-screen shadow-2xl z-30 sidebar-transition relative">
     <!-- Collapse toggle -->
     <button id="sidebar-toggle" type="button" aria-expanded="true" aria-label="Collapse sidebar"
       class="absolute -right-3.5 top-4 z-40 w-7 h-7 bg-white border-2 border-slate-300 rounded-full shadow-lg flex items-center justify-center text-slate-600 hover:text-blue-600 hover:border-blue-400 hover:shadow-xl transition-all">
-      <svg class="toggle-icon-expanded w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      <svg class="toggle-icon-expanded w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+        stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
       </svg>
-      <svg class="toggle-icon-collapsed w-3.5 h-3.5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+      <svg class="toggle-icon-collapsed w-3.5 h-3.5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+        stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
       </svg>
     </button>
 
@@ -128,60 +202,82 @@
     <nav class="sidebar-nav flex-1 px-3 py-5 space-y-1 overflow-y-auto">
       <p class="px-3 pt-1 pb-2 text-[10px] font-bold text-blue-300/70 uppercase tracking-widest">Main</p>
 
-      <a href="home.html" id="nav-home" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
-        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+      <a href="home.html" id="nav-home"
+        class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
         </svg>
         <span>Dashboard</span>
       </a>
 
-      <a href="report-management.html" id="nav-reports" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
-        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+      <a href="report-management.html" id="nav-reports"
+        class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
         </svg>
         <span>Report Management</span>
       </a>
 
-      <a href="incident-management.html" id="nav-incidents" class="sidebar-link active flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm transition-colors duration-150 group">
+      <a href="incident-management.html" id="nav-incidents"
+        class="sidebar-link active flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm transition-colors duration-150 group">
         <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
         <span>Incident Management</span>
       </a>
 
-      <a href="animal-profiling.html" id="nav-profiling" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+      <a href="animal-profiling.html" id="nav-profiling"
+        class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
         <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100 fill-current" viewBox="0 0 24 24">
-          <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S18 6.88 18 5.5 16.88 3 15.5 3z"/>
+          <path
+            d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S18 6.88 18 5.5 16.88 3 15.5 3z" />
         </svg>
         <span>Animal Profiling</span>
       </a>
 
-      <a href="pound-monitoring.html" id="nav-pound" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
-        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+      <a href="pound-monitoring.html" id="nav-pound"
+        class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
         </svg>
         <span>Pound Monitoring</span>
       </a>
 
-      <a href="report-generation.html" id="nav-analytics" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
-        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+      <a href="report-generation.html" id="nav-analytics"
+        class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
         <span>Analytics</span>
       </a>
 
-      <a href="notifications.html" id="nav-notifications" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
-        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+      <a href="notifications.html" id="nav-notifications"
+        class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
         </svg>
         <span>Notifications</span>
       </a>
 
       <p class="px-3 pt-5 pb-2 text-[10px] font-bold text-blue-300/70 uppercase tracking-widest">System</p>
 
-      <a href="manage-users.html" id="nav-users" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
-        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+      <a href="manage-users.html" id="nav-users"
+        class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
         </svg>
         <span>User Management</span>
       </a>
@@ -189,16 +285,19 @@
 
     <!-- Admin Footer -->
     <div class="sidebar-user-wrap px-4 py-4 border-t border-white/10 flex items-center space-x-3">
-      <div class="w-8 h-8 rounded-full bg-blue-400/30 border border-blue-300/30 flex items-center justify-center flex-shrink-0 text-sm font-bold text-white">
+      <div
+        class="w-8 h-8 rounded-full bg-blue-400/30 border border-blue-300/30 flex items-center justify-center flex-shrink-0 text-sm font-bold text-white">
         A
       </div>
       <div class="sidebar-user-info flex-1 min-w-0">
         <p class="text-sm font-semibold text-white truncate" id="admin-name">System Admin</p>
-        <p class="text-[11px] text-blue-300/70 truncate" id="admin-role">Administrator</p>
+        <p class="text-[11px] text-blue-300/70 truncate" id="admin-role">Admin</p>
       </div>
-      <button title="Logout" onclick="handleLogout()" class="p-1.5 rounded-lg hover:bg-white/10 text-blue-300 hover:text-white transition-colors">
+      <button title="Logout" onclick="handleLogout()"
+        class="p-1.5 rounded-lg hover:bg-white/10 text-blue-300 hover:text-white transition-colors">
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
         </svg>
       </button>
     </div>
@@ -210,7 +309,8 @@
   <main class="flex-1 flex flex-col min-h-screen overflow-y-auto">
 
     <!-- Top Bar -->
-    <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-sm border-b border-slate-200/70 px-8 py-4 flex items-center justify-between shadow-sm">
+    <header
+      class="sticky top-0 z-20 bg-white/90 backdrop-blur-sm border-b border-slate-200/70 px-8 py-4 flex items-center justify-between shadow-sm">
       <div>
         <h1 class="text-xl font-bold text-slate-900">Incident Management</h1>
         <p class="text-xs text-slate-500 mt-0.5">Review, verify, and dispatch catchers for stray animal sightings.</p>
@@ -233,7 +333,9 @@
           <option value="resolved">Status: Resolved Incidents</option>
         </select>
         <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-400">
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
         </div>
       </div>
 
@@ -247,11 +349,14 @@
           <option value="last-30d">Last 30 Days</option>
         </select>
         <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-400">
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
         </div>
       </div>
 
-      <button onclick="clearFilters()" class="text-blue-600 hover:text-blue-800 transition-colors font-bold cursor-pointer">Clear Filters</button>
+      <button onclick="clearFilters()"
+        class="text-blue-600 hover:text-blue-800 transition-colors font-bold cursor-pointer">Clear Filters</button>
     </div>
 
     <!-- Feeds Container -->
@@ -261,14 +366,17 @@
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-bold text-blue-900 uppercase tracking-wider">Active Incident Feed</h2>
-          <button onclick="showAllActive()" class="text-blue-600 hover:text-blue-800 transition-colors text-xs font-bold cursor-pointer">View All</button>
+          <button onclick="showAllActive()"
+            class="text-blue-600 hover:text-blue-800 transition-colors text-xs font-bold cursor-pointer">View
+            All</button>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
           <div class="overflow-x-auto font-sans">
             <table class="w-full text-sm text-left">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <tr
+                  class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
                   <th class="px-6 py-4">Incident ID</th>
                   <th class="px-6 py-4">Severity</th>
                   <th class="px-6 py-4">Status</th>
@@ -283,14 +391,23 @@
             </table>
           </div>
           <!-- Pagination -->
-          <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <div
+            class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
             <span id="active-pagination-info">Showing 0 to 0 of 0 reports</span>
             <div class="flex items-center space-x-2">
-              <button onclick="changeActivePage(-1)" id="active-prev-btn" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40 transition-colors cursor-pointer" disabled>
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
+              <button onclick="changeActivePage(-1)" id="active-prev-btn"
+                class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40 transition-colors cursor-pointer"
+                disabled>
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path d="M15 19l-7-7 7-7" />
+                </svg>
               </button>
-              <button onclick="changeActivePage(1)" id="active-next-btn" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40 transition-colors cursor-pointer" disabled>
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+              <button onclick="changeActivePage(1)" id="active-next-btn"
+                class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40 transition-colors cursor-pointer"
+                disabled>
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
               </button>
             </div>
           </div>
@@ -300,15 +417,18 @@
       <!-- Resolved Incident Feed -->
       <div class="space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold text-blue-900 uppercase tracking-wider">Resolved Incident Feed</h2>
-          <button onclick="showAllResolved()" class="text-blue-600 hover:text-blue-800 transition-colors text-xs font-bold cursor-pointer">View All</button>
+          <h2 class="text-base font-bold text-blue-900 uppercase tracking-wider">Completed Incident Feed</h2>
+          <button onclick="showAllResolved()"
+            class="text-blue-600 hover:text-blue-800 transition-colors text-xs font-bold cursor-pointer">View
+            All</button>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
           <div class="overflow-x-auto font-sans">
             <table class="w-full text-sm text-left">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <tr
+                  class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
                   <th class="px-6 py-4">Incident ID</th>
                   <th class="px-6 py-4">Severity</th>
                   <th class="px-6 py-4">Status</th>
@@ -323,14 +443,23 @@
             </table>
           </div>
           <!-- Pagination -->
-          <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <div
+            class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
             <span id="resolved-pagination-info">Showing 0 to 0 of 0 reports</span>
             <div class="flex items-center space-x-2">
-              <button onclick="changeResolvedPage(-1)" id="resolved-prev-btn" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40 transition-colors cursor-pointer" disabled>
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
+              <button onclick="changeResolvedPage(-1)" id="resolved-prev-btn"
+                class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40 transition-colors cursor-pointer"
+                disabled>
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path d="M15 19l-7-7 7-7" />
+                </svg>
               </button>
-              <button onclick="changeResolvedPage(1)" id="resolved-next-btn" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40 transition-colors cursor-pointer" disabled>
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+              <button onclick="changeResolvedPage(1)" id="resolved-next-btn"
+                class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40 transition-colors cursor-pointer"
+                disabled>
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
               </button>
             </div>
           </div>
@@ -343,27 +472,34 @@
   <!-- ═══════════════════════════════════════════════════════════════════
        INCIDENT DETAILS MODAL
   ════════════════════════════════════════════════════════════════════════ -->
-  <div id="details-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col relative border border-slate-200/50">
-      
+  <div id="details-modal"
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div
+      class="bg-white rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col relative border border-slate-200/50">
+
       <!-- Close -->
-      <button onclick="closeModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 transition-colors p-1.5 rounded-xl hover:bg-slate-100 z-10 cursor-pointer">
-        <svg class="w-5.5 h-5.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      <button onclick="closeModal()"
+        class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 transition-colors p-1.5 rounded-xl hover:bg-slate-100 z-10 cursor-pointer">
+        <svg class="w-5.5 h-5.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
       </button>
 
       <!-- Modal Body -->
       <div class="p-6 md:p-8 space-y-6">
-        
+
         <!-- Header -->
         <div class="flex items-start space-x-3.5 pr-8">
           <div class="p-2.5 bg-blue-50 text-blue-900 rounded-2xl flex-shrink-0">
             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
           <div class="flex-1 min-w-0">
-            <h2 class="text-lg font-extrabold text-blue-900 leading-snug">Incident Details (<span id="modal-incident-id-header">-</span>)</h2>
-            
+            <h2 class="text-lg font-extrabold text-blue-900 leading-snug">Incident Details (<span
+                id="modal-incident-id-header">-</span>)</h2>
+
             <!-- Report Selector Dropdown -->
             <div class="mt-3 relative">
               <select id="modal-report-selector" onchange="onReportChanged()"
@@ -371,7 +507,9 @@
                 <!-- Populated dynamically -->
               </select>
               <div class="absolute inset-y-0 right-3.5 flex items-center pointer-events-none text-slate-400">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path d="M19 9l-7 7-7-7" />
+                </svg>
               </div>
             </div>
           </div>
@@ -381,13 +519,15 @@
 
         <!-- Selected Report Context -->
         <div>
-          <h3 class="text-sm font-extrabold text-blue-900">Report ID: <span id="modal-report-id">-</span> Reported By: <span id="modal-reporter-name">-</span></h3>
+          <h3 class="text-sm font-extrabold text-blue-900">Report ID: <span id="modal-report-id">-</span> Reported By:
+            <span id="modal-reporter-name">-</span></h3>
         </div>
 
         <!-- Animal Media -->
         <div class="space-y-2">
           <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Media</p>
-          <div class="w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/60 shadow-inner flex items-center justify-center">
+          <div
+            class="w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/60 shadow-inner flex items-center justify-center">
             <img id="modal-report-img" class="w-full h-auto max-h-96 object-contain" src="" alt="Animal picture">
           </div>
         </div>
@@ -395,7 +535,8 @@
         <!-- Details Grid -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
           <!-- Animal Type -->
-          <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-3.5 flex items-center space-x-3 shadow-sm">
+          <div
+            class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-3.5 flex items-center space-x-3 shadow-sm">
             <div class="p-2 bg-blue-100/60 text-blue-950 rounded-xl">🐾</div>
             <div>
               <p class="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider">Animal Type</p>
@@ -403,7 +544,8 @@
             </div>
           </div>
           <!-- Number of Animal -->
-          <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-3.5 flex items-center space-x-3 shadow-sm">
+          <div
+            class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-3.5 flex items-center space-x-3 shadow-sm">
             <div class="p-2 bg-blue-100/60 text-blue-950 rounded-xl">🐾</div>
             <div>
               <p class="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider">Number of Animal/s</p>
@@ -411,7 +553,8 @@
             </div>
           </div>
           <!-- Type of Report -->
-          <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-3.5 flex items-center space-x-3 shadow-sm">
+          <div
+            class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-3.5 flex items-center space-x-3 shadow-sm">
             <div class="p-2 bg-blue-100/60 text-blue-950 rounded-xl">🐾</div>
             <div>
               <p class="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider">Type of Report</p>
@@ -419,7 +562,8 @@
             </div>
           </div>
           <!-- Color of Animal -->
-          <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-3.5 flex items-center space-x-3 shadow-sm">
+          <div
+            class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-3.5 flex items-center space-x-3 shadow-sm">
             <div class="p-2 bg-blue-100/60 text-blue-950 rounded-xl">🐾</div>
             <div>
               <p class="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider">Color of Animal</p>
@@ -431,7 +575,10 @@
         <!-- Reason -->
         <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-5 shadow-sm">
           <div class="flex items-center space-x-2 mb-2 text-blue-900 border-b border-slate-100 pb-1.5">
-            <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path
+                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
             <h4 class="text-xs font-extrabold uppercase tracking-widest">Reason</h4>
           </div>
           <p id="modal-reason-text" class="italic text-slate-700 text-sm">-</p>
@@ -443,7 +590,11 @@
           <div class="space-y-3">
             <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 shadow-sm flex items-start space-x-3">
               <div class="text-blue-900 mt-0.5 flex-shrink-0">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
               </div>
               <div>
                 <p class="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider">Barangay</p>
@@ -452,7 +603,10 @@
             </div>
             <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 shadow-sm flex items-start space-x-3">
               <div class="text-blue-900 mt-0.5 flex-shrink-0">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
               </div>
               <div>
                 <p class="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider">Last Seen</p>
@@ -464,7 +618,11 @@
           <div class="space-y-3">
             <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 shadow-sm flex items-start space-x-3">
               <div class="text-blue-900 mt-0.5 flex-shrink-0">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
               </div>
               <div>
                 <p class="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider">Location Description</p>
@@ -473,7 +631,10 @@
             </div>
             <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 shadow-sm flex items-start space-x-3">
               <div class="text-blue-900 mt-0.5 flex-shrink-0">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
               </div>
               <div>
                 <p class="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider">Usual Time Seen</p>
@@ -485,7 +646,8 @@
 
         <!-- Case Metadata Grid -->
         <div class="bg-slate-50 rounded-2xl border border-slate-200/70 p-5 shadow-sm space-y-4">
-          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-200/50 pb-1.5">Metadata</p>
+          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-200/50 pb-1.5">
+            Metadata</p>
           <div class="grid grid-cols-2 gap-y-3.5 gap-x-6 text-xs">
             <div class="flex items-center space-x-2">
               <div class="text-slate-400">🚨</div>
@@ -543,7 +705,9 @@
               <option value="unsuccessful">Unsuccessful</option>
             </select>
             <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
-              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
             </div>
           </div>
         </div>
@@ -555,8 +719,10 @@
   <!-- ═══════════════════════════════════════════════════════════════════
        TOAST ALERTS
   ════════════════════════════════════════════════════════════════════════ -->
-  <div id="toast" class="hidden fixed bottom-6 right-6 z-[70] flex items-center space-x-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold text-white max-w-sm transition-all duration-300">
-    <svg id="toast-icon" class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"></svg>
+  <div id="toast"
+    class="hidden fixed bottom-6 right-6 z-[70] flex items-center space-x-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold text-white max-w-sm transition-all duration-300">
+    <svg id="toast-icon" class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+      stroke-width="3"></svg>
     <span id="toast-msg"></span>
   </div>
 
@@ -573,7 +739,7 @@
         if (roleLower === 'dog catcher') {
           window.location.href = '../dashboard/catcher-dashboard.html';
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     const API_HEADERS = {
@@ -584,7 +750,7 @@
     // Feeds client states
     let activeIncidents = [];
     let resolvedIncidents = [];
-    
+
     let activePage = 1;
     let resolvedPage = 1;
     const limit = 4;
@@ -620,9 +786,9 @@
     function getSeverityColor(sev) {
       const s = (sev || 'LOW').toUpperCase();
       if (s === 'CRITICAL') return { fill: '#dc2626', bg: 'bg-red-500', text: 'CRITICAL', shadow: 'rgba(220, 38, 38, 0.4)' };   // Red
-      if (s === 'HIGH')     return { fill: '#ea580c', bg: 'bg-orange-500', text: 'HIGH', shadow: 'rgba(234, 88, 12, 0.4)' };  // Orange
-      if (s === 'MEDIUM')   return { fill: '#eab308', bg: 'bg-amber-500', text: 'MEDIUM', shadow: 'rgba(234, 179, 8, 0.4)' }; // Yellow/Gold
-      return                       { fill: '#2563eb', bg: 'bg-blue-600', text: 'LOW', shadow: 'rgba(37, 99, 235, 0.4)' };    // Blue
+      if (s === 'HIGH') return { fill: '#ea580c', bg: 'bg-orange-500', text: 'HIGH', shadow: 'rgba(234, 88, 12, 0.4)' };  // Orange
+      if (s === 'MEDIUM') return { fill: '#eab308', bg: 'bg-amber-500', text: 'MEDIUM', shadow: 'rgba(234, 179, 8, 0.4)' }; // Yellow/Gold
+      return { fill: '#2563eb', bg: 'bg-blue-600', text: 'LOW', shadow: 'rgba(37, 99, 235, 0.4)' };    // Blue
     }
 
     // Custom SVG Pin Marker Creator
@@ -681,17 +847,23 @@
       incidents.forEach(inc => {
         const reports = inc.reports || [];
         if (reports.length > 0) {
-          const rep = reports[0];
+          const sorted = [...reports].sort((a, b) => {
+            const timeA = new Date(a.submitted_at || a.created_at || a.verified_at || 0).getTime();
+            const timeB = new Date(b.submitted_at || b.created_at || b.verified_at || 0).getTime();
+            if (timeA !== timeB) return timeB - timeA;
+            return (b.report_id || 0) - (a.report_id || 0);
+          });
+          const rep = sorted[0];
           if (rep.latitude && rep.longitude) {
             const sev = inc.derived?.severity?.text || getSeverityFromType(rep.report_type);
             const icon = createSeverityMarkerIcon(sev);
             const marker = L.marker([rep.latitude, rep.longitude], { icon }).addTo(map);
-            
+
             const statusLabel = inc.status === 'in-progress' ? 'IN PROGRESS' :
-                                inc.status === 'accomplished' ? 'RESOLVED' : 'UNSUCCESSFUL';
-            
+              inc.status === 'accomplished' ? 'RESOLVED' : 'UNSUCCESSFUL';
+
             const badgeClass = inc.status === 'in-progress' ? 'bg-blue-100 text-blue-700' :
-                               inc.status === 'accomplished' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700';
+              inc.status === 'accomplished' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700';
 
             const popupContent = `
               <div class="p-1 text-center">
@@ -806,7 +978,7 @@
         const severity = inc.derived?.severity || { text: 'LOW', class: 'badge-low' };
         const locationDesc = inc.derived?.location_description || '-';
         const barangay = inc.derived?.barangay || '-';
-        
+
         const isResolved = inc.status === 'accomplished';
         const statusDotClass = isResolved ? 'dot-resolved' : 'dot-unsuccessful';
         const statusTextClass = isResolved ? 'text-emerald-600' : 'text-yellow-600';
@@ -882,15 +1054,26 @@
         const res = await fetch(`/api/incidents/${id}`, { headers: API_HEADERS });
         if (!res.ok) throw new Error();
         selectedIncident = await res.json();
-        
+
         // Setup header
         document.getElementById('modal-incident-id-header').textContent = `#${selectedIncident.incident_id.slice(0, 8).toUpperCase()}`;
-        
-        // Populate selector
+
+        // Populate selector with reports sorted latest first
         const selector = document.getElementById('modal-report-selector');
         selector.innerHTML = '';
-        
-        const reports = selectedIncident.reports || [];
+
+        function getReportTime(r) {
+          const t = new Date(r.submitted_at || r.created_at || r.verified_at || 0).getTime();
+          return isNaN(t) ? 0 : t;
+        }
+
+        const reports = [...(selectedIncident.reports || [])].sort((a, b) => {
+          const timeDiff = getReportTime(b) - getReportTime(a);
+          if (timeDiff !== 0) return timeDiff;
+          return String(b.report_id).localeCompare(String(a.report_id));
+        });
+        selectedIncident.reports = reports;
+
         reports.forEach((rep, idx) => {
           const dateStr = formatDate(rep.submitted_at);
           const option = document.createElement('option');
@@ -948,7 +1131,7 @@
       document.getElementById('meta-verified-at').textContent = formatDate(selectedIncident.verified_at);
       document.getElementById('meta-incident-id').textContent = `#${selectedIncident.incident_id.slice(0, 8).toUpperCase()}`;
       document.getElementById('meta-resolved-at').textContent = selectedIncident.resolved_at ? formatDate(selectedIncident.resolved_at) : '-';
-      
+
       const verifier = selectedIncident.verified_by_user ? `${selectedIncident.verified_by_user.given_name} ${selectedIncident.verified_by_user.last_name}` : 'System Admin';
       document.getElementById('meta-verified-by').textContent = verifier;
     }
@@ -964,7 +1147,7 @@
           body: JSON.stringify({ status: newStatus })
         });
         if (!res.ok) throw new Error();
-        
+
         showToast('success', 'Incident status updated successfully.');
         closeModal();
         fetchIncidents();
@@ -985,7 +1168,7 @@
       const yyyy = d.getFullYear();
       const mm = String(d.getMonth() + 1).padStart(2, '0');
       const dd = String(d.getDate()).padStart(2, '0');
-      
+
       let hours = d.getHours();
       const minutes = String(d.getMinutes()).padStart(2, '0');
       const ampm = hours >= 12 ? 'PM' : 'AM';
@@ -1033,7 +1216,7 @@
     async function handleLogout() {
       try {
         await fetch('/api/auth/logout', { method: 'POST', headers: API_HEADERS });
-      } catch (_) {}
+      } catch (_) { }
       localStorage.removeItem('access_token');
       localStorage.removeItem('user');
       sessionStorage.removeItem('user');
@@ -1052,8 +1235,9 @@
       if (userObj.role) {
         document.getElementById('admin-role').textContent = userObj.role;
       }
-    } catch (_) {}
+    } catch (_) { }
   </script>
   <script src="../../src/js/sidebar.js"></script>
 </body>
+
 </html>

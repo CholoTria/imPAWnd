@@ -1,0 +1,372 @@
+const { supabaseAdmin } = require('../config/supabaseAdmin');
+const { uploadAnimalProfileImage } = require('../services/cloudinaryService');
+
+/**
+ * Reusable helper to create a notification and assign recipients.
+ */
+async function createNotificationHelper({ title, body, type, image_url = null, sent_by = null, recipientUserIds = null, targetRoles = null }) {
+  try {
+    if (!title || !body || !type) return null;
+
+    // 1. Create notification record
+    const { data: notif, error: notifErr } = await supabaseAdmin
+      .from('notifications')
+      .insert([{
+        title,
+        body,
+        image_url: image_url || null,
+        type,
+        sent_by: sent_by || null,
+        sent_at: new Date().toISOString()
+      }])
+      .select()
+      .maybeSingle();
+
+    if (notifErr || !notif) {
+      console.error('[createNotificationHelper] Error inserting notification:', notifErr);
+      return null;
+    }
+
+    // 2. Resolve recipient user IDs
+    let targetIds = [];
+    if (Array.isArray(recipientUserIds) && recipientUserIds.length > 0) {
+      targetIds = recipientUserIds;
+    } else if (Array.isArray(targetRoles) && targetRoles.length > 0) {
+      const { data: matchedUsers } = await supabaseAdmin
+        .from('users')
+        .select('user_id, role');
+      targetIds = (matchedUsers || [])
+        .filter(u => {
+          const r = (u.role || '').toLowerCase();
+          return targetRoles.some(tr => tr.toLowerCase() === r);
+        })
+        .map(u => u.user_id);
+    } else {
+      // Default: recipient is all users
+      const { data: allUsers } = await supabaseAdmin.from('users').select('user_id');
+      targetIds = (allUsers || []).map(u => u.user_id);
+    }
+
+    targetIds = [...new Set(targetIds.filter(Boolean))];
+
+    // 3. Create recipient entries if target users exist
+    if (targetIds.length > 0) {
+      const recipientRows = targetIds.map(uid => ({
+        notification_id: notif.notification_id,
+        user_id: uid,
+        read_at: null
+      }));
+
+      const { error: recErr } = await supabaseAdmin
+        .from('notification_recipients')
+        .insert(recipientRows);
+
+      if (recErr) {
+        console.error('[createNotificationHelper] Error inserting recipients:', recErr);
+      }
+    }
+
+    return notif;
+  } catch (err) {
+    console.error('[createNotificationHelper] Exception:', err);
+    return null;
+  }
+}
+
+/**
+ * GET /api/notifications/admin
+ * Retrieve notifications feed for Admin, including unread counts per tab.
+ */
+async function getAdminNotifications(req, res) {
+  try {
+    const userId = req.user?.user_id;
+
+    // Fetch all notifications ordered latest first
+    const { data: notifs, error: notifErr } = await supabaseAdmin
+      .from('notifications')
+      .select('*')
+      .order('sent_at', { ascending: false });
+
+    if (notifErr) throw notifErr;
+
+    // Fetch recipient entries for logged-in user
+    let userReadMap = {};
+    if (userId) {
+      const { data: recs } = await supabaseAdmin
+        .from('notification_recipients')
+        .select('notification_id, read_at')
+        .eq('user_id', userId);
+      (recs || []).forEach(r => {
+        userReadMap[r.notification_id] = r.read_at;
+      });
+    }
+
+    // Filter out custom notifications sent by admin from the system alert feed (they are viewed in Custom -> Sent Notifications)
+    const systemAlerts = (notifs || []).filter(n => !n.sent_by && n.type !== 'Events' && n.type !== 'My Updates');
+
+    const items = systemAlerts.map(n => {
+      const readAt = userReadMap[n.notification_id];
+      const isUnread = userId ? (readAt === null || readAt === undefined) : false;
+      return {
+        ...n,
+        read_at: readAt || null,
+        unread: isUnread
+      };
+    });
+
+
+    // Compute unread count per category
+    let accountsUnread = 0;
+    let incidentsUnread = 0;
+    let poundUnread = 0;
+
+    items.forEach(item => {
+      if (item.unread) {
+        const t = (item.type || '').toLowerCase();
+        if (t === 'accounts') accountsUnread++;
+        else if (t === 'incidents') incidentsUnread++;
+        else if (t === 'pound updates' || t === 'pound') poundUnread++;
+      }
+    });
+
+    return res.json({
+      success: true,
+      notifications: items,
+      unreadCounts: {
+        accounts: accountsUnread,
+        incidents: incidentsUnread,
+        pound: poundUnread
+      }
+    });
+  } catch (err) {
+    console.error('[getAdminNotifications] error:', err);
+    return res.status(500).json({ error: 'Failed to retrieve notifications.' });
+  }
+}
+
+/**
+ * POST /api/notifications/mark-read
+ * Mark all notifications as read for current user.
+ */
+async function markAllRead(req, res) {
+  try {
+    const userId = req.user?.user_id;
+    if (userId) {
+      await supabaseAdmin
+        .from('notification_recipients')
+        .update({ read_at: new Date().toISOString() })
+        .eq('user_id', userId)
+        .is('read_at', null);
+    }
+
+    return res.json({ success: true, message: 'All notifications marked as read.' });
+  } catch (err) {
+    console.error('[markAllRead] error:', err);
+    return res.status(500).json({ error: 'Failed to mark notifications as read.' });
+  }
+}
+
+/**
+ * POST /api/notifications/send-custom
+ * Compose and send a manual custom notification ("General Updates" or "Events").
+ */
+async function sendCustomNotification(req, res) {
+  try {
+    const { title, body, type, image_url, image_base64 } = req.body;
+    const adminId = req.user?.user_id;
+
+    if (!title || !body) {
+      return res.status(400).json({ error: 'Title and body are required.' });
+    }
+
+    // Enforce type mapping strictly compatible with notifications_type_check DB constraint:
+    // Allowed enum values: 'Accounts', 'Incidents', 'Pound Updates', 'My Updates', 'Events', 'Caretaker Notifs'
+    let notifType = 'My Updates';
+    if (type && type.toLowerCase() === 'events') {
+      notifType = 'Events';
+    }
+
+
+    let finalImageUrl = image_url || null;
+    if (image_base64) {
+      try {
+        const uploadRes = await uploadAnimalProfileImage(image_base64, 'custom_notifications');
+        finalImageUrl = uploadRes?.secure_url || uploadRes?.url || finalImageUrl;
+      } catch (uploadErr) {
+        console.warn('[sendCustomNotification] Cloudinary image upload warning:', uploadErr.message);
+      }
+    }
+
+    // Fetch resident user IDs to receive custom notification
+    const { data: residents } = await supabaseAdmin
+      .from('users')
+      .select('user_id, role');
+
+    const residentUserIds = (residents || [])
+      .filter(u => {
+        const r = (u.role || '').toLowerCase();
+        return r === 'resident' || r === 'user' || !u.role;
+      })
+      .map(u => u.user_id);
+
+    // Validate adminId exists in users table before setting sent_by FK
+    let validAdminId = adminId || null;
+    if (validAdminId) {
+      const { data: adminUser } = await supabaseAdmin
+        .from('users')
+        .select('user_id')
+        .eq('user_id', validAdminId)
+        .maybeSingle();
+      if (!adminUser) validAdminId = null;
+    }
+
+    const notif = await createNotificationHelper({
+      title: title.trim(),
+      body: body.trim(),
+      type: notifType,
+      image_url: finalImageUrl,
+      sent_by: validAdminId,
+      recipientUserIds: residentUserIds.length > 0 ? residentUserIds : null
+    });
+
+    if (!notif) {
+      return res.status(500).json({ error: 'Failed to insert custom notification record.' });
+    }
+
+    return res.json({
+      success: true,
+      message: 'Custom notification sent successfully.',
+      notification: notif
+    });
+  } catch (err) {
+    console.error('[sendCustomNotification] error:', err);
+    return res.status(500).json({ error: err.message || 'Failed to send custom notification.' });
+  }
+}
+
+
+/**
+ * GET /api/notifications/sent
+ * Retrieve list of custom notifications sent by admins.
+ */
+async function getSentCustomNotifications(req, res) {
+  try {
+    const { data: sentNotifs, error } = await supabaseAdmin
+      .from('notifications')
+      .select('*')
+      .or('sent_by.not.is.null,type.eq.General Updates,type.eq.Events')
+      .order('sent_at', { ascending: false });
+
+    if (error) throw error;
+
+    return res.json({
+      success: true,
+      notifications: sentNotifs || []
+    });
+  } catch (err) {
+    console.error('[getSentCustomNotifications] error:', err);
+    return res.status(500).json({ error: 'Failed to retrieve sent custom notifications.' });
+  }
+}
+
+/**
+ * GET /api/notifications/resident
+ * Retrieve notifications feed for authenticated resident user, with unread counts.
+ */
+async function getResidentNotifications(req, res) {
+  try {
+    const userId = req.user?.user_id;
+    if (!userId) {
+      return res.status(400).json({ error: 'User ID is required.' });
+    }
+
+    // Fetch recipient entries for logged-in user joined with notification data
+    const { data: recs, error: recErr } = await supabaseAdmin
+      .from('notification_recipients')
+      .select(`
+        notification_id,
+        read_at,
+        notifications (*)
+      `)
+      .eq('user_id', userId);
+
+    if (recErr) throw recErr;
+
+    const items = (recs || [])
+      .filter(r => r.notifications)
+      .map(r => {
+        const n = r.notifications;
+        const isUnread = r.read_at === null || r.read_at === undefined;
+        const typeLower = (n.type || '').toLowerCase();
+        const isEvent = typeLower === 'events' || typeLower === 'vaccination';
+
+        return {
+          id: n.notification_id,
+          notification_id: n.notification_id,
+          title: n.title,
+          body: n.body,
+          description: n.body,
+          image_url: n.image_url,
+          type: n.type,
+          sent_at: n.sent_at,
+          sent_by: n.sent_by,
+          read_at: r.read_at,
+          unread: isUnread,
+          category: isEvent ? 'Events' : 'My Updates'
+        };
+      })
+      .sort((a, b) => new Date(b.sent_at) - new Date(a.sent_at));
+
+    const myUpdatesUnread = items.filter(n => n.category === 'My Updates' && n.unread).length;
+    const eventsUnread = items.filter(n => n.category === 'Events' && n.unread).length;
+    const totalUnread = items.filter(n => n.unread).length;
+
+    return res.json({
+      success: true,
+      notifications: items,
+      unreadCounts: {
+        all: totalUnread,
+        myUpdates: myUpdatesUnread,
+        events: eventsUnread
+      }
+    });
+  } catch (err) {
+    console.error('[getResidentNotifications] error:', err);
+    return res.status(500).json({ error: 'Failed to retrieve resident notifications.' });
+  }
+}
+
+/**
+ * POST /api/notifications/:id/read
+ * Mark a single notification as read for the logged-in user.
+ */
+async function markNotificationRead(req, res) {
+  try {
+    const userId = req.user?.user_id;
+    const { id } = req.params;
+
+    if (userId && id) {
+      await supabaseAdmin
+        .from('notification_recipients')
+        .update({ read_at: new Date().toISOString() })
+        .eq('user_id', userId)
+        .eq('notification_id', id);
+    }
+
+    return res.json({ success: true });
+  } catch (err) {
+    console.error('[markNotificationRead] error:', err);
+    return res.status(500).json({ error: 'Failed to mark notification as read.' });
+  }
+}
+
+module.exports = {
+  createNotificationHelper,
+  getAdminNotifications,
+  getResidentNotifications,
+  markAllRead,
+  markNotificationRead,
+  sendCustomNotification,
+  getSentCustomNotifications
+};
+

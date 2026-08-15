@@ -548,6 +548,80 @@ async function updateAnimalStatus(req, res) {
       if (insNewErr) console.error('[updateAnimalStatus] New record insert error:', insNewErr.message);
     }
 
+    // Trigger automatic notification for Admins & Resident Claimant
+    try {
+      const { createNotificationHelper } = require('./notificationController');
+      const rawTagDigits = (newDogCatNo || id || '').replace(/[^0-9]/g, '') || '1';
+      const animTagLabel = `(${String(parseInt(rawTagDigits, 10) || 1)})`;
+
+      // Search for matching resident user if owner/claimant details exist
+      const searchName = owner_name || latestRec?.claimant_name || '';
+      let targetResidentIds = [];
+      if (searchName) {
+        const { data: matchedUsers } = await supabaseAdmin
+          .from('users')
+          .select('user_id, given_name, last_name')
+          .or(`given_name.ilike.%${searchName}%,last_name.ilike.%${searchName}%`);
+        targetResidentIds = (matchedUsers || []).map(u => u.user_id);
+      }
+
+      if (targetStatus === 'redeemed') {
+        // Admin notification
+        await createNotificationHelper({
+          title: `${animTagLabel} Redemption Complete`,
+          body: `The redemption process for ${animTagLabel} has been successfully completed. Please see the updated details in the Animal Profiling.`,
+          type: 'Pound Updates',
+          targetRoles: ['admin', 'administrator', 'system_admin']
+        });
+
+        // Resident notification
+        await createNotificationHelper({
+          title: `${animTagLabel} Redemption Complete`,
+          body: `Congratulations! You have now successfully redeemed your pet at the pound facility after completing the necessary requirements at the MAO office.`,
+          type: 'Pound Updates',
+          recipientUserIds: targetResidentIds.length > 0 ? targetResidentIds : null
+        });
+      } else if (targetStatus === 'adopted') {
+        // Admin notification
+        await createNotificationHelper({
+          title: `${animTagLabel} Adoption Complete`,
+          body: `The adoption process for ${animTagLabel} has been successfully completed. Please see the updated details in the Animal Profiling.`,
+          type: 'Pound Updates',
+          targetRoles: ['admin', 'administrator', 'system_admin']
+        });
+
+        // Resident notification
+        await createNotificationHelper({
+          title: `${animTagLabel} Adoption Complete`,
+          body: `Congratulations! You have now successfully Adopted ${animTagLabel} at the pound facility after completing the necessary requirements at the MAO office.`,
+          type: 'Pound Updates',
+          recipientUserIds: targetResidentIds.length > 0 ? targetResidentIds : null
+        });
+      } else if (targetStatus === 'awaiting_redemption' || targetStatus === 'awaiting redemption') {
+        const cageLabel = newCageNo || '1';
+        const dogCatLabel = rawTagDigits || '1';
+        await createNotificationHelper({
+          title: `${animTagLabel} is Awaiting Redemption`,
+          body: `The redemption application for ${animTagLabel} with Dog/Cat No. ${dogCatLabel} and Cage No. ${cageLabel} is complete. The animal is now awaiting pickup by its owner. Please ensure that the animal is ready for release.`,
+          type: 'Caretaker Notifs',
+          targetRoles: ['caretaker', 'pound caretaker', 'staff']
+        });
+      } else if (targetStatus === 'awaiting_adoption' || targetStatus === 'awaiting adoption') {
+        const cageLabel = newCageNo || '1';
+        const dogCatLabel = rawTagDigits || '1';
+        await createNotificationHelper({
+          title: `${animTagLabel} is Awaiting Adoption`,
+          body: `The adoption application for ${animTagLabel} with Dog/Cat No. ${dogCatLabel} and Cage No. ${cageLabel} is complete. The animal is now awaiting pickup by its foster parent. Please ensure that the animal is ready for release.`,
+          type: 'Caretaker Notifs',
+          targetRoles: ['caretaker', 'pound caretaker', 'staff']
+        });
+      }
+    } catch (notifErr) {
+      console.warn('[updateAnimalStatus] Notification trigger warning:', notifErr.message);
+    }
+
+
+
     return res.json({ success: true, animal: { id, status: targetStatus, owner_name } });
   } catch (err) {
     console.error('[updateAnimalStatus] error:', err);

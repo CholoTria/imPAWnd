@@ -321,7 +321,7 @@
         <div class="lg:col-span-5 bg-white rounded-[2rem] p-6 shadow-xl border border-slate-100 space-y-3.5">
           <div class="text-center">
             <h2 class="text-base font-extrabold text-[#0A2540] leading-tight">Animal Details</h2>
-            <p id="view-animal-tag-title" class="text-xs font-extrabold text-[#0A2540] leading-tight">(#PAW - 0001)</p>
+            <p id="view-animal-tag-title" class="text-xs font-extrabold text-[#0A2540] leading-tight">(1)</p>
           </div>
 
           <hr class="border-slate-200/80 my-1">
@@ -586,7 +586,7 @@
         </button>
         <div class="w-full text-center">
           <h2 class="text-base font-extrabold text-[#0A2540] leading-tight">Animal Details</h2>
-          <p id="modal-tag-title" class="text-sm font-bold text-[#0A2540] leading-tight">(#PAW - 0000)</p>
+          <p id="modal-tag-title" class="text-sm font-bold text-[#0A2540] leading-tight">(1)</p>
         </div>
       </div>
 
@@ -787,10 +787,11 @@
       }
 
       function renderAnimalCard(animal, index) {
-        const tagNo = animal.tag_no || `#PAW - ${String(index + 1).padStart(4, '0')}`;
-        const rawNum = (tagNo.match(/\d+/) || [String(index + 1)])[0];
-        const numStr = String(parseInt(rawNum, 10) || (index + 1)).padStart(2, '0');
-        const dogCatNo = animal.dog_cat_no || numStr;
+        const rawNum = ((animal.tag_no || animal.dog_cat_no || '').replace(/[^0-9]/g, '') || String(index + 1));
+        const numStr = String(parseInt(rawNum, 10) || (index + 1));
+        const tagNo = numStr;
+        const dogCatNoDigits = animal.dog_cat_no ? String(animal.dog_cat_no).replace(/[^0-9]/g, '') : '';
+        const dogCatNo = dogCatNoDigits ? String(parseInt(dogCatNoDigits, 10)) : numStr;
         const cageNo = (animal.cage_no && animal.cage_no !== '-' && animal.cage_no !== '1') ? animal.cage_no : numStr;
         const breed = animal.breed || 'Unknown';
         const type = animal.animal_type || 'Dog';
@@ -948,7 +949,8 @@
           document.getElementById('main-monitoring-view').classList.add('hidden');
           
           if (currentSelectedAnimalObj) {
-            const tagNo = currentSelectedAnimalObj.tag_no || '#PAW - 0001';
+            const rawTagDigits = (currentSelectedAnimalObj.tag_no || currentSelectedAnimalObj.dog_cat_no || '').replace(/[^0-9]/g, '') || '1';
+            const tagNo = String(parseInt(rawTagDigits, 10) || 1);
             const type = currentSelectedAnimalObj.animal_type || 'Dog';
             const breed = currentSelectedAnimalObj.breed || 'Golden Retriever';
             const sex = currentSelectedAnimalObj.sex || 'Male';
@@ -1004,7 +1006,8 @@
 
             const rawNum = (tagNo.match(/\d+/) || ['1'])[0];
             const numStr = String(parseInt(rawNum, 10) || 1);
-            document.getElementById('view-animal-dog-cat-no').textContent = currentSelectedAnimalObj.dog_cat_no || numStr;
+            const viewDogCatDigits = currentSelectedAnimalObj.dog_cat_no ? String(currentSelectedAnimalObj.dog_cat_no).replace(/[^0-9]/g, '') : '';
+            document.getElementById('view-animal-dog-cat-no').textContent = viewDogCatDigits ? String(parseInt(viewDogCatDigits, 10)) : numStr;
             const animalCageNo = (currentSelectedAnimalObj.cage_no && currentSelectedAnimalObj.cage_no !== '-' && currentSelectedAnimalObj.cage_no !== '1') ? currentSelectedAnimalObj.cage_no : numStr;
             document.getElementById('view-animal-cage-no').textContent = animalCageNo;
 
@@ -1480,6 +1483,15 @@
       } catch (err) {
         console.error('[loadPoundSettings] Error:', err);
       }
+    }
+
+    function handleLogout() {
+      try {
+        fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } }).catch(() => {});
+      } catch (e) {}
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('user');
+      window.location.href = '../login.html';
     }
   </script>
   <script src="../src/js/custom-select.js"></script>

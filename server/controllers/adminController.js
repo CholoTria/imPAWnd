@@ -153,9 +153,34 @@ async function resolveVerification(req, res) {
       if (updateUserErr) throw updateUserErr;
     }
 
+    // 4. Trigger automatic notification to resident
+    try {
+      const { createNotificationHelper } = require('./notificationController');
+      if (status === 'verified') {
+        await createNotificationHelper({
+          title: 'Account verification approved!',
+          body: 'An administrator has reviewed and verified your account! You can now access all the features of the system.',
+          type: 'Accounts',
+          sent_by: adminId,
+          recipientUserIds: [verification.user_id]
+        });
+      } else {
+        await createNotificationHelper({
+          title: 'Account verification denied!',
+          body: 'An administrator has reviewed your account verification request, but it could not be approved at this time. Please review the reason for rejection and resubmit your application once the necessary details or documents are updated.',
+          type: 'Accounts',
+          sent_by: adminId,
+          recipientUserIds: [verification.user_id]
+        });
+      }
+    } catch (notifErr) {
+      console.warn('[resolveVerification] notification trigger warning:', notifErr.message);
+    }
+
     return res.json({
       message: `Verification request has been successfully ${status}.`,
     });
+
 
   } catch (err) {
     console.error('[resolveVerification] error:', err);
@@ -450,17 +475,11 @@ async function getReports(req, res) {
         if (st === 'pending') {
           // Truly unreviewed: no incident_id and status pending/null
           query = query.or('status.eq.pending,status.is.null').is('incident_id', null);
-        } else if (st === 'verified' || st === 'in_progress') {
-          // Verified = has been dispatched (has incident_id OR status in_progress/verified/approved)
-          query = query.or('status.eq.verified,status.eq.in_progress,status.eq.approved,status.eq.Approved').not('incident_id', 'is', null);
+        } else if (st === 'verified') {
+          // Verified: has incident_id or non-pending/non-rejected status
+          query = query.or('status.eq.verified,status.eq.in_progress,status.eq.approved,status.eq.resolved,status.eq.accomplished,status.eq.awaiting_redemption,status.eq.awaiting_adoption').not('incident_id', 'is', null);
         } else if (st === 'rejected') {
           query = query.eq('status', 'rejected');
-        } else if (st === 'resolved' || st === 'accomplished') {
-          query = query.or('status.eq.resolved,status.eq.accomplished');
-        } else if (st === 'awaiting_redemption') {
-          query = query.or('status.eq.awaiting_redemption,status.eq.awaiting redemption');
-        } else if (st === 'awaiting_adoption') {
-          query = query.or('status.eq.awaiting_adoption,status.eq.awaiting adoption');
         }
         // If 'all' or empty, no status filter
       }
@@ -504,21 +523,21 @@ async function getReports(req, res) {
       });
     }
 
-    // Preserve real status values — do NOT collapse them into only 3 buckets.
-    // Apply a minimal normalization only for display consistency:
+    // Map report statuses into strictly 'verified', 'pending', or 'rejected'
     const mappedReports = (data || []).map(r => {
       const st = (r.status || '').toLowerCase().trim();
-      let displayStatus = st;
+      let displayStatus = 'pending';
 
-      // Normalize variations
-      if (st === 'approved') displayStatus = 'verified';
-      else if (st === 'in-progress' || st === 'in progress') displayStatus = 'in_progress';
-      else if (st === 'awaiting redemption') displayStatus = 'awaiting_redemption';
-      else if (st === 'awaiting adoption') displayStatus = 'awaiting_adoption';
-      else if (st === 'accomplished') displayStatus = 'resolved';
-      else if (!st || st === '') {
-        // Null/empty status: if has incident, treat as in_progress; else pending
-        displayStatus = r.incident_id ? 'in_progress' : 'pending';
+      if (st === 'rejected') {
+        displayStatus = 'rejected';
+      } else if (
+        st === 'verified' || st === 'approved' || st === 'in-progress' || st === 'in_progress' ||
+        st === 'resolved' || st === 'accomplished' || st === 'awaiting_redemption' || st === 'awaiting_adoption' ||
+        r.incident_id
+      ) {
+        displayStatus = 'verified';
+      } else {
+        displayStatus = 'pending';
       }
 
       return {
@@ -601,31 +620,52 @@ async function verifyReport(req, res) {
       throw incidentError;
     }
 
-    // 2. Link the report to the incident
-    const { data: report, error: reportError } = await supabaseAdmin
+    // 2. Link the report to the incident and update status
+    let { data: report, error: reportError } = await supabaseAdmin
       .from('reports')
       .update({
-        incident_id: incident.incident_id
+        incident_id: incident.incident_id,
+        status: 'verified'
       })
       .eq('report_id', id)
       .select()
       .maybeSingle();
 
     if (reportError) {
-      // Rollback incident creation
-      await supabaseAdmin.from('incidents').delete().eq('incident_id', incident.incident_id);
-      console.error('[verifyReport] failed to update report:', reportError);
-      throw reportError;
+      // Fallback if status enum constraint triggers: update incident_id only
+      const retryRes = await supabaseAdmin
+        .from('reports')
+        .update({
+          incident_id: incident.incident_id
+        })
+        .eq('report_id', id)
+        .select()
+        .maybeSingle();
+
+      if (retryRes.error) {
+        // Rollback incident creation
+        await supabaseAdmin.from('incidents').delete().eq('incident_id', incident.incident_id);
+        console.error('[verifyReport] failed to update report:', retryRes.error);
+        throw retryRes.error;
+      }
+      report = retryRes.data;
     }
 
-    // Try updating status column if permitted by DB constraints
+    // Trigger notification to resident submitter
     try {
-      await supabaseAdmin
-        .from('reports')
-        .update({ status: 'in_progress' })
-        .eq('report_id', id);
-    } catch (sErr) {
-      console.warn('[verifyReport] notice: status in_progress not updated on report table:', sErr.message);
+      const { createNotificationHelper } = require('./notificationController');
+      if (report && report.user_id) {
+        const reportShortId = `#${String(id).slice(0, 8).toUpperCase()}`;
+        await createNotificationHelper({
+          title: `Status Update on Report ${reportShortId} - In-progress`,
+          body: `An admin has reviewed and verified your submission. The issue is now queued for animal control. Thank you for helping keep the community safe!`,
+          type: 'Incidents',
+          sent_by: validAdminId,
+          recipientUserIds: [report.user_id]
+        });
+      }
+    } catch (notifErr) {
+      console.warn('[verifyReport] notification trigger warning:', notifErr.message);
     }
 
     return res.json({
@@ -664,10 +704,28 @@ async function rejectReport(req, res) {
       return res.status(404).json({ error: 'Report not found.' });
     }
 
+    // Trigger notification to resident submitter
+    try {
+      const { createNotificationHelper } = require('./notificationController');
+      if (data && data.user_id) {
+        const reportShortId = `#${String(id).slice(0, 8).toUpperCase()}`;
+        await createNotificationHelper({
+          title: `Status Update on Report ${reportShortId} - Rejected`,
+          body: `There was an issue with your report so the administrator could not verify it. We are sorry for the inconvenience. Still, thank you for using our system.`,
+          type: 'Incidents',
+          sent_by: req.user?.user_id || null,
+          recipientUserIds: [data.user_id]
+        });
+      }
+    } catch (notifErr) {
+      console.warn('[rejectReport] notification trigger warning:', notifErr.message);
+    }
+
     return res.json({
       message: 'Report rejected successfully.',
       report: data,
     });
+
   } catch (err) {
     console.error('[rejectReport] error:', err);
     return res.status(500).json({ error: 'Failed to reject report.' });

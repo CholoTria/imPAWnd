@@ -10,6 +10,21 @@ const ALL_BARANGAYS = [
 ];
 
 /**
+ * Helper to retrieve the latest approved/linked report for an incident.
+ */
+function getLatestReport(reports) {
+  if (!reports || !Array.isArray(reports) || reports.length === 0) return null;
+  return [...reports].sort((a, b) => {
+    const timeA = new Date(a.submitted_at || a.created_at || a.verified_at || 0).getTime();
+    const timeB = new Date(b.submitted_at || b.created_at || b.verified_at || 0).getTime();
+    if (timeA !== timeB) return timeB - timeA;
+    const idA = typeof a.report_id === 'number' ? a.report_id : parseInt(String(a.report_id || 0), 10) || 0;
+    const idB = typeof b.report_id === 'number' ? b.report_id : parseInt(String(b.report_id || 0), 10) || 0;
+    return idB - idA;
+  })[0];
+}
+
+/**
  * GET /api/reports-generation/analytics
  * Fetches operational summary statistics, chart datasets, and detail tables
  * connected directly to all database records across the system.
@@ -135,7 +150,7 @@ async function getAnalyticsData(req, res) {
       else if (st === 'unsuccessful') unsuccessfulIncidents++;
       else inProgressIncidents++;
 
-      const rep = (inc.reports && inc.reports[0]) ? inc.reports[0] : null;
+      const rep = getLatestReport(inc.reports);
       if (rep && rep.barangay && incidentsPerBarangayMap[rep.barangay] !== undefined) {
         incidentsPerBarangayMap[rep.barangay]++;
       }
@@ -166,11 +181,20 @@ async function getAnalyticsData(req, res) {
     let adopted = 0;
     let deceased = 0;
 
+    function getResolutionOutcome(statusStr) {
+      if (!statusStr) return null;
+      const s = statusStr.toLowerCase().trim();
+      if (s === 'adopted') return 'adopted';
+      if (s === 'redeemed' || s === 'reclaimed' || s === 'claimed') return 'redeemed';
+      if (s === 'deceased' || s === 'euthanized') return 'deceased';
+      return null;
+    }
+
     dbImpounds.forEach(imp => {
-      const st = (imp.status || '').toLowerCase();
-      if (st.includes('redeem')) redeemed++;
-      else if (st.includes('adopt')) adopted++;
-      else if (st.includes('deceased') || st.includes('euthanized')) deceased++;
+      const outcome = getResolutionOutcome(imp.status);
+      if (outcome === 'redeemed') redeemed++;
+      else if (outcome === 'adopted') adopted++;
+      else if (outcome === 'deceased') deceased++;
     });
 
     let totalImpoundResolution = redeemed + adopted + deceased;
@@ -199,7 +223,7 @@ async function getAnalyticsData(req, res) {
     });
 
     const incidentsTable = dbIncidents.map(inc => {
-      const rep = (inc.reports && inc.reports[0]) ? inc.reports[0] : {};
+      const rep = getLatestReport(inc.reports) || {};
       const verifiedFormatted = inc.created_at || inc.verified_at ? new Date(inc.created_at || inc.verified_at).toLocaleString('en-US', {
         month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true
       }) : '-';
@@ -219,7 +243,13 @@ async function getAnalyticsData(req, res) {
       };
     });
 
-    const impoundTable = dbImpounds.map(imp => {
+    function cleanNum(val, fallback = '1') {
+      if (!val) return String(fallback);
+      const d = String(val).replace(/[^0-9]/g, '');
+      return d ? String(parseInt(d, 10)) : String(val).trim();
+    }
+
+    const impoundTable = dbImpounds.map((imp, idx) => {
       const anim = animalsMap[String(imp.animal_id)] || {};
       const intakeFormatted = imp.intake_at ? new Date(imp.intake_at).toLocaleString('en-US', {
         month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true
@@ -228,7 +258,7 @@ async function getAnalyticsData(req, res) {
       return {
         animalType: anim.type || anim.animal_type || 'Dog',
         breed: anim.breed || 'Aspin',
-        dogCatNo: imp.dog_cat_no || '1',
+        dogCatNo: cleanNum(imp.dog_cat_no || anim.dog_cat_no || anim.tag_no, idx + 1),
         cageNo: imp.cage_no || '1',
         barangayCaught: imp.barangay_caught || anim.barangay || '-',
         intakeAt: intakeFormatted
@@ -236,18 +266,20 @@ async function getAnalyticsData(req, res) {
     });
 
     const resolutionTable = dbImpounds
-      .filter(imp => ['redeemed', 'adopted', 'deceased', 'euthanized', 'claimed'].includes((imp.status || '').toLowerCase()))
-      .map(imp => {
+      .filter(imp => getResolutionOutcome(imp.status) !== null)
+      .map((imp, idx) => {
+        const anim = animalsMap[String(imp.animal_id)] || {};
         const resolvedFormatted = imp.resolved_at ? new Date(imp.resolved_at).toLocaleString('en-US', {
           month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true
         }) : '-';
 
-        const statusTitle = imp.status ? (imp.status.charAt(0).toUpperCase() + imp.status.slice(1)) : 'Redeemed';
+        const outcome = getResolutionOutcome(imp.status);
+        const statusTitle = outcome === 'adopted' ? 'Adopted' : (outcome === 'deceased' ? 'Deceased' : 'Redeemed');
 
         return {
           claimantName: imp.claimant_name || 'Resident',
           claimantNumber: imp.claimant_number || '-',
-          dogCatNo: imp.dog_cat_no || '1',
+          dogCatNo: cleanNum(imp.dog_cat_no || anim.dog_cat_no || anim.tag_no, idx + 1),
           cageNo: imp.cage_no || '1',
           status: statusTitle,
           resolvedAt: resolvedFormatted

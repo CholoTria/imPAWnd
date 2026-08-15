@@ -784,7 +784,7 @@
         </div>
         <div class="p-6 space-y-4">
           <div>
-            <span id="modal-animal-tag" class="text-xs font-bold text-blue-600 uppercase tracking-widest">#PAW-0001</span>
+            <span id="modal-animal-tag" class="text-xs font-bold text-blue-600 uppercase tracking-widest">1</span>
             <h3 id="modal-animal-breed" class="text-xl font-black text-slate-900 mt-0.5">Golden Retriever</h3>
             <p id="modal-animal-type-sex" class="text-xs text-slate-500">Dog • Male</p>
           </div>
@@ -1074,8 +1074,10 @@
         const defaultImg = pet.animal_type === 'Cat' 
           ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&q=80'
           : 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&q=80';
-        const imgSrc = pet.photo_url || defaultImg;
-        const tagNo = pet.tag_no || pet.dog_cat_no || `#PAW-${String(pet.id).slice(0, 4)}`;
+        const rawTagVal = pet.dog_cat_no || pet.tag_no || String(pet.id || 1);
+        const tagDigits = String(rawTagVal).replace(/[^0-9]/g, '');
+        const tagNo = tagDigits ? String(parseInt(tagDigits, 10) || 1) : String(rawTagVal);
+
         
         let statusText = 'Owned';
         let statusBadgeClass = 'bg-emerald-500 text-white';

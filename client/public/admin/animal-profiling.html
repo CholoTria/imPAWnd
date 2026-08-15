@@ -389,7 +389,7 @@
         </button>
         <div class="w-full text-center">
           <h2 class="text-base font-extrabold text-[#0A2540] leading-tight">Animal Details</h2>
-          <p id="modal-tag-title" class="text-sm font-bold text-[#0A2540] leading-tight">(#PAW - 0000)</p>
+          <p id="modal-tag-title" class="text-sm font-bold text-[#0A2540] leading-tight">(1)</p>
         </div>
       </div>
 
@@ -575,8 +575,8 @@
           </svg>
         </button>
         <div class="w-full text-center">
-          <h2 class="text-base font-extrabold text-[#0A2540] leading-tight">Impound Records</h2>
-          <p id="impound-records-tag-title" class="text-sm font-bold text-[#0A2540] leading-tight">(#PAW - 0000)</p>
+          <h2 class="text-base font-extrabold text-[#0A2540] leading-tight">Impound History</h2>
+          <p id="impound-records-tag-title" class="text-sm font-bold text-[#0A2540] leading-tight">1</p>
         </div>
       </div>
 
@@ -654,7 +654,8 @@
         modalViewRecordsBtn.addEventListener('click', (e) => {
           e.preventDefault();
           if (impoundRecordsModalOverlay) {
-            document.getElementById('impound-records-tag-title').innerText = `(${activeModalTagNo || '#PAW - 0000'})`;
+            const tagNum = (activeModalTagNo || '').replace(/[^0-9]/g, '') || '1';
+            document.getElementById('impound-records-tag-title').innerText = `(${tagNum})`;
             const listContainer = document.getElementById('impound-records-list-container');
             if (listContainer) {
               let recs = (activeModalAnimal && activeModalAnimal.impound_records && Array.isArray(activeModalAnimal.impound_records))
@@ -796,10 +797,11 @@
       }
 
       function renderAnimalCard(animal, index) {
-        const tagNo = animal.tag_no || `#PAW - ${String(index + 1).padStart(4, '0')}`;
-        const rawNum = (tagNo.match(/\d+/) || [String(index + 1)])[0];
-        const numStr = String(parseInt(rawNum, 10) || (index + 1)).padStart(2, '0');
-        const dogCatNo = animal.dog_cat_no || numStr;
+        const rawNum = ((animal.tag_no || animal.dog_cat_no || '').replace(/[^0-9]/g, '') || String(index + 1));
+        const numStr = String(parseInt(rawNum, 10) || (index + 1));
+        const tagNo = numStr;
+        const dogCatNoDigits = animal.dog_cat_no ? String(animal.dog_cat_no).replace(/[^0-9]/g, '') : '';
+        const dogCatNo = dogCatNoDigits ? String(parseInt(dogCatNoDigits, 10)) : numStr;
         const cageNo = animal.cage_no || numStr;
         const breed = animal.breed || 'Unknown';
         const type = animal.animal_type || 'Dog';
@@ -1131,6 +1133,15 @@
       });
       setInterval(loadAnimals, 4000);
     });
+
+    function handleLogout() {
+      try {
+        fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } }).catch(() => {});
+      } catch (e) {}
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('user');
+      window.location.href = '../login.html';
+    }
   </script>
   <script src="../src/js/custom-select.js"></script>
   <script src="../../src/js/image-lightbox.js"></script>

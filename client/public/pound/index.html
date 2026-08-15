@@ -488,7 +488,8 @@
               <i class="fa-solid fa-arrow-left text-base"></i>
             </button>
             <div>
-              <h3 id="modal-header-tag" class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">#PAW - 0000</h3>
+              <h3 id="modal-header-tag" class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Dog/Cat No. 1</h3>
+
               <p id="modal-header-subtitle" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Animal Details</p>
             </div>
           </div>
@@ -508,8 +509,9 @@
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
               <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Dog/Cat Number</p>
-              <p id="modal-animal-id" class="font-black text-slate-800 text-sm mt-0.5">#PAW-0000</p>
+              <p id="modal-animal-id" class="font-black text-slate-800 text-sm mt-0.5">1</p>
             </div>
+
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
               <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Barangay Caught</p>
               <p id="modal-cage-no" class="font-black text-slate-800 text-sm mt-0.5">-</p>
@@ -753,15 +755,16 @@
     function formatTagNo(rawTag, fallbackId = 1) {
       if (!rawTag) {
         const num = String(fallbackId).replace(/[^0-9]/g, '') || '1';
-        return `#PAW - ${num.padStart(4, '0')}`;
+        return String(parseInt(num, 10) || 1);
       }
       const str = String(rawTag).trim();
       const digits = str.replace(/[^0-9]/g, '');
       if (digits) {
-        return `#PAW - ${digits.padStart(4, '0')}`;
+        return String(parseInt(digits, 10) || 1);
       }
       return str;
     }
+
 
     function formatDateDisplay(dateStr) {
       if (!dateStr) return '-';
@@ -985,9 +988,10 @@
 
             <!-- Animal Tag & Intake Status Chip -->
             <div class="flex items-center justify-between gap-2 pt-0.5">
-              <h3 class="text-lg sm:text-xl font-black text-blue-700 tracking-tight">${dog.tag}</h3>
+              <h3 class="text-base sm:text-lg font-black text-blue-700 tracking-tight">Dog/Cat No. ${dog.tag}</h3>
               ${timeChipHTML}
             </div>
+
 
             <!-- Animal Name / Breed Header -->
             <div class="space-y-0.5">
@@ -1150,7 +1154,8 @@
       if (!dog) return;
 
       selectedDogId = id;
-      if ($('modal-header-tag')) $('modal-header-tag').textContent = dog.tag;
+      if ($('modal-header-tag')) $('modal-header-tag').textContent = `Dog/Cat No. ${dog.tag}`;
+
       if ($('modal-animal-id')) $('modal-animal-id').textContent = dog.tag;
       if ($('modal-cage-no')) $('modal-cage-no').textContent = dog.location || '-';
       if ($('modal-dog-img')) {

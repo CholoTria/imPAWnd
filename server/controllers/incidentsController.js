@@ -41,8 +41,16 @@ function getIncidentSummary(incident) {
     }
   });
 
-  // Use the first linked report's location as representative
-  const primaryReport = reports[0];
+  // Sort reports descending by timestamp/ID to use the latest linked report as representative
+  const sortedReports = [...reports].sort((a, b) => {
+    const timeA = new Date(a.submitted_at || a.created_at || a.verified_at || 0).getTime();
+    const timeB = new Date(b.submitted_at || b.created_at || b.verified_at || 0).getTime();
+    if (timeA !== timeB) return timeB - timeA;
+    const idA = typeof a.report_id === 'number' ? a.report_id : parseInt(String(a.report_id || 0), 10) || 0;
+    const idB = typeof b.report_id === 'number' ? b.report_id : parseInt(String(b.report_id || 0), 10) || 0;
+    return idB - idA;
+  });
+  const primaryReport = sortedReports[0];
   return {
     severity: maxSeverity,
     barangay: primaryReport.barangay || '-',
@@ -230,6 +238,65 @@ async function updateIncidentStatus(req, res) {
       console.error('[updateIncidentStatus] error updating linked reports status:', reportsUpdateErr);
     }
 
+    // Trigger automatic notification for Admins & Report Submitters
+    try {
+      const { createNotificationHelper } = require('./notificationController');
+      const incShortId = `#${String(id).slice(0, 8).toUpperCase()}`;
+
+      // Fetch linked reports to notify submitters
+      const { data: linkedReports } = await supabaseAdmin
+        .from('reports')
+        .select('report_id, user_id')
+        .eq('incident_id', id);
+
+      if (status === 'accomplished') {
+        // Admin notification
+        await createNotificationHelper({
+          title: 'Successful Animal Control Operation',
+          body: `The animal control operation for ${incShortId} was successfully completed.`,
+          type: 'Incidents',
+          targetRoles: ['admin', 'administrator', 'system_admin']
+        });
+
+        // Resident notifications for linked report submitters
+        for (const r of (linkedReports || [])) {
+          if (r.user_id) {
+            const repShortId = `#${String(r.report_id).slice(0, 8).toUpperCase()}`;
+            await createNotificationHelper({
+              title: `Status Update on Report ${repShortId} - Resolved`,
+              body: `Your report ${repShortId} has now been successfully resolved.`,
+              type: 'Incidents',
+              recipientUserIds: [r.user_id]
+            });
+          }
+        }
+      } else if (status === 'unsuccessful') {
+        // Admin notification
+        await createNotificationHelper({
+          title: 'Unsuccessful Animal Control Operation',
+          body: `The animal control operation for ${incShortId} was completed but was unable to locate or retrieve the animal.`,
+          type: 'Incidents',
+          targetRoles: ['admin', 'administrator', 'system_admin']
+        });
+
+        // Resident notifications for linked report submitters
+        for (const r of (linkedReports || [])) {
+          if (r.user_id) {
+            const repShortId = `#${String(r.report_id).slice(0, 8).toUpperCase()}`;
+            await createNotificationHelper({
+              title: 'Unsuccessful Animal Control Operation',
+              body: `Your report ${repShortId} with an incident ID of ${incShortId} has been unsuccessful. If the animal is still in the area, do not hesitate to report it once again.`,
+              type: 'Incidents',
+              recipientUserIds: [r.user_id]
+            });
+          }
+        }
+      }
+    } catch (notifErr) {
+      console.warn('[updateIncidentStatus] Notification trigger warning:', notifErr.message);
+    }
+
+
     return res.json({
       message: 'Incident status updated successfully.',
       incident
@@ -264,20 +331,27 @@ async function linkReportToIncident(req, res) {
       return res.status(404).json({ error: 'Incident not found.' });
     }
 
-    let reportStatus = 'in_progress';
-    if (incident.status === 'accomplished') reportStatus = 'resolved';
-    else if (incident.status === 'unsuccessful') reportStatus = 'unsuccessful';
-    else if (incident.status === 'in-progress') reportStatus = 'in_progress';
-
-    // 2. Link report and set appropriate status
-    const { data: report, error: reportErr } = await supabaseAdmin
+    // 2. Link report to incident with status verified, falling back to incident_id update if constraint triggers
+    let { data: report, error: reportErr } = await supabaseAdmin
       .from('reports')
-      .update({ incident_id: incidentId, status: reportStatus })
+      .update({ incident_id: incidentId, status: 'verified' })
       .eq('report_id', reportId)
       .select()
       .maybeSingle();
 
-    if (reportErr) throw reportErr;
+    if (reportErr) {
+      console.warn('[linkReportToIncident] status update notice, attempting fallback to incident_id only:', reportErr.message);
+      const retryRes = await supabaseAdmin
+        .from('reports')
+        .update({ incident_id: incidentId })
+        .eq('report_id', reportId)
+        .select()
+        .maybeSingle();
+
+      if (retryRes.error) throw retryRes.error;
+      report = retryRes.data;
+    }
+
     if (!report) {
       return res.status(404).json({ error: 'Report not found.' });
     }
@@ -288,7 +362,7 @@ async function linkReportToIncident(req, res) {
     });
   } catch (err) {
     console.error('[linkReportToIncident] error:', err);
-    return res.status(500).json({ error: 'Failed to link report to incident.' });
+    return res.status(500).json({ error: err.message || 'Failed to link report to incident.' });
   }
 }
 

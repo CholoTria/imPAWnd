@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Notifications — imPAWnd</title>
-  <meta name="description" content="Stay updated on pet registrations, community activities, and local safety.">
+  <meta name="description" content="Stay updated on your report's status, redemption/adoption confirmations, community activities, local safety alerts, and notices.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -35,10 +35,10 @@
     
     /* Interactive card transitions */
     .notification-card {
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .notification-card:hover {
-      transform: translateY(-2px);
+      border-color: #cbd5e1;
     }
   </style>
 </head>
@@ -47,7 +47,6 @@
   <!-- Mobile Top Bar -->
   <header class="md:hidden bg-blue-700 text-white px-4 py-3 flex items-center justify-between shadow-md z-40 flex-shrink-0">
     <div class="flex items-center space-x-3">
-      <!-- Hamburger Menu Toggle Button -->
       <button id="mobile-sidebar-toggle" type="button" class="p-1 rounded-lg hover:bg-white/10 transition-colors">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -93,7 +92,6 @@
         </div>
         <span class="sidebar-brand-text text-xl font-extrabold text-white tracking-tight">imPAWnd</span>
       </div>
-      <!-- Mobile Close Button -->
       <button id="mobile-sidebar-close" type="button" class="md:hidden text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -187,59 +185,57 @@
   <div class="flex-1 flex flex-col overflow-hidden bg-slate-50">
 
     <!-- Scrollable content area -->
-    <main class="flex-1 overflow-y-auto p-6 lg:p-12 space-y-6 max-w-5xl w-full mx-auto">
+    <main class="flex-1 overflow-y-auto p-6 lg:p-10 space-y-6 max-w-6xl w-full mx-auto">
 
       <!-- Header Top Row -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 class="text-4xl font-extrabold text-[#0f172a] tracking-tight">Notifications</h1>
-          <p class="text-sm text-slate-500 mt-1">Stay updated on pet registrations, community activities, and local safety.</p>
-        </div>
-        
-        <!-- Header Actions -->
-        <div class="flex items-center gap-6 text-sm font-semibold">
-          <button onclick="markAllAsRead()" class="flex items-center gap-2 text-blue-600 hover:text-blue-700 transition-colors cursor-pointer">
-            <!-- Double check icon -->
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <div>
+        <h1 class="text-3xl lg:text-4xl font-extrabold text-[#0284c7] tracking-tight">Notifications</h1>
+        <p id="notif-header-subtitle" class="text-xs lg:text-sm text-slate-500 mt-1">Stay updated on your report's status, redemption/adoption confirmations, community activities, local safety alerts, and notices.</p>
+      </div>
+
+
+      <!-- Controls & Tabs Navigation Bar -->
+      <div class="border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 sm:pb-0">
+        <!-- Tabs -->
+        <nav id="category-tabs-nav" class="flex space-x-6 -mb-px" aria-label="Tabs">
+          <button onclick="selectTab('All')" id="tab-All" class="border-b-2 border-slate-800 text-slate-900 font-extrabold py-3 px-1 text-sm cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+            All
+          </button>
+          
+          <button onclick="selectTab('My Updates')" id="tab-MyUpdates" class="border-b-2 border-transparent text-slate-500 hover:text-slate-800 py-3 px-1 text-sm font-semibold cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+            My Updates
+            <span id="badge-MyUpdates" class="bg-red-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+          </button>
+          
+          <button onclick="selectTab('Events')" id="tab-Events" class="border-b-2 border-transparent text-slate-500 hover:text-slate-800 py-3 px-1 text-sm font-semibold cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+            Events
+            <span id="badge-Events" class="bg-red-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+          </button>
+        </nav>
+
+
+        <!-- Search & Mark All Read -->
+        <div id="controls-right-container" class="flex items-center justify-end gap-4 ml-auto">
+          <!-- Search box -->
+          <div id="search-input-container" class="relative flex-1 sm:w-48">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="search" id="search-input" oninput="handleSearch(this.value)" placeholder="" 
+              class="w-full bg-white border border-slate-300 rounded-full pl-8 pr-3 py-1 text-xs text-slate-700 focus:outline-none focus:border-blue-500 shadow-2xs" />
+          </div>
+
+          <!-- Mark all as read -->
+          <button onclick="markAllAsRead()" class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors cursor-pointer whitespace-nowrap">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7m-12 6l3 3 7.5-7.5" />
             </svg>
             Mark all as read
           </button>
-          
-          <button onclick="openSettings()" class="flex items-center gap-2 text-slate-500 hover:text-slate-700 transition-colors cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            Settings
-          </button>
         </div>
+
       </div>
 
-      <!-- Categories Tabs Navigation -->
-      <div class="border-b border-slate-200">
-        <nav class="flex space-x-8 -mb-px" aria-label="Tabs">
-          <button onclick="selectTab('All')" id="tab-All" class="border-b-2 border-blue-600 text-blue-600 font-bold py-3 px-1 text-sm cursor-pointer whitespace-nowrap">
-            All
-          </button>
-          <button onclick="selectTab('Personal')" id="tab-Personal" class="border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 py-3 px-1 text-sm font-semibold cursor-pointer whitespace-nowrap">
-            Personal
-          </button>
-          <button onclick="selectTab('Events')" id="tab-Events" class="border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 py-3 px-1 text-sm font-semibold cursor-pointer whitespace-nowrap">
-            Events
-          </button>
-          <button onclick="selectTab('Safety Alerts')" id="tab-Safety" class="border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 py-3 px-1 text-sm font-semibold cursor-pointer whitespace-nowrap flex items-center gap-2">
-            Safety Alerts
-            <span id="badge-Safety" class="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full hidden">0</span>
-          </button>
-          <button onclick="selectTab('System Updates')" id="tab-System" class="border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 py-3 px-1 text-sm font-semibold cursor-pointer whitespace-nowrap">
-            System Updates
-          </button>
-        </nav>
-      </div>
-
-      <!-- Notifications List Feed -->
-      <div id="notification-list" class="space-y-4">
+      <!-- Notifications Feed List Container -->
+      <div id="notification-list" class="space-y-3">
         <!-- Rendered dynamically by javascript -->
       </div>
 
@@ -250,304 +246,424 @@
     </main>
   </div>
 
-  <!-- Settings Modal (Simple Premium Design Overlay) -->
-  <div id="settings-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-    <div class="flex min-h-full items-center justify-center p-4">
-      <div class="fixed inset-0 bg-black/40 backdrop-blur-sm" onclick="closeSettings()"></div>
-      <div class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 overflow-hidden transform transition-all">
-        <div class="flex items-center justify-between border-b border-slate-150 pb-4 mb-4">
-          <h3 class="text-lg font-bold text-slate-900">Notification Settings</h3>
-          <button onclick="closeSettings()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm font-semibold text-slate-800">Email Notifications</p>
-              <p class="text-xs text-slate-400">Receive alerts directly to your email inbox</p>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input type="checkbox" checked class="sr-only peer">
-              <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-            </label>
-          </div>
-
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm font-semibold text-slate-800">Safety & Sighting Alerts</p>
-              <p class="text-xs text-slate-400">Get immediately notified for nearby sightings</p>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input type="checkbox" checked class="sr-only peer">
-              <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-            </label>
-          </div>
-
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm font-semibold text-slate-800">Pet Registrations</p>
-              <p class="text-xs text-slate-400">Updates regarding your owned pet licenses</p>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input type="checkbox" checked class="sr-only peer">
-              <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-            </label>
-          </div>
-        </div>
-
-        <div class="mt-6 flex justify-end">
-          <button onclick="closeSettings()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-md cursor-pointer transition-colors">
-            Save Settings
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- ═══════════════════════════════════════════════
        SCRIPTS
   ════════════════════════════════════════════════ -->
   <script>
     /* ─── State ──────────────────────────────────────── */
-    let currentCategory = 'All';
-    let profileData = null;
+    let currentTab = 'All';
+    let searchQuery = '';
+    let expandedId = null;
+    let notificationsList = [];
 
     const $ = id => document.getElementById(id);
 
-    // Initial mockup data matching requested design
-    const notifications = [
-      {
-        id: 1,
-        title: "Coyote Sighting Alert",
-        badge: "High Alert",
-        description: "A large coyote was spotted near Riverside Park trail entrance. Pet owners are advised to keep dogs on short leashes and avoid the area after dusk.",
-        time: "2 hours ago",
-        department: "Safety Services",
-        unread: true,
-        category: "Safety Alerts",
-        icon: "fa-solid fa-triangle-exclamation",
-        iconBg: "bg-red-50",
-        iconColor: "text-red-650"
-      },
-      {
-        id: 2,
-        title: "Dog Registration Approved",
-        badge: null,
-        description: "Good news! The renewal for 'Luna' (Tag #8821) has been processed successfully. Your digital license is now available in your profile.",
-        time: "4 hours ago",
-        department: "Licensing Dept",
-        unread: true,
-        category: "Personal",
-        icon: "fa-solid fa-paw",
-        iconBg: "bg-[#dcfce7]/70",
-        iconColor: "text-emerald-700"
-      },
-      {
-        id: 3,
-        title: "System Maintenance",
-        badge: null,
-        description: "The CivicCare Portal will be down for scheduled maintenance on Sunday, June 12th from 2:00 AM to 4:00 AM EST.",
-        time: "Yesterday",
-        department: "IT Operations",
-        unread: false,
-        category: "System Updates",
-        icon: "fa-solid fa-gear",
-        iconBg: "bg-slate-100",
-        iconColor: "text-slate-500"
-      },
-      {
-        id: 4,
-        title: "New Topic: Community Dog Park",
-        badge: null,
-        description: "Someone responded to your thread \"Shade solutions for the West End dog park\". Check out the new suggestions!",
-        time: "2 days ago",
-        department: "Community Board",
-        unread: false,
-        category: "Events",
-        icon: "fa-regular fa-comment-dots",
-        iconBg: "bg-slate-100",
-        iconColor: "text-slate-500"
-      }
-    ];
+    /* ─── Icon & Visual Style Helper ──────────────────── */
+    function getNotifVisuals(item) {
+      const title = (item.title || '').toLowerCase();
+      const type = (item.type || '').toLowerCase();
 
-    /* ─── Render Feed ────────────────────────────────── */
-    function renderNotifications() {
+      if (title.includes('awaiting redemption') || title.includes('awaiting adoption')) {
+        return { icon: 'fa-solid fa-clipboard-list', iconBg: 'bg-slate-200/80', iconColor: 'text-slate-600' };
+      }
+      if (title.includes('account verification') || type === 'accounts') {
+        return { icon: 'fa-solid fa-user-group', iconBg: 'bg-blue-50', iconColor: 'text-blue-500' };
+      }
+      if (title.includes('status update on report') || title.includes('report')) {
+        if (title.includes('resolved')) {
+          return { icon: 'fa-solid fa-clipboard-check', iconBg: 'bg-blue-50', iconColor: 'text-blue-500' };
+        }
+        return { icon: 'fa-solid fa-clipboard-list', iconBg: 'bg-slate-200/70', iconColor: 'text-slate-500' };
+      }
+      if (title.includes('unsuccessful')) {
+        return { icon: 'fa-solid fa-triangle-exclamation', iconBg: 'bg-blue-50', iconColor: 'text-blue-500' };
+      }
+      if (title.includes('redemption') || title.includes('adoption') || title.includes('impounded')) {
+        return { icon: 'fa-solid fa-house-chimney', iconBg: 'bg-blue-50', iconColor: 'text-blue-500' };
+      }
+      if (title.includes('submission') || title.includes('capacity') || title.includes('open')) {
+        return { icon: 'fa-solid fa-circle-info', iconBg: 'bg-blue-50', iconColor: 'text-blue-500' };
+      }
+      if (title.includes('notice') || type === 'general updates') {
+        return { icon: 'fa-solid fa-comment-dots', iconBg: 'bg-slate-200/70', iconColor: 'text-slate-500' };
+      }
+      if (title.includes('vaccination') || title.includes('free anti-rabies') || type === 'events' || type === 'vaccination') {
+        return { icon: 'fa-solid fa-thumbtack', iconBg: 'bg-blue-50', iconColor: 'text-blue-500' };
+      }
+      return { icon: 'fa-solid fa-bell', iconBg: 'bg-blue-50', iconColor: 'text-blue-500' };
+    }
+
+    /* ─── Caretaker Steps Generator ───────────────────── */
+    function getCaretakerStepsHTML(item) {
+      const title = (item.title || '').toLowerCase();
+      const body = (item.body || item.description || '').toLowerCase();
+
+      const isCaretakerNotif = title.includes('awaiting redemption') || title.includes('awaiting adoption') || item.type === 'Caretaker Notifs';
+      if (!isCaretakerNotif) return '';
+
+      const isAdoption = title.includes('adoption') || body.includes('adoption');
+      const formType = isAdoption ? 'adoption' : 'redemption';
+      const actionType = isAdoption ? 'Adopted' : 'Redeemed';
+
+      return `
+        <div class="mt-3 text-xs text-slate-700 space-y-1.5">
+          <p class="font-bold text-slate-800">Steps:</p>
+          <ul class="list-disc list-inside space-y-1 pl-1 text-slate-600 leading-relaxed">
+            <li>Take note of the cage number;</li>
+            <li>Ensure the animal is ready for pickup;</li>
+            <li>Once the owner is at the pound, check the ${formType} form thoroughly;</li>
+            <li>Once verified, take a picture of the form and upload it in the animal details as a &ldquo;Proof of ${formType.charAt(0).toUpperCase() + formType.slice(1)}&rdquo;;</li>
+            <li>Once uploaded, release the animal to the owner and mark the animal as ${actionType}.</li>
+          </ul>
+        </div>
+      `;
+    }
+
+    /* ─── Format Time Helper ──────────────────────────── */
+    function formatTimeAgo(isoString) {
+      if (!isoString) return 'Just now';
+      const date = new Date(isoString);
+      if (isNaN(date.getTime())) return 'Recently';
+
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMs / 3600000);
+      const diffDays = Math.floor(diffMs / 86400000);
+
+      if (diffMins < 1) return 'Just now';
+      if (diffMins < 60) return `${diffMins} mins ago`;
+      if (diffHours < 24) return `${diffHours} ${diffHours === 1 ? 'hour' : 'hours'} ago`;
+      if (diffDays < 7) return `${diffDays} ${diffDays === 1 ? 'day' : 'days'} ago`;
+
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    /* ─── Render Notifications ────────────────────────── */
+    function renderNotificationsFeed() {
       const container = $('notification-list');
       if (!container) return;
 
       container.innerHTML = '';
 
-      const filtered = notifications.filter(item => {
-        if (currentCategory === 'All') return true;
-        return item.category === currentCategory;
+      // Filter by tab and search
+      const filtered = notificationsList.filter(item => {
+        // Tab filter
+        if (currentTab === 'My Updates' && item.category !== 'My Updates') return false;
+        if (currentTab === 'Events' && item.category !== 'Events') return false;
+
+        // Search query filter
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          const t = (item.title || '').toLowerCase();
+          const b = (item.body || item.description || '').toLowerCase();
+          return t.includes(q) || b.includes(q);
+        }
+
+        return true;
       });
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="flex flex-col items-center justify-center p-12 text-center bg-white rounded-2xl border border-slate-200">
-            <div class="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center mb-3 text-slate-400">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5" />
-              </svg>
+          <div class="flex flex-col items-center justify-center p-12 text-center bg-white rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-3 text-slate-400">
+              <i class="fa-solid fa-inbox text-xl"></i>
             </div>
-            <h4 class="font-bold text-slate-700 text-sm">No notifications here</h4>
-            <p class="text-xs text-slate-400 mt-1">There are no notifications in this category yet.</p>
+            <h4 class="font-bold text-slate-700 text-sm">No notifications found</h4>
+            <p class="text-xs text-slate-400 mt-1">There are no notifications matching your view.</p>
           </div>
         `;
+        updateBadges();
         return;
       }
 
       filtered.forEach(item => {
+        const isExpanded = expandedId === item.id;
+        const visuals = getNotifVisuals(item);
+        const timeAgo = formatTimeAgo(item.sent_at || item.time);
+
         const card = document.createElement('div');
-        card.className = `notification-card relative flex gap-4 p-5 rounded-2xl border cursor-pointer select-none transition-all ${
-          item.unread 
-            ? 'bg-white border-slate-200 shadow-sm' 
-            : 'bg-slate-50/70 border-slate-150 text-slate-500'
-        }`;
-        
-        card.onclick = () => toggleReadStatus(item.id);
 
-        card.innerHTML = `
-          <!-- Unread red dot in top right -->
-          ${item.unread ? '<span class="w-2.5 h-2.5 bg-red-500 rounded-full absolute top-5 right-5 shadow-sm"></span>' : ''}
-
-          <!-- Icon container (Circle matching original mock style) -->
-          <div class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 text-lg ${
-            item.unread ? item.iconBg : 'bg-slate-200/50'
-          } ${
-            item.unread ? item.iconColor : 'text-slate-400'
-          }">
-            <i class="${item.icon}"></i>
-          </div>
-
-          <!-- Card Body -->
-          <div class="flex-1 min-w-0 pr-6 space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 class="font-bold text-sm tracking-tight ${
-                item.unread ? 'text-slate-900' : 'text-slate-600'
-              }">${item.title}</h3>
-              ${item.badge ? `<span class="bg-red-605 text-white text-[9px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-sm">${item.badge}</span>` : ''}
+        if (isExpanded) {
+          // ── EXPANDED CARD VIEW (Exact Screenshot 2 & 3 style) ──
+          card.className = `notification-card relative bg-white p-5 lg:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4`;
+          card.innerHTML = `
+            <!-- Expanded Header Row: Back button (left) and Mark as read (right) -->
+            <div class="flex items-center justify-between pb-2">
+              <button type="button" onclick="toggleExpand('${item.id}', event)" class="w-9 h-9 border border-slate-200 rounded-full flex items-center justify-center text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+                <i class="fa-solid fa-chevron-left text-sm"></i>
+              </button>
+              
+              <button type="button" onclick="markSingleAsRead('${item.id}'); toggleExpand('${item.id}', event);" class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7m-12 6l3 3 7.5-7.5" />
+                </svg>
+                Mark as read
+              </button>
             </div>
-            
-            <p class="text-sm leading-relaxed ${
-              item.unread ? 'text-slate-600' : 'text-slate-400'
-            }">${item.description}</p>
-            
-            <div class="text-xs font-semibold text-slate-400 pt-0.5 flex items-center gap-1.5">
-              <span>${item.time}</span>
-              <span>&bull;</span>
-              <span>${item.department}</span>
+
+            <!-- Content Header (Icon + Title + Body) -->
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-full ${visuals.iconBg} ${visuals.iconColor} flex items-center justify-center flex-shrink-0 text-base">
+                <i class="${visuals.icon}"></i>
+              </div>
+
+              <div class="flex-1 min-w-0 pr-2">
+                <h3 class="font-extrabold text-sm text-slate-900 tracking-tight leading-snug">${item.title}</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.body || item.description || ''}</p>
+              </div>
             </div>
-          </div>
-        `;
+
+            <!-- Expanded Details Content (Caretaker Steps / Reminders / Poster Image) -->
+            <div class="pl-14 space-y-4">
+              ${getCaretakerStepsHTML(item)}
+
+              ${(item.title.toLowerCase().includes('anti-rabies') || item.title.toLowerCase().includes('vaccination')) ? `
+                <div class="text-xs text-slate-700 space-y-1.5">
+                  <p class="font-bold text-slate-800">Reminders:</p>
+                  <ul class="list-disc list-inside space-y-1 pl-1 text-slate-600">
+                    <li>3 months old & above</li>
+                    <li>Wash your pet first before having it vaccinated</li>
+                    <li>Not pregnant/sick</li>
+                  </ul>
+                </div>
+              ` : ''}
+
+              ${item.image_url ? `
+                <div class="rounded-2xl overflow-hidden border border-slate-200 max-w-lg shadow-sm">
+                  <img src="${item.image_url}" alt="Event attached image" class="w-full object-contain max-h-96 bg-slate-50" />
+                </div>
+              ` : ''}
+
+              ${(item.category === 'Events' || item.type === 'Events' || item.title.toLowerCase().includes('vaccination')) ? `
+                <div class="text-[11px] text-slate-500 space-y-0.5 pt-1">
+                  <p>For more inquiries contact the Municipal Agriculture Office - Orani through:</p>
+                  <p class="font-medium text-slate-700">rizalalitala@gmail.com</p>
+                  <p class="font-medium text-slate-700">Orani Animal Control on Facebook</p>
+                </div>
+              ` : ''}
+
+              <div class="text-[11px] font-medium text-slate-400 pt-2">
+                ${timeAgo} ${item.sent_by ? '&bull; MAO Admin' : ''}
+              </div>
+            </div>
+          `;
+        } else {
+          // ── STANDARD CARD VIEW (Screenshot 1 style) ──
+          card.className = `notification-card relative bg-white p-4 lg:p-5 rounded-2xl border border-slate-200 flex items-start gap-4 cursor-pointer select-none transition-all ${
+            item.unread ? 'bg-white' : 'bg-white/80'
+          }`;
+          
+          card.onclick = (e) => handleCardClick(item, e);
+
+          card.innerHTML = `
+            <!-- Unread Red Dot (Top-Right) -->
+            ${item.unread ? '<span class="w-2.5 h-2.5 bg-red-500 rounded-full absolute top-5 right-5 shadow-xs"></span>' : ''}
+
+            <!-- Icon Circle -->
+            <div class="w-10 h-10 rounded-full ${visuals.iconBg} ${visuals.iconColor} flex items-center justify-center flex-shrink-0 text-base">
+              <i class="${visuals.icon}"></i>
+            </div>
+
+            <!-- Content Body -->
+            <div class="flex-1 min-w-0 pr-6 space-y-1">
+              <h3 class="font-bold text-xs lg:text-sm text-slate-900 tracking-tight leading-snug">${item.title}</h3>
+              <p class="text-xs text-slate-600 leading-relaxed font-normal">${item.body || item.description || ''}</p>
+              
+              ${item.image_url ? `
+                <div class="mt-2.5 rounded-xl overflow-hidden border border-slate-200 max-w-sm shadow-2xs">
+                  <img src="${item.image_url}" alt="Event image preview" class="w-full max-h-48 object-cover" />
+                </div>
+              ` : ''}
+
+              <div class="text-[11px] font-medium text-slate-400 pt-1">
+                ${timeAgo} ${item.sent_by ? '&bull; MAO Admin' : ''}
+              </div>
+            </div>
+          `;
+        }
 
         container.appendChild(card);
       });
 
-      updateBadgeCounts();
+      updateBadges();
     }
 
-    /* ─── State Updaters ────────────────────────────── */
-    function toggleReadStatus(id) {
-      const idx = notifications.findIndex(n => n.id === id);
-      if (idx !== -1) {
-        notifications[idx].unread = !notifications[idx].unread;
-        renderNotifications();
+    /* ─── Card Click Handler ─────────────────────────── */
+
+    async function handleCardClick(item, event) {
+      if (item.unread) {
+        markSingleAsRead(item.id);
+      }
+      
+      const title = (item.title || '').toLowerCase();
+      // If event/custom notification with image or caretaker steps, toggle expand view
+      if (
+        item.category === 'Events' || 
+        item.type === 'Events' ||
+        item.image_url || 
+        title.includes('vaccination') ||
+        title.includes('awaiting redemption') ||
+        title.includes('awaiting adoption') ||
+        item.type === 'Caretaker Notifs'
+      ) {
+        expandedId = expandedId === item.id ? null : item.id;
+        renderNotificationsFeed();
       }
     }
 
-    // Dynamic showToast function helper
+    function toggleExpand(id, event) {
+      if (event) {
+        if (event.preventDefault) event.preventDefault();
+        if (event.stopPropagation) event.stopPropagation();
+      }
+      expandedId = expandedId === id ? null : id;
+      renderNotificationsFeed();
+    }
+
+
+    /* ─── API: Fetch Resident Notifications ────────────── */
+    async function fetchNotifications() {
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        notificationsList = [];
+        renderNotificationsFeed();
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/notifications/resident', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && Array.isArray(data.notifications)) {
+            notificationsList = data.notifications;
+            renderNotificationsFeed();
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to fetch resident notifications from API:', err);
+      }
+
+      notificationsList = [];
+      renderNotificationsFeed();
+    }
+
+    /* ─── API: Mark Single Read ──────────────────────── */
+    async function markSingleAsRead(id) {
+      const token = localStorage.getItem('access_token');
+      const idx = notificationsList.findIndex(n => n.id === id);
+      if (idx !== -1) {
+        notificationsList[idx].unread = false;
+        renderNotificationsFeed();
+      }
+
+      if (token) {
+        try {
+          await fetch(`/api/notifications/${id}/read`, {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+        } catch (e) {
+          console.warn('Failed to mark read on backend:', e);
+        }
+      }
+    }
+
+    /* ─── API: Mark All Read ─────────────────────────── */
+    async function markAllAsRead() {
+      const token = localStorage.getItem('access_token');
+      notificationsList.forEach(n => n.unread = false);
+      renderNotificationsFeed();
+      triggerToast('All notifications marked as read');
+
+      if (token) {
+        try {
+          await fetch('/api/notifications/mark-read', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+        } catch (e) {
+          console.warn('Failed to mark all read on backend:', e);
+        }
+      }
+    }
+
+    /* ─── UI Actions ─────────────────────────────────── */
+    function selectTab(tabName) {
+      currentTab = tabName;
+      expandedId = null;
+
+      const tabAll = $('tab-All');
+      const tabMy = $('tab-MyUpdates');
+      const tabEv = $('tab-Events');
+
+      [tabAll, tabMy, tabEv].forEach(btn => {
+        if (!btn) return;
+        btn.className = "border-b-2 border-transparent text-slate-500 hover:text-slate-800 py-3 px-1 text-sm font-semibold cursor-pointer whitespace-nowrap flex items-center gap-1.5";
+      });
+
+      if (tabName === 'All' && tabAll) {
+        tabAll.className = "border-b-2 border-slate-800 text-slate-900 font-extrabold py-3 px-1 text-sm cursor-pointer whitespace-nowrap flex items-center gap-1.5";
+      } else if (tabName === 'My Updates' && tabMy) {
+        tabMy.className = "border-b-2 border-slate-800 text-slate-900 font-extrabold py-3 px-1 text-sm cursor-pointer whitespace-nowrap flex items-center gap-1.5";
+      } else if (tabName === 'Events' && tabEv) {
+        tabEv.className = "border-b-2 border-slate-800 text-slate-900 font-extrabold py-3 px-1 text-sm cursor-pointer whitespace-nowrap flex items-center gap-1.5";
+      }
+
+      renderNotificationsFeed();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val || '';
+      renderNotificationsFeed();
+    }
+
+    function updateBadges() {
+      const myUnread = notificationsList.filter(n => n.category === 'My Updates' && n.unread).length;
+      const evUnread = notificationsList.filter(n => n.category === 'Events' && n.unread).length;
+
+      const bMy = $('badge-MyUpdates');
+      if (bMy) {
+        if (myUnread > 0) {
+          bMy.textContent = myUnread;
+          bMy.classList.remove('hidden');
+        } else {
+          bMy.classList.add('hidden');
+        }
+      }
+
+      const bEv = $('badge-Events');
+      if (bEv) {
+        if (evUnread > 0) {
+          bEv.textContent = evUnread;
+          bEv.classList.remove('hidden');
+        } else {
+          bEv.classList.add('hidden');
+        }
+      }
+    }
+
+    /* ─── Toast System ────────────────────────────────── */
     function triggerToast(message) {
       showToast(message, 'success');
     }
 
-    function markAllAsRead() {
-      notifications.forEach(n => n.unread = false);
-      triggerToast('All notifications marked as read');
-      renderNotifications();
-    }
-
-    function updateBadgeCounts() {
-      // Calculate unread per category
-      const safetyUnread = notifications.filter(n => n.category === 'Safety Alerts' && n.unread).length;
-      const totalUnread = notifications.filter(n => n.unread).length;
-
-      // Update Safety tab badge (screenshot displays "2" as badge value next to Safety Alerts)
-      const safetyBadge = $('badge-Safety');
-      if (safetyBadge) {
-        if (safetyUnread > 0) {
-          safetyBadge.textContent = safetyUnread;
-          safetyBadge.classList.remove('hidden');
-        } else {
-          safetyBadge.classList.add('hidden');
-        }
-      }
-    }
-
-    function selectTab(category) {
-      currentCategory = category;
-      
-      const tabIds = {
-        'All': 'tab-All',
-        'Personal': 'tab-Personal',
-        'Events': 'tab-Events',
-        'Safety Alerts': 'tab-Safety',
-        'System Updates': 'tab-System'
-      };
-
-      Object.keys(tabIds).forEach(key => {
-        const btn = $(tabIds[key]);
-        if (!btn) return;
-        if (key === category) {
-          btn.className = "border-b-2 border-blue-600 text-blue-600 font-bold py-3 px-1 text-sm cursor-pointer whitespace-nowrap flex items-center gap-2";
-        } else {
-          btn.className = "border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 py-3 px-1 text-sm font-semibold cursor-pointer whitespace-nowrap flex items-center gap-2";
-        }
-      });
-
-      renderNotifications();
-    }
-
-    /* ─── Modal Actions ──────────────────────────────── */
-    function openSettings() {
-      $('settings-modal')?.classList.remove('hidden');
-    }
-
-    function closeSettings() {
-      $('settings-modal')?.classList.add('hidden');
-    }
-
-    /* ─── Toast System ────────────────────────────────── */
     function showToast(message, type = 'success') {
       const container = $('toast-container');
       if (!container) return;
 
-      const colors = {
-        success: 'bg-emerald-650',
-        error:   'bg-rose-600',
-        info:    'bg-blue-600',
-        warning: 'bg-amber-600'
-      };
-
-      const icons = {
-        success: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
-        error:   '<path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
-        info:    '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
-        warning: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>'
-      };
-
       const toast = document.createElement('div');
-      toast.className = `toast pointer-events-auto flex items-center gap-3 px-5 py-3.5 rounded-2xl text-white text-sm font-semibold shadow-xl bg-slate-800 max-w-xs`;
+      toast.className = `toast pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl text-white text-xs font-semibold shadow-xl bg-slate-800 max-w-xs`;
       toast.innerHTML = `
-        <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">${icons[type]}</svg>
+        <i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
         <span>${message}</span>
       `;
       container.appendChild(toast);
-      setTimeout(() => toast.remove(), 4000);
+      setTimeout(() => toast.remove(), 3500);
     }
 
     /* ─── Sign Out ────────────────────────────────────── */
@@ -570,20 +686,6 @@
         return;
       }
 
-      // Check user role
-      const localUser = JSON.parse(localStorage.getItem('user') || '{}');
-      const roleLower = (localUser.role || '').toLowerCase();
-      if (roleLower !== 'resident') {
-        if (roleLower === 'admin' || roleLower === 'staff') {
-          window.location.href = '../admin/manage-users.html';
-          return;
-        } else if (roleLower === 'dog catcher') {
-          window.location.href = '../dashboard/catcher-dashboard.html';
-          return;
-        }
-      }
-
-      // Fetch user profile info
       try {
         const res = await fetch('/api/auth/me', {
           headers: { 'Authorization': 'Bearer ' + token }
@@ -593,7 +695,60 @@
 
         const fullName = [user.given_name, user.middle_name, user.last_name].filter(Boolean).join(' ');
         const nameEl = $('sidebar-user-name');
-        if (nameEl) nameEl.textContent = fullName || 'Resident User';
+        if (nameEl) nameEl.textContent = fullName || 'User';
+
+        const roleLower = (user.role || '').toLowerCase();
+        const roleEl = $('sidebar-user-role');
+        if (roleEl) roleEl.textContent = user.role || 'Resident';
+
+        if (roleLower === 'caretaker' || roleLower === 'pound caretaker') {
+          const subtitleEl = $('notif-header-subtitle');
+          if (subtitleEl) subtitleEl.classList.add('hidden');
+
+          const tabsNav = $('category-tabs-nav');
+          if (tabsNav) tabsNav.classList.add('hidden');
+
+          const searchContainer = $('search-input-container');
+          if (searchContainer) searchContainer.classList.add('hidden');
+
+          const rightNav = $('controls-right-container');
+          if (rightNav) rightNav.classList.add('ml-auto', 'w-full', 'justify-end');
+
+
+
+
+          const navEl = document.querySelector('nav.flex-1');
+          if (navEl) {
+            navEl.innerHTML = `
+              <a href="caretaker-dashboard.html" class="sidebar-nav-item nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+                  <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5z"/>
+                </svg>
+                <span class="sidebar-label">Animal Profiling</span>
+              </a>
+              <a href="../pound/pound-monitoring.html" class="sidebar-nav-item nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span class="sidebar-label">Pound Monitoring</span>
+              </a>
+              <a href="notifications.html" class="sidebar-nav-item nav-item nav-item-active flex items-center space-x-3 px-4 py-3 rounded-xl text-white font-semibold text-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+                <span class="sidebar-label">Notifications</span>
+              </a>
+              <div class="border-t border-white/10 my-2"></div>
+              <button onclick="handleSignOut()" class="sidebar-nav-item nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm text-left cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+                <span class="sidebar-label">Sign out</span>
+              </button>
+            `;
+          }
+        }
+
 
         const initials = ((user.given_name?.[0] || '') + (user.last_name?.[0] || '')).toUpperCase();
         const initialsEl = $('user-avatar-initials');
@@ -604,11 +759,10 @@
 
       } catch (err) {
         console.error('Session load error:', err);
-        // Fallback to localstorage values if offline/failed
         const localUser = JSON.parse(localStorage.getItem('user') || '{}');
         const fullName = [localUser.given_name, localUser.middle_name, localUser.last_name].filter(Boolean).join(' ');
         const nameEl = $('sidebar-user-name');
-        if (nameEl) nameEl.textContent = fullName || 'Resident User';
+        if (nameEl) nameEl.textContent = fullName || 'User';
         
         const initials = ((localUser.given_name?.[0] || '') + (localUser.last_name?.[0] || '')).toUpperCase();
         const initialsEl = $('user-avatar-initials');
@@ -617,8 +771,9 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+
       initSession();
-      renderNotifications();
+      fetchNotifications();
 
       // Mobile Sidebar drawer toggle logic
       const mobileToggle = $('mobile-sidebar-toggle');

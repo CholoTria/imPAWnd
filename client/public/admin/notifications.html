@@ -154,19 +154,15 @@
         <span>Analytics</span>
       </a>
 
-      <!-- ACTIVE LINK: Notifications -->
       <a href="notifications.html" id="nav-notifications" class="sidebar-link active flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm transition-colors duration-150 group">
-        <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <svg class="w-5 h-5 flex-shrink-0 opacity-90 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
         </svg>
-        <span class="flex-1 flex items-center justify-between">
-          <span>Notifications</span>
-          <span id="sidebar-notif-badge" class="px-2 py-0.5 bg-rose-500 text-white font-extrabold text-[10px] rounded-full">3</span>
-        </span>
+        <span>Notifications</span>
       </a>
 
-      <!-- System -->
-      <p class="px-3 pt-5 pb-2 text-[10px] font-bold text-blue-300/70 uppercase tracking-widest">System</p>
+      <!-- Administration -->
+      <p class="px-3 pt-4 pb-2 text-[10px] font-bold text-blue-300/70 uppercase tracking-widest">Administration</p>
 
       <a href="manage-users.html" id="nav-users" class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm text-blue-100 hover:bg-white/10 transition-colors duration-150 group">
         <svg class="w-5 h-5 flex-shrink-0 opacity-70 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -174,6 +170,7 @@
         </svg>
         <span>User Management</span>
       </a>
+
     </nav>
 
     <!-- Admin Footer -->
@@ -198,286 +195,512 @@
   ════════════════════════════════════════════════════════════════════════ -->
   <main class="flex-1 flex flex-col min-w-0 min-h-screen overflow-y-auto">
 
-    <!-- Header Section -->
-    <header class="bg-white border-b border-slate-200/80 px-6 sm:px-8 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sticky top-0 z-20 shadow-2xs">
-      <div>
-        <h1 class="text-2xl sm:text-3xl font-black text-[#1E70B8] tracking-tight flex items-center gap-3">
-          <span>Notifications & Alerts</span>
-          <span id="unread-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700">3 Unread</span>
-        </h1>
-        <p class="text-xs sm:text-sm font-medium text-slate-500 mt-1">
-          Real-time updates on stray animal reports, incident response, pound capacity, and system activity.
+    <!-- Page Body -->
+    <div class="p-6 sm:p-10 space-y-6 flex-1 max-w-6xl w-full mx-auto">
+      
+      <!-- Top Title Header -->
+      <div class="space-y-1">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-[#1E70B8] tracking-tight">Notifications</h1>
+        <p class="text-xs sm:text-sm font-medium text-slate-500">
+          Get notified on account reapplication, incident report status, new impounded animal profile and animal profile status updates.
         </p>
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <button onclick="markAllAsRead()" class="px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer border border-blue-200/80">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-          </svg>
-          <span>Mark All Read</span>
-        </button>
-        <button onclick="clearNotifications()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-          </svg>
-          <span>Clear All</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- Page Body -->
-    <div class="p-6 sm:p-8 space-y-6 flex-1 max-w-7xl w-full mx-auto">
-
-      <!-- Category Filter Tabs & Search Bar -->
-      <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs">
+      <!-- Navigation Tabs & Top Controls Bar -->
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-slate-200 gap-4 pt-2 pb-0">
         
         <!-- Category Tabs -->
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none" id="notif-category-tabs">
-          <button onclick="filterCategory('All')" class="notif-tab active px-4 py-2 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-2xs">
-            All Alerts
+        <div class="flex items-center space-x-6 overflow-x-auto pb-0" id="notif-category-tabs">
+          <button onclick="switchTab('All')" id="tab-All" class="notif-tab py-3 text-xs sm:text-sm font-bold border-b-2 border-[#1E70B8] text-[#1E70B8] transition-colors cursor-pointer flex items-center gap-1.5">
+            <span>All</span>
           </button>
-          <button onclick="filterCategory('Reports')" class="notif-tab px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100">
-            Reports
+          <button onclick="switchTab('Accounts')" id="tab-Accounts" class="notif-tab py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors cursor-pointer flex items-center gap-1.5">
+            <span>Accounts</span>
+            <span id="badge-accounts" class="hidden px-1.5 py-0.5 text-[10px] font-black rounded-full bg-rose-600 text-white">0</span>
           </button>
-          <button onclick="filterCategory('Incidents')" class="notif-tab px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100">
-            Incidents
+          <button onclick="switchTab('Incidents Updates')" id="tab-Incidents Updates" class="notif-tab py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors cursor-pointer flex items-center gap-1.5">
+            <span>Incidents Updates</span>
+            <span id="badge-incidents" class="hidden px-1.5 py-0.5 text-[10px] font-black rounded-full bg-rose-600 text-white">0</span>
           </button>
-          <button onclick="filterCategory('Pound')" class="notif-tab px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100">
-            Pound & Capacity
+          <button onclick="switchTab('Pound Updates')" id="tab-Pound Updates" class="notif-tab py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors cursor-pointer flex items-center gap-1.5">
+            <span>Pound Updates</span>
+            <span id="badge-pound" class="hidden px-1.5 py-0.5 text-[10px] font-black rounded-full bg-rose-600 text-white">0</span>
           </button>
-          <button onclick="filterCategory('System')" class="notif-tab px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100">
-            System Updates
+          <button onclick="switchTab('Custom')" id="tab-Custom" class="notif-tab py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors cursor-pointer flex items-center gap-1.5">
+            <span>Custom</span>
           </button>
         </div>
 
-        <!-- Search Input -->
-        <div class="relative w-full md:w-72">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-          </svg>
-          <input id="notif-search-input" type="text" placeholder="Search notifications..." oninput="renderNotificationsFeed()"
-                 class="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+        <!-- Controls: Search Input & Mark all as read -->
+        <div class="flex items-center space-x-3 w-full sm:w-auto justify-between sm:justify-end pb-2 sm:pb-0">
+          <!-- Search Input Box -->
+          <div class="relative w-48 sm:w-56">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input id="notif-search-input" type="text" oninput="renderNotificationsFeed()" class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-full font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400/40">
+          </div>
+
+          <!-- Mark all as read button -->
+          <button onclick="markAllAsRead()" class="inline-flex items-center space-x-1.5 text-xs font-extrabold text-slate-700 hover:text-blue-600 transition-colors cursor-pointer flex-shrink-0">
+            <svg class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7M5 7l4 4"/>
+            </svg>
+            <span>Mark all as read</span>
+          </button>
         </div>
+
       </div>
 
-      <!-- Notifications Feed List -->
-      <div id="notif-feed-container" class="space-y-3.5">
-        <!-- Rendered via JS -->
+      <!-- ═══════════════════════════════════════════════════════════════════
+           MAIN ALERTS FEED VIEW (For All, Accounts, Incidents Updates, Pound Updates)
+      ════════════════════════════════════════════════════════════════════════ -->
+      <div id="main-alerts-feed-view" class="space-y-4">
+        <!-- Rendered dynamically via JS -->
       </div>
+
+      <!-- ═══════════════════════════════════════════════════════════════════
+           CUSTOM NOTIFICATIONS VIEW (For Custom Tab)
+      ════════════════════════════════════════════════════════════════════════ -->
+      <div id="custom-notifications-view" class="hidden space-y-8">
+        
+        <!-- SECTION 1: Compose a Customized Notification -->
+        <div class="space-y-4">
+          <h2 class="text-xl sm:text-2xl font-black text-[#1E70B8] tracking-tight">Compose a Customized Notification</h2>
+          
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
+            
+            <!-- Recipient & Type Dropdown Row -->
+            <div class="flex items-center space-x-3">
+              <span class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 border border-slate-200 bg-slate-50">
+                To Residents
+              </span>
+
+              <!-- Dropdown restricted strictly to "General Updates" and "Events" ONLY -->
+              <select id="custom-notif-type" class="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer">
+                <option value="General Updates">General Updates</option>
+                <option value="Events">Events</option>
+              </select>
+            </div>
+
+            <!-- Title Input Box -->
+            <div>
+              <input id="custom-notif-title" type="text" placeholder="Title goes here." 
+                     class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400">
+            </div>
+
+            <!-- Main Message Textarea Box -->
+            <div class="relative">
+              <textarea id="custom-notif-body" rows="4" maxlength="500" placeholder="Main message text goes here. Keep key information in the first 100 characters."
+                        class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 pb-10 text-xs sm:text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"></textarea>
+              
+              <!-- Image attachment button inside bottom right of text box -->
+              <label for="custom-image-file" title="Attach Image" class="absolute bottom-3 right-3 p-1.5 rounded-lg text-blue-600 hover:text-blue-800 hover:bg-blue-50 transition-colors cursor-pointer">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <input id="custom-image-file" type="file" accept="image/*" class="hidden" onchange="handleCustomImageSelected(this)">
+              </label>
+            </div>
+
+            <!-- Image File Preview Badge & Viewable Image Thumbnail if selected -->
+            <div id="custom-image-preview-bar" class="hidden bg-blue-50/80 border border-blue-200/80 p-3 rounded-2xl max-w-md space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                  </svg>
+                  Attached Image Preview:
+                </span>
+                <button type="button" onclick="removeCustomImage()" title="Remove image" class="px-2 py-0.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 text-xs font-extrabold transition-colors cursor-pointer">
+                  Remove ✕
+                </button>
+              </div>
+              <div class="w-full max-h-56 rounded-xl overflow-hidden border border-blue-200/80 bg-white flex items-center justify-center p-1 shadow-inner">
+                <img id="custom-image-thumbnail" src="" alt="Attached Image Preview" class="max-h-52 w-auto object-contain rounded-lg">
+              </div>
+              <p class="text-[11px] font-semibold text-slate-500 truncate" id="custom-image-file-name">image.png</p>
+            </div>
+
+
+            <!-- Send Action Button -->
+            <div class="flex justify-end pt-1">
+              <button id="btn-send-custom" onclick="sendCustomNotification()" 
+                      class="inline-flex items-center space-x-2 px-6 py-2.5 bg-[#1E70B8] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-2xs transition-all cursor-pointer">
+                <span>Send</span>
+                <svg class="w-4 h-4 rotate-45 transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                </svg>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SECTION 2: Sent Notifications -->
+        <div class="space-y-4">
+          <h2 class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Sent Notifications</h2>
+          
+          <div id="sent-notifications-list" class="space-y-3">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Footer Seal -->
+    <div class="p-6 text-center text-xs font-semibold text-slate-400 mt-auto">
+      &copy; 2026 imPAWnd. All rights reserved.
     </div>
 
   </main>
 
   <script>
-    const API_HEADERS = {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${localStorage.getItem('access_token') || sessionStorage.getItem('access_token') || ''}`
-    };
+    function getAuthHeaders() {
+      const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token') || '';
+      return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      };
+    }
 
-    let activeCategory = 'All';
+    let activeTab = 'All';
+    let notificationsData = [];
+    let customImageBase64 = null;
 
-    // Seed realistic notifications matching imPAWnd features
-    let notificationsList = [
-      {
-        id: 'n1',
-        title: 'Critical: Aggressive Animal Reported',
-        category: 'Reports',
-        type: 'high',
-        unread: true,
-        time: '10 minutes ago',
-        location: 'Barangay Centro I',
-        description: 'New stray report submitted (#REP-9A3F1) regarding an aggressive stray dog near Central Elementary School.',
-        badgeText: 'HIGH PRIORITY',
-        badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
-        iconClass: 'fa-solid fa-triangle-exclamation text-rose-600 bg-rose-50'
-      },
-      {
-        id: 'n2',
-        title: 'Pound Capacity Threshold Alert',
-        category: 'Pound',
-        type: 'warning',
-        unread: true,
-        time: '45 minutes ago',
-        location: 'City Pound Facility',
-        description: 'Pound population has reached 85% capacity (51 / 60 animals). Consider scheduling adoption/redemption follow-ups.',
-        badgeText: 'CAPACITY ALERT',
-        badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
-        iconClass: 'fa-solid fa-warehouse text-amber-600 bg-amber-50'
-      },
-      {
-        id: 'n3',
-        title: 'New Resident Account Pending Verification',
-        category: 'System',
-        type: 'info',
-        unread: true,
-        time: '2 hours ago',
-        location: 'User Management',
-        description: 'Resident "Maria Clara Santos" submitted government ID verification documents for review.',
-        badgeText: 'USER VERIFICATION',
-        badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
-        iconClass: 'fa-solid fa-user-check text-blue-600 bg-blue-50'
-      },
-      {
-        id: 'n4',
-        title: 'Incident Resolved: Loitering Pack Dispersed',
-        category: 'Incidents',
-        type: 'success',
-        unread: false,
-        time: 'Yesterday',
-        location: 'Barangay Balut',
-        description: 'Caretaker team accomplished Incident #INC-481A. Impounded 2 dogs and updated profiling records.',
-        badgeText: 'RESOLVED',
-        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-        iconClass: 'fa-solid fa-circle-check text-emerald-600 bg-emerald-50'
-      },
-      {
-        id: 'n5',
-        title: 'Stray Animal Report Verified & Linked',
-        category: 'Reports',
-        type: 'info',
-        unread: false,
-        time: '2 days ago',
-        location: 'Barangay Bagong Paraiso',
-        description: 'Report #REP-287F verified by Admin and dispatch incident assigned to Caretaker team.',
-        badgeText: 'VERIFIED',
-        badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
-        iconClass: 'fa-solid fa-clipboard-check text-blue-600 bg-blue-50'
+    document.addEventListener('DOMContentLoaded', () => {
+      // Setup Sidebar Toggle
+      const sidebar = document.getElementById('sidebar');
+      const toggleBtn = document.getElementById('sidebar-toggle');
+      if (toggleBtn && sidebar) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('sidebar-collapsed');
+        });
       }
-    ];
 
-    function filterCategory(cat) {
-      activeCategory = cat;
-      const tabs = document.querySelectorAll('.notif-tab');
-      tabs.forEach(t => {
-        if (t.textContent.trim().toLowerCase().includes(cat.toLowerCase()) || (cat === 'All' && t.textContent.includes('All Alerts'))) {
-          t.className = 'notif-tab active px-4 py-2 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-2xs';
-        } else {
-          t.className = 'notif-tab px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100';
+      // Populate user profile info in sidebar
+      const userStr = localStorage.getItem('user');
+      if (userStr) {
+        try {
+          const u = JSON.parse(userStr);
+          if (u.given_name || u.last_name) {
+            document.getElementById('admin-name').textContent = `${u.given_name || ''} ${u.last_name || ''}`.trim();
+          }
+          if (u.role) {
+            const r = String(u.role).toLowerCase();
+            document.getElementById('admin-role').textContent = (r === 'administrator' || r === 'admin') ? 'Admin' : u.role;
+          }
+        } catch (e) {}
+      }
+
+      loadNotificationsData();
+    });
+
+    async function loadNotificationsData() {
+
+      try {
+        const res = await fetch('/api/notifications/admin', { headers: getAuthHeaders() });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success) {
+            notificationsData = data.notifications || [];
+            updateUnreadBadges(data.unreadCounts || {});
+          }
         }
-      });
+      } catch (err) {
+        console.warn('[loadNotificationsData] API warning:', err);
+      }
+
       renderNotificationsFeed();
     }
 
-    function renderNotificationsFeed() {
-      const container = document.getElementById('notif-feed-container');
-      const searchVal = (document.getElementById('notif-search-input')?.value || '').toLowerCase().trim();
+    function updateUnreadBadges(counts) {
+      const accBadge = document.getElementById('badge-accounts');
+      const incBadge = document.getElementById('badge-incidents');
+      const pndBadge = document.getElementById('badge-pound');
 
-      const filtered = notificationsList.filter(n => {
-        const matchesCategory = activeCategory === 'All' || n.category.toLowerCase() === activeCategory.toLowerCase();
-        const matchesSearch = !searchVal || n.title.toLowerCase().includes(searchVal) || n.description.toLowerCase().includes(searchVal) || n.location.toLowerCase().includes(searchVal);
-        return matchesCategory && matchesSearch;
+      if (counts.accounts > 0) {
+        accBadge.textContent = counts.accounts;
+        accBadge.classList.remove('hidden');
+      } else accBadge.classList.add('hidden');
+
+      if (counts.incidents > 0) {
+        incBadge.textContent = counts.incidents;
+        incBadge.classList.remove('hidden');
+      } else incBadge.classList.add('hidden');
+
+      if (counts.pound > 0) {
+        pndBadge.textContent = counts.pound;
+        pndBadge.classList.remove('hidden');
+      } else pndBadge.classList.add('hidden');
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+
+      // Update tab styles
+      document.querySelectorAll('.notif-tab').forEach(btn => {
+        btn.className = 'notif-tab py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors cursor-pointer flex items-center gap-1.5';
       });
 
-      const unreadCount = notificationsList.filter(n => n.unread).length;
-      document.getElementById('unread-count-badge').textContent = `${unreadCount} Unread`;
-      document.getElementById('sidebar-notif-badge').textContent = unreadCount;
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      if (activeBtn) {
+        activeBtn.className = 'notif-tab py-3 text-xs sm:text-sm font-bold border-b-2 border-[#1E70B8] text-[#1E70B8] transition-colors cursor-pointer flex items-center gap-1.5';
+      }
+
+      const mainView = document.getElementById('main-alerts-feed-view');
+      const customView = document.getElementById('custom-notifications-view');
+
+      if (tabName === 'Custom') {
+        mainView.classList.add('hidden');
+        customView.classList.remove('hidden');
+        loadSentCustomNotifications();
+      } else {
+        customView.classList.add('hidden');
+        mainView.classList.remove('hidden');
+        renderNotificationsFeed();
+      }
+    }
+
+    function formatRelativeTime(dateStr) {
+      if (!dateStr) return 'Recently';
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+
+      const seconds = Math.floor((Date.now() - d.getTime()) / 1000);
+      if (seconds < 60) return `${Math.max(1, seconds)} sec ago`;
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes} mins ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+      const days = Math.floor(hours / 24);
+      return `${days} day${days > 1 ? 's' : ''} ago`;
+    }
+
+    function renderNotificationsFeed() {
+      const container = document.getElementById('main-alerts-feed-view');
+      const query = (document.getElementById('notif-search-input').value || '').toLowerCase().trim();
+      container.innerHTML = '';
+
+      let filtered = notificationsData.filter(item => {
+        const typeStr = (item.type || '').toLowerCase();
+        if (activeTab === 'Accounts') return typeStr === 'accounts';
+        if (activeTab === 'Incidents Updates') return typeStr === 'incidents';
+        if (activeTab === 'Pound Updates') return typeStr === 'pound updates' || typeStr === 'pound';
+        return true; // 'All'
+      });
+
+      if (query) {
+        filtered = filtered.filter(item => {
+          const t = (item.title || '').toLowerCase();
+          const b = (item.body || '').toLowerCase();
+          return t.includes(query) || b.includes(query);
+        });
+      }
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="bg-white rounded-2xl p-12 border border-slate-200/80 text-center flex flex-col items-center justify-center">
-            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3 text-lg">
-              <i class="fa-solid fa-bell-slash"></i>
-            </div>
-            <p class="font-bold text-slate-700 text-sm">No notifications found</p>
-            <p class="text-xs text-slate-400 mt-1">There are no alerts matching your search filter.</p>
+          <div class="bg-white rounded-2xl p-10 border border-slate-200/80 text-center text-slate-400 space-y-2">
+            <svg class="w-10 h-10 mx-auto text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            <p class="text-xs font-semibold">No notifications found in this category.</p>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = filtered.map(n => `
-        <div class="bg-white rounded-2xl p-5 border ${n.unread ? 'border-blue-200 shadow-xs' : 'border-slate-200/80'} flex items-start justify-between gap-4 transition-all hover:shadow-md relative overflow-hidden group">
-          ${n.unread ? '<span class="w-2.5 h-2.5 rounded-full bg-blue-600 absolute top-5 left-3"></span>' : ''}
-          
-          <div class="flex items-start gap-4 ${n.unread ? 'pl-3' : ''}">
-            <div class="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 text-base shadow-2xs ${n.iconClass}">
-              <i class="${n.iconClass.split(' ')[0]} ${n.iconClass.split(' ')[1]}"></i>
-            </div>
-            
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="font-extrabold text-slate-900 text-sm tracking-tight">${n.title}</h3>
-                <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border ${n.badgeClass}">${n.badgeText}</span>
-              </div>
-              <p class="text-xs text-slate-600 leading-relaxed font-medium">${n.description}</p>
-              
-              <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-400 pt-1">
-                <span class="flex items-center gap-1"><i class="fa-regular fa-clock"></i> ${n.time}</span>
-                <span>&bull;</span>
-                <span class="flex items-center gap-1"><i class="fa-solid fa-location-dot"></i> ${n.location}</span>
-              </div>
-            </div>
+      filtered.forEach(item => {
+        const isUnread = Boolean(item.unread);
+        const typeStr = (item.type || '').toLowerCase();
+
+        // Icon resolution matching screenshots
+        let iconSvg = '';
+        let bgCircleClass = isUnread ? 'bg-sky-100 text-sky-600' : 'bg-slate-100 text-slate-400';
+
+        if (typeStr === 'accounts') {
+          // Users icon
+          iconSvg = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>`;
+        } else if (typeStr === 'incidents') {
+          if ((item.title || '').toLowerCase().includes('unsuccessful')) {
+            // Triangle warning icon
+            iconSvg = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`;
+          } else {
+            // Info circle icon
+            iconSvg = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+          }
+        } else {
+          // Pound updates (Home / Building icon)
+          iconSvg = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs relative flex items-start space-x-4 transition-all hover:border-slate-300';
+        
+        card.innerHTML = `
+          <!-- Left Icon Circle -->
+          <div class="w-9 h-9 rounded-full ${bgCircleClass} flex items-center justify-center flex-shrink-0 mt-0.5">
+            ${iconSvg}
           </div>
 
-          <div class="flex items-center gap-2 flex-shrink-0">
-            ${n.unread ? `
-              <button onclick="toggleSingleRead('${n.id}')" title="Mark as read" class="p-2 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors cursor-pointer text-xs font-bold flex items-center gap-1">
-                <i class="fa-solid fa-check"></i>
-                <span class="hidden sm:inline">Mark read</span>
-              </button>
-            ` : ''}
-            <button onclick="deleteNotification('${n.id}')" title="Remove notification" class="p-2 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer text-xs">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
+          <!-- Notification Details -->
+          <div class="flex-1 min-w-0 pr-6 space-y-1">
+            <h3 class="text-xs sm:text-sm font-black text-slate-800 leading-tight">${item.title}</h3>
+            <p class="text-xs font-medium text-slate-600 leading-relaxed">${item.body}</p>
+            <p class="text-[11px] font-semibold text-slate-400 pt-1">${formatRelativeTime(item.sent_at)}</p>
           </div>
-        </div>
-      `).join('');
-    }
 
-    function toggleSingleRead(id) {
-      const item = notificationsList.find(n => n.id === id);
-      if (item) {
-        item.unread = false;
-        renderNotificationsFeed();
-      }
-    }
+          <!-- Red Unread Indicator Dot on Top-Right -->
+          ${isUnread ? `<span class="w-2 h-2 rounded-full bg-rose-600 absolute top-4 right-4"></span>` : ''}
+        `;
 
-    function markAllAsRead() {
-      notificationsList.forEach(n => n.unread = false);
-      renderNotificationsFeed();
-    }
-
-    function clearNotifications() {
-      notificationsList = [];
-      renderNotificationsFeed();
-    }
-
-    function deleteNotification(id) {
-      notificationsList = notificationsList.filter(n => n.id !== id);
-      renderNotificationsFeed();
-    }
-
-    // Init load
-    renderNotificationsFeed();
-
-    // Sidebar collapse setup
-    const sidebar = document.getElementById('sidebar');
-    const sidebarToggle = document.getElementById('sidebar-toggle');
-    if (sidebar && sidebarToggle) {
-      sidebarToggle.addEventListener('click', () => {
-        sidebar.classList.toggle('sidebar-collapsed');
+        container.appendChild(card);
       });
     }
 
-    // User metadata
-    try {
-      const userObj = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
-      if (userObj.given_name && userObj.last_name) {
-        document.getElementById('admin-name').textContent = `${userObj.given_name} ${userObj.last_name}`;
-      }
-      if (userObj.role) {
-        document.getElementById('admin-role').textContent = userObj.role;
-      }
-    } catch (_) {}
-
-    async function handleLogout() {
+    async function markAllAsRead() {
       try {
-        await fetch('/api/auth/logout', { method: 'POST', headers: API_HEADERS });
-      } catch (_) {}
+        await fetch('/api/notifications/mark-read', { method: 'POST', headers: getAuthHeaders() });
+        notificationsData.forEach(item => item.unread = false);
+        updateUnreadBadges({ accounts: 0, incidents: 0, pound: 0 });
+        renderNotificationsFeed();
+      } catch (err) {
+        console.error('[markAllAsRead] error:', err);
+      }
+    }
+
+    function handleCustomImageSelected(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          customImageBase64 = e.target.result;
+          document.getElementById('custom-image-file-name').textContent = file.name;
+          const thumb = document.getElementById('custom-image-thumbnail');
+          if (thumb) thumb.src = e.target.result;
+          document.getElementById('custom-image-preview-bar').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function removeCustomImage() {
+      customImageBase64 = null;
+      document.getElementById('custom-image-file').value = '';
+      const thumb = document.getElementById('custom-image-thumbnail');
+      if (thumb) thumb.src = '';
+      document.getElementById('custom-image-preview-bar').classList.add('hidden');
+    }
+
+    async function sendCustomNotification() {
+      const titleInput = document.getElementById('custom-notif-title');
+      const bodyInput = document.getElementById('custom-notif-body');
+      const typeSelect = document.getElementById('custom-notif-type');
+      const btnSend = document.getElementById('btn-send-custom');
+
+      const title = (titleInput.value || '').trim();
+      const body = (bodyInput.value || '').trim();
+      const type = typeSelect.value || 'General Updates';
+
+      if (!title || !body) {
+        alert('Please enter both title and main message content.');
+        return;
+      }
+
+      btnSend.disabled = true;
+      btnSend.classList.add('opacity-50');
+
+      try {
+        const res = await fetch('/api/notifications/send-custom', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            title,
+            body,
+            type,
+            image_base64: customImageBase64
+          })
+        });
+
+        if (res.ok) {
+          titleInput.value = '';
+          bodyInput.value = '';
+          removeCustomImage();
+          loadSentCustomNotifications();
+        } else if (res.status === 401) {
+
+          alert('Your session has expired. Please log in again.');
+          window.location.href = '../login.html';
+        } else {
+          let errText = 'Failed to send custom notification.';
+          try {
+            const errData = await res.json();
+            if (errData && errData.error) errText = errData.error;
+          } catch (_) {}
+          alert(errText);
+        }
+
+      } catch (err) {
+        console.error('[sendCustomNotification] Error:', err);
+        alert('Failed to send custom notification.');
+      } finally {
+        btnSend.disabled = false;
+        btnSend.classList.remove('opacity-50');
+      }
+    }
+
+    async function loadSentCustomNotifications() {
+      const container = document.getElementById('sent-notifications-list');
+      container.innerHTML = '';
+
+      try {
+        const res = await fetch('/api/notifications/sent', { headers: getAuthHeaders() });
+        if (res.ok) {
+          const data = await res.json();
+          const sentList = data.notifications || [];
+
+
+          if (sentList.length === 0) {
+            container.innerHTML = `
+              <div class="bg-white rounded-2xl p-8 border border-slate-200/80 text-center text-slate-400">
+                <p class="text-xs font-semibold">No custom notifications sent yet.</p>
+              </div>
+            `;
+            return;
+          }
+
+          sentList.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs flex items-start space-x-4';
+            
+            card.innerHTML = `
+              <!-- Left Chat Icon -->
+              <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+              </div>
+
+              <!-- Notification Details -->
+              <div class="flex-1 min-w-0 space-y-1">
+                <h3 class="text-xs sm:text-sm font-black text-slate-800 leading-tight">${item.title}</h3>
+                <p class="text-xs font-medium text-slate-600 leading-relaxed">${item.body}</p>
+                ${item.image_url ? `<img src="${item.image_url}" class="mt-2 max-h-40 rounded-xl border border-slate-200 object-cover">` : ''}
+                <p class="text-[11px] font-semibold text-slate-400 pt-1">${formatRelativeTime(item.sent_at)}</p>
+              </div>
+            `;
+            container.appendChild(card);
+          });
+        }
+      } catch (err) {
+        console.warn('[loadSentCustomNotifications] Warning:', err);
+      }
+    }
+
+    function handleLogout() {
+      try {
+        fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } }).catch(() => {});
+      } catch (e) {}
       localStorage.removeItem('access_token');
       localStorage.removeItem('user');
-      sessionStorage.removeItem('user');
       window.location.href = '../login.html';
     }
   </script>
