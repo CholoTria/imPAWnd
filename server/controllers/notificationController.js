@@ -89,30 +89,66 @@ async function getAdminNotifications(req, res) {
 
     if (notifErr) throw notifErr;
 
-    // Fetch recipient entries for logged-in user
-    let userReadMap = {};
+    // Map of content keys & notification IDs marked read for this user
+    let userReadIds = new Set();
+    let userReadContent = new Set();
+
     if (userId) {
       const { data: recs } = await supabaseAdmin
         .from('notification_recipients')
-        .select('notification_id, read_at')
+        .select('notification_id, read_at, notifications(title, body)')
         .eq('user_id', userId);
+
       (recs || []).forEach(r => {
-        userReadMap[r.notification_id] = r.read_at;
+        if (r.read_at) {
+          userReadIds.add(String(r.notification_id));
+          if (r.notifications) {
+            const ck = `${(r.notifications.title || '').trim().toLowerCase()}|${(r.notifications.body || '').trim().toLowerCase()}`;
+            userReadContent.add(ck);
+          }
+        }
       });
     }
 
-    // Filter out custom notifications sent by admin from the system alert feed (they are viewed in Custom -> Sent Notifications)
-    const systemAlerts = (notifs || []).filter(n => !n.sent_by && n.type !== 'Events' && n.type !== 'My Updates');
-
-    const items = systemAlerts.map(n => {
-      const readAt = userReadMap[n.notification_id];
-      const isUnread = userId ? (readAt === null || readAt === undefined) : false;
-      return {
-        ...n,
-        read_at: readAt || null,
-        unread: isUnread
-      };
+    // Filter out custom notifications sent by admin from the system alert feed AND resident-specific notifications ("Your report...", "Congratulations...", freeze/open alerts)
+    const systemAlerts = (notifs || []).filter(n => {
+      if (!n) return false;
+      if (n.sent_by || n.type === 'Events' || n.type === 'My Updates') return false;
+      const titleLower = (n.title || '').toLowerCase();
+      const bodyLower = (n.body || '').toLowerCase();
+      if (titleLower.includes('your report') || bodyLower.includes('your report')) return false;
+      if (titleLower.includes('congratulations') || bodyLower.includes('congratulations')) return false;
+      if (titleLower.includes('closed reports submission') || bodyLower.includes('closed the report submission')) return false;
+      if (titleLower.includes('reports submission is now open') || bodyLower.includes('reports submission is now open')) return false;
+      if (titleLower.includes('reports submission closed') || bodyLower.includes('pound capacity is near its maximum')) return false;
+      return true;
     });
+
+    // Deduplicate notifications by ID and content
+    const seenIds = new Set();
+    const seenContent = new Set();
+    const items = [];
+
+    systemAlerts.forEach(n => {
+      if (!n || !n.notification_id) return;
+      const idKey = String(n.notification_id);
+      const contentKey = `${(n.title || '').trim().toLowerCase()}|${(n.body || '').trim().toLowerCase()}`;
+
+      if (seenIds.has(idKey) || seenContent.has(contentKey)) return;
+      seenIds.add(idKey);
+      seenContent.add(contentKey);
+
+      const isRead = userReadIds.has(idKey) || userReadContent.has(contentKey);
+      const isUnread = !isRead;
+      items.push({
+        ...n,
+        id: n.notification_id,
+        read_at: isRead ? new Date().toISOString() : null,
+        unread: isUnread
+      });
+    });
+
+
 
 
     // Compute unread count per category
@@ -186,16 +222,21 @@ async function sendCustomNotification(req, res) {
       notifType = 'Events';
     }
 
+    // Note: An admin can ONLY attach a photo if the announcement is an Event (not General Updates)
+    if (notifType !== 'Events' && (image_base64 || image_url)) {
+      return res.status(400).json({ error: 'Photos can only be attached to Events announcements, not General Updates.' });
+    }
 
     let finalImageUrl = image_url || null;
-    if (image_base64) {
+    if (image_base64 && notifType === 'Events') {
       try {
-        const uploadRes = await uploadAnimalProfileImage(image_base64, 'custom_notifications');
-        finalImageUrl = uploadRes?.secure_url || uploadRes?.url || finalImageUrl;
+        const { uploadEventImage } = require('../services/cloudinaryService');
+        finalImageUrl = await uploadEventImage(image_base64);
       } catch (uploadErr) {
-        console.warn('[sendCustomNotification] Cloudinary image upload warning:', uploadErr.message);
+        console.warn('[sendCustomNotification] Cloudinary event image upload warning:', uploadErr.message);
       }
     }
+
 
     // Fetch resident user IDs to receive custom notification
     const { data: residents } = await supabaseAdmin
@@ -254,20 +295,46 @@ async function getSentCustomNotifications(req, res) {
     const { data: sentNotifs, error } = await supabaseAdmin
       .from('notifications')
       .select('*')
-      .or('sent_by.not.is.null,type.eq.General Updates,type.eq.Events')
+      .not('sent_by', 'is', null)
       .order('sent_at', { ascending: false });
 
     if (error) throw error;
 
+    // Filter strictly to notifications created via the Custom Announcement feature
+    const items = (sentNotifs || []).filter(n => {
+      if (!n || !n.sent_by) return false;
+
+      const typeStr = (n.type || '').toLowerCase();
+      // Exclude automated system notification categories
+      if (['accounts', 'incidents', 'pound updates', 'pound', 'caretaker notifs'].includes(typeStr)) {
+        return false;
+      }
+
+      const titleLower = (n.title || '').toLowerCase();
+      const bodyLower = (n.body || '').toLowerCase();
+
+      // Exclude automated system updates
+      if (titleLower.includes('your report') || bodyLower.includes('your report')) return false;
+      if (titleLower.includes('congratulations') || bodyLower.includes('congratulations')) return false;
+      if (titleLower.includes('account verification') || bodyLower.includes('account verification')) return false;
+      if (titleLower.includes('account verified') || bodyLower.includes('account verified')) return false;
+      if (titleLower.includes('status update') || bodyLower.includes('status update')) return false;
+      if (titleLower.includes('operation') || bodyLower.includes('operation')) return false;
+
+      return true;
+    });
+
     return res.json({
       success: true,
-      notifications: sentNotifs || []
+      notifications: items
     });
   } catch (err) {
     console.error('[getSentCustomNotifications] error:', err);
     return res.status(500).json({ error: 'Failed to retrieve sent custom notifications.' });
   }
 }
+
+
 
 /**
  * GET /api/notifications/resident
@@ -292,30 +359,71 @@ async function getResidentNotifications(req, res) {
 
     if (recErr) throw recErr;
 
-    const items = (recs || [])
-      .filter(r => r.notifications)
-      .map(r => {
-        const n = r.notifications;
-        const isUnread = r.read_at === null || r.read_at === undefined;
-        const typeLower = (n.type || '').toLowerCase();
-        const isEvent = typeLower === 'events' || typeLower === 'vaccination';
+    const isCaretaker = (req.user?.role || '').toLowerCase().includes('caretaker');
 
-        return {
-          id: n.notification_id,
-          notification_id: n.notification_id,
-          title: n.title,
-          body: n.body,
-          description: n.body,
-          image_url: n.image_url,
-          type: n.type,
-          sent_at: n.sent_at,
-          sent_by: n.sent_by,
+    // Deduplicate by notification_id and content key while resolving true read status
+    const groupedMap = new Map();
+
+    (recs || []).forEach(r => {
+      if (!r || !r.notifications) return;
+      const n = r.notifications;
+      const contentKey = `${(n.title || '').trim().toLowerCase()}|${(n.body || '').trim().toLowerCase()}`;
+
+      if (!groupedMap.has(contentKey)) {
+        groupedMap.set(contentKey, {
+          notification: n,
           read_at: r.read_at,
-          unread: isUnread,
-          category: isEvent ? 'Events' : 'My Updates'
-        };
-      })
-      .sort((a, b) => new Date(b.sent_at) - new Date(a.sent_at));
+          allNotifIds: [n.notification_id]
+        });
+      } else {
+        const existing = groupedMap.get(contentKey);
+        existing.allNotifIds.push(n.notification_id);
+        // If ANY instance is marked read, treat as read
+        if (r.read_at && !existing.read_at) {
+          existing.read_at = r.read_at;
+        }
+      }
+    });
+
+    let items = [];
+    groupedMap.forEach((entry) => {
+      const n = entry.notification;
+      const isUnread = entry.read_at === null || entry.read_at === undefined;
+      const typeLower = (n.type || '').toLowerCase();
+      const isEvent = typeLower === 'events' || typeLower === 'vaccination';
+
+      items.push({
+        id: n.notification_id,
+        notification_id: n.notification_id,
+        all_ids: entry.allNotifIds,
+        title: n.title,
+        body: n.body,
+        description: n.body,
+        image_url: n.image_url,
+        type: n.type,
+        sent_at: n.sent_at,
+        sent_by: n.sent_by,
+        read_at: entry.read_at,
+        unread: isUnread,
+        category: isEvent ? 'Events' : 'My Updates'
+      });
+    });
+
+    if (isCaretaker) {
+      items = items.filter(item => {
+        const title = (item.title || '').toLowerCase();
+        const body = (item.body || item.description || '').toLowerCase();
+        const type = (item.type || '').toLowerCase();
+
+        const isAwaitingRedemption = title.includes('awaiting redemption') || body.includes('awaiting redemption');
+        const isAwaitingAdoption = title.includes('awaiting adoption') || body.includes('awaiting adoption');
+        const isCaretakerNotifType = type === 'caretaker notifs' && (title.includes('redemption') || title.includes('adoption') || body.includes('redemption') || body.includes('adoption'));
+
+        return isAwaitingRedemption || isAwaitingAdoption || isCaretakerNotifType;
+      });
+    }
+
+    items.sort((a, b) => new Date(b.sent_at) - new Date(a.sent_at));
 
     const myUpdatesUnread = items.filter(n => n.category === 'My Updates' && n.unread).length;
     const eventsUnread = items.filter(n => n.category === 'Events' && n.unread).length;
@@ -338,7 +446,7 @@ async function getResidentNotifications(req, res) {
 
 /**
  * POST /api/notifications/:id/read
- * Mark a single notification as read for the logged-in user.
+ * Mark a single notification (and any identical content notifications) as read for the logged-in user.
  */
 async function markNotificationRead(req, res) {
   try {
@@ -346,11 +454,68 @@ async function markNotificationRead(req, res) {
     const { id } = req.params;
 
     if (userId && id) {
-      await supabaseAdmin
+      const now = new Date().toISOString();
+
+      // Upsert recipient row for target notification_id so read state persists reliably
+      const { data: existingRec } = await supabaseAdmin
         .from('notification_recipients')
-        .update({ read_at: new Date().toISOString() })
+        .select('recipient_id')
         .eq('user_id', userId)
-        .eq('notification_id', id);
+        .eq('notification_id', id)
+        .maybeSingle();
+
+      if (existingRec) {
+        await supabaseAdmin
+          .from('notification_recipients')
+          .update({ read_at: now })
+          .eq('recipient_id', existingRec.recipient_id);
+      } else {
+        await supabaseAdmin
+          .from('notification_recipients')
+          .insert({
+            user_id: userId,
+            notification_id: id,
+            read_at: now
+          });
+      }
+
+      // Fetch title and body to also mark duplicate content items as read
+      const { data: targetNotif } = await supabaseAdmin
+        .from('notifications')
+        .select('title, body')
+        .eq('notification_id', id)
+        .maybeSingle();
+
+      if (targetNotif && targetNotif.title && targetNotif.body) {
+        const { data: matchingNotifs } = await supabaseAdmin
+          .from('notifications')
+          .select('notification_id')
+          .eq('title', targetNotif.title)
+          .eq('body', targetNotif.body);
+
+        if (matchingNotifs && matchingNotifs.length > 0) {
+          const matchIds = matchingNotifs.map(m => m.notification_id);
+          for (const mId of matchIds) {
+            const { data: mRec } = await supabaseAdmin
+              .from('notification_recipients')
+              .select('recipient_id')
+              .eq('user_id', userId)
+              .eq('notification_id', mId)
+              .maybeSingle();
+
+            if (mRec) {
+              await supabaseAdmin
+                .from('notification_recipients')
+                .update({ read_at: now })
+                .eq('recipient_id', mRec.recipient_id);
+            } else {
+              await supabaseAdmin
+                .from('notification_recipients')
+                .insert({ user_id: userId, notification_id: mId, read_at: now });
+            }
+          }
+        }
+      }
     }
 
     return res.json({ success: true });
@@ -359,6 +524,8 @@ async function markNotificationRead(req, res) {
     return res.status(500).json({ error: 'Failed to mark notification as read.' });
   }
 }
+
+
 
 module.exports = {
   createNotificationHelper,

@@ -1,5 +1,5 @@
 {
-  "manualFreeze": false,
-  "capacityThreshold": 10,
-  "updatedAt": "2026-08-15T10:48:35.735Z"
+  "manualFreeze": true,
+  "capacityThreshold": 3,
+  "updatedAt": "2026-08-15T14:41:09.480Z"
 }

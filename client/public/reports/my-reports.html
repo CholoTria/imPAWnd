@@ -1263,7 +1263,16 @@
       loadUserProfile();
       loadReports();
 
+      // Auto-refresh resident reports periodically and on tab focus
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && typeof loadReports === 'function') loadReports();
+      });
+      if (typeof loadReports === 'function') {
+        setInterval(loadReports, 4000);
+      }
+
       // Filter Reset Event Listener
+
       $('btn-reset-filters')?.addEventListener('click', () => {
         if ($('search-input')) $('search-input').value = '';
         selectStatusFilter('all', 'All Statuses', 'bg-blue-600');

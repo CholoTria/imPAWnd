@@ -2,7 +2,13 @@
 #app-sidebar,
 #sidebar {
   transition: width 0.25s ease;
-  position: relative;
+  position: sticky !important;
+  top: 0 !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
   overflow: visible;
 }
 
@@ -18,9 +24,23 @@
 #app-sidebar.sidebar-collapsed .sidebar-user-info,
 #sidebar.sidebar-collapsed .sidebar-user-info,
 #app-sidebar.sidebar-collapsed .sidebar-section-label,
-#sidebar.sidebar-collapsed .sidebar-section-label {
-  display: none;
+#sidebar.sidebar-collapsed .sidebar-section-label,
+#app-sidebar.sidebar-collapsed .sidebar-notif-badge,
+#sidebar.sidebar-collapsed .sidebar-notif-badge {
+  display: none !important;
 }
+
+/* Notification dot for collapsed sidebar mode */
+#app-sidebar.sidebar-collapsed .sidebar-notif-dot,
+#sidebar.sidebar-collapsed .sidebar-notif-dot {
+  display: block !important;
+}
+
+#app-sidebar:not(.sidebar-collapsed) .sidebar-notif-dot,
+#sidebar:not(.sidebar-collapsed) .sidebar-notif-dot {
+  display: none !important;
+}
+
 
 #app-sidebar.sidebar-collapsed .sidebar-logo-row,
 #sidebar.sidebar-collapsed .sidebar-logo-row {

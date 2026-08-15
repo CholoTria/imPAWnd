@@ -184,14 +184,32 @@
   ════════════════════════════════════════════════ -->
   <div class="flex-1 flex flex-col overflow-hidden bg-slate-50">
 
+    <!-- Caretaker Sticky Top Header (Visible only for Caretakers) -->
+    <header id="caretaker-top-bar" class="hidden sticky top-0 bg-white/90 backdrop-blur-sm z-20 border-b border-slate-200/80 px-4 sm:px-8 py-4 flex items-center justify-between shadow-xs">
+      <div class="flex items-center gap-3">
+        <!-- Mobile Drawer Hamburger Toggle Button -->
+        <button id="open-sidebar-btn" type="button" aria-label="Open menu"
+                class="md:hidden w-10 h-10 border border-slate-200 rounded-xl flex items-center justify-center text-blue-700 bg-white hover:bg-slate-50 active:scale-95 transition-all shadow-2xs cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black text-[#0A2540] tracking-tight">Notifications</h1>
+        </div>
+      </div>
+    </header>
+
     <!-- Scrollable content area -->
     <main class="flex-1 overflow-y-auto p-6 lg:p-10 space-y-6 max-w-6xl w-full mx-auto">
 
       <!-- Header Top Row -->
-      <div>
-        <h1 class="text-3xl lg:text-4xl font-extrabold text-[#0284c7] tracking-tight">Notifications</h1>
+      <div id="page-title-header">
+        <h1 class="text-3xl lg:text-4xl font-extrabold text-[#0A2540] tracking-tight">Notifications</h1>
         <p id="notif-header-subtitle" class="text-xs lg:text-sm text-slate-500 mt-1">Stay updated on your report's status, redemption/adoption confirmations, community activities, local safety alerts, and notices.</p>
       </div>
+
+
 
 
       <!-- Controls & Tabs Navigation Bar -->
@@ -255,6 +273,7 @@
     let searchQuery = '';
     let expandedId = null;
     let notificationsList = [];
+    let isCaretakerRole = false;
 
     const $ = id => document.getElementById(id);
 
@@ -346,8 +365,40 @@
 
       container.innerHTML = '';
 
+      let feedItems = notificationsList;
+
+      // Caretaker Side Filter: Only show Awaiting Adoption and Awaiting Redemption, nothing more
+      if (isCaretakerRole) {
+        feedItems = feedItems.filter(item => {
+          const title = (item.title || '').toLowerCase();
+          const body = (item.body || item.description || '').toLowerCase();
+          const type = (item.type || '').toLowerCase();
+
+          const isAwaitingRedemption = title.includes('awaiting redemption') || body.includes('awaiting redemption');
+          const isAwaitingAdoption = title.includes('awaiting adoption') || body.includes('awaiting adoption');
+          const isCaretakerNotifType = type === 'caretaker notifs' && (title.includes('redemption') || title.includes('adoption') || body.includes('redemption') || body.includes('adoption'));
+
+          return isAwaitingRedemption || isAwaitingAdoption || isCaretakerNotifType;
+        });
+      }
+
+      // Deduplicate notifications list
+      const seenKeys = new Set();
+      const uniqueFeed = [];
+      feedItems.forEach(item => {
+        const idKey = item.id || item.notification_id;
+        const contentKey = `${(item.title || '').trim().toLowerCase()}|${(item.body || item.description || '').trim().toLowerCase()}`;
+        const key = idKey ? String(idKey) : contentKey;
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          uniqueFeed.push(item);
+        }
+      });
+      feedItems = uniqueFeed;
+
       // Filter by tab and search
-      const filtered = notificationsList.filter(item => {
+      const filtered = feedItems.filter(item => {
+
         // Tab filter
         if (currentTab === 'My Updates' && item.category !== 'My Updates') return false;
         if (currentTab === 'Events' && item.category !== 'Events') return false;
@@ -430,10 +481,17 @@
               ` : ''}
 
               ${item.image_url ? `
-                <div class="rounded-2xl overflow-hidden border border-slate-200 max-w-lg shadow-sm">
-                  <img src="${item.image_url}" alt="Event attached image" class="w-full object-contain max-h-96 bg-slate-50" />
+                <div class="relative group/notifimg rounded-2xl overflow-hidden border border-slate-200/90 max-w-lg shadow-sm bg-slate-50 cursor-pointer" onclick="if (typeof openImageLightbox === 'function') openImageLightbox('${item.image_url}')">
+                  <img src="${item.image_url}" alt="Event attached image" class="w-full object-contain max-h-96 transition-transform duration-300 group-hover/notifimg:scale-105" />
+                  <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/notifimg:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs gap-1.5 pointer-events-none rounded-2xl">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                    </svg>
+                    <span>Click to view / zoom photo</span>
+                  </div>
                 </div>
               ` : ''}
+
 
               ${(item.category === 'Events' || item.type === 'Events' || item.title.toLowerCase().includes('vaccination')) ? `
                 <div class="text-[11px] text-slate-500 space-y-0.5 pt-1">
@@ -555,23 +613,37 @@
     /* ─── API: Mark Single Read ──────────────────────── */
     async function markSingleAsRead(id) {
       const token = localStorage.getItem('access_token');
-      const idx = notificationsList.findIndex(n => n.id === id);
-      if (idx !== -1) {
-        notificationsList[idx].unread = false;
+      const target = notificationsList.find(n => n.id === id || n.notification_id === id);
+
+      if (target) {
+        const targetTitle = (target.title || '').trim().toLowerCase();
+        const targetBody = (target.body || target.description || '').trim().toLowerCase();
+
+        notificationsList.forEach(n => {
+          const t = (n.title || '').trim().toLowerCase();
+          const b = (n.body || n.description || '').trim().toLowerCase();
+          if (n.id === id || n.notification_id === id || (t === targetTitle && b === targetBody)) {
+            n.unread = false;
+          }
+        });
+
         renderNotificationsFeed();
+        if (typeof updateSidebarNotifBadge === 'function') updateSidebarNotifBadge();
       }
 
-      if (token) {
+      if (token && id) {
         try {
           await fetch(`/api/notifications/${id}/read`, {
             method: 'POST',
             headers: { 'Authorization': 'Bearer ' + token }
           });
+          if (typeof updateSidebarNotifBadge === 'function') updateSidebarNotifBadge();
         } catch (e) {
           console.warn('Failed to mark read on backend:', e);
         }
       }
     }
+
 
     /* ─── API: Mark All Read ─────────────────────────── */
     async function markAllAsRead() {
@@ -702,6 +774,23 @@
         if (roleEl) roleEl.textContent = user.role || 'Resident';
 
         if (roleLower === 'caretaker' || roleLower === 'pound caretaker') {
+          isCaretakerRole = true;
+          const sidebarEl = $('app-sidebar');
+          if (sidebarEl) {
+            sidebarEl.classList.remove('bg-blue-700');
+            sidebarEl.classList.add('bg-[#1D70B8]');
+          }
+          const mobileHeader = document.querySelector('header.md\\:hidden');
+          if (mobileHeader) {
+            mobileHeader.classList.add('hidden');
+          }
+
+          const caretakerBar = $('caretaker-top-bar');
+          if (caretakerBar) caretakerBar.classList.remove('hidden');
+
+          const pageTitleHeader = $('page-title-header');
+          if (pageTitleHeader) pageTitleHeader.classList.add('hidden');
+
           const subtitleEl = $('notif-header-subtitle');
           if (subtitleEl) subtitleEl.classList.add('hidden');
 
@@ -715,31 +804,30 @@
           if (rightNav) rightNav.classList.add('ml-auto', 'w-full', 'justify-end');
 
 
-
-
           const navEl = document.querySelector('nav.flex-1');
           if (navEl) {
+            navEl.className = "flex-1 mt-2 px-3 space-y-2 overflow-y-auto";
             navEl.innerHTML = `
-              <a href="caretaker-dashboard.html" class="sidebar-nav-item nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm">
+              <a href="caretaker-dashboard.html" class="w-full hover:bg-white/15 text-white rounded-xl px-4 py-3 font-semibold text-sm flex items-center gap-3 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
                   <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5z"/>
                 </svg>
                 <span class="sidebar-label">Animal Profiling</span>
               </a>
-              <a href="../pound/pound-monitoring.html" class="sidebar-nav-item nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm">
+              <a href="../pound/pound-monitoring.html" class="w-full hover:bg-white/15 text-white rounded-xl px-4 py-3 font-semibold text-sm flex items-center gap-3 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                 </svg>
                 <span class="sidebar-label">Pound Monitoring</span>
               </a>
-              <a href="notifications.html" class="sidebar-nav-item nav-item nav-item-active flex items-center space-x-3 px-4 py-3 rounded-xl text-white font-semibold text-sm">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+              <a href="notifications.html" class="w-full bg-white text-[#1D70B8] rounded-xl px-4 py-3 font-bold text-sm flex items-center gap-3 shadow-md transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 fill-current shrink-0" viewBox="0 0 24 24">
+                  <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
                 </svg>
                 <span class="sidebar-label">Notifications</span>
               </a>
-              <div class="border-t border-white/10 my-2"></div>
-              <button onclick="handleSignOut()" class="sidebar-nav-item nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm text-left cursor-pointer">
+              <div class="border-t border-white/20 my-3"></div>
+              <button onclick="handleSignOut()" class="w-full hover:bg-white/15 text-white rounded-xl px-4 py-3 font-semibold text-sm flex items-center gap-3 transition-colors cursor-pointer text-left">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                 </svg>
@@ -748,6 +836,7 @@
             `;
           }
         }
+
 
 
         const initials = ((user.given_name?.[0] || '') + (user.last_name?.[0] || '')).toUpperCase();
@@ -775,8 +864,16 @@
       initSession();
       fetchNotifications();
 
+      // Auto-refresh notifications periodically and when tab gains focus
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) fetchNotifications();
+      });
+      setInterval(fetchNotifications, 5000);
+
       // Mobile Sidebar drawer toggle logic
+
       const mobileToggle = $('mobile-sidebar-toggle');
+      const openSidebarBtn = $('open-sidebar-btn');
       const mobileClose = $('mobile-sidebar-close');
       const sideBackdrop = $('sidebar-backdrop');
       const appSidebar = $('app-sidebar');
@@ -793,11 +890,15 @@
         };
 
         mobileToggle?.addEventListener('click', () => toggleMobileMenu(true));
+        openSidebarBtn?.addEventListener('click', () => toggleMobileMenu(true));
         mobileClose?.addEventListener('click', () => toggleMobileMenu(false));
         sideBackdrop.addEventListener('click', () => toggleMobileMenu(false));
       }
+
     });
   </script>
+  <script src="../../src/js/image-lightbox.js"></script>
   <script src="../../src/js/sidebar.js"></script>
 </body>
+
 </html>

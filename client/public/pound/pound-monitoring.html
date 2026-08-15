@@ -52,6 +52,13 @@
           <span>Pound Monitoring</span>
         </a>
 
+        <a href="../dashboard/notifications.html" class="w-full hover:bg-white/15 text-white rounded-xl px-4 py-3 font-semibold text-sm flex items-center gap-3 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white/90 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+          <span>Notifications</span>
+        </a>
+
         <div class="border-t border-white/20 my-3"></div>
 
         <button onclick="handleLogout()" type="button" class="w-full hover:bg-white/15 text-white rounded-xl px-4 py-3 font-semibold text-sm flex items-center gap-3 transition-colors cursor-pointer text-left">
@@ -113,6 +120,13 @@
             <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
           </svg>
           <span>Pound Monitoring</span>
+        </a>
+
+        <a href="../dashboard/notifications.html" class="w-full hover:bg-white/15 text-white rounded-xl px-4 py-3 font-semibold text-sm flex items-center gap-3 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white/90 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+          <span>Notifications</span>
         </a>
 
         <div class="border-t border-white/20 my-3"></div>
@@ -524,8 +538,9 @@
             // Process 3-day status transition for active animals
             const processedAnimals = data.animals.map(animal => {
               const s = (animal.status || '').toLowerCase();
-              if ((s === 'reclaimable' || s === 'redeemable') && animal.created_at) {
-                const intakeTime = new Date(animal.created_at).getTime();
+              const refDate = animal.intake_date || animal.created_at;
+              if ((s === 'reclaimable' || s === 'redeemable') && refDate) {
+                const intakeTime = new Date(refDate).getTime();
                 if (!isNaN(intakeTime) && (Date.now() - intakeTime) >= 3 * 24 * 60 * 60 * 1000) {
                   animal.status = 'adoptable';
                 }
@@ -550,18 +565,35 @@
         }
       }
 
+      // Initial load & 5-second auto-refresh for Caretaker Pound Monitoring
+      loadPoundMonitoring();
+      setInterval(() => {
+        const detailsModal = document.getElementById('details-modal-overlay');
+        const deceasedModal = document.getElementById('deceased-confirm-modal');
+        const isModalOpen = (detailsModal && !detailsModal.classList.contains('hidden')) ||
+                            (deceasedModal && !deceasedModal.classList.contains('hidden'));
+        if (!isModalOpen) {
+          loadPoundMonitoring();
+        }
+      }, 5000);
+
+
       function formatTagNo(rawTag, fallbackId = 1) {
         if (!rawTag) {
-          const num = String(fallbackId).replace(/[^0-9]/g, '') || '1';
-          return `#PAW - ${num.padStart(4, '0')}`;
+          const num = parseInt(String(fallbackId).replace(/[^0-9]/g, ''), 10) || 1;
+          return String(num).padStart(2, '0');
         }
         const str = String(rawTag).trim();
         const digits = str.replace(/[^0-9]/g, '');
         if (digits) {
-          return `#PAW - ${digits.padStart(4, '0')}`;
+          const parsed = parseInt(digits, 10);
+          if (!isNaN(parsed)) {
+            return String(parsed).padStart(2, '0');
+          }
         }
         return str;
       }
+
 
       function formatDateDisplay(dateStr) {
         if (!dateStr) return '-';
@@ -588,8 +620,9 @@
         const rawIntakeDate = animal.intake_date || animal.created_at || '';
         const formattedIntakeDate = formatDateDisplay(rawIntakeDate);
         let status = (animal.status || 'reclaimable').toLowerCase();
-        if ((status === 'reclaimable' || status === 'redeemable') && animal.created_at) {
-          const intakeTime = new Date(animal.created_at).getTime();
+        const refIntake = animal.intake_date || animal.created_at;
+        if ((status === 'reclaimable' || status === 'redeemable') && refIntake) {
+          const intakeTime = new Date(refIntake).getTime();
           if (!isNaN(intakeTime) && (Date.now() - intakeTime) >= 3 * 24 * 60 * 60 * 1000) {
             status = 'adoptable';
             animal.status = 'adoptable';
@@ -860,9 +893,12 @@
           const animalId = currentActiveCard.dataset.animalId;
           // Persist status to backend
           try {
+            const token = localStorage.getItem('access_token');
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = 'Bearer ' + token;
             await fetch(`/api/profiling/animals/${animalId}`, {
               method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
+              headers,
               body: JSON.stringify({ status: 'deceased' })
             });
           } catch (e) { console.error('Failed to update status:', e); }
@@ -971,8 +1007,11 @@
             formData.append('owner_number', ownerNumber);
             if (proofFile) formData.append('proof', proofFile);
             try {
+              const token = localStorage.getItem('access_token');
+              const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
               await fetch(`/api/profiling/animals/${animalId}`, {
                 method: 'PATCH',
+                headers,
                 body: formData
               });
             } catch (e) { console.error('Failed to update status:', e); }
@@ -999,8 +1038,11 @@
             formData.append('owner_number', ownerNumber);
             if (proofFile) formData.append('proof', proofFile);
             try {
+              const token = localStorage.getItem('access_token');
+              const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
               await fetch(`/api/profiling/animals/${animalId}`, {
                 method: 'PATCH',
+                headers,
                 body: formData
               });
             } catch (e) { console.error('Failed to update status:', e); }

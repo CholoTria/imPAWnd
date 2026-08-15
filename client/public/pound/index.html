@@ -840,23 +840,17 @@
           const awaitingAdoptionCount = dogs.filter(d => d.status === 'awaiting_adoption').length;
           const activeInPound = redeemableCount + forAdoptionCount + awaitingRedemptionCount + awaitingAdoptionCount;
 
-          let capThreshold = 60;
-          try {
-            const setRes = await fetch('/api/pound/settings');
-            const setData = await setRes.json();
-            if (setData.success && setData.capacityThreshold) {
-              capThreshold = setData.capacityThreshold;
-            }
-          } catch (e) {}
+          const displayPopulation = Math.min(60, activeInPound);
 
           if ($('stat-redeemable')) $('stat-redeemable').textContent = redeemableCount;
           if ($('stat-for-adoption')) $('stat-for-adoption').textContent = forAdoptionCount;
           if ($('stat-awaiting-redemption')) $('stat-awaiting-redemption').textContent = awaitingRedemptionCount;
           if ($('stat-awaiting-adoption')) $('stat-awaiting-adoption').textContent = awaitingAdoptionCount;
-          if ($('stat-pound-capacity')) $('stat-pound-capacity').textContent = `${activeInPound} / ${capThreshold}`;
+          if ($('stat-pound-capacity')) $('stat-pound-capacity').textContent = `${displayPopulation} / 60`;
 
-          const pct = Math.min(100, Math.round((activeInPound / capThreshold) * 100));
+          const pct = Math.min(100, Math.round((displayPopulation / 60) * 100));
           if ($('capacity-bar')) $('capacity-bar').style.width = `${pct}%`;
+
 
           renderDogs();
         }
@@ -864,6 +858,15 @@
         console.error('Failed to fetch impounded animals:', err);
       }
     }
+
+    // Auto-refresh impounded catalog data periodically and on tab focus
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && typeof loadDogsFromBackend === 'function') loadDogsFromBackend();
+    });
+    if (typeof loadDogsFromBackend === 'function') {
+      setInterval(loadDogsFromBackend, 4000);
+    }
+
 
     /* ─── Render Animal Catalog ─── */
     function renderDogs() {
@@ -955,21 +958,18 @@
           timeChipHTML = `<span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/80"><i class="fa-solid fa-heart text-[10px]"></i> Ready for adoption</span>`;
         }
 
-        // Primary action button (STRICT WORKFLOW PRESERVED)
+        // Primary action button for Resident catalog
         let primaryBtnHTML = '';
-        if (dog.status === 'awaiting_redemption') {
-          primaryBtnHTML = `<button onclick="performStatusTransition('${dog.id}', 'redeemed')" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98">
-                              <i class="fa-solid fa-circle-check text-xs"></i> Mark as Redeemed
+        if (dog.status === 'adoptable' || dog.status === 'awaiting_adoption') {
+          primaryBtnHTML = `<button onclick="openInstructionsModal(); switchGuideTab('adoption');" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98">
+                              <i class="fa-solid fa-heart text-xs"></i> How to Adopt
                             </button>`;
-        } else if (dog.status === 'awaiting_adoption') {
-          primaryBtnHTML = `<button onclick="performStatusTransition('${dog.id}', 'adopted')" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98">
-                              <i class="fa-solid fa-circle-check text-xs"></i> Mark as Adopted
-                            </button>`;
-        } else if (dog.status === 'adoptable') {
-          primaryBtnHTML = `<button onclick="openDogModal('${dog.id}')" type="button" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98">
-                              <i class="fa-solid fa-heart text-xs"></i> Adopt
+        } else if (dog.status === 'redeemable' || dog.status === 'reclaimable' || dog.status === 'awaiting_redemption') {
+          primaryBtnHTML = `<button onclick="openInstructionsModal(); switchGuideTab('redemption');" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98">
+                              <i class="fa-solid fa-shield-dog text-xs"></i> How to Redeem
                             </button>`;
         }
+
 
         card.innerHTML = `
           <div class="space-y-3.5">
@@ -1191,25 +1191,21 @@
       }
 
       if (actionBtn) {
-        if (dog.status === 'awaiting_redemption') {
+        if (dog.status === 'adoptable' || dog.status === 'awaiting_adoption') {
+          actionBtn.classList.remove('hidden');
+          actionBtn.className = 'px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-98';
+          actionBtn.innerHTML = `<span>How to Adopt</span> <i class="fa-solid fa-heart text-xs"></i>`;
+          actionBtn.onclick = () => { closeDogModal(); openInstructionsModal(); switchGuideTab('adoption'); };
+        } else if (dog.status === 'redeemable' || dog.status === 'reclaimable' || dog.status === 'awaiting_redemption') {
           actionBtn.classList.remove('hidden');
           actionBtn.className = 'px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-98';
-          actionBtn.innerHTML = `<span>Mark as Redeemed</span> <i class="fa-solid fa-check text-xs"></i>`;
-          actionBtn.onclick = () => performStatusTransition(dog.id, 'redeemed');
-        } else if (dog.status === 'awaiting_adoption') {
-          actionBtn.classList.remove('hidden');
-          actionBtn.className = 'px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-98';
-          actionBtn.innerHTML = `<span>Mark as Adopted</span> <i class="fa-solid fa-check text-xs"></i>`;
-          actionBtn.onclick = () => performStatusTransition(dog.id, 'adopted');
-        } else if (dog.status === 'adoptable') {
-          actionBtn.classList.remove('hidden');
-          actionBtn.className = 'px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-98';
-          actionBtn.innerHTML = `<span>Apply for Adoption</span> <i class="fa-solid fa-heart text-xs"></i>`;
-          actionBtn.onclick = () => triggerAction();
+          actionBtn.innerHTML = `<span>How to Redeem</span> <i class="fa-solid fa-shield-dog text-xs"></i>`;
+          actionBtn.onclick = () => { closeDogModal(); openInstructionsModal(); switchGuideTab('redemption'); };
         } else {
           actionBtn.classList.add('hidden');
         }
       }
+
 
       $('dog-modal')?.classList.remove('hidden');
     }

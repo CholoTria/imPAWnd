@@ -1250,8 +1250,17 @@
     document.addEventListener('DOMContentLoaded', () => {
       loadProfile();
 
+      // Auto-refresh resident profile data periodically and on tab focus
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && typeof loadProfile === 'function') loadProfile();
+      });
+      if (typeof loadProfile === 'function') {
+        setInterval(loadProfile, 4000);
+      }
+
       // Button bindings
       $('btn-view-details')?.addEventListener('click', openDetailsModal);
+
       $('btn-edit-profile')?.addEventListener('click', openEditModal);
       $('modal-edit-btn')?.addEventListener('click', () => { closeDetailsModal(); openEditModal(); });
       $('close-details-modal')?.addEventListener('click', closeDetailsModal);

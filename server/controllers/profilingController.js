@@ -218,29 +218,81 @@ async function createAnimal(req, res) {
     const bgy = barangay_caught || barangay || 'Centro I';
     const tagVal = tag_no || dog_cat_no;
     const nowIso = new Date().toISOString();
+    const targetStatus = formatStatusForDb(status || 'Redeemable');
 
-    // 1. Insert into Master `animals` Table
-    const { data: insertedAnim, error: animErr } = await supabaseAdmin
-      .from('animals')
-      .insert({
-        type: animal_type || 'Dog',
-        sex: sex || 'Unknown',
-        breed: breed || 'Unknown',
-        primary_color: primary_color || 'Unknown',
-        unique_characteristics: characteristics || '',
-        picture_of_animal: photoUrl
-      })
-      .select()
-      .single();
+    // Check if an existing animal with matching tag_no / dog_cat_no already exists in database
+    let existingAnim = null;
+    let existingRec = null;
 
-    if (animErr || !insertedAnim) {
-      console.error('[createAnimal] Supabase animals insert error:', animErr);
-      return res.status(500).json({ error: animErr ? animErr.message : 'Failed to insert animal profile into database.' });
+    if (tagVal) {
+      const cleanDigits = String(tagVal).replace(/[^0-9]/g, '');
+      const { data: matchedRecs } = await supabaseAdmin
+        .from('impound_records')
+        .select('*')
+        .order('intake_at', { ascending: false });
+
+      if (matchedRecs && matchedRecs.length > 0) {
+        const found = matchedRecs.find(r => {
+          if (!r.dog_cat_no) return false;
+          const rDigits = String(r.dog_cat_no).replace(/[^0-9]/g, '');
+          return rDigits === cleanDigits || String(r.dog_cat_no).trim() === String(tagVal).trim();
+        });
+        if (found) {
+          existingRec = found;
+          const { data: matchedAnim } = await supabaseAdmin
+            .from('animals')
+            .select('*')
+            .eq('animal_id', existingRec.animal_id)
+            .maybeSingle();
+          existingAnim = matchedAnim;
+        }
+      }
     }
 
-    const animId = insertedAnim.animal_id || insertedAnim.id;
+    let animId = null;
+    let finalPhotoUrl = photoUrl;
 
-    // 2. Insert into Transactional `impound_records` Table
+    if (existingAnim) {
+      animId = existingAnim.animal_id || existingAnim.id;
+      finalPhotoUrl = photoUrl || existingAnim.picture_of_animal;
+
+      // Update existing master animal profile
+      const updatePayload = {
+        status: targetStatus,
+        type: animal_type || existingAnim.type || 'Dog',
+        sex: sex || existingAnim.sex || 'Unknown',
+        breed: breed || existingAnim.breed || 'Unknown',
+        primary_color: primary_color || existingAnim.primary_color || 'Unknown',
+        unique_characteristics: characteristics || existingAnim.unique_characteristics || ''
+      };
+      if (photoUrl) updatePayload.picture_of_animal = photoUrl;
+
+      await supabaseAdmin.from('animals').update(updatePayload).eq('animal_id', animId);
+    } else {
+      // 1. Insert into Master `animals` Table
+      const { data: insertedAnim, error: animErr } = await supabaseAdmin
+        .from('animals')
+        .insert({
+          type: animal_type || 'Dog',
+          sex: sex || 'Unknown',
+          breed: breed || 'Unknown',
+          primary_color: primary_color || 'Unknown',
+          unique_characteristics: characteristics || '',
+          picture_of_animal: photoUrl,
+          status: targetStatus
+        })
+        .select()
+        .single();
+
+      if (animErr || !insertedAnim) {
+        console.error('[createAnimal] Supabase animals insert error:', animErr);
+        return res.status(500).json({ error: animErr ? animErr.message : 'Failed to insert animal profile into database.' });
+      }
+
+      animId = insertedAnim.animal_id || insertedAnim.id;
+    }
+
+    // 2. Insert NEW active record into Transactional `impound_records` Table
     const claimantUser = req.user || null;
     const claimantName = claimantUser ? ([claimantUser.given_name, claimantUser.last_name].filter(Boolean).join(' ') || claimantUser.email) : null;
     const claimantPhone = claimantUser ? (claimantUser.phone_number || null) : null;
@@ -256,7 +308,7 @@ async function createAnimal(req, res) {
         claimant_user_id: claimantUser ? claimantUser.user_id : null,
         claimant_name: claimantName,
         claimant_number: claimantPhone,
-        status: formatStatusForDb(status || 'Redeemable'),
+        status: targetStatus,
         intake_at: nowIso
       })
       .select()
@@ -265,6 +317,7 @@ async function createAnimal(req, res) {
     if (recErr) {
       console.error('[createAnimal] Supabase impound_records insert error:', recErr);
     }
+
 
     const finalItem = {
       id: String(animId),
@@ -332,7 +385,13 @@ function formatStatusForDb(status) {
  */
 async function updateAnimalStatus(req, res) {
   try {
+    // Restrict animal status updates to Caretakers, Admins, and Super Admins
+    if (req.user && req.user.role === 'Resident') {
+      return res.status(403).json({ error: 'Unauthorized: Residents cannot change animal status.' });
+    }
+
     const { id } = req.params;
+
     const { status, owner_name, owner_number, cancel_impound, barangay, barangay_caught, cage_no, tag_no, dog_cat_no } = req.body;
 
     // Fetch existing animal record from Supabase
@@ -620,9 +679,62 @@ async function updateAnimalStatus(req, res) {
       console.warn('[updateAnimalStatus] Notification trigger warning:', notifErr.message);
     }
 
+    // Fetch all impound records for this animal to return updated impound_records history
+    const { data: allRecs } = await supabaseAdmin
+      .from('impound_records')
+      .select('*')
+      .eq('animal_id', id)
+      .order('intake_at', { ascending: true });
 
+    const recs = allRecs || [];
+    const historyRecs = recs.map((rec, idx) => ({
+      id: `#IMPND ${idx + 1}`,
+      status: (rec.status || 'REDEEMED').toUpperCase(),
+      intakeDate: rec.intake_at ? new Date(rec.intake_at).toLocaleString() : '-',
+      resolvedAt: rec.resolved_at ? new Date(rec.resolved_at).toLocaleString() : '-',
+      owner: rec.claimant_name || '-',
+      ownerNumber: rec.claimant_number || '-',
+      proofSrc: rec.proof_of_adoption_redemption || '',
+      barangay: rec.barangay_caught || '-',
+      cage_no: rec.cage_no || '-',
+      dog_cat_no: rec.dog_cat_no || '-'
+    }));
 
-    return res.json({ success: true, animal: { id, status: targetStatus, owner_name } });
+    const { data: updatedAnim } = await supabaseAdmin
+      .from('animals')
+      .select('*')
+      .eq('animal_id', id)
+      .maybeSingle();
+
+    const activeRec = recs.length > 0 ? recs[recs.length - 1] : null;
+
+    const finalItem = {
+      id: String(id),
+      animal_id: String(id),
+      tag_no: newDogCatNo || activeRec?.dog_cat_no || updatedAnim?.animal_id,
+      dog_cat_no: newDogCatNo || activeRec?.dog_cat_no || updatedAnim?.animal_id,
+      animal_type: updatedAnim?.type || 'Dog',
+      type: updatedAnim?.type || 'Dog',
+      breed: updatedAnim?.breed || 'Unknown',
+      primary_color: updatedAnim?.primary_color || 'Unknown',
+      sex: updatedAnim?.sex || 'Unknown',
+      characteristics: updatedAnim?.unique_characteristics || '',
+      photo_url: updatedAnim?.picture_of_animal,
+      status: targetStatus,
+      barangay: newBarangay,
+      barangay_caught: newBarangay,
+      cage_no: newCageNo,
+      intake_date: activeRec?.intake_at || currentIntakeDate,
+      created_at: updatedAnim?.created_at,
+      owner_name: owner_name || activeRec?.claimant_name || null,
+      owner_number: owner_number || activeRec?.claimant_number || null,
+      proof_url: proofUrl || activeRec?.proof_of_adoption_redemption || null,
+      resolved_at: resolvedAtTimestamp,
+      impound_records: historyRecs
+    };
+
+    return res.json({ success: true, animal: finalItem });
+
   } catch (err) {
     console.error('[updateAnimalStatus] error:', err);
     return res.status(500).json({ error: 'Failed to update animal status in database.' });

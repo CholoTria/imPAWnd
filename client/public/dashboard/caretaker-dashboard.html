@@ -372,8 +372,8 @@
                   <option value="" disabled selected hidden>Select Animal Type</option>
                   <option value="Dog">Dog</option>
                   <option value="Cat">Cat</option>
-                  <option value="Other">Other</option>
                 </select>
+
               </div>
             </div>
             <div>
@@ -1114,6 +1114,20 @@
       // Initial fetch on page load
       loadAnimalsFromBackend();
 
+      // Auto-refresh Caretaker Animal Profiling every 5 seconds (skips if any modal is active)
+      setInterval(() => {
+        const detailsModal = document.getElementById('details-modal-overlay');
+        const addModal = document.getElementById('add-modal-overlay');
+        const impoundSubmodal = document.getElementById('impound-submodal-overlay');
+        const isModalOpen = (detailsModal && !detailsModal.classList.contains('hidden')) ||
+                            (addModal && !addModal.classList.contains('hidden')) ||
+                            (impoundSubmodal && !impoundSubmodal.classList.contains('hidden'));
+        if (!isModalOpen) {
+          loadAnimalsFromBackend();
+        }
+      }, 5000);
+
+
       // Add animal form submit
       const addAnimalForm = document.getElementById('add-animal-form');
       const cardsContainer = document.getElementById('cards-container');
@@ -1326,9 +1340,13 @@
 
         // Persist new status & impound details to backend
         try {
+          const token = localStorage.getItem('access_token');
+          const headers = { 'Content-Type': 'application/json' };
+          if (token) headers['Authorization'] = 'Bearer ' + token;
+
           const res = await fetch(`/api/profiling/animals/${animalId}`, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            headers,
             body: JSON.stringify({
               status: newStatus,
               barangay: newBarangay,
@@ -1340,7 +1358,9 @@
           });
           const data = await res.json();
           if (data.success && data.animal) {
-            currentCardContext.dataset.impoundRecords = JSON.stringify(data.animal.impound_records || []);
+            if (Array.isArray(data.animal.impound_records)) {
+              currentCardContext.dataset.impoundRecords = JSON.stringify(data.animal.impound_records);
+            }
             const refIntake = data.animal.intake_date || data.animal.created_at;
             if (refIntake) {
               const newIntakeStr = new Date(refIntake).toLocaleString();
@@ -1497,9 +1517,13 @@
         modalCancelImpoundBtn.textContent = 'Canceling...';
 
         try {
+          const token = localStorage.getItem('access_token');
+          const headers = { 'Content-Type': 'application/json' };
+          if (token) headers['Authorization'] = 'Bearer ' + token;
+
           const res = await fetch(`/api/profiling/animals/${animalId}`, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            headers,
             body: JSON.stringify({ cancel_impound: true })
           });
           const data = await res.json();
@@ -1705,7 +1729,16 @@
       }
 
       document.querySelectorAll('.animal-card').forEach(bindCardEvents);
+
+      // Auto-sync data periodically and when tab becomes active
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && typeof loadAnimals === 'function') loadAnimals();
+      });
+      if (typeof loadAnimals === 'function') {
+        setInterval(loadAnimals, 4000);
+      }
     });
+
   </script>
   <script src="../src/js/custom-select.js"></script>
   <script src="../../src/js/image-lightbox.js"></script>

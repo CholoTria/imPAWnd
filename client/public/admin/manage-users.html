@@ -152,7 +152,8 @@
   <!-- ═══════════════════════════════════════════════════════════════════
        SIDEBAR
   ════════════════════════════════════════════════════════════════════════ -->
-  <aside id="sidebar" class="flex-shrink-0 w-64 bg-gradient-to-b from-blue-900 via-blue-800 to-indigo-900 text-white flex flex-col min-h-screen shadow-2xl z-30 sidebar-transition relative">
+  <aside id="sidebar" class="flex-shrink-0 w-64 bg-gradient-to-b from-blue-900 via-blue-800 to-indigo-900 text-white flex flex-col h-screen sticky top-0 shadow-2xl z-30 sidebar-transition relative">
+
 
     <!-- Collapse toggle -->
     <button id="sidebar-toggle" type="button" aria-expanded="true" aria-label="Collapse sidebar"
@@ -1824,7 +1825,20 @@
         }
       });
     }
+
+    // Auto-refresh users data periodically and when tab becomes active
+    function refreshUsersData() {
+      if (typeof loadStats === 'function') loadStats();
+      if (typeof fetchVerifiedUsers === 'function') fetchVerifiedUsers();
+      if (typeof fetchPendingUsers === 'function') fetchPendingUsers();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refreshUsersData();
+    });
+    setInterval(refreshUsersData, 5000);
   </script>
+
   <script src="../../src/js/sidebar.js"></script>
 </body>
 </html>

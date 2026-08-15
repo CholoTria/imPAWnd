@@ -1074,9 +1074,11 @@
         const defaultImg = pet.animal_type === 'Cat' 
           ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&q=80'
           : 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&q=80';
+        const imgSrc = pet.photo_url || pet.picture_of_animal || defaultImg;
         const rawTagVal = pet.dog_cat_no || pet.tag_no || String(pet.id || 1);
         const tagDigits = String(rawTagVal).replace(/[^0-9]/g, '');
         const tagNo = tagDigits ? String(parseInt(tagDigits, 10) || 1) : String(rawTagVal);
+
 
         
         let statusText = 'Owned';
@@ -1612,8 +1614,22 @@ function closeEditModal() {
     document.addEventListener('DOMContentLoaded', () => {
       initSession();
 
+      // Auto-refresh resident dashboard data periodically and when switching tabs back
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          if (typeof initSession === 'function') initSession();
+          if (typeof loadOwnedAnimals === 'function') loadOwnedAnimals();
+          if (typeof checkFreezeStatusForDashboard === 'function') checkFreezeStatusForDashboard();
+        }
+      });
+      setInterval(() => {
+        if (typeof loadOwnedAnimals === 'function') loadOwnedAnimals();
+        if (typeof checkFreezeStatusForDashboard === 'function') checkFreezeStatusForDashboard();
+      }, 4000);
+
       // Bind events
       $('btn-view-details')?.addEventListener('click', openDetailsModal);
+
       $('btn-reapply')?.addEventListener('click', openDetailsModal);
       $('btn-verify-email')?.addEventListener('click', handleVerifyEmail);
       $('close-details-modal')?.addEventListener('click', closeDetailsModal);

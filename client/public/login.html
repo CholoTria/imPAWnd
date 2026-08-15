@@ -16,9 +16,20 @@
     body {
       font-family: 'Inter', sans-serif;
     }
+    /* Suppress native browser password eye icons (Edge, Mobile Safari, Chrome, etc.) */
+    input[type="password"]::-ms-reveal,
+    input[type="password"]::-ms-clear,
+    input[type="password"]::-webkit-contacts-auto-fill-button,
+    input[type="password"]::-webkit-credentials-auto-fill-button {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      pointer-events: none !important;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col md:flex-row overflow-y-auto md:overflow-hidden">
+
 
   <!-- Left Side: Interactive Graphic & Branding -->
   <div class="relative w-full md:w-4/12 lg:w-3/12 md:h-screen bg-blue-900 flex flex-col justify-between p-8 sm:p-12 text-white flex-shrink-0">
@@ -124,11 +135,12 @@
                   <line x1="3" y1="3" x2="21" y2="21" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
                 <!-- Eye Open Icon (hidden when password is masked, shown when password is visible text) -->
-                <svg id="eye-open-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg id="eye-open-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" style="display: none;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                 </svg>
               </button>
+
             </div>
           </div>
 
@@ -339,8 +351,11 @@
           passwordInput.type = isHidden ? 'text' : 'password';
           eyeOpenIcon.classList.toggle('hidden', !isHidden);
           eyeClosedIcon.classList.toggle('hidden', isHidden);
+          eyeOpenIcon.style.display = isHidden ? 'block' : 'none';
+          eyeClosedIcon.style.display = isHidden ? 'none' : 'block';
         });
       }
+
 
       // ─── Modal helper functions ──────────────────────────────────────────────
 

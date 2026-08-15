@@ -57,8 +57,53 @@ async function getPoundPopulation() {
   }
 }
 
+let lastKnownStatus = null;
+
+async function checkAndBroadcastPoundStatusChange(newStatus) {
+  try {
+    if (!newStatus) return;
+
+    if (!lastKnownStatus) {
+      lastKnownStatus = newStatus;
+      return;
+    }
+
+    const { createNotificationHelper } = require('./notificationController');
+
+    // Scenario 1: Manual Freeze / Close by Admin
+    if (newStatus.manualFreeze && !lastKnownStatus.manualFreeze) {
+      await createNotificationHelper({
+        title: 'Admin has CLOSED Reports Submission!',
+        body: 'The administrator has closed the report submission. Please wait for further announcement for the Reports Submission\'s opening.',
+        type: 'Pound Updates'
+      });
+    }
+    // Scenario 2: Capacity Limit Threshold Reached (Auto-frozen)
+    else if (newStatus.autoFrozen && !lastKnownStatus.autoFrozen && !newStatus.manualFreeze) {
+      await createNotificationHelper({
+        title: 'Reports Submission CLOSED Because Pound Capacity is Reaching its Max!',
+        body: 'The Reports submission has been closed since the pound capacity is near its maximum. For the meantime, please redeem your pet or adopt a new pet to help keep it down. Please wait for further announcement for the Reports Submission\'s opening.',
+        type: 'Pound Updates'
+      });
+    }
+    // Scenario 3: Reopened / Open
+    else if (lastKnownStatus.isFrozen && !newStatus.isFrozen) {
+      await createNotificationHelper({
+        title: 'Reports Submission is now OPEN!',
+        body: 'The Reports submission is now open. Please feel free to use our system.',
+        type: 'Pound Updates'
+      });
+    }
+
+    lastKnownStatus = newStatus;
+  } catch (err) {
+    console.error('[checkAndBroadcastPoundStatusChange] Error:', err);
+  }
+}
+
 async function getPoundStatusHelper() {
-  const currentPopulation = await getPoundPopulation();
+  const rawPopulation = await getPoundPopulation();
+  const currentPopulation = Math.min(rawPopulation, 60);
   const threshold = cachedSettings.capacityThreshold || 60;
   const manualFreeze = Boolean(cachedSettings.manualFreeze);
   const autoFrozen = currentPopulation >= threshold;
@@ -71,16 +116,24 @@ async function getPoundStatusHelper() {
     reason = `Pound capacity threshold reached (${currentPopulation}/${threshold} active animals). Stray reporting is automatically paused.`;
   }
 
-  return {
+  const status = {
     isFrozen,
     manualFreeze,
     autoFrozen,
     capacityThreshold: threshold,
+    maxCapacity: 60,
     currentPopulation,
+    rawPopulation,
     reason,
     updatedAt: cachedSettings.updatedAt
   };
+
+  // Evaluate status transition asynchronously
+  checkAndBroadcastPoundStatusChange(status).catch(e => console.warn('[PoundStatusBroadcast] warning:', e.message));
+
+  return status;
 }
+
 
 /**
  * GET /api/pound/settings
@@ -115,6 +168,11 @@ async function updatePoundSettings(req, res) {
     if (capacityThreshold !== undefined) {
       const parsedNum = parseInt(capacityThreshold, 10);
       if (!isNaN(parsedNum) && parsedNum > 0) {
+        if (parsedNum > 60) {
+          return res.status(400).json({
+            error: 'Pound limit threshold cannot exceed maximum capacity of 60.'
+          });
+        }
         if (parsedNum < currentPopulation) {
           return res.status(400).json({
             error: `Threshold cannot be set lower than current pound population (${currentPopulation}). Minimum allowed threshold is ${currentPopulation}.`
@@ -124,8 +182,10 @@ async function updatePoundSettings(req, res) {
       }
     }
 
+
     saveSettings();
     const updatedStatus = await getPoundStatusHelper();
+    await checkAndBroadcastPoundStatusChange(updatedStatus);
 
     return res.json({
       success: true,
@@ -137,6 +197,7 @@ async function updatePoundSettings(req, res) {
     return res.status(500).json({ error: 'Failed to update pound settings.' });
   }
 }
+
 
 module.exports = {
   getPoundSettings,

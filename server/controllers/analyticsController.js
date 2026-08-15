@@ -85,15 +85,23 @@ async function getAnalyticsData(req, res) {
     const dbIncidents = rawIncidents || [];
 
     // 3. Fetch Impound Records & Animals from Database
-    let impoundQuery = supabaseAdmin.from('impound_records').select('*');
-    if (filterStartDate && filterEndDate) {
-      impoundQuery = impoundQuery
-        .gte('intake_at', filterStartDate.toISOString())
-        .lte('intake_at', filterEndDate.toISOString());
+    // Fetch all historical impound records up to period end date to calculate cumulative inventory & month-end carry-forward
+    let allImpoundQuery = supabaseAdmin.from('impound_records').select('*');
+    if (filterEndDate) {
+      allImpoundQuery = allImpoundQuery.lte('intake_at', filterEndDate.toISOString());
     }
-    const { data: rawImpounds, error: impoundErr } = await impoundQuery;
+    const { data: rawAllImpounds, error: impoundErr } = await allImpoundQuery;
     if (impoundErr) console.warn('[getAnalyticsData] impound query warning:', impoundErr.message);
-    const dbImpounds = rawImpounds || [];
+    const allHistoricalImpounds = rawAllImpounds || [];
+
+    // Filter impound records for animals impounded DURING the selected month/period
+    const dbImpounds = allHistoricalImpounds.filter(imp => {
+      if (!imp.intake_at) return false;
+      const t = new Date(imp.intake_at).getTime();
+      if (filterStartDate && t < filterStartDate.getTime()) return false;
+      if (filterEndDate && t > filterEndDate.getTime()) return false;
+      return true;
+    });
 
     const { data: rawAnimals } = await supabaseAdmin.from('animals').select('*');
     const animalsMap = {};
@@ -177,10 +185,6 @@ async function getAnalyticsData(req, res) {
     });
 
     // ─── Aggregating Resolution Statistics ──────────────────────────────
-    let redeemed = 0;
-    let adopted = 0;
-    let deceased = 0;
-
     function getResolutionOutcome(statusStr) {
       if (!statusStr) return null;
       const s = statusStr.toLowerCase().trim();
@@ -190,7 +194,20 @@ async function getAnalyticsData(req, res) {
       return null;
     }
 
-    dbImpounds.forEach(imp => {
+    // Filter resolutions that occurred DURING the selected month/period
+    const dbResolutions = allHistoricalImpounds.filter(imp => {
+      if (!imp.resolved_at) return false;
+      const resTime = new Date(imp.resolved_at).getTime();
+      if (filterStartDate && resTime < filterStartDate.getTime()) return false;
+      if (filterEndDate && resTime > filterEndDate.getTime()) return false;
+      return getResolutionOutcome(imp.status) !== null;
+    });
+
+    let redeemed = 0;
+    let adopted = 0;
+    let deceased = 0;
+
+    dbResolutions.forEach(imp => {
       const outcome = getResolutionOutcome(imp.status);
       if (outcome === 'redeemed') redeemed++;
       else if (outcome === 'adopted') adopted++;
@@ -198,7 +215,26 @@ async function getAnalyticsData(req, res) {
     });
 
     let totalImpoundResolution = redeemed + adopted + deceased;
-    let totalStillInPound = Math.max(0, totalImpounded - totalImpoundResolution);
+
+    // ─── Cumulative Carry-over Inventory: Animals Still in Pound at Period End ─────
+    // Counts all animals impounded on or before the last second of this month that were NOT resolved on or before that same cutoff.
+    let totalStillInPound = 0;
+    const periodEndCutoffMs = filterEndDate ? filterEndDate.getTime() : Date.now();
+
+    allHistoricalImpounds.forEach(imp => {
+      if (!imp.intake_at) return;
+      const intakeTime = new Date(imp.intake_at).getTime();
+      if (intakeTime <= periodEndCutoffMs) {
+        if (!imp.resolved_at) {
+          totalStillInPound++;
+        } else {
+          const resTime = new Date(imp.resolved_at).getTime();
+          if (resTime > periodEndCutoffMs) {
+            totalStillInPound++;
+          }
+        }
+      }
+    });
 
     // ─── Data Tables for Analytics & PDF Exports ──────────────────────
     const reportsTable = dbReports.map(r => {
@@ -222,6 +258,25 @@ async function getAnalyticsData(req, res) {
       };
     });
 
+    function computeSeverity(inc, rep) {
+      if (inc.severity) {
+        const s = String(inc.severity).trim();
+        if (s) {
+          const upper = s.toUpperCase();
+          if (upper === 'CRITICAL') return 'Critical';
+          if (upper === 'HIGH') return 'High';
+          if (upper === 'MEDIUM') return 'Medium';
+          if (upper === 'LOW') return 'Low';
+          return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+        }
+      }
+      const type = ((rep && rep.report_type) || inc.incident_type || '').toLowerCase();
+      if (type.includes('rabies')) return 'Critical';
+      if (type.includes('biting') || type.includes('bite')) return 'High';
+      if (type.includes('chasing') || type.includes('chase')) return 'Medium';
+      return 'Low';
+    }
+
     const incidentsTable = dbIncidents.map(inc => {
       const rep = getLatestReport(inc.reports) || {};
       const verifiedFormatted = inc.created_at || inc.verified_at ? new Date(inc.created_at || inc.verified_at).toLocaleString('en-US', {
@@ -235,13 +290,14 @@ async function getAnalyticsData(req, res) {
       const formattedStatus = (st === 'accomplished' || st === 'resolved') ? 'Resolved' : (st === 'unsuccessful' ? 'Unsuccessful' : 'In-Progress');
 
       return {
-        severity: inc.severity || 'Medium',
+        severity: computeSeverity(inc, rep),
         verifiedAt: verifiedFormatted,
         barangay: rep.barangay || '-',
         status: formattedStatus,
         resolvedAt: resolvedFormatted
       };
     });
+
 
     function cleanNum(val, fallback = '1') {
       if (!val) return String(fallback);
@@ -265,8 +321,7 @@ async function getAnalyticsData(req, res) {
       };
     });
 
-    const resolutionTable = dbImpounds
-      .filter(imp => getResolutionOutcome(imp.status) !== null)
+    const resolutionTable = dbResolutions
       .map((imp, idx) => {
         const anim = animalsMap[String(imp.animal_id)] || {};
         const resolvedFormatted = imp.resolved_at ? new Date(imp.resolved_at).toLocaleString('en-US', {

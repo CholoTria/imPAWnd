@@ -91,4 +91,29 @@ async function uploadProofImage(buffer) {
   return uploadToCloudinary(buffer, 'proof_uploads', credentials);
 }
 
-module.exports = { uploadIDImage, uploadReportImage, uploadAnimalProfileImage, uploadProofImage };
+/**
+ * Upload an event picture to the dedicated Events Cloudinary account.
+ * @param {Buffer|string} bufferOrDataUrl
+ * @returns {Promise<string>}
+ */
+async function uploadEventImage(bufferOrDataUrl) {
+  const credentials = {
+    cloud_name: process.env.CLOUDINARY_EVENTS_CLOUD_NAME || process.env.CLOUDINARY_ID_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_EVENTS_API_KEY || process.env.CLOUDINARY_ID_API_KEY,
+    api_secret: process.env.CLOUDINARY_EVENTS_API_SECRET || process.env.CLOUDINARY_ID_API_SECRET,
+  };
+
+  let buffer = bufferOrDataUrl;
+  if (typeof bufferOrDataUrl === 'string' && bufferOrDataUrl.startsWith('data:')) {
+    const match = bufferOrDataUrl.match(/^data:(.+);base64,(.+)$/);
+    if (match) {
+      buffer = Buffer.from(match[2], 'base64');
+    }
+  }
+
+  return uploadToCloudinary(buffer, 'events_uploads', credentials);
+}
+
+module.exports = { uploadIDImage, uploadReportImage, uploadAnimalProfileImage, uploadProofImage, uploadEventImage };
+
+

@@ -80,7 +80,8 @@
   <!-- ═══════════════════════════════════════════════════════════════════
        SIDEBAR
   ════════════════════════════════════════════════════════════════════════ -->
-  <aside id="sidebar" class="flex-shrink-0 w-64 bg-gradient-to-b from-blue-900 via-blue-800 to-indigo-900 text-white flex flex-col min-h-screen shadow-2xl z-30 sidebar-transition relative">
+  <aside id="sidebar" class="flex-shrink-0 w-64 bg-gradient-to-b from-blue-900 via-blue-800 to-indigo-900 text-white flex flex-col h-screen sticky top-0 shadow-2xl z-30 sidebar-transition relative">
+
     
     <!-- Collapse toggle -->
     <button id="sidebar-toggle" type="button" aria-expanded="true" aria-label="Collapse sidebar"
@@ -799,8 +800,9 @@
         const color = animal.primary_color || 'Unknown';
         const characteristics = animal.characteristics || 'No characteristics specified.';
         let status = (animal.status || 'reclaimable').toLowerCase();
-        if ((status === 'reclaimable' || status === 'redeemable') && animal.created_at) {
-          const intakeTime = new Date(animal.created_at).getTime();
+        const refIntake = animal.intake_date || animal.created_at;
+        if ((status === 'reclaimable' || status === 'redeemable') && refIntake) {
+          const intakeTime = new Date(refIntake).getTime();
           if (!isNaN(intakeTime) && (Date.now() - intakeTime) >= 3 * 24 * 60 * 60 * 1000) {
             status = 'adoptable';
             animal.status = 'adoptable';
@@ -1336,7 +1338,7 @@
             try {
               const updateRes = await fetch(`/api/profiling/animals/${currentSelectedAnimalObj.id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: newStatus, owner_name: user })
               });
               if (!updateRes.ok) {
@@ -1478,12 +1480,14 @@
         const data = await res.json();
         if (data.success) {
           const statCapEl = document.getElementById('stat-capacity');
-          if (statCapEl) statCapEl.textContent = `${data.currentPopulation} / ${data.capacityThreshold}`;
+          const pop = Math.min(data.currentPopulation || 0, 60);
+          if (statCapEl) statCapEl.textContent = `${pop} / 60`;
         }
       } catch (err) {
         console.error('[loadPoundSettings] Error:', err);
       }
     }
+
 
     function handleLogout() {
       try {
