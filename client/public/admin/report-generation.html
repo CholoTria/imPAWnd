@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
+  <link rel="stylesheet" href="../../src/css/admin-shared.css">
   <style>
     * { font-family: 'Inter', sans-serif; }
     html { scroll-behavior: smooth; }
@@ -222,8 +222,8 @@
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 px-6 py-4 grid grid-cols-3 gap-6">
       <!-- Month Filter -->
       <div class="flex flex-col">
-        <label for="filter-month" class="text-[11px] font-semibold text-slate-500 mb-1">Month</label>
-        <select id="filter-month" onchange="loadAnalyticsData()" class="w-full bg-white border border-slate-200 text-blue-600 text-sm font-semibold rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none cursor-pointer">
+        <label for="filter-month" class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Month</label>
+        <select id="filter-month" onchange="loadAnalyticsData()" class="custom-select w-full bg-white border border-slate-200 text-blue-600 text-sm font-bold rounded-xl px-3.5 py-2.5 focus:border-blue-500 focus:outline-none cursor-pointer shadow-2xs">
           <option value="All">All Months</option>
           <option value="January">January</option>
           <option value="February">February</option>
@@ -242,8 +242,8 @@
 
       <!-- Year Filter (populated dynamically from 2026 to current year) -->
       <div class="flex flex-col">
-        <label for="filter-year" class="text-[11px] font-semibold text-slate-500 mb-1">Year</label>
-        <select id="filter-year" onchange="loadAnalyticsData()" class="w-full bg-white border border-slate-200 text-blue-600 text-sm font-semibold rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none cursor-pointer">
+        <label for="filter-year" class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Year</label>
+        <select id="filter-year" onchange="loadAnalyticsData()" class="custom-select w-full bg-white border border-slate-200 text-blue-600 text-sm font-bold rounded-xl px-3.5 py-2.5 focus:border-blue-500 focus:outline-none cursor-pointer shadow-2xs">
           <!-- Options populated by JS -->
         </select>
       </div>
@@ -276,22 +276,22 @@
         <!-- Stats Text Summary -->
         <div class="lg:col-span-4 space-y-4 bg-slate-50/70 p-4 rounded-xl border border-slate-100">
           <div>
-            <p class="text-base font-black text-slate-800">Total Reports: <span id="stat-total-reports" class="text-blue-600">100</span></p>
+            <p class="text-base font-black text-slate-800">Total Reports: <span id="stat-total-reports" class="text-blue-600">0</span></p>
             <ul class="text-xs text-slate-600 mt-1.5 space-y-1 pl-3 list-disc">
-              <li>Verified: <span id="stat-verified-reports" class="font-bold text-slate-800">82</span></li>
-              <li>Rejected: <span id="stat-rejected-reports" class="font-bold text-slate-800">5</span></li>
-              <li>Still Pending: <span id="stat-pending-reports" class="font-bold text-slate-800">13</span></li>
+              <li>Verified: <span id="stat-verified-reports" class="font-bold text-slate-800">0</span></li>
+              <li>Rejected: <span id="stat-rejected-reports" class="font-bold text-slate-800">0</span></li>
+              <li>Still Pending: <span id="stat-pending-reports" class="font-bold text-slate-800">0</span></li>
             </ul>
           </div>
 
           <div class="pt-2 border-t border-slate-200/60">
             <p class="text-xs font-extrabold text-slate-700 uppercase tracking-wide">Report Type:</p>
             <ul class="text-xs text-slate-600 mt-1.5 space-y-1 pl-3 list-disc">
-              <li>Surrender: <span id="stat-type-surrender" class="font-bold text-slate-800">30</span></li>
-              <li>Loitering: <span id="stat-type-loitering" class="font-bold text-slate-800">40</span></li>
-              <li>Chasing: <span id="stat-type-chasing" class="font-bold text-slate-800">10</span></li>
-              <li>Biting: <span id="stat-type-biting" class="font-bold text-slate-800">10</span></li>
-              <li>Suspicion of Rabies: <span id="stat-type-rabies" class="font-bold text-slate-800">10</span></li>
+              <li>Surrender: <span id="stat-type-surrender" class="font-bold text-slate-800">0</span></li>
+              <li>Loitering: <span id="stat-type-loitering" class="font-bold text-slate-800">0</span></li>
+              <li>Chasing: <span id="stat-type-chasing" class="font-bold text-slate-800">0</span></li>
+              <li>Biting: <span id="stat-type-biting" class="font-bold text-slate-800">0</span></li>
+              <li>Suspicion of Rabies: <span id="stat-type-rabies" class="font-bold text-slate-800">0</span></li>
             </ul>
           </div>
         </div>
@@ -328,11 +328,11 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <!-- Stats Text Summary -->
         <div class="lg:col-span-4 space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-100">
-          <p class="text-base font-black text-slate-800">Total Incidents: <span id="stat-total-incidents" class="text-blue-600">100</span></p>
+          <p class="text-base font-black text-slate-800">Total Incidents: <span id="stat-total-incidents" class="text-blue-600">0</span></p>
           <ul class="text-xs text-slate-600 space-y-1.5 pl-3 list-disc">
-            <li>Resolved: <span id="stat-resolved-incidents" class="font-bold text-slate-800">65</span></li>
-            <li>Unsuccessful: <span id="stat-unsuccessful-incidents" class="font-bold text-slate-800">30</span></li>
-            <li>Still In-Progress: <span id="stat-inprogress-incidents" class="font-bold text-slate-800">5</span></li>
+            <li>Resolved: <span id="stat-resolved-incidents" class="font-bold text-slate-800">0</span></li>
+            <li>Unsuccessful: <span id="stat-unsuccessful-incidents" class="font-bold text-slate-800">0</span></li>
+            <li>Still In-Progress: <span id="stat-inprogress-incidents" class="font-bold text-slate-800">0</span></li>
           </ul>
         </div>
 
@@ -362,10 +362,10 @@
 
       <!-- Stats Summary -->
       <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-100 max-w-sm">
-        <p class="text-base font-black text-slate-800">Total Animals Impounded: <span id="stat-total-impounded" class="text-blue-600">49</span></p>
+        <p class="text-base font-black text-slate-800">Total Animals Impounded: <span id="stat-total-impounded" class="text-blue-600">0</span></p>
         <ul class="text-xs text-slate-600 mt-1.5 space-y-1 pl-3 list-disc">
-          <li>Dogs: <span id="stat-impounded-dogs" class="font-bold text-slate-800">30</span></li>
-          <li>Cats: <span id="stat-impounded-cats" class="font-bold text-slate-800">19</span></li>
+          <li>Dogs: <span id="stat-impounded-dogs" class="font-bold text-slate-800">0</span></li>
+          <li>Cats: <span id="stat-impounded-cats" class="font-bold text-slate-800">0</span></li>
         </ul>
       </div>
 
@@ -390,14 +390,14 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <!-- Stats Summary -->
         <div class="lg:col-span-5 space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-100">
-          <p class="text-base font-black text-slate-800">Total Impound Resolution: <span id="stat-total-resolution" class="text-blue-600">15</span></p>
+          <p class="text-base font-black text-slate-800">Total Impound Resolution: <span id="stat-total-resolution" class="text-blue-600">0</span></p>
           <ul class="text-xs text-slate-600 space-y-1.5 pl-3 list-disc">
-            <li>Redeemed: <span id="stat-redeemed" class="font-bold text-slate-800">9</span></li>
-            <li>Adopted: <span id="stat-adopted" class="font-bold text-slate-800">5</span></li>
-            <li>Deceased: <span id="stat-deceased" class="font-bold text-slate-800">1</span></li>
+            <li>Redeemed: <span id="stat-redeemed" class="font-bold text-slate-800">0</span></li>
+            <li>Adopted: <span id="stat-adopted" class="font-bold text-slate-800">0</span></li>
+            <li>Deceased: <span id="stat-deceased" class="font-bold text-slate-800">0</span></li>
           </ul>
           <div class="pt-2 border-t border-slate-200/60">
-            <p class="text-xs font-extrabold text-slate-800">Total Animals Still in Pound: <span id="stat-still-in-pound" class="text-indigo-600 font-black">25</span></p>
+            <p class="text-xs font-extrabold text-slate-800">Total Animals Still in Pound: <span id="stat-still-in-pound" class="text-indigo-600 font-black">0</span></p>
           </div>
         </div>
 
@@ -749,5 +749,6 @@
       window.location.href = '../login.html';
     }
   </script>
+  <script src="../../src/js/admin-dropdown.js"></script>
 </body>
 </html>

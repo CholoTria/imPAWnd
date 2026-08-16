@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
+  <link rel="stylesheet" href="../../src/css/admin-shared.css">
   <style>
     * { font-family: 'Inter', sans-serif; }
     html { scroll-behavior: smooth; }
@@ -279,10 +279,12 @@
               </span>
 
               <!-- Dropdown restricted strictly to "General Updates" and "Events" ONLY -->
-              <select id="custom-notif-type" onchange="handleCustomTypeChange()" class="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer">
-                <option value="General Updates">General Updates</option>
-                <option value="Events">Events</option>
-              </select>
+              <div class="relative">
+                <select id="custom-notif-type" onchange="handleCustomTypeChange()" class="custom-select bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs">
+                  <option value="General Updates">General Updates</option>
+                  <option value="Events">Events</option>
+                </select>
+              </div>
 
               <span id="custom-type-note" class="text-[11px] font-semibold text-slate-400 italic">(Photos can only be attached to Events)</span>
             </div>
@@ -834,6 +836,7 @@
       window.location.href = '../login.html';
     }
   </script>
+  <script src="../../src/js/admin-dropdown.js"></script>
   <script src="../../src/js/image-lightbox.js"></script>
 </body>
 </html>

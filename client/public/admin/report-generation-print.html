@@ -167,72 +167,31 @@
     });
 
     function renderFallbackPrintDocument(year, month) {
-      const sampleCounts = [3, 2, 5, 19, 15, 3, 4, 6, 10, 4, 12, 9, 13, 4, 14, 13, 16, 8, 0, 4, 3, 6, 1, 3, 5, 5, 5, 7, 5];
-      const perBgy = ALL_BARANGAYS.map((b, i) => ({ barangay: b, count: sampleCounts[i] }));
+      const perBgy = ALL_BARANGAYS.map((b) => ({ barangay: b, count: 0 }));
 
       const fallbackData = {
         summaryTitle: `OPERATIONAL SUMMARY FOR ${month.toUpperCase()} ${year}`,
         reports: {
-          total: 100, verified: 82, rejected: 5, pending: 13,
-          types: { surrender: 30, loitering: 40, chasing: 10, biting: 10, suspicionOfRabies: 10 },
+          total: 0, verified: 0, rejected: 0, pending: 0,
+          types: { surrender: 0, loitering: 0, chasing: 0, biting: 0, suspicionOfRabies: 0 },
           perBarangay: perBgy
         },
         incidents: {
-          total: 100, resolved: 65, unsuccessful: 30, inProgress: 5,
+          total: 0, resolved: 0, unsuccessful: 0, inProgress: 0,
           perBarangay: perBgy
         },
         impound: {
-          total: 40, dogs: 47, cats: 13,
+          total: 0, dogs: 0, cats: 0,
           perBarangay: perBgy
         },
         resolution: {
-          totalResolution: 15, redeemed: 9, adopted: 5, deceased: 1, stillInPound: 25
+          totalResolution: 0, redeemed: 0, adopted: 0, deceased: 0, stillInPound: 0
         },
         tables: {
-          reportsTable: [
-            { reporterName: 'Juan Dela Cruz', animalType: 'Dog', noOfAnimals: 3, barangay: 'Apollo', typeOfReport: 'Loitering', status: 'Verified', submittedAt: '07/22/26\n11:59 PM' },
-            { reporterName: 'Juan Dela Cruz', animalType: 'Cat', noOfAnimals: 1, barangay: 'Maria Fe', typeOfReport: 'Surrender', status: 'Verified', submittedAt: '07/22/26\n11:59 PM' },
-            { reporterName: 'Juan Dela Cruz', animalType: 'Dog', noOfAnimals: 1, barangay: 'Bagong Paraiso', typeOfReport: 'Suspicion of Rabies', status: 'Verified', submittedAt: '07/22/26\n11:59 PM' },
-            { reporterName: 'Juan Dela Cruz', animalType: 'Dog', noOfAnimals: 1, barangay: 'Balut', typeOfReport: 'Biting', status: 'Verified', submittedAt: '07/22/26\n11:59 PM' },
-            { reporterName: 'Juan Dela Cruz', animalType: 'Cat', noOfAnimals: 1, barangay: 'Bayan', typeOfReport: 'Surrender', status: 'Rejected', submittedAt: '07/22/26\n11:59 PM' },
-            { reporterName: 'Juan Dela Cruz', animalType: 'Dog', noOfAnimals: 1, barangay: 'Centro I', typeOfReport: 'Chasing', status: 'Pending', submittedAt: '07/22/26\n11:59 PM' },
-            { reporterName: 'Juan Dela Cruz', animalType: 'Cat', noOfAnimals: 5, barangay: 'Centro II', typeOfReport: 'Loitering', status: 'Pending', submittedAt: '07/22/26\n11:59 PM' },
-            { reporterName: 'Juan Dela Cruz', animalType: 'Dog', noOfAnimals: 2, barangay: 'Pag-asa', typeOfReport: 'Loitering', status: 'Pending', submittedAt: '07/22/26\n11:59 PM' },
-            { reporterName: 'Juan Dela Cruz', animalType: 'Dog', noOfAnimals: 1, barangay: 'Mulawin', typeOfReport: 'Chasing', status: 'Verified', submittedAt: '07/22/26\n11:59 PM' }
-          ],
-          incidentsTable: [
-            { severity: 'Low', verifiedAt: '07/22/26 11:59 PM', barangay: 'Apollo', status: 'Resolved', resolvedAt: '07/22/26 11:59 PM' },
-            { severity: 'Critical', verifiedAt: '07/22/26 11:59 PM', barangay: 'Apollo', status: 'Resolved', resolvedAt: '07/22/26 11:59 PM' },
-            { severity: 'Medium', verifiedAt: '07/22/26 11:59 PM', barangay: 'Tagumpay', status: 'Unsuccessful', resolvedAt: '07/22/26 11:59 PM' },
-            { severity: 'High', verifiedAt: '07/22/26 11:59 PM', barangay: 'Tala', status: 'Resolved', resolvedAt: '07/22/26 11:59 PM' },
-            { severity: 'Low', verifiedAt: '07/22/26 11:59 PM', barangay: 'Talimundoc', status: 'In-Progress', resolvedAt: '-' },
-            { severity: 'Low', verifiedAt: '07/22/26 11:59 PM', barangay: 'Tapulao', status: 'Unsuccessful', resolvedAt: '07/22/26 11:59 PM' },
-            { severity: 'Critical', verifiedAt: '07/22/26 11:59 PM', barangay: 'Tenejero', status: 'Unsuccessful', resolvedAt: '07/22/26 11:59 PM' },
-            { severity: 'Medium', verifiedAt: '07/22/26 11:59 PM', barangay: 'Masantol', status: 'Resolved', resolvedAt: '07/22/26 11:59 PM' },
-            { severity: 'Medium', verifiedAt: '07/22/26 11:59 PM', barangay: 'Wawa', status: 'In-Progress', resolvedAt: '-' }
-          ],
-          impoundTable: [
-            { animalType: 'Dog', breed: 'Aspin', dogCatNo: '1', cageNo: '1', barangayCaught: 'Bagong Paraiso', intakeAt: '07/22/26 11:59 PM' },
-            { animalType: 'Cat', breed: 'Puspin', dogCatNo: '2', cageNo: '2', barangayCaught: 'Apollo', intakeAt: '07/22/26 11:59 PM' },
-            { animalType: 'Dog', breed: 'Aspin', dogCatNo: '3', cageNo: '3', barangayCaught: 'Palihan', intakeAt: '07/22/26 11:59 PM' },
-            { animalType: 'Dog', breed: 'Aspin', dogCatNo: '4', cageNo: '4', barangayCaught: 'Pantalan Luma', intakeAt: '07/22/26 11:59 PM' },
-            { animalType: 'Dog', breed: 'Aspin', dogCatNo: '5', cageNo: '5', barangayCaught: 'Balut', intakeAt: '07/22/26 11:59 PM' },
-            { animalType: 'Cat', breed: 'Puspin', dogCatNo: '6', cageNo: '6', barangayCaught: 'Pantalan Bago', intakeAt: '07/22/26 11:59 PM' },
-            { animalType: 'Cat', breed: 'Puspin', dogCatNo: '7', cageNo: '7', barangayCaught: 'Centro I', intakeAt: '07/22/26 11:59 PM' },
-            { animalType: 'Dog', breed: 'Aspin', dogCatNo: '8', cageNo: '8', barangayCaught: 'Centro II', intakeAt: '07/22/26 11:59 PM' },
-            { animalType: 'Cat', breed: 'Puspin', dogCatNo: '9', cageNo: '9', barangayCaught: 'Maria Fe', intakeAt: '07/22/26 11:59 PM' }
-          ],
-          resolutionTable: [
-            { claimantName: 'Juan Dela Cruz', claimantNumber: '09123456789', dogCatNo: '1', cageNo: '1', status: 'Adopted', resolvedAt: '07/22/26 11:59 PM' },
-            { claimantName: 'Juan Dela Cruz', claimantNumber: '09123456789', dogCatNo: '2', cageNo: '2', status: 'Redeemed', resolvedAt: '07/22/26 11:59 PM' },
-            { claimantName: 'Juan Dela Cruz', claimantNumber: '09123456789', dogCatNo: '3', cageNo: '3', status: 'Redeemed', resolvedAt: '07/22/26 11:59 PM' },
-            { claimantName: 'Juan Dela Cruz', claimantNumber: '09123456789', dogCatNo: '4', cageNo: '4', status: 'Deceased', resolvedAt: '07/22/26 11:59 PM' },
-            { claimantName: 'Juan Dela Cruz', claimantNumber: '09123456789', dogCatNo: '5', cageNo: '5', status: 'Deceased', resolvedAt: '07/22/26 11:59 PM' },
-            { claimantName: 'Juan Dela Cruz', claimantNumber: '09123456789', dogCatNo: '6', cageNo: '6', status: 'Adopted', resolvedAt: '07/22/26 11:59 PM' },
-            { claimantName: 'Juan Dela Cruz', claimantNumber: '09123456789', dogCatNo: '7', cageNo: '7', status: 'Redeemed', resolvedAt: '07/22/26 11:59 PM' },
-            { claimantName: 'Juan Dela Cruz', claimantNumber: '09123456789', dogCatNo: '8', cageNo: '8', status: 'Redeemed', resolvedAt: '07/22/26 11:59 PM' },
-            { claimantName: 'Juan Dela Cruz', claimantNumber: '09123456789', dogCatNo: '9', cageNo: '9', status: 'Adopted', resolvedAt: '07/22/26 11:59 PM' }
-          ]
+          reportsTable: [],
+          incidentsTable: [],
+          impoundTable: [],
+          resolutionTable: []
         }
       };
 
@@ -444,7 +403,7 @@
               </tr>
             </thead>
             <tbody>
-              ${data.tables.reportsTable.map(row => `
+              ${(data.tables.reportsTable && data.tables.reportsTable.length > 0) ? data.tables.reportsTable.map(row => `
                 <tr>
                   <td>${row.reporterName}</td>
                   <td>${row.animalType}</td>
@@ -454,7 +413,11 @@
                   <td>${row.status}</td>
                   <td style="white-space: pre-line;">${row.submittedAt}</td>
                 </tr>
-              `).join('')}
+              `).join('') : `
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 18px; background-color: #ffffff; color: #64748b; font-style: italic;">No report records found for this period.</td>
+                </tr>
+              `}
             </tbody>
           </table>
         </div>
@@ -479,7 +442,7 @@
               </tr>
             </thead>
             <tbody>
-              ${data.tables.incidentsTable.map(row => `
+              ${(data.tables.incidentsTable && data.tables.incidentsTable.length > 0) ? data.tables.incidentsTable.map(row => `
                 <tr>
                   <td>${row.severity}</td>
                   <td>${row.verifiedAt}</td>
@@ -487,7 +450,11 @@
                   <td>${row.status}</td>
                   <td>${row.resolvedAt}</td>
                 </tr>
-              `).join('')}
+              `).join('') : `
+                <tr>
+                  <td colspan="5" style="text-align: center; padding: 18px; background-color: #ffffff; color: #64748b; font-style: italic;">No incident records found for this period.</td>
+                </tr>
+              `}
             </tbody>
           </table>
         </div>
@@ -515,7 +482,7 @@
               </tr>
             </thead>
             <tbody>
-              ${data.tables.impoundTable.map(row => `
+              ${(data.tables.impoundTable && data.tables.impoundTable.length > 0) ? data.tables.impoundTable.map(row => `
                 <tr>
                   <td>${row.animalType}</td>
                   <td>${row.breed}</td>
@@ -524,7 +491,11 @@
                   <td>${row.barangayCaught}</td>
                   <td>${row.intakeAt}</td>
                 </tr>
-              `).join('')}
+              `).join('') : `
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 18px; background-color: #ffffff; color: #64748b; font-style: italic;">No impound records found for this period.</td>
+                </tr>
+              `}
             </tbody>
           </table>
         </div>
@@ -550,7 +521,7 @@
               </tr>
             </thead>
             <tbody>
-              ${data.tables.resolutionTable.map(row => `
+              ${(data.tables.resolutionTable && data.tables.resolutionTable.length > 0) ? data.tables.resolutionTable.map(row => `
                 <tr>
                   <td>${row.claimantName}</td>
                   <td>${row.claimantNumber}</td>
@@ -559,7 +530,11 @@
                   <td>${row.status}</td>
                   <td>${row.resolvedAt}</td>
                 </tr>
-              `).join('')}
+              `).join('') : `
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 18px; background-color: #ffffff; color: #64748b; font-style: italic;">No resolution records found for this period.</td>
+                </tr>
+              `}
             </tbody>
           </table>
         </div>
