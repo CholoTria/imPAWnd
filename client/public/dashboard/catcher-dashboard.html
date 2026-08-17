@@ -39,6 +39,15 @@
       width: 100%;
     }
 
+    /* Leaflet DivIcon reset (prevents white square box & border behind custom pins/dot) */
+    .leaflet-div-icon {
+      background: transparent !important;
+      border: none !important;
+    }
+    .leaflet-routing-container {
+      display: none !important;
+    }
+
     /* Bottom Sheet Styling */
     #bottom-sheet {
       position: absolute;
@@ -51,20 +60,33 @@
       box-shadow: 0 -10px 25px -5px rgba(0, 0, 0, 0.1), 0 -8px 10px -6px rgba(0, 0, 0, 0.1);
       z-index: 40;
       transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      height: 85vh;
       max-height: 85vh;
       display: flex;
       flex-direction: column;
+      will-change: transform;
     }
 
-    /* Expanded state for mobile */
+    /* Expanded / Collapsed state for mobile bottom sheet */
     .sheet-collapsed {
       transform: translateY(calc(100% - 90px));
+    }
+    .sheet-collapsed #sheet-list-container,
+    .sheet-collapsed #sheet-detail-container {
+      overflow-y: hidden !important;
+      touch-action: none;
+      user-select: none;
     }
     .sheet-half {
       transform: translateY(50%);
     }
     .sheet-expanded {
       transform: translateY(0);
+    }
+    .sheet-expanded #sheet-list-container,
+    .sheet-expanded #sheet-detail-container {
+      overflow-y: auto !important;
+      touch-action: pan-y;
     }
 
     /* Badges */
@@ -171,7 +193,7 @@
       border-radius: 50%;
     }
 
-    /* Custom Confirmation Modal Animations */
+    /* Custom Confirmation & Reroute Modal Animations */
     .modal-backdrop {
       opacity: 0;
       pointer-events: none;
@@ -227,40 +249,38 @@
   </button>
 
   <!-- ── URGENT REROUTE ALERT MODAL ──────────────────────── -->
-  <div id="reroute-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-red-500 text-center space-y-5 transform transition-all">
+  <div id="reroute-modal" class="modal-backdrop fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true">
+    <div class="modal-card bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-red-200 text-center space-y-5">
       
-      <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto shadow-inner ring-4 ring-red-50 animate-bounce">
-        <svg class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
+      <div class="w-16 h-16 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-red-500/15 border border-red-200">
+        <i class="fa-solid fa-triangle-exclamation text-3xl"></i>
       </div>
 
       <div class="space-y-1.5">
-        <span class="inline-block px-3 py-1 bg-red-100 text-red-700 font-black text-[11px] uppercase rounded-full tracking-wider">🚨 URGENT REROUTE ALERT</span>
-        <h3 class="text-xl font-extrabold text-slate-900" id="reroute-modal-title">Higher Severity Sighting Reported!</h3>
+        <span class="inline-block px-3 py-1 bg-red-50 text-red-700 border border-red-200 font-black text-[10px] uppercase rounded-full tracking-wider">🚨 URGENT REROUTE ALERT</span>
+        <h3 class="text-xl font-black text-slate-900" id="reroute-modal-title">Higher Severity Sighting Reported!</h3>
         <p class="text-xs text-slate-600 font-medium leading-relaxed">
           A higher priority incident <span class="font-bold text-red-600" id="reroute-new-incident">#INC--</span> was reported in <span class="font-bold text-slate-900" id="reroute-new-barangay">--</span>.
         </p>
       </div>
 
-      <div class="bg-red-50/80 border border-red-200 rounded-2xl p-4 text-left space-y-2 text-xs">
+      <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-left space-y-2.5 text-xs">
         <div class="flex justify-between items-center">
-          <span class="text-slate-500 font-semibold">New Severity:</span>
+          <span class="text-slate-400 font-bold uppercase text-[10px] tracking-wider">New Severity</span>
           <span id="reroute-new-sev-badge" class="px-2.5 py-0.5 rounded-full font-black text-[10px] bg-red-600 text-white">CRITICAL</span>
         </div>
         <div class="flex justify-between items-center">
-          <span class="text-slate-500 font-semibold">Distance:</span>
+          <span class="text-slate-400 font-bold uppercase text-[10px] tracking-wider">Distance</span>
           <span id="reroute-new-dist" class="font-bold text-slate-900">📍 -- km away</span>
         </div>
       </div>
 
       <div class="flex flex-col gap-2 pt-1">
-        <button id="accept-reroute-btn" type="button" class="w-full py-3.5 bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm rounded-2xl shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2">
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 22l10-4 10 4L12 2z"/></svg>
+        <button id="accept-reroute-btn" type="button" class="w-full py-3.5 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-red-500/25 transition-all cursor-pointer flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 22l10-4 10 4L12 2z"/></svg>
           <span>Reroute to Higher Severity</span>
         </button>
-        <button id="decline-reroute-btn" type="button" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer">
+        <button id="decline-reroute-btn" type="button" class="w-full py-3 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer">
           Stay on Current Route
         </button>
       </div>
@@ -296,8 +316,8 @@
       <!-- Header / Logo -->
       <div class="flex items-center justify-between px-5 py-6 border-b border-white/10">
         <div class="flex items-center space-x-3">
-          <div class="w-9 h-9 rounded-full overflow-hidden bg-white flex-shrink-0 shadow-md">
-            <img src="../../src/assets/logo.jpg" alt="Logo" class="w-full h-full object-contain">
+          <div class="w-9 h-9 rounded-full overflow-hidden bg-white flex-shrink-0 shadow-md flex items-center justify-center">
+            <img src="/src/assets/logo.jpg" onerror="this.onerror=null; this.src='../src/assets/logo.jpg';" alt="Logo" class="w-full h-full object-cover">
           </div>
           <div>
             <p class="text-lg font-extrabold tracking-tight">imPAWnd</p>
@@ -358,7 +378,7 @@
   <section id="bottom-sheet" class="sheet-collapsed">
     
     <!-- Drag / Header Bar -->
-    <div class="h-10 flex flex-col justify-center items-center cursor-pointer select-none border-b border-slate-100 flex-shrink-0" id="sheet-handle">
+    <div class="h-10 flex flex-col justify-center items-center cursor-pointer select-none border-b border-slate-100 flex-shrink-0 touch-none" id="sheet-handle">
       <!-- Blue Drag Handle -->
       <div class="w-16 h-2 bg-[#1b659e] rounded-full mb-1"></div>
     </div>
@@ -371,153 +391,193 @@
     </div>
 
     <!-- Sheet Content (Incident Details View) -->
-    <div id="sheet-detail-container" class="hidden flex-1 overflow-y-auto p-4 sheet-scroll flex flex-col pb-20">
+    <div id="sheet-detail-container" class="hidden flex-1 overflow-y-auto p-4 sm:p-5 sheet-scroll space-y-4">
       
       <!-- Back Arrow and Details Title -->
-      <div class="flex items-center justify-between mb-4 relative">
-        <button id="detail-back-btn" class="p-2 hover:bg-slate-100 rounded-xl transition-colors text-[#0b3c5d] absolute left-0">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-6 h-6">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-          </svg>
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100/80 gap-2">
+        <button id="detail-back-btn" type="button" class="p-2.5 hover:bg-slate-100 active:bg-slate-200 rounded-xl transition-colors text-[#0b3c5d] flex items-center gap-1.5 font-bold text-xs cursor-pointer flex-shrink-0" aria-label="Back to incidents list">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+          <span class="hidden sm:inline">Back</span>
         </button>
-        <div class="w-full text-center">
-          <h2 class="text-lg font-extrabold text-[#0b3c5d] leading-tight">
-            Incident Details<br>
-            <span id="detail-incident-id" class="text-base font-extrabold text-[#0b3c5d]"></span>
+        <div class="text-center flex-1 min-w-0 px-1">
+          <h2 class="text-base sm:text-lg font-black text-[#0b3c5d] leading-tight truncate">
+            Incident Details
           </h2>
+          <span id="detail-incident-id" class="text-xs font-bold text-blue-600 tracking-wide block truncate"></span>
         </div>
+        <div class="w-10 sm:w-14 flex-shrink-0"></div> <!-- Symmetrical balance spacer -->
       </div>
 
-      <!-- Report Dropdown Selector -->
-      <div class="mb-4">
-        <div class="relative bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm">
-          <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wide">Report ID</label>
-          <select id="report-selector" class="w-full bg-transparent border-0 p-0 text-sm focus:outline-none focus:ring-0 font-bold text-[#0b3c5d] appearance-none pr-8 cursor-pointer mt-0.5">
-            <!-- Loaded options dynamically -->
-          </select>
-          <div class="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-500">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
-              <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-            </svg>
+      <!-- Report Dropdown Selector (Visible when multiple reports exist) -->
+      <div id="report-selector-container" class="hidden">
+        <div class="relative bg-white border border-slate-200/90 rounded-2xl px-4 py-3 shadow-2xs">
+          <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Select Associated Report</label>
+          <div class="relative mt-1">
+            <select id="report-selector" class="w-full bg-transparent border-0 p-0 text-xs sm:text-sm font-bold text-[#0b3c5d] focus:outline-none focus:ring-0 appearance-none pr-8 cursor-pointer truncate">
+              <!-- Loaded options dynamically -->
+            </select>
+            <div class="absolute inset-y-0 right-0 flex items-center pointer-events-none text-slate-400">
+              <i class="fa-solid fa-chevron-down text-xs"></i>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Report ID display and Reporter -->
-      <div class="mb-4">
-        <p class="text-base font-extrabold text-[#0b3c5d]" id="detail-report-id">Report ID: -</p>
-        <p class="text-xs font-semibold text-slate-500 mt-1">Reported By: <span id="detail-reported-by" class="text-[#0b3c5d] font-bold">-</span></p>
-      </div>
-
-      <!-- Media Section -->
-      <div class="mb-5">
-        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">Media</label>
-        <div class="w-full h-56 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center relative shadow-sm">
-          <img id="detail-photo" src="https://placehold.co/600x400/e2e8f0/94a3b8?text=No+Photo+Uploaded" alt="Animal Photo" class="w-full h-full object-cover" />
+      <!-- Report Metadata Summary Card -->
+      <div class="bg-slate-50 border border-slate-200/70 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5 shadow-2xs">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0 font-bold text-sm">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Reported By</p>
+            <p id="detail-reported-by" class="text-xs sm:text-sm font-bold text-slate-800 break-words leading-tight">-</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="detail-report-id" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-white border border-slate-200 text-slate-700 shadow-2xs">#REP-000</span>
+          <span id="detail-severity-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-black uppercase text-white bg-blue-600 shadow-2xs">LOW</span>
         </div>
       </div>
 
-      <!-- Grid Details -->
-      <div class="grid grid-cols-2 gap-4 mb-5">
+      <!-- Animal Photo Preview Section (Adjusts naturally to photo dimensions without cropping) -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5 px-0.5">
+          <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Animal Photo</label>
+          <span class="text-[10px] font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer transition-colors" onclick="openPhotoLightbox()">
+            <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
+            <span>Tap to inspect</span>
+          </span>
+        </div>
+        <div class="w-full rounded-2xl overflow-hidden bg-slate-900/5 border border-slate-200/90 relative shadow-2xs group cursor-pointer flex items-center justify-center p-1.5 sm:p-2 min-h-[160px]" onclick="openPhotoLightbox()">
+          <img id="detail-photo" src="https://placehold.co/600x400/e2e8f0/94a3b8?text=No+Photo+Uploaded" alt="Animal Photo" class="w-full max-h-72 sm:max-h-84 object-contain rounded-xl group-hover:scale-101 transition-transform duration-300" />
+          <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none rounded-2xl">
+            <span class="px-3.5 py-2 rounded-full bg-white/95 backdrop-blur-xs text-slate-800 text-xs font-bold shadow-lg flex items-center gap-1.5">
+              <i class="fa-solid fa-expand text-blue-600"></i> View Full Photo
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Details Grid (2-column responsive) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <!-- Number of Animal/s -->
-        <div>
-          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Number of Animal/s</label>
-          <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-4 h-4 text-slate-400 fill-current flex-shrink-0"><path d="M225.8 468.2c-2.5-2.3-13.6-12.7-25-23-28.1-25.2-61.9-55.5-75.7-67.7-18.7-16.5-29.1-34.1-31.9-53.5-3-20.5 4.6-42.5 21-60.6 15.6-17.1 38.3-26.8 62.5-26.8 19 0 37.6 6.1 53.7 17.7 16.1-11.5 34.7-17.6 53.7-17.6 24.2 0 46.9 9.7 62.5 26.8 16.4 18 24 40.1 21 60.6-2.8 19.3-13.2 37-31.9 53.5-13.8 12.2-47.6 42.5-75.7 67.7-11.4 10.3-22.5 20.7-25 23-8 7.3-20.2 7.3-28.2-.2zM104 224c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm304 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm-224-64c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40zm128 0c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40z"/></svg>
-            <span id="detail-animals-count" class="text-sm font-semibold text-slate-700">-</span>
+        <div class="bg-white border border-slate-200/80 p-3 rounded-xl shadow-2xs flex items-start gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-slate-50 text-slate-500 flex items-center justify-center flex-shrink-0 mt-0.5 border border-slate-100">
+            <i class="fa-solid fa-paw text-xs"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Number of Animal/s</label>
+            <p id="detail-animals-count" class="text-xs sm:text-sm font-bold text-slate-800 break-words leading-tight mt-0.5">-</p>
           </div>
         </div>
 
         <!-- Animal Type -->
-        <div>
-          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Animal Type</label>
-          <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-4 h-4 text-slate-400 fill-current flex-shrink-0"><path d="M225.8 468.2c-2.5-2.3-13.6-12.7-25-23-28.1-25.2-61.9-55.5-75.7-67.7-18.7-16.5-29.1-34.1-31.9-53.5-3-20.5 4.6-42.5 21-60.6 15.6-17.1 38.3-26.8 62.5-26.8 19 0 37.6 6.1 53.7 17.7 16.1-11.5 34.7-17.6 53.7-17.6 24.2 0 46.9 9.7 62.5 26.8 16.4 18 24 40.1 21 60.6-2.8 19.3-13.2 37-31.9 53.5-13.8 12.2-47.6 42.5-75.7 67.7-11.4 10.3-22.5 20.7-25 23-8 7.3-20.2 7.3-28.2-.2zM104 224c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm304 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm-224-64c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40zm128 0c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40z"/></svg>
-            <span id="detail-animal-type" class="text-sm font-semibold text-slate-700">-</span>
+        <div class="bg-white border border-slate-200/80 p-3 rounded-xl shadow-2xs flex items-start gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-slate-50 text-slate-500 flex items-center justify-center flex-shrink-0 mt-0.5 border border-slate-100">
+            <i class="fa-solid fa-shield-dog text-xs"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Animal Type</label>
+            <p id="detail-animal-type" class="text-xs sm:text-sm font-bold text-slate-800 break-words leading-tight mt-0.5">-</p>
           </div>
         </div>
 
         <!-- Color of Animal -->
-        <div>
-          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Color of Animal</label>
-          <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-4 h-4 text-slate-400 fill-current flex-shrink-0"><path d="M225.8 468.2c-2.5-2.3-13.6-12.7-25-23-28.1-25.2-61.9-55.5-75.7-67.7-18.7-16.5-29.1-34.1-31.9-53.5-3-20.5 4.6-42.5 21-60.6 15.6-17.1 38.3-26.8 62.5-26.8 19 0 37.6 6.1 53.7 17.7 16.1-11.5 34.7-17.6 53.7-17.6 24.2 0 46.9 9.7 62.5 26.8 16.4 18 24 40.1 21 60.6-2.8 19.3-13.2 37-31.9 53.5-13.8 12.2-47.6 42.5-75.7 67.7-11.4 10.3-22.5 20.7-25 23-8 7.3-20.2 7.3-28.2-.2zM104 224c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm304 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm-224-64c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40zm128 0c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40z"/></svg>
-            <span id="detail-animal-color" class="text-sm font-semibold text-slate-700">-</span>
+        <div class="bg-white border border-slate-200/80 p-3 rounded-xl shadow-2xs flex items-start gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-slate-50 text-slate-500 flex items-center justify-center flex-shrink-0 mt-0.5 border border-slate-100">
+            <i class="fa-solid fa-palette text-xs"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Color of Animal</label>
+            <p id="detail-animal-color" class="text-xs sm:text-sm font-bold text-slate-800 break-words leading-tight mt-0.5">-</p>
           </div>
         </div>
 
         <!-- Type of Report -->
-        <div>
-          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Type of Report</label>
-          <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-4 h-4 text-slate-400 fill-current flex-shrink-0"><path d="M225.8 468.2c-2.5-2.3-13.6-12.7-25-23-28.1-25.2-61.9-55.5-75.7-67.7-18.7-16.5-29.1-34.1-31.9-53.5-3-20.5 4.6-42.5 21-60.6 15.6-17.1 38.3-26.8 62.5-26.8 19 0 37.6 6.1 53.7 17.7 16.1-11.5 34.7-17.6 53.7-17.6 24.2 0 46.9 9.7 62.5 26.8 16.4 18 24 40.1 21 60.6-2.8 19.3-13.2 37-31.9 53.5-13.8 12.2-47.6 42.5-75.7 67.7-11.4 10.3-22.5 20.7-25 23-8 7.3-20.2 7.3-28.2-.2zM104 224c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm304 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm-224-64c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40zm128 0c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40z"/></svg>
-            <span id="detail-report-type" class="text-sm font-semibold text-slate-700 truncate">-</span>
+        <div class="bg-white border border-slate-200/80 p-3 rounded-xl shadow-2xs flex items-start gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-slate-50 text-slate-500 flex items-center justify-center flex-shrink-0 mt-0.5 border border-slate-100">
+            <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Type of Report</label>
+            <p id="detail-report-type" class="text-xs sm:text-sm font-bold text-slate-800 break-words leading-tight mt-0.5">-</p>
           </div>
         </div>
       </div>
 
-      <!-- Reason -->
-      <div class="mb-4">
-        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Reason</label>
-        <div class="flex items-start space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400 flex-shrink-0 mt-0.5"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" /></svg>
-          <span id="detail-reason" class="text-sm font-semibold text-slate-700 leading-normal">-</span>
+      <!-- Reason / Remarks -->
+      <div class="bg-white border border-slate-200/80 p-3.5 rounded-xl shadow-2xs flex items-start gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0 mt-0.5 border border-amber-100">
+          <i class="fa-solid fa-comment-dots text-xs"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Reason / Remarks</label>
+          <p id="detail-reason" class="text-xs sm:text-sm font-semibold text-slate-700 break-words leading-relaxed mt-0.5">-</p>
         </div>
       </div>
 
-      <!-- Barangay -->
-      <div class="mb-4">
-        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Barangay</label>
-        <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400 flex-shrink-0"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
-          <span id="detail-barangay" class="text-sm font-semibold text-slate-700">-</span>
+      <!-- Barangay & Location Details -->
+      <div class="bg-white border border-slate-200/80 p-3.5 rounded-xl shadow-2xs flex items-start gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-0.5 border border-blue-100">
+          <i class="fa-solid fa-location-dot text-xs"></i>
+        </div>
+        <div class="min-w-0 flex-1 space-y-2">
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Barangay</label>
+            <p id="detail-barangay" class="text-xs sm:text-sm font-bold text-slate-800 break-words mt-0.5">-</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100">
+            <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Location Description / Landmark</label>
+            <p id="detail-location-desc" class="text-xs sm:text-sm font-semibold text-slate-700 break-words leading-relaxed mt-0.5">-</p>
+          </div>
         </div>
       </div>
 
-      <!-- Location Description -->
-      <div class="mb-4">
-        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Location Description</label>
-        <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400 flex-shrink-0"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
-          <span id="detail-location-desc" class="text-sm font-semibold text-slate-700">-</span>
+      <!-- Timestamps & Verification -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="bg-white border border-slate-200/80 p-3 rounded-xl shadow-2xs">
+          <div class="flex items-center gap-1.5 text-slate-400 mb-1">
+            <i class="fa-solid fa-calendar-day text-[11px]"></i>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider">Last Seen</span>
+          </div>
+          <p id="detail-last-seen" class="text-xs font-bold text-slate-800 break-words mt-0.5">-</p>
+        </div>
+
+        <div class="bg-white border border-slate-200/80 p-3 rounded-xl shadow-2xs">
+          <div class="flex items-center gap-1.5 text-slate-400 mb-1">
+            <i class="fa-solid fa-clock text-[11px]"></i>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider">Usual Time Seen</span>
+          </div>
+          <p id="detail-usual-time" class="text-xs font-bold text-slate-800 break-words mt-0.5">-</p>
+        </div>
+
+        <div class="bg-white border border-slate-200/80 p-3 rounded-xl shadow-2xs">
+          <div class="flex items-center gap-1.5 text-slate-400 mb-1">
+            <i class="fa-solid fa-circle-check text-[11px]"></i>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider">Verified At</span>
+          </div>
+          <p id="detail-verified-at" class="text-xs font-bold text-slate-800 break-words mt-0.5">-</p>
         </div>
       </div>
 
-      <!-- Last Seen -->
-      <div class="mb-4">
-        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Last Seen</label>
-        <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400 flex-shrink-0"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
-          <span id="detail-last-seen" class="text-sm font-semibold text-slate-700">-</span>
-        </div>
-      </div>
-
-      <!-- Usual Time Seen -->
-      <div class="mb-4">
-        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Usual Time Seen</label>
-        <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400 flex-shrink-0"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
-          <span id="detail-usual-time" class="text-sm font-semibold text-slate-700">-</span>
-        </div>
-      </div>
-
-      <!-- Verified At -->
-      <div class="mb-6">
-        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Verified At</label>
-        <div class="flex items-center space-x-2 bg-white border border-slate-200 px-3.5 py-3 rounded-xl shadow-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400 flex-shrink-0"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
-          <span id="detail-verified-at" class="text-sm font-semibold text-slate-700">-</span>
-        </div>
-      </div>
-
-      <!-- Action Buttons Sticky Footer -->
-      <div class="flex flex-col space-y-3 mt-auto pt-4 border-t border-slate-100 bg-white">
-        <button id="btn-unsuccessful" type="button" class="w-full py-3.5 bg-[#ffb703] hover:bg-amber-500 text-white font-extrabold text-sm rounded-2xl transition-all shadow-md cursor-pointer">
-          Mark Unsuccessful
+      <!-- Non-Sticky In-Flow Action Buttons at the Bottom of Details -->
+      <div class="pt-3 pb-8 space-y-3">
+        <button id="detail-nav-btn" type="button" class="w-full py-3.5 px-4 bg-[#1d4ed8] hover:bg-blue-800 active:scale-98 text-white font-extrabold text-xs sm:text-sm rounded-2xl transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 22l10-4 10 4L12 2z"/></svg>
+          <span id="detail-nav-btn-text">Navigate to Incident</span>
         </button>
-        <button id="btn-resolved" type="button" class="w-full py-3.5 bg-[#00c853] hover:bg-emerald-600 text-white font-extrabold text-sm rounded-2xl transition-all shadow-md cursor-pointer">
-          Mark Resolved
-        </button>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="btn-unsuccessful" type="button" class="w-full py-3.5 px-4 bg-[#ffb703] hover:bg-amber-500 active:scale-98 text-white font-extrabold text-xs sm:text-sm rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+            <span>Mark Unsuccessful</span>
+          </button>
+          <button id="btn-resolved" type="button" class="w-full py-3.5 px-4 bg-[#00c853] hover:bg-emerald-600 active:scale-98 text-white font-extrabold text-xs sm:text-sm rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-check text-sm"></i>
+            <span>Mark Resolved</span>
+          </button>
+        </div>
       </div>
 
     </div>
@@ -554,29 +614,29 @@
 
         <!-- Incident Details Card -->
         <div class="mt-5 p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Incident ID</span>
-            <span id="modal-incident-id" class="text-xs font-black text-slate-800">#INC-000</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex-shrink-0">Incident ID</span>
+            <span id="modal-incident-id" class="text-xs font-black text-slate-800 break-words text-right">#INC-000</span>
           </div>
           
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Severity</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex-shrink-0">Severity</span>
             <span id="modal-incident-severity" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-red-100 text-red-600">CRITICAL</span>
           </div>
 
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Animal</span>
-            <span id="modal-incident-animal" class="text-xs font-bold text-slate-700">Dog (1)</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex-shrink-0">Animal</span>
+            <span id="modal-incident-animal" class="text-xs font-bold text-slate-700 break-words text-right">Dog (1)</span>
           </div>
 
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Barangay</span>
-            <span id="modal-incident-barangay" class="text-xs font-bold text-slate-700 truncate max-w-[180px]">Barangay Doña</span>
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex-shrink-0 mt-0.5">Barangay</span>
+            <span id="modal-incident-barangay" class="text-xs font-bold text-slate-700 break-words text-right flex-1">Barangay Doña</span>
           </div>
 
-          <div id="modal-incident-landmark-row" class="flex items-start justify-between gap-2 pt-1 border-t border-slate-200/60">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex-shrink-0">Location</span>
-            <span id="modal-incident-landmark" class="text-[11px] font-semibold text-slate-600 text-right truncate max-w-[200px]">-</span>
+          <div id="modal-incident-landmark-row" class="flex items-start justify-between gap-2 pt-2 border-t border-slate-200/60">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex-shrink-0 mt-0.5">Location</span>
+            <span id="modal-incident-landmark" class="text-[11px] font-semibold text-slate-600 break-words text-right flex-1">-</span>
           </div>
         </div>
 
@@ -592,6 +652,17 @@
         </div>
 
       </div>
+    </div>
+  </div>
+
+  <!-- ── FULL-SIZE ANIMAL PHOTO LIGHTBOX MODAL ── -->
+  <div id="photo-lightbox-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md hidden" role="dialog" aria-modal="true" onclick="closePhotoLightbox()">
+    <div class="relative max-w-4xl max-h-[90vh] w-full flex flex-col items-center justify-center" onclick="event.stopPropagation()">
+      <button type="button" onclick="closePhotoLightbox()" class="absolute -top-12 right-0 sm:top-2 sm:right-2 w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 active:bg-white/40 text-white flex items-center justify-center transition-colors cursor-pointer z-10" aria-label="Close photo preview">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+      <img id="lightbox-img" src="https://placehold.co/600x400/e2e8f0/94a3b8?text=No+Photo+Uploaded" alt="Full Animal Photo" class="max-w-full max-h-[78vh] rounded-2xl object-contain shadow-2xl border border-white/10" />
+      <p id="lightbox-caption" class="text-white/80 text-xs font-semibold mt-3 text-center"></p>
     </div>
   </div>
 
@@ -711,11 +782,43 @@
     const handle = document.getElementById('sheet-handle');
     let sheetState = 'collapsed'; // 'collapsed', 'expanded'
 
+    function formatIncidentId(id) {
+      if (!id) return '#INC-N/A';
+      const str = String(id).replace(/^#?INC-?/i, '');
+      if (str.length > 10) {
+        return `#INC-${str.slice(0, 8).toUpperCase()}`;
+      }
+      return `#INC-${str.toUpperCase()}`;
+    }
+
+    // Format report ID helper to clean up long UUIDs
+    function formatReportId(id) {
+      if (!id) return '#REP-N/A';
+      const str = String(id).replace(/^#?REP-?/i, '');
+      if (str.length > 8) {
+        return `#REP-${str.slice(0, 8).toUpperCase()}`;
+      }
+      return `#REP-${str.toUpperCase()}`;
+    }
+
+    // Auto-capitalize first character helper
+    function capitalizeFirst(str) {
+      if (!str || typeof str !== 'string') return '';
+      const trimmed = str.trim();
+      if (!trimmed) return '';
+      return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+    }
+
     // Drag/Touch gesture handling for bottom sheet
     let isDragging = false;
     let startY = 0;
     let startTranslateY = 0;
     let currentTranslateY = 0;
+
+    function getSheetMaxOffset() {
+      const totalHeight = sheet.offsetHeight || (window.innerHeight * 0.85);
+      return Math.max(0, totalHeight - 90);
+    }
 
     function setSheetTranslate(translateY) {
       currentTranslateY = translateY;
@@ -735,13 +838,31 @@
         sheetState = 'collapsed';
         sheet.classList.remove('sheet-expanded');
         sheet.classList.add('sheet-collapsed');
+
+        // Reset scroll offsets when collapsed so content stays cleanly anchored at top
+        const listContainer = document.getElementById('sheet-list-container');
+        const detailContainer = document.getElementById('sheet-detail-container');
+        if (listContainer) listContainer.scrollTop = 0;
+        if (detailContainer) detailContainer.scrollTop = 0;
       }
+      setTimeout(() => { if (map) map.invalidateSize(); }, 320);
     }
 
     function onDragStart(e) {
+      // If sheet is expanded and user is scrolling list or detail, only drag if grabbing the handle
+      if (sheetState === 'expanded' && !e.target.closest('#sheet-handle')) {
+        return;
+      }
+      // Don't drag if user tapped a button, select, or link inside sheet
+      if (e.target.closest('button') || e.target.closest('a') || e.target.closest('select') || e.target.closest('input')) {
+        return;
+      }
+
       isDragging = true;
       startY = e.type.startsWith('touch') ? e.touches[0].clientY : e.clientY;
-      startTranslateY = sheetState === 'expanded' ? 0 : (window.innerHeight - 90);
+      const maxOffset = getSheetMaxOffset();
+      startTranslateY = sheetState === 'expanded' ? 0 : maxOffset;
+      currentTranslateY = startTranslateY;
       document.body.style.userSelect = 'none';
     }
 
@@ -751,14 +872,11 @@
       const deltaY = currentY - startY;
       let targetTranslateY = startTranslateY + deltaY;
 
-      // Bound dragging
-      if (targetTranslateY < 0) {
-        targetTranslateY = targetTranslateY * 0.2;
-      }
-      const maxOffset = window.innerHeight - 90;
-      if (targetTranslateY > maxOffset) {
-        targetTranslateY = maxOffset + (targetTranslateY - maxOffset) * 0.2;
-      }
+      const maxOffset = getSheetMaxOffset();
+
+      // Clamp strictly between 0 (fully expanded at top) and maxOffset (collapsed at bottom)
+      // Never allow targetTranslateY < 0 so the bottom edge never lifts off the screen
+      targetTranslateY = Math.max(0, Math.min(targetTranslateY, maxOffset));
 
       setSheetTranslate(targetTranslateY);
     }
@@ -768,16 +886,17 @@
       isDragging = false;
       document.body.style.userSelect = '';
 
+      const maxOffset = getSheetMaxOffset();
       const dragDistance = currentTranslateY - startTranslateY;
       
       if (sheetState === 'collapsed') {
-        if (dragDistance < -60) {
+        if (dragDistance < -40 || currentTranslateY < maxOffset * 0.7) {
           animateSheetTo('expanded');
         } else {
           animateSheetTo('collapsed');
         }
       } else {
-        if (dragDistance > 60) {
+        if (dragDistance > 40 || currentTranslateY > maxOffset * 0.3) {
           animateSheetTo('collapsed');
         } else {
           animateSheetTo('expanded');
@@ -785,8 +904,8 @@
       }
     }
 
-    handle.addEventListener('mousedown', onDragStart);
-    handle.addEventListener('touchstart', onDragStart, { passive: true });
+    sheet.addEventListener('mousedown', onDragStart);
+    sheet.addEventListener('touchstart', onDragStart, { passive: true });
 
     window.addEventListener('mousemove', onDragMove);
     window.addEventListener('touchmove', onDragMove, { passive: false });
@@ -794,30 +913,18 @@
     window.addEventListener('mouseup', onDragEnd);
     window.addEventListener('touchend', onDragEnd);
 
-    handle.addEventListener('click', (e) => {
-      // Toggle if no drag occurred
+    sheet.addEventListener('click', (e) => {
+      // Toggle or expand when clicking on collapsed sheet or handle
       if (Math.abs(currentTranslateY - startTranslateY) < 5) {
-        if (sheetState === 'collapsed') {
+        if (e.target.closest('#sheet-handle')) {
+          if (sheetState === 'collapsed') {
+            animateSheetTo('expanded');
+          } else {
+            animateSheetTo('collapsed');
+          }
+        } else if (sheetState === 'collapsed' && !e.target.closest('button') && !e.target.closest('a')) {
           animateSheetTo('expanded');
-        } else {
-          animateSheetTo('collapsed');
         }
-      }
-    });
-
-    // Navigation trigger (Draw OSRM route inline on map)
-    document.getElementById('navigate-btn').addEventListener('click', () => {
-      if (!selectedIncident || !selectedIncident.reports || selectedIncident.reports.length === 0) {
-        showToast('Please select an incident card and view details first.');
-        return;
-      }
-      const primaryReport = selectedIncident.reports[0];
-      if (primaryReport.latitude && primaryReport.longitude) {
-        drawOSRMRoute(primaryReport.latitude, primaryReport.longitude);
-        showToast(`OSRM route drawn on map to Incident #${selectedIncident.incident_id}`);
-        animateSheetTo('collapsed'); // Collapse the sheet so map/route is visible
-      } else {
-        showToast('No coordinates available for this incident.');
       }
     });
 
@@ -864,6 +971,19 @@
     let activeNavigation = null; // { incidentId, priorityScore, severityWeight, severityText, lat, lng, incident }
     let pendingRerouteIncident = null;
     let dismissedRerouteIds = new Set();
+    let promptedRerouteIds = new Set();
+
+    // Helper to keep active navigation score and severity synced in real time
+    function syncActiveNavigationScore() {
+      if (!activeNavigation) return;
+      const currentTarget = activeIncidents.find(i => String(i.incident_id) === String(activeNavigation.incidentId));
+      if (currentTarget) {
+        activeNavigation.priorityScore = currentTarget._priorityScore || 0;
+        activeNavigation.severityWeight = currentTarget._sevWeight || 1;
+        activeNavigation.severityText = currentTarget._sevText || 'LOW';
+        activeNavigation.incident = currentTarget;
+      }
+    }
 
     // Thesis Preemptive Priority Scheduling — Fixed Severity Weights
     function getSeverityWeightFromType(reportType) {
@@ -920,6 +1040,34 @@
       return getSeverityTextFromWeight(weight);
     }
 
+    // Persistent Session Road Distance Cache (avoids sorting flashes on refresh)
+    const OSRM_CACHE_KEY = 'impawnd_osrm_distances';
+
+    function getCachedRoadDistance(cLat, cLng, iLat, iLng) {
+      try {
+        if (!cLat || !cLng || !iLat || !iLng) return null;
+        const raw = sessionStorage.getItem(OSRM_CACHE_KEY);
+        if (!raw) return null;
+        const cache = JSON.parse(raw);
+        const key = `${Number(cLat).toFixed(3)},${Number(cLng).toFixed(3)}->${Number(iLat).toFixed(3)},${Number(iLng).toFixed(3)}`;
+        const val = cache[key];
+        return (typeof val === 'number' && !isNaN(val)) ? val : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setCachedRoadDistance(cLat, cLng, iLat, iLng, distKm) {
+      try {
+        if (!cLat || !cLng || !iLat || !iLng || typeof distKm !== 'number' || isNaN(distKm)) return;
+        const raw = sessionStorage.getItem(OSRM_CACHE_KEY);
+        const cache = raw ? JSON.parse(raw) : {};
+        const key = `${Number(cLat).toFixed(3)},${Number(cLng).toFixed(3)}->${Number(iLat).toFixed(3)},${Number(iLng).toFixed(3)}`;
+        cache[key] = distKm;
+        sessionStorage.setItem(OSRM_CACHE_KEY, JSON.stringify(cache));
+      } catch (e) {}
+    }
+
     // Custom Icon for Live Dog Catcher Position with Pulsing Halo
     function createCatcherLocationIcon() {
       return L.divIcon({
@@ -937,7 +1085,7 @@
 
     // Update Dog Catcher Live Location Marker on Map
     function updateCatcherMarker() {
-      if (!map) return;
+      if (!map || !catcherLocation) return;
       if (!catcherMarker) {
         catcherMarker = L.marker([catcherLocation.lat, catcherLocation.lng], {
           icon: createCatcherLocationIcon(),
@@ -949,30 +1097,125 @@
       }
     }
 
-    // Watch Dog Catcher GPS Location Real-time
+    let lastCalculatedCatcherLocation = { lat: 14.7950, lng: 120.5200 };
+
+    // Unified GPS Location Processor
+    function handleLocationUpdate(newLat, newLng, autoPan = true) {
+      if (!newLat || !newLng || isNaN(newLat) || isNaN(newLng)) return;
+
+      const prevLat = catcherLocation ? catcherLocation.lat : null;
+      const prevLng = catcherLocation ? catcherLocation.lng : null;
+      const movedDistanceKm = (prevLat !== null && prevLng !== null)
+        ? getDistanceInKm(prevLat, prevLng, newLat, newLng)
+        : Infinity;
+
+      // If location changed by more than 1 meter
+      if (movedDistanceKm > 0.001) {
+        catcherLocation = { lat: newLat, lng: newLng };
+        updateCatcherMarker();
+
+        if (map && autoPan) {
+          map.panTo([newLat, newLng], { animate: true, duration: 0.5 });
+        }
+
+        // Calculate movement displacement from last calculated position
+        const displacementKm = getDistanceInKm(lastCalculatedCatcherLocation.lat, lastCalculatedCatcherLocation.lng, newLat, newLng);
+
+        // Only trigger full priority re-sorting if catcher moved >= 20 meters
+        if (displacementKm >= 0.02) {
+          lastCalculatedCatcherLocation = { lat: newLat, lng: newLng };
+          // Reset cached distances so they re-calculate from new live position
+          activeIncidents.forEach(inc => {
+            inc._distKm = undefined;
+            inc._isRoadDist = false;
+          });
+          sortAndRenderIncidents();
+        }
+
+        if (activeNavigation) {
+          drawOSRMRoute(activeNavigation.lat, activeNavigation.lng);
+        }
+
+        showToast(`📍 Live Location: (${newLat.toFixed(4)}, ${newLng.toFixed(4)})`);
+      }
+    }
+
+    // DevTools console helper to test location changes manually: window.setCatcherLocation(lat, lng)
+    window.setCatcherLocation = function(lat, lng) {
+      const nLat = parseFloat(lat);
+      const nLng = parseFloat(lng);
+      if (!isNaN(nLat) && !isNaN(nLng)) {
+        handleLocationUpdate(nLat, nLng, true);
+      }
+    };
+
+    // Quick Barangay Relocation dictionary for instant testing in Orani, Bataan
+    const ORANI_BARANGAYS = {
+      'Balut': { lat: 14.8063, lng: 120.5299 },
+      'Tugatog': { lat: 14.7950, lng: 120.5200 },
+      'Mulawin': { lat: 14.7985, lng: 120.5120 },
+      'Pantalan Bago': { lat: 14.8010, lng: 120.5360 },
+      'Calero': { lat: 14.8050, lng: 120.5340 },
+      'Pag-asa': { lat: 14.8020, lng: 120.5240 },
+      'Centro I': { lat: 14.8000, lng: 120.5280 },
+      'Wawa': { lat: 14.8080, lng: 120.5400 },
+      'Kabalutan': { lat: 14.8150, lng: 120.5350 },
+      'Tapulao': { lat: 14.8180, lng: 120.5200 },
+      'Doña': { lat: 14.7920, lng: 120.5100 }
+    };
+
+    window.setCatcherBarangay = function(name) {
+      const b = ORANI_BARANGAYS[name];
+      if (b) {
+        handleLocationUpdate(b.lat, b.lng, true);
+        showToast(`📍 Relocated to Barangay ${name}`);
+      } else {
+        console.warn(`Available barangays: ${Object.keys(ORANI_BARANGAYS).join(', ')}`);
+      }
+    };
+
+    // Watch Dog Catcher GPS Location Real-time with DevTools Sensor support
     function initGPSWatch() {
       updateCatcherMarker();
+
+      // Check permission state to alert developer if Brave Shields is blocking location
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'geolocation' }).then(permissionStatus => {
+          if (permissionStatus.state === 'denied') {
+            console.warn('[GPS Watch] Geolocation permission is blocked in Brave/Chrome settings.');
+            showToast('⚠️ Location access is blocked in Brave. Allow Location in site settings, or click on the map to set location.');
+          }
+          permissionStatus.onchange = () => {
+            if (permissionStatus.state === 'granted') {
+              showToast('✅ Geolocation permission granted.');
+            }
+          };
+        }).catch(() => {});
+      }
+
       if ('geolocation' in navigator) {
+        const geoOptions = { enableHighAccuracy: true, maximumAge: 0, timeout: 8000 };
+
         navigator.geolocation.watchPosition(
           (pos) => {
-            catcherLocation = {
-              lat: pos.coords.latitude,
-              lng: pos.coords.longitude
-            };
-            updateCatcherMarker();
-            sortAndRenderIncidents();
-            if (activeNavigation) {
-              drawOSRMRoute(activeNavigation.lat, activeNavigation.lng);
-              const distFormatted = formatDistance(getDistanceInKm(catcherLocation.lat, catcherLocation.lng, activeNavigation.lat, activeNavigation.lng));
-              const distEl = document.getElementById('nav-target-dist');
-              if (distEl) distEl.textContent = `📍 ${distFormatted}`;
-            }
+            handleLocationUpdate(pos.coords.latitude, pos.coords.longitude, true);
           },
           (err) => {
             console.warn('[GPS Watch] GPS unavailable or denied:', err.message);
           },
-          { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
+          geoOptions
         );
+
+        // Fast periodic poll (800ms) to immediately pick up Brave / Chrome DevTools Sensors location overrides
+        setInterval(() => {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              handleLocationUpdate(pos.coords.latitude, pos.coords.longitude, true);
+            },
+            () => {},
+            geoOptions
+          );
+        }, 800);
       }
     }
 
@@ -1134,6 +1377,13 @@
       }).addTo(map);
 
       markersGroup = L.layerGroup().addTo(map);
+
+      // Map click handler: click anywhere on the map to relocate dog catcher for instant simulation/testing
+      map.on('click', (e) => {
+        if (e && e.latlng) {
+          handleLocationUpdate(e.latlng.lat, e.latlng.lng, false);
+        }
+      });
     }
 
     // OSRM Routing Helper from Dog Catcher Live Location
@@ -1161,6 +1411,17 @@
         routeWhileDragging: false,
         fitSelectedRoutes: true
       }).addTo(map);
+
+      routingControl.on('routesfound', function(e) {
+        const routes = e.routes;
+        if (routes && routes.length > 0) {
+          const route = routes[0];
+          const distKm = route.summary.totalDistance / 1000;
+          const distFormatted = formatDistance(distKm);
+          const distEl = document.getElementById('nav-target-dist');
+          if (distEl) distEl.textContent = `📍 ${distFormatted}`;
+        }
+      });
     }
 
     // THESIS ALGORITHM: Preemptive Priority Scheduling
@@ -1173,19 +1434,29 @@
         return;
       }
 
-      // Step 1: Calculate distances to all pending incidents
+      // Step 1: Ensure every incident has a distance (keep verified road distance if available, check session cache, else compute direct Haversine baseline)
       let maxDist = 0;
       activeIncidents.forEach(inc => {
         const primaryRep = inc.reports && inc.reports[0];
-        if (primaryRep && primaryRep.latitude && primaryRep.longitude) {
-          inc._distKm = getDistanceInKm(
-            catcherLocation.lat,
-            catcherLocation.lng,
-            parseFloat(primaryRep.latitude),
-            parseFloat(primaryRep.longitude)
-          );
-        } else {
-          inc._distKm = 0;
+        if (inc._distKm === undefined || inc._distKm === null) {
+          if (primaryRep && primaryRep.latitude && primaryRep.longitude) {
+            const cachedDist = getCachedRoadDistance(catcherLocation.lat, catcherLocation.lng, primaryRep.latitude, primaryRep.longitude);
+            if (cachedDist !== null) {
+              inc._distKm = cachedDist;
+              inc._isRoadDist = true;
+            } else {
+              inc._distKm = getDistanceInKm(
+                catcherLocation.lat,
+                catcherLocation.lng,
+                parseFloat(primaryRep.latitude),
+                parseFloat(primaryRep.longitude)
+              );
+              inc._isRoadDist = false;
+            }
+          } else {
+            inc._distKm = 0;
+            inc._isRoadDist = true;
+          }
         }
 
         if (inc._distKm !== Infinity && inc._distKm > maxDist) {
@@ -1193,7 +1464,7 @@
         }
       });
 
-      // Step 2: Compute Thesis Priority Score for each incident
+      // Step 2: Compute priority scores consistently
       activeIncidents.forEach(inc => {
         inc._sevWeight = getIncidentSeverityWeight(inc);
         inc._sevText = getSeverityTextFromWeight(inc._sevWeight);
@@ -1207,16 +1478,151 @@
         inc._priorityScore = (0.7 * inc._sevWeight) + (0.3 * inc._distFactor);
       });
 
-      // Step 3: Sort in descending order of priority_score
-      activeIncidents.sort((a, b) => b._priorityScore - a._priorityScore);
-
+      // Sort and render list & map markers with stable scores
+      activeIncidents.sort((a, b) => (b._priorityScore || 0) - (a._priorityScore || 0));
+      syncActiveNavigationScore();
       renderIncidentsList();
       renderMapMarkers();
-      checkPreemptiveReroute();
+
+      // Step 3: Asynchronously fetch road distances only for incidents needing road accuracy
+      const needsRoadDistances = activeIncidents.some(inc => {
+        const rep = inc.reports?.[0];
+        return rep?.latitude && rep?.longitude && !inc._isRoadDist;
+      });
+
+      if (needsRoadDistances) {
+        fetchRoadDistances();
+      } else {
+        checkPreemptiveReroute();
+      }
     }
 
-    // Load active incidents from API
-    async function loadIncidents() {
+    let isFetchingRoadDistances = false;
+
+    async function fetchRoadDistances() {
+      if (isFetchingRoadDistances) return;
+      
+      const validIncidents = activeIncidents.filter(inc => {
+        const rep = inc.reports && inc.reports[0];
+        return rep && rep.latitude && rep.longitude;
+      });
+
+      if (validIncidents.length === 0) {
+        checkPreemptiveReroute();
+        return;
+      }
+
+      isFetchingRoadDistances = true;
+
+      try {
+        const coordsString = [
+          `${catcherLocation.lng},${catcherLocation.lat}`,
+          ...validIncidents.map(inc => {
+            const rep = inc.reports[0];
+            return `${rep.longitude},${rep.latitude}`;
+          })
+        ].join(';');
+
+        const url = `https://router.project-osrm.org/table/v1/driving/${coordsString}?sources=0&annotations=distance`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('OSRM Table API error');
+        
+        const data = await res.json();
+        if (data.code === 'Ok' && data.distances && data.distances[0]) {
+          const osrmDistances = data.distances[0];
+          
+          validIncidents.forEach((inc, idx) => {
+            const distMeters = osrmDistances[idx + 1];
+            if (distMeters !== null && distMeters !== undefined) {
+              const distKm = distMeters / 1000;
+              inc._distKm = distKm;
+              inc._isRoadDist = true;
+              const rep = inc.reports[0];
+              if (rep && rep.latitude && rep.longitude) {
+                setCachedRoadDistance(catcherLocation.lat, catcherLocation.lng, rep.latitude, rep.longitude, distKm);
+              }
+            }
+          });
+
+          // Re-calculate scores using actual road distances
+          let maxDist = 0;
+          activeIncidents.forEach(inc => {
+            if (inc._distKm !== Infinity && inc._distKm > maxDist) {
+              maxDist = inc._distKm;
+            }
+          });
+
+          activeIncidents.forEach(inc => {
+            inc._sevWeight = getIncidentSeverityWeight(inc);
+            inc._sevText = getSeverityTextFromWeight(inc._sevWeight);
+
+            if (maxDist === 0 || inc._distKm === Infinity) {
+              inc._distFactor = 1.0;
+            } else {
+              inc._distFactor = 1.0 - (inc._distKm / maxDist);
+            }
+
+            inc._priorityScore = (0.7 * inc._sevWeight) + (0.3 * inc._distFactor);
+          });
+
+          activeIncidents.sort((a, b) => (b._priorityScore || 0) - (a._priorityScore || 0));
+          syncActiveNavigationScore();
+          renderIncidentsList();
+          renderMapMarkers();
+          checkPreemptiveReroute();
+        }
+      } catch (err) {
+        console.warn('[OSRM Matrix] Failed to fetch route distances, falling back to direct line:', err);
+        syncActiveNavigationScore();
+        checkPreemptiveReroute();
+      } finally {
+        isFetchingRoadDistances = false;
+      }
+    }
+
+    // Deep comparison helper to detect actual meaningful changes in active incidents
+    function hasIncidentsChanged(oldList, newList) {
+      if (!Array.isArray(oldList) || !Array.isArray(newList)) return true;
+      if (oldList.length !== newList.length) return true;
+
+      const oldMap = new Map();
+      oldList.forEach(inc => {
+        if (inc && inc.incident_id) {
+          oldMap.set(String(inc.incident_id), inc);
+        }
+      });
+
+      for (const newInc of newList) {
+        if (!newInc || !newInc.incident_id) return true;
+        const oldInc = oldMap.get(String(newInc.incident_id));
+        if (!oldInc) return true; // Brand new incident ID detected
+
+        // Compare status and severity level
+        if (oldInc.status !== newInc.status) return true;
+        if (oldInc.severity_level !== newInc.severity_level) return true;
+        if (oldInc.updated_at !== newInc.updated_at) return true;
+
+        // Compare reports inside the incident
+        const oldReports = oldInc.reports || [];
+        const newReports = newInc.reports || [];
+        if (oldReports.length !== newReports.length) return true;
+
+        for (let i = 0; i < newReports.length; i++) {
+          const oR = oldReports[i] || {};
+          const nR = newReports[i] || {};
+          if (String(oR.report_id) !== String(nR.report_id)) return true;
+          if (oR.report_type !== nR.report_type) return true;
+          if (oR.latitude !== nR.latitude || oR.longitude !== nR.longitude) return true;
+          if (oR.barangay !== nR.barangay) return true;
+          if (oR.location_description !== nR.location_description) return true;
+        }
+      }
+
+      return false; // No meaningful changes
+    }
+
+    // Load active incidents from API with change-awareness
+    async function loadIncidents(force = false) {
       try {
         const res = await fetch('/api/incidents?status=active&limit=100', {
           headers: API_HEADERS
@@ -1224,8 +1630,63 @@
         if (!res.ok) throw new Error('Failed to fetch incidents.');
         const data = await res.json();
         
-        activeIncidents = data.incidents || [];
+        const fetchedIncidents = data.incidents || [];
+        
+        // If not forced and no meaningful changes exist, skip state replacement and re-scheduling
+        if (!force && !hasIncidentsChanged(activeIncidents, fetchedIncidents)) {
+          return;
+        }
+
+        // Preserve previous distance calculations, road flags, and scores for existing incidents with matching coordinates
+        const existingDistMap = new Map();
+        activeIncidents.forEach(inc => {
+          if (inc && inc.incident_id && inc._distKm !== undefined) {
+            const rep = inc.reports?.[0];
+            const coordKey = rep ? `${rep.latitude},${rep.longitude}` : '';
+            existingDistMap.set(String(inc.incident_id), {
+              distKm: inc._distKm,
+              coordKey,
+              isRoadDist: inc._isRoadDist,
+              priorityScore: inc._priorityScore,
+              sevWeight: inc._sevWeight,
+              sevText: inc._sevText
+            });
+          }
+        });
+
+        fetchedIncidents.forEach(newInc => {
+          const prev = existingDistMap.get(String(newInc.incident_id));
+          const rep = newInc.reports?.[0];
+          const coordKey = rep ? `${rep.latitude},${rep.longitude}` : '';
+          if (prev && prev.coordKey === coordKey) {
+            newInc._distKm = prev.distKm;
+            newInc._isRoadDist = prev.isRoadDist;
+            newInc._priorityScore = prev.priorityScore;
+            newInc._sevWeight = prev.sevWeight;
+            newInc._sevText = prev.sevText;
+          } else if (rep && rep.latitude && rep.longitude && catcherLocation) {
+            // Check persistent session cache so on page refresh, road distance is immediately available!
+            const cachedDist = getCachedRoadDistance(catcherLocation.lat, catcherLocation.lng, rep.latitude, rep.longitude);
+            if (cachedDist !== null) {
+              newInc._distKm = cachedDist;
+              newInc._isRoadDist = true;
+            }
+          }
+        });
+
+        activeIncidents = fetchedIncidents;
         sortAndRenderIncidents();
+
+        // If currently viewing details for an incident that was removed or updated, refresh view
+        if (selectedIncident) {
+          const updatedSelected = activeIncidents.find(i => String(i.incident_id) === String(selectedIncident.incident_id));
+          if (updatedSelected) {
+            selectedIncident = updatedSelected;
+          } else {
+            // Incident no longer active (e.g. resolved by another staff)
+            document.getElementById('detail-back-btn')?.click();
+          }
+        }
       } catch (err) {
         console.error(err);
         showToast('Error loading active incidents.');
@@ -1246,10 +1707,13 @@
       const sevText = getIncidentSeverityText(inc);
       const score = inc._priorityScore || 0;
 
+      // Reset session prompted set on new manual navigation start
+      promptedRerouteIds.clear();
+
       activeNavigation = {
         incidentId: inc.incident_id,
         priorityScore: score,
-        severityWeight: inc._sevWeight || 1,
+        severityWeight: inc._sevWeight || getIncidentSeverityWeight(inc),
         severityText: sevText,
         lat,
         lng,
@@ -1262,7 +1726,8 @@
       const sevEl = document.getElementById('nav-target-severity');
       const distEl = document.getElementById('nav-target-dist');
 
-      if (titleEl) titleEl.textContent = `Incident #INC${inc.incident_id}`;
+      const formattedId = formatIncidentId(inc.incident_id);
+      if (titleEl) titleEl.textContent = `Incident ${formattedId}`;
       if (sevEl) {
         sevEl.textContent = `${sevText} (${score.toFixed(2)})`;
         const sevConfig = getSeverityColor(sevText);
@@ -1275,7 +1740,13 @@
 
       document.getElementById('active-nav-banner').classList.remove('hidden');
       renderIncidentsList();
-      showToast(`En route to Incident #${inc.incident_id} (Score: ${score.toFixed(2)})`);
+      animateSheetTo('collapsed');
+      showToast(`En route to ${formattedId} (Score: ${score.toFixed(2)})`);
+
+      // Immediately evaluate if higher-priority incidents exist that warrant an urgent reroute prompt
+      setTimeout(() => {
+        checkPreemptiveReroute();
+      }, 120);
     }
 
     function startNavigationById(incidentId) {
@@ -1286,6 +1757,9 @@
 
     function stopNavigation() {
       activeNavigation = null;
+      pendingRerouteIncident = null;
+      promptedRerouteIds.clear();
+      closeRerouteModal();
       if (routingControl) {
         map.removeControl(routingControl);
         routingControl = null;
@@ -1295,21 +1769,53 @@
       showToast('Navigation route ended.');
     }
 
-    // Preemption Check: Trigger alert if a newly loaded incident has a HIGHER priority score than the en route target
+    // Preemption Check: Trigger alert if a genuinely higher-priority incident arrives
     function checkPreemptiveReroute() {
       if (!activeNavigation) return;
 
-      const higherInc = activeIncidents.find(inc => {
-        if (String(inc.incident_id) === String(activeNavigation.incidentId)) return false;
-        if (dismissedRerouteIds.has(inc.incident_id)) return false;
+      // If a reroute modal is already open and waiting for user decision, do not disrupt or replace it
+      if (pendingRerouteIncident !== null) {
+        const modal = document.getElementById('reroute-modal');
+        if (modal && modal.classList.contains('active')) {
+          return;
+        }
+      }
 
-        return (inc._priorityScore || 0) > (activeNavigation.priorityScore || 0);
+      // Ensure activeNavigation has the latest score from the current incident list
+      syncActiveNavigationScore();
+      const currentTargetScore = activeNavigation.priorityScore || 0;
+      const currentTargetSev = activeNavigation.severityWeight || 1;
+
+      // Find candidate higher-priority incidents
+      const candidates = activeIncidents.filter(inc => {
+        const incId = String(inc.incident_id);
+        if (incId === String(activeNavigation.incidentId)) return false;
+        if (dismissedRerouteIds.has(incId)) return false;
+        if (promptedRerouteIds.has(incId)) return false;
+
+        const incScore = inc._priorityScore || 0;
+        const incSev = inc._sevWeight || getIncidentSeverityWeight(inc);
+
+        // Genuinely higher severity level (e.g. Critical 4 vs High 3/Medium 2)
+        const isHigherSeverity = incSev > currentTargetSev;
+        // Or significant priority advantage (> 0.05) to avoid micro-jitter loops on equidistant incidents
+        const isSignificantlyHigherScore = incScore > (currentTargetScore + 0.05);
+
+        return isHigherSeverity || isSignificantlyHigherScore;
       });
 
-      if (higherInc) {
-        promptRerouteModal(higherInc);
-      }
+      if (candidates.length === 0) return;
+
+      // Sort candidates by priorityScore descending to pick the highest priority target
+      candidates.sort((a, b) => (b._priorityScore || 0) - (a._priorityScore || 0));
+      const topCandidate = candidates[0];
+
+      // Record that this incident has been prompted so it will not re-trigger repeatedly
+      promptedRerouteIds.add(String(topCandidate.incident_id));
+      promptRerouteModal(topCandidate);
     }
+
+    let closeRerouteTimeout = null;
 
     function promptRerouteModal(newInc) {
       pendingRerouteIncident = newInc;
@@ -1318,33 +1824,67 @@
       const sev = getIncidentSeverityText(newInc);
       const score = newInc._priorityScore || 0;
       const distFormatted = formatDistance(newInc._distKm);
+      const sevConfig = getSeverityColor(sev);
 
-      document.getElementById('reroute-new-incident').textContent = `#INC${newInc.incident_id}`;
+      document.getElementById('reroute-new-incident').textContent = formatIncidentId(newInc.incident_id);
       document.getElementById('reroute-new-barangay').textContent = barangay;
-      document.getElementById('reroute-new-sev-badge').textContent = `${sev} (Score: ${score.toFixed(2)})`;
+      
+      const badgeEl = document.getElementById('reroute-new-sev-badge');
+      if (badgeEl) {
+        badgeEl.textContent = `${sev} (Score: ${score.toFixed(2)})`;
+        badgeEl.className = `px-2.5 py-0.5 rounded-full font-black text-[10px] text-white ${sevConfig.bg}`;
+      }
+      
       document.getElementById('reroute-new-dist').textContent = `📍 ${distFormatted}`;
 
       const modal = document.getElementById('reroute-modal');
-      if (modal) modal.classList.remove('hidden');
+      if (modal) {
+        if (closeRerouteTimeout) {
+          clearTimeout(closeRerouteTimeout);
+          closeRerouteTimeout = null;
+        }
+        modal.classList.remove('hidden');
+        void modal.offsetWidth; // force reflow for smooth animation
+        modal.classList.add('active');
+      }
+    }
+
+    function closeRerouteModal() {
+      const modal = document.getElementById('reroute-modal');
+      if (!modal) return;
+      modal.classList.remove('active');
+      if (closeRerouteTimeout) clearTimeout(closeRerouteTimeout);
+      closeRerouteTimeout = setTimeout(() => {
+        modal.classList.add('hidden');
+        closeRerouteTimeout = null;
+      }, 220);
     }
 
     function acceptReroute() {
       if (pendingRerouteIncident) {
         const targetInc = pendingRerouteIncident;
+        const oldTargetId = activeNavigation ? activeNavigation.incidentId : null;
+
         pendingRerouteIncident = null;
-        document.getElementById('reroute-modal').classList.add('hidden');
+        closeRerouteModal();
+
+        // Suppress immediate back-and-forth prompts to the abandoned lower target
+        if (oldTargetId) {
+          dismissedRerouteIds.add(String(oldTargetId));
+        }
+
         startNavigation(targetInc);
         selectIncidentById(targetInc.incident_id);
-        showToast(`Preemptively rerouted to Incident #${targetInc.incident_id} (Score: ${(targetInc._priorityScore||0).toFixed(2)})!`);
+        showToast(`Preemptively rerouted to ${formatIncidentId(targetInc.incident_id)} (Score: ${(targetInc._priorityScore||0).toFixed(2)})!`);
       }
     }
 
     function declineReroute() {
       if (pendingRerouteIncident) {
-        dismissedRerouteIds.add(pendingRerouteIncident.incident_id);
+        dismissedRerouteIds.add(String(pendingRerouteIncident.incident_id));
         pendingRerouteIncident = null;
       }
-      document.getElementById('reroute-modal').classList.add('hidden');
+      closeRerouteModal();
     }
 
     // Helper to get color config by severity
@@ -1392,16 +1932,33 @@
           });
 
           const distText = formatDistance(inc._distKm);
-          marker.bindPopup(`
-            <div class="font-bold text-[#0b3c5d]">Incident #${inc.incident_id}</div>
-            <div class="text-xs font-semibold mt-1">Severity: <span class="uppercase text-red-600">${sev}</span></div>
-            <div class="text-xs text-blue-600 font-semibold mt-0.5">📍 ${distText}</div>
-            <div class="text-xs text-slate-500">${primaryReport.barangay || ''}</div>
-          `);
+          let sevClass = 'badge-low';
+          if (sev === 'CRITICAL') sevClass = 'badge-critical';
+          else if (sev === 'HIGH') sevClass = 'badge-high';
+          else if (sev === 'MEDIUM') sevClass = 'badge-medium';
 
-          marker.on('click', () => {
-            selectIncidentById(inc.incident_id);
-          });
+          const isNavigatingThis = activeNavigation && String(activeNavigation.incidentId) === String(inc.incident_id);
+
+          marker.bindPopup(`
+            <div class="p-1 min-w-[170px] space-y-1.5 font-sans">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-black text-[#0b3c5d] text-sm">${formatIncidentId(inc.incident_id)}</span>
+                <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wide ${sevClass}">${sev}</span>
+              </div>
+              <div class="text-[11px] text-blue-600 font-bold">📍 ${distText}</div>
+              <div class="text-[11px] text-slate-600 font-medium truncate">${primaryReport.barangay || ''}</div>
+              <div class="grid grid-cols-2 gap-1.5 pt-1.5">
+                <button type="button" onclick="startNavigationById('${inc.incident_id}')"
+                        class="py-1.5 px-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-[11px] rounded-lg cursor-pointer flex items-center justify-center gap-1 shadow-sm">
+                  <span>${isNavigatingThis ? 'En Route' : 'Navigate'}</span>
+                </button>
+                <button type="button" onclick="selectIncidentById('${inc.incident_id}')"
+                        class="py-1.5 px-2 border border-blue-200 text-blue-600 hover:bg-blue-50 font-bold text-[11px] rounded-lg cursor-pointer">
+                  <span>Details</span>
+                </button>
+              </div>
+            </div>
+          `);
 
           markersGroup.addLayer(marker);
         }
@@ -1414,7 +1971,7 @@
       
       if (activeIncidents.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-12 text-slate-500 flex flex-col items-center justify-center">
+          <div class="w-full text-center py-12 text-slate-500 flex flex-col items-center justify-center">
             <span class="text-4xl mb-2">🎉</span>
             <p class="font-bold">No Active Stray Animal Sightings</p>
             <p class="text-xs text-slate-400 mt-1">Outstanding reports have been handled successfully.</p>
@@ -1423,7 +1980,7 @@
         return;
       }
 
-      container.innerHTML = activeIncidents.map(inc => {
+      const cardsHtml = activeIncidents.map(inc => {
         const primaryReport = inc.reports && inc.reports[0];
         const barangay = primaryReport?.barangay || 'Unknown';
         const locationDesc = primaryReport?.location_description || 'No location description';
@@ -1437,12 +1994,15 @@
 
         const isNavigatingThis = activeNavigation && String(activeNavigation.incidentId) === String(inc.incident_id);
         const scoreText = (inc._priorityScore || 0).toFixed(2);
+        const formattedId = formatIncidentId(inc.incident_id);
 
         return `
-          <div class="bg-white border ${isNavigatingThis ? 'border-blue-500 ring-2 ring-blue-100 shadow-md' : 'border-slate-100'} rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between" id="card-inc-${inc.incident_id}">
+          <div class="bg-white border ${isNavigatingThis ? 'border-blue-500 ring-2 ring-blue-100 shadow-md' : 'border-slate-100'} rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between cursor-pointer"
+               id="card-inc-${inc.incident_id}"
+               onclick="selectIncidentById('${inc.incident_id}')">
             <div class="flex justify-between items-start">
               <div>
-                <h3 class="text-xl font-black text-[#0b3c5d] tracking-tight">#INC${inc.incident_id}</h3>
+                <h3 class="text-xl font-black text-[#0b3c5d] tracking-tight truncate max-w-[180px] sm:max-w-none" title="${inc.incident_id}">${formattedId}</h3>
                 <div class="flex items-center gap-2 mt-0.5">
                   <p class="text-[11px] font-bold text-blue-600">📍 ${distText}</p>
                   <span class="text-[10px] font-black text-slate-600 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md">Score: ${scoreText}</span>
@@ -1462,13 +2022,13 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 mt-4">
-              <button type="button" onclick="startNavigationById('${inc.incident_id}')"
+            <div class="grid grid-cols-2 gap-2 mt-4" onclick="event.stopPropagation()">
+              <button type="button" onclick="event.stopPropagation(); startNavigationById('${inc.incident_id}')"
                       class="py-2.5 bg-[#1d4ed8] hover:bg-blue-800 text-white font-bold text-xs rounded-xl transition-all shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 22l10-4 10 4L12 2z"/></svg>
                 <span>${isNavigatingThis ? 'En Route' : 'Navigate'}</span>
               </button>
-              <button type="button" onclick="selectIncidentById('${inc.incident_id}')"
+              <button type="button" onclick="event.stopPropagation(); selectIncidentById('${inc.incident_id}')"
                       class="py-2.5 border border-blue-200 text-[#1d4ed8] hover:bg-blue-50 font-bold text-xs rounded-xl transition-all cursor-pointer">
                 View Details
               </button>
@@ -1476,6 +2036,8 @@
           </div>
         `;
       }).join('');
+
+      container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${cardsHtml}</div>`;
     }
 
     // Select incident and show details view inside bottom sheet
@@ -1486,29 +2048,52 @@
       selectedIncident = inc;
       
       document.getElementById('header-title').textContent = `Incident Details`;
-      document.getElementById('detail-incident-id').textContent = `(${inc.incident_id})`;
+      document.getElementById('detail-incident-id').textContent = `${formatIncidentId(inc.incident_id)}`;
 
+      // Severity badge binding
+      const sev = getIncidentSeverityText(inc);
+      const sevEl = document.getElementById('detail-severity-badge');
+      if (sevEl) {
+        sevEl.textContent = sev;
+        const sevConfig = getSeverityColor(sev);
+        sevEl.className = `px-2.5 py-1 rounded-lg text-[11px] font-black uppercase text-white ${sevConfig.bg} shadow-2xs`;
+      }
+
+      // Handle multiple reports selector
+      const selectorContainer = document.getElementById('report-selector-container');
       const selector = document.getElementById('report-selector');
-      selector.innerHTML = inc.reports.map(rep => {
-        const repNum = rep.report_id ? `#REP-${rep.report_id.slice(0, 5).toUpperCase()}` : 'N/A';
-        return `<option value="${rep.report_id}">Report No: ${repNum} — Submitted at: ${formatDate(rep.submitted_at)}</option>`;
-      }).join('');
+      if (inc.reports && inc.reports.length > 1) {
+        selectorContainer.classList.remove('hidden');
+        selector.innerHTML = inc.reports.map((rep, idx) => {
+          const repNum = formatReportId(rep.report_id);
+          return `<option value="${rep.report_id}">${repNum} — ${rep.report_type || 'Report'} (${formatDate(rep.submitted_at || rep.created_at)})</option>`;
+        }).join('');
+
+        selector.onchange = (e) => {
+          const selectedRep = inc.reports.find(r => String(r.report_id) === String(e.target.value));
+          if (selectedRep) loadReportDetails(selectedRep);
+        };
+      } else {
+        selectorContainer.classList.add('hidden');
+      }
 
       if (inc.reports && inc.reports.length > 0) {
         loadReportDetails(inc.reports[0]);
       }
 
-      selector.onchange = (e) => {
-        const selectedRep = inc.reports.find(r => String(r.report_id) === String(e.target.value));
-        if (selectedRep) loadReportDetails(selectedRep);
-      };
+      // Update detail navigate button text
+      const isNavigatingThis = activeNavigation && String(activeNavigation.incidentId) === String(inc.incident_id);
+      const detailNavBtnText = document.getElementById('detail-nav-btn-text');
+      if (detailNavBtnText) {
+        detailNavBtnText.textContent = isNavigatingThis ? 'En Route to this Incident' : 'Navigate to Incident';
+      }
 
       document.getElementById('sheet-list-container').classList.add('hidden');
       document.getElementById('sheet-detail-container').classList.remove('hidden');
 
       animateSheetTo('expanded');
 
-      const primaryReport = inc.reports[0];
+      const primaryReport = inc.reports && inc.reports[0];
       if (primaryReport && primaryReport.latitude && primaryReport.longitude) {
         map.setView([primaryReport.latitude, primaryReport.longitude], 15);
       }
@@ -1521,11 +2106,15 @@
     function loadReportDetails(rep) {
       selectedReport = rep;
 
-      const repNum = rep && rep.report_id ? `#REP-${rep.report_id.slice(0, 5).toUpperCase()}` : 'N/A';
-      document.getElementById('detail-report-id').textContent = `Report Number: ${repNum}`;
+      const repNum = formatReportId(rep && rep.report_id);
+      document.getElementById('detail-report-id').textContent = repNum;
       document.getElementById('detail-reported-by').textContent = rep.user ? `${rep.user.given_name || ''} ${rep.user.last_name || ''}`.trim() || 'Anonymous' : 'Anonymous';
       
       const photoEl = document.getElementById('detail-photo');
+      photoEl.onerror = () => {
+        photoEl.onerror = null;
+        photoEl.src = 'https://placehold.co/600x400/e2e8f0/94a3b8?text=No+Photo+Uploaded';
+      };
       if (rep.picture_url) {
         photoEl.src = rep.picture_url;
       } else {
@@ -1533,18 +2122,50 @@
       }
 
       document.getElementById('detail-animals-count').textContent = rep.number_of_animal || '1';
-      document.getElementById('detail-animal-type').textContent = rep.animal_type || 'Dog';
-      document.getElementById('detail-animal-color').textContent = rep.color || 'N/A';
-      document.getElementById('detail-report-type').textContent = rep.report_type || 'Loitering';
-      document.getElementById('detail-reason').textContent = rep.reason || '';
+      document.getElementById('detail-animal-type').textContent = rep.animal_type ? capitalizeFirst(rep.animal_type) : 'Dog';
+      document.getElementById('detail-animal-color').textContent = rep.color ? capitalizeFirst(rep.color) : 'N/A';
+      document.getElementById('detail-report-type').textContent = rep.report_type ? capitalizeFirst(rep.report_type) : 'Loitering';
+      document.getElementById('detail-reason').textContent = (rep.reason && rep.reason.trim() !== '') ? capitalizeFirst(rep.reason) : 'No additional remarks provided';
       document.getElementById('detail-barangay').textContent = rep.barangay || 'N/A';
-      document.getElementById('detail-location-desc').textContent = rep.location_description || 'N/A';
+      document.getElementById('detail-location-desc').textContent = rep.location_description ? capitalizeFirst(rep.location_description) : 'N/A';
       
       document.getElementById('detail-last-seen').textContent = rep.last_seen ? formatDate(rep.last_seen) : 'N/A';
       document.getElementById('detail-usual-time').textContent = rep.usual_time_seen ? formatTimeStr(rep.usual_time_seen) : 'N/A';
       
       document.getElementById('detail-verified-at').textContent = formatDate(selectedIncident.created_at);
     }
+
+    // Photo Lightbox Zoom Modal Handlers
+    function openPhotoLightbox() {
+      const photoEl = document.getElementById('detail-photo');
+      const lightboxModal = document.getElementById('photo-lightbox-modal');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxCaption = document.getElementById('lightbox-caption');
+      if (!photoEl || !lightboxModal || !lightboxImg) return;
+
+      lightboxImg.src = photoEl.src;
+      const animal = document.getElementById('detail-animal-type')?.textContent || 'Animal';
+      const color = document.getElementById('detail-animal-color')?.textContent || '';
+      const brgy = document.getElementById('detail-barangay')?.textContent || '';
+      if (lightboxCaption) {
+        lightboxCaption.textContent = `${animal} (${color}) • Reported in ${brgy}`;
+      }
+
+      lightboxModal.classList.remove('hidden');
+      void lightboxModal.offsetWidth;
+      lightboxModal.classList.add('active');
+    }
+    window.openPhotoLightbox = openPhotoLightbox;
+
+    function closePhotoLightbox() {
+      const lightboxModal = document.getElementById('photo-lightbox-modal');
+      if (!lightboxModal) return;
+      lightboxModal.classList.remove('active');
+      setTimeout(() => {
+        lightboxModal.classList.add('hidden');
+      }, 200);
+    }
+    window.closePhotoLightbox = closePhotoLightbox;
 
     // Back button in detail view
     document.getElementById('detail-back-btn').addEventListener('click', () => {
@@ -1586,7 +2207,7 @@
       const confirmIcon = document.getElementById('modal-confirm-icon');
 
       // Populate Incident Details
-      document.getElementById('modal-incident-id').textContent = `#INC-${selectedIncident.incident_id}`;
+      document.getElementById('modal-incident-id').textContent = formatIncidentId(selectedIncident.incident_id);
       
       const severityEl = document.getElementById('modal-incident-severity');
       const sev = (selectedIncident.severity_level || 'low').toLowerCase();
@@ -1699,7 +2320,7 @@
 
         closeConfirmModal();
         document.getElementById('detail-back-btn').click();
-        await loadIncidents();
+        await loadIncidents(true);
 
       } catch (err) {
         console.error(err);
@@ -1736,18 +2357,32 @@
     });
 
     // Close modal on backdrop click
-    document.getElementById('status-confirm-modal').addEventListener('click', (e) => {
+    document.getElementById('status-confirm-modal')?.addEventListener('click', (e) => {
       if (e.target === document.getElementById('status-confirm-modal')) {
         closeConfirmModal();
+      }
+    });
+
+    document.getElementById('reroute-modal')?.addEventListener('click', (e) => {
+      if (e.target === document.getElementById('reroute-modal')) {
+        declineReroute();
       }
     });
 
     // Close modal on Escape key
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        const modal = document.getElementById('status-confirm-modal');
-        if (modal && modal.classList.contains('active')) {
+        const confirmModal = document.getElementById('status-confirm-modal');
+        if (confirmModal && confirmModal.classList.contains('active')) {
           closeConfirmModal();
+        }
+        const rerouteModal = document.getElementById('reroute-modal');
+        if (rerouteModal && rerouteModal.classList.contains('active')) {
+          declineReroute();
+        }
+        const photoModal = document.getElementById('photo-lightbox-modal');
+        if (photoModal && photoModal.classList.contains('active')) {
+          closePhotoLightbox();
         }
       }
     });
@@ -1762,6 +2397,11 @@
       setInterval(() => {
         loadIncidents();
       }, 10000);
+
+      // Window resize / orientation change listener to invalidate Leaflet map size
+      window.addEventListener('resize', () => {
+        if (map) map.invalidateSize();
+      });
 
       // Connect button handlers
       document.getElementById('recenter-gps-btn')?.addEventListener('click', () => {
@@ -1783,6 +2423,13 @@
           startNavigation(activeIncidents[0]);
         } else {
           showToast('No active incidents available to navigate to.');
+        }
+      });
+
+      // Details view Navigate button
+      document.getElementById('detail-nav-btn')?.addEventListener('click', () => {
+        if (selectedIncident) {
+          startNavigation(selectedIncident);
         }
       });
     });
