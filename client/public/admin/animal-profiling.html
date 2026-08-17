@@ -1052,14 +1052,27 @@
       async function loadAnimals() {
         try {
           const animals = await fetchAnimalsData();
-          cardsContainer.innerHTML = '';
+          if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('admin_animals_profiling', animals)) {
+            return;
+          }
 
-          animals.forEach((animal, index) => {
-            renderAnimalCard(animal, index);
-          });
-
-          updateStatCounts(animals);
-          filterCards();
+          if (window.SmartRefresh) {
+            window.SmartRefresh.preserveUIState(() => {
+              cardsContainer.innerHTML = '';
+              animals.forEach((animal, index) => {
+                renderAnimalCard(animal, index);
+              });
+              updateStatCounts(animals);
+              filterCards();
+            });
+          } else {
+            cardsContainer.innerHTML = '';
+            animals.forEach((animal, index) => {
+              renderAnimalCard(animal, index);
+            });
+            updateStatCounts(animals);
+            filterCards();
+          }
         } catch (err) {
           console.error('Failed to load animals:', err);
           cardsContainer.innerHTML = '';
@@ -1130,11 +1143,11 @@
 
       loadAnimals();
 
-      // Auto-sync when caretaker adds profiles
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) loadAnimals();
-      });
-      setInterval(loadAnimals, 4000);
+      if (window.SmartRefresh) {
+        window.SmartRefresh.subscribe('animals', () => {
+          loadAnimals();
+        });
+      }
     });
 
     function handleLogout() {
@@ -1146,6 +1159,7 @@
       window.location.href = '../login.html';
     }
   </script>
+  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/admin-dropdown.js"></script>
   <script src="../../src/js/image-lightbox.js"></script>
 </body>

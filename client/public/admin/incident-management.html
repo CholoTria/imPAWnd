@@ -863,36 +863,54 @@
       });
     }
 
+    function capitalizeFirst(str) {
+      if (!str || typeof str !== 'string') return str || '';
+      const trimmed = str.trim();
+      if (!trimmed) return '';
+      return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+    }
+
     async function fetchIncidents() {
       const statusFilter = document.getElementById('filter-status').value;
       const dateRange = document.getElementById('filter-date').value;
 
       try {
+        let activeData = { incidents: [], total: 0 };
+        let resolvedData = { incidents: [], total: 0 };
+
         // Fetch active feed
         if (!statusFilter || statusFilter === 'active') {
           const activeRes = await fetch(`/api/incidents?status=active&dateRange=${dateRange}&page=${activePage}&limit=${limit}`, { headers: API_HEADERS });
-          const activeData = await activeRes.json();
-          activeIncidents = activeData.incidents || [];
-          renderActiveFeed(activeData.total || 0);
-        } else {
-          activeIncidents = [];
-          renderActiveFeed(0);
+          activeData = await activeRes.json();
         }
 
         // Fetch resolved feed
         if (!statusFilter || statusFilter === 'resolved') {
           const resolvedRes = await fetch(`/api/incidents?status=resolved&dateRange=${dateRange}&page=${resolvedPage}&limit=${limit}`, { headers: API_HEADERS });
-          const resolvedData = await resolvedRes.json();
-          resolvedIncidents = resolvedData.incidents || [];
-          renderResolvedFeed(resolvedData.total || 0);
-        } else {
-          resolvedIncidents = [];
-          renderResolvedFeed(0);
+          resolvedData = await resolvedRes.json();
         }
 
-        // Gather all incidents to render on the map
-        const allIncidents = [...activeIncidents, ...resolvedIncidents];
-        initMap(allIncidents);
+        // Check if data actually changed
+        if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('admin_incidents', { activeData, resolvedData })) {
+          return; // Data unchanged, keep maps, tables, pagination, and open modals intact
+        }
+
+        activeIncidents = activeData.incidents || [];
+        resolvedIncidents = resolvedData.incidents || [];
+
+        if (window.SmartRefresh) {
+          window.SmartRefresh.preserveUIState(() => {
+            renderActiveFeed(activeData.total || 0);
+            renderResolvedFeed(resolvedData.total || 0);
+            const allIncidents = [...activeIncidents, ...resolvedIncidents];
+            initMap(allIncidents);
+          });
+        } else {
+          renderActiveFeed(activeData.total || 0);
+          renderResolvedFeed(resolvedData.total || 0);
+          const allIncidents = [...activeIncidents, ...resolvedIncidents];
+          initMap(allIncidents);
+        }
 
       } catch (err) {
         showToast('error', 'Failed to retrieve incidents feed.');
@@ -1093,19 +1111,19 @@
       document.getElementById('modal-report-img').src = report.picture_url || '../../src/assets/logo.jpg';
 
       // Grids
-      document.getElementById('modal-animal-type').textContent = report.animal_type || '-';
+      document.getElementById('modal-animal-type').textContent = report.animal_type ? capitalizeFirst(report.animal_type) : '-';
       document.getElementById('modal-number-animals').textContent = report.number_of_animal || '1';
-      document.getElementById('modal-report-type').textContent = report.report_type || '-';
-      document.getElementById('modal-animal-color').textContent = report.color || '-';
+      document.getElementById('modal-report-type').textContent = report.report_type ? capitalizeFirst(report.report_type) : '-';
+      document.getElementById('modal-animal-color').textContent = report.color ? capitalizeFirst(report.color) : '-';
 
       // Reason
-      document.getElementById('modal-reason-text').textContent = report.reason || 'No reason details provided.';
+      document.getElementById('modal-reason-text').textContent = report.reason ? capitalizeFirst(report.reason) : 'No reason details provided.';
 
       // Location details
       document.getElementById('modal-barangay').textContent = report.barangay || '-';
       document.getElementById('modal-last-seen').textContent = formatTime(report.last_seen) || '-';
-      document.getElementById('modal-location-desc').textContent = report.location_description || '-';
-      document.getElementById('modal-usual-time').textContent = report.usual_time_seen || '-';
+      document.getElementById('modal-location-desc').textContent = report.location_description ? capitalizeFirst(report.location_description) : '-';
+      document.getElementById('modal-usual-time').textContent = report.usual_time_seen ? capitalizeFirst(report.usual_time_seen) : '-';
 
       // Metadata
       document.getElementById('meta-report-id').textContent = `#${report.report_id.slice(0, 8).toUpperCase()}`;
@@ -1207,10 +1225,11 @@
 
     // Init page load & auto-refresh
     fetchIncidents();
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) fetchIncidents();
-    });
-    setInterval(fetchIncidents, 5000);
+    if (window.SmartRefresh) {
+      window.SmartRefresh.subscribe(['incidents', 'reports'], () => {
+        fetchIncidents();
+      });
+    }
 
     // Set user metadata
     try {
@@ -1224,6 +1243,7 @@
     } catch (_) { }
 
   </script>
+  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/admin-dropdown.js"></script>
   <script src="../../src/js/sidebar.js"></script>
 </body>

@@ -412,8 +412,17 @@
         if (res.ok) {
           const data = await res.json();
           if (data.success) {
+            if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('admin_notifications', data)) {
+              return; // Unchanged
+            }
             notificationsData = data.notifications || [];
             updateUnreadBadges(data.unreadCounts || {});
+            if (window.SmartRefresh) {
+              window.SmartRefresh.preserveUIState(() => renderNotificationsFeed());
+            } else {
+              renderNotificationsFeed();
+            }
+            return;
           }
         }
       } catch (err) {
@@ -423,11 +432,11 @@
       renderNotificationsFeed();
     }
 
-    // Auto-refresh notifications periodically and when switching tabs back
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) loadNotificationsData();
-    });
-    setInterval(loadNotificationsData, 5000);
+    if (window.SmartRefresh) {
+      window.SmartRefresh.subscribe('notifications', () => {
+        loadNotificationsData();
+      });
+    }
 
 
     function updateUnreadBadges(counts) {
@@ -836,6 +845,7 @@
       window.location.href = '../login.html';
     }
   </script>
+  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/admin-dropdown.js"></script>
   <script src="../../src/js/image-lightbox.js"></script>
 </body>

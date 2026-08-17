@@ -597,8 +597,15 @@
         if (res.ok) {
           const data = await res.json();
           if (data.success && Array.isArray(data.notifications)) {
+            if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('resident_notifications', data.notifications)) {
+              return;
+            }
             notificationsList = data.notifications;
-            renderNotificationsFeed();
+            if (window.SmartRefresh) {
+              window.SmartRefresh.preserveUIState(() => renderNotificationsFeed());
+            } else {
+              renderNotificationsFeed();
+            }
             return;
           }
         }
@@ -864,11 +871,12 @@
       initSession();
       fetchNotifications();
 
-      // Auto-refresh notifications periodically and when tab gains focus
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) fetchNotifications();
-      });
-      setInterval(fetchNotifications, 5000);
+      // Smart Auto-Refresh Subscription
+      if (window.SmartRefresh) {
+        window.SmartRefresh.subscribe('notifications', () => {
+          fetchNotifications();
+        });
+      }
 
       // Mobile Sidebar drawer toggle logic
 
@@ -897,6 +905,7 @@
 
     });
   </script>
+  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/image-lightbox.js"></script>
   <script src="../../src/js/sidebar.js"></script>
 </body>

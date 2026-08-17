@@ -860,6 +860,14 @@
       }
     }
 
+    // Capitalize First Character Helper
+    function capitalizeFirst(str) {
+      if (!str || typeof str !== 'string') return str || '';
+      const trimmed = str.trim();
+      if (!trimmed) return '';
+      return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+    }
+
     // Severity mapping
     function getSeverity(reportType) {
       const type = (reportType || '').toLowerCase();
@@ -928,9 +936,21 @@
         }
         
         const data = await res.json();
-        reports = data.reports || [];
+        const incomingReports = data.reports || [];
         
-        applyLocalFiltering();
+        if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('admin_reports', incomingReports)) {
+          return; // No data change, keep UI, state, filters, open details untouched
+        }
+        
+        reports = incomingReports;
+        
+        if (window.SmartRefresh) {
+          window.SmartRefresh.preserveUIState(() => {
+            applyLocalFiltering();
+          });
+        } else {
+          applyLocalFiltering();
+        }
       } catch (err) {
         console.error('[fetchReports] Caught error:', err);
         showToast('error', err.message || 'Error loading reports.');
@@ -1126,23 +1146,23 @@
       imgEl.src = currentReport.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=640'; // Fallback premium placeholder
       
       // Case Summary
-      document.getElementById('detail-animal-type').textContent = currentReport.animal_type || 'Stray';
+      document.getElementById('detail-animal-type').textContent = currentReport.animal_type ? capitalizeFirst(currentReport.animal_type) : 'Stray';
       document.getElementById('detail-animal-count').textContent = currentReport.number_of_animal || 1;
       
       // Color
-      document.getElementById('detail-animal-color').textContent = currentReport.color || '-';
-      document.getElementById('detail-report-type').textContent = currentReport.report_type || 'Loitering';
+      document.getElementById('detail-animal-color').textContent = currentReport.color ? capitalizeFirst(currentReport.color) : '-';
+      document.getElementById('detail-report-type').textContent = currentReport.report_type ? capitalizeFirst(currentReport.report_type) : 'Loitering';
 
       // Location
       document.getElementById('detail-barangay').textContent = currentReport.barangay || '-';
-      document.getElementById('detail-location-desc').textContent = currentReport.location_description || 'No descriptive location provided.';
+      document.getElementById('detail-location-desc').textContent = currentReport.location_description ? capitalizeFirst(currentReport.location_description) : 'No descriptive location provided.';
 
       // Time
       document.getElementById('detail-time-last-seen').textContent = formatDate(currentReport.last_seen) || 'Recently';
-      document.getElementById('detail-time-usual-seen').textContent = currentReport.usual_time_seen || 'Not specified';
+      document.getElementById('detail-time-usual-seen').textContent = currentReport.usual_time_seen ? capitalizeFirst(currentReport.usual_time_seen) : 'Not specified';
 
       // Reason
-      document.getElementById('detail-reason-text').textContent = currentReport.reason || 'No additional details provided.';
+      document.getElementById('detail-reason-text').textContent = currentReport.reason ? capitalizeFirst(currentReport.reason) : 'No additional details provided.';
 
       // Actions Panel visibility
       const actionsPanel = document.getElementById('detail-actions-panel');
@@ -1190,7 +1210,7 @@
 
       displayOthers.forEach(r => {
         const name = r.user ? `${r.user.given_name} ${r.user.last_name}`.toUpperCase() : 'RESIDENT';
-        const color = r.color || '-';
+        const color = r.color ? capitalizeFirst(r.color) : '-';
         const picUrl = r.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=640';
 
         const card = document.createElement('div');
@@ -1208,13 +1228,13 @@
             <h4 class="text-base font-bold text-blue-950 truncate mt-0.5">${name}</h4>
             
             <div class="grid grid-cols-2 gap-x-4 gap-y-2 mt-4 text-xs text-slate-600">
-              <div><span class="font-bold text-slate-700">Type:</span> <span class="text-slate-500">${r.animal_type || 'Dog'}</span></div>
+              <div><span class="font-bold text-slate-700">Type:</span> <span class="text-slate-500">${r.animal_type ? capitalizeFirst(r.animal_type) : 'Dog'}</span></div>
               <div><span class="font-bold text-slate-700">Color:</span> <span class="text-slate-500">${color}</span></div>
               <div><span class="font-bold text-slate-800">No. of Animal/s:</span> <span class="text-slate-500">${r.number_of_animal || 1}</span></div>
               <div><span class="font-bold text-slate-700">Barangay:</span> <span class="text-slate-500">${r.barangay || '-'}</span></div>
             </div>
             
-            <p class="text-xs text-slate-600 mt-2"><span class="font-bold text-slate-700">Type of Report :</span> <span class="text-slate-500">${r.report_type || 'Loitering'}</span></p>
+            <p class="text-xs text-slate-600 mt-2"><span class="font-bold text-slate-700">Type of Report :</span> <span class="text-slate-500">${r.report_type ? capitalizeFirst(r.report_type) : 'Loitering'}</span></p>
             
             <!-- Separator & View Details -->
             <div class="border-t border-slate-100 mt-5 pt-3.5 text-center">
@@ -1565,8 +1585,6 @@
     // Init
     loadStats();
     fetchReports();
-    // Auto-refresh every 30 seconds to pick up new resident reports
-    setInterval(refreshReports, 30000);
 
     let currentPoundPopulation = 0;
 
@@ -1701,12 +1719,14 @@
     }
 
     loadAdminFreezeSettings();
-    setInterval(loadAdminFreezeSettings, 5000);
+    fetchReports();
 
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) fetchReports();
-    });
-    setInterval(fetchReports, 5000);
+    if (window.SmartRefresh) {
+      window.SmartRefresh.subscribe(['reports', 'settings'], () => {
+        fetchReports();
+        loadAdminFreezeSettings();
+      });
+    }
 
     // Load admin user metadata
     try {
@@ -1720,6 +1740,7 @@
     } catch (_) {}
 
   </script>
+  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/admin-dropdown.js"></script>
   <script src="../../src/js/sidebar.js"></script>
 </body>

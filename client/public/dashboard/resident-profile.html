@@ -1250,12 +1250,11 @@
     document.addEventListener('DOMContentLoaded', () => {
       loadProfile();
 
-      // Auto-refresh resident profile data periodically and on tab focus
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && typeof loadProfile === 'function') loadProfile();
-      });
-      if (typeof loadProfile === 'function') {
-        setInterval(loadProfile, 4000);
+      // Smart Auto-Refresh Subscription
+      if (window.SmartRefresh) {
+        window.SmartRefresh.subscribe(['users', 'animals'], () => {
+          loadProfile();
+        });
       }
 
       // Button bindings
@@ -1300,6 +1299,7 @@
       }
     });
   </script>
+  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/image-lightbox.js"></script>
   <script src="../../src/js/sidebar.js"></script>
 

@@ -722,6 +722,14 @@
   ════════════════════════════════════════════════ -->
   <script>
     const $ = id => document.getElementById(id);
+    
+    function capitalizeFirst(str) {
+      if (!str || typeof str !== 'string') return str || '';
+      const trimmed = str.trim();
+      if (!trimmed) return '';
+      return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+    }
+
     let selectedDogId = null;
     let dogs = [];
     let currentSpeciesFilter = 'all';
@@ -774,8 +782,7 @@
         const yyyy = d.getFullYear();
         const mm = String(d.getMonth() + 1).padStart(2, '0');
         const dd = String(d.getDate()).padStart(2, '0');
-        const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        return `${yyyy}/${mm}/${dd} ${timeStr}`;
+        return `${yyyy}/${mm}/${dd}`;
       } catch (e) {
         return dateStr;
       }
@@ -783,52 +790,53 @@
 
     /* ─── Fetch Dogs from Backend ─── */
     async function loadDogsFromBackend() {
-      renderSkeletons();
       try {
         const res = await fetch('/api/profiling/animals');
+        if (!res.ok) throw new Error('API returned ' + res.status);
         const data = await res.json();
+        const animalsList = data.animals || [];
         
-        if (data.success && data.animals) {
-          const processedAnimals = data.animals.map(a => {
-            let s = (a.status || 'redeemable').toLowerCase();
+        // Check if data actually changed
+        if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('catalog_animals', animalsList)) {
+          return;
+        }
+
+        if (Array.isArray(animalsList)) {
+          // Dynamic 3-day automatic status transition: reclaimable -> adoptable
+          const nowMs = Date.now();
+          const processedAnimals = animalsList.map(a => {
+            let s = (a.status || 'reclaimable').toLowerCase();
             const refDate = a.intake_date || a.created_at;
-            
-            // Auto transition to adoptable if > 3 days in pound
             if ((s === 'reclaimable' || s === 'redeemable') && refDate) {
               const intakeTime = new Date(refDate).getTime();
-              if (!isNaN(intakeTime) && (Date.now() - intakeTime) >= 3 * 24 * 60 * 60 * 1000) {
+              if (!isNaN(intakeTime) && (nowMs - intakeTime) >= 3 * 24 * 60 * 60 * 1000) {
                 s = 'adoptable';
+                a.status = 'adoptable';
               }
             }
-            a.status = s;
-            return a;
+            return { ...a, status: s };
           });
 
           // Only include active animals in pound
           const activeAnimals = processedAnimals.filter(a => 
-            a.status === 'redeemable' || 
-            a.status === 'reclaimable' || 
-            a.status === 'adoptable' ||
-            a.status === 'awaiting_redemption' ||
-            a.status === 'awaiting_adoption' ||
-            a.status === 'impounded'
+            ['redeemable', 'reclaimable', 'adoptable', 'awaiting_redemption', 'awaiting_adoption', 'impounded'].includes(a.status)
           );
 
           dogs = activeAnimals.map((a, idx) => ({
             id: a.id || idx + 1,
             tag: formatTagNo(a.tag_no || a.dog_cat_no, idx + 1),
-            breed: a.breed || 'Unknown Breed',
+            breed: a.breed ? capitalizeFirst(a.breed) : 'Unknown Breed',
             name: a.name || '-',
-            type: a.animal_type || a.type || 'Dog',
-            sex: a.sex || 'Unknown',
-            color: a.primary_color || 'Unknown',
+            type: a.animal_type || a.type ? capitalizeFirst(a.animal_type || a.type) : 'Dog',
+            sex: a.sex ? capitalizeFirst(a.sex) : 'Unknown',
+            color: a.primary_color ? capitalizeFirst(a.primary_color) : 'Unknown',
             location: a.barangay_caught || a.barangay || 'Orani Pound',
             cageNo: a.cage_no || '1',
             date: formatDateDisplay(a.intake_date || a.created_at),
             intakeTimestamp: (a.intake_date || a.created_at) ? new Date(a.intake_date || a.created_at).getTime() : Date.now(),
             createdAt: a.created_at ? formatDateDisplay(a.created_at) : '-',
             status: a.status,
-            characteristics: a.characteristics || 'No specific physical characteristics noted.',
+            characteristics: a.characteristics ? capitalizeFirst(a.characteristics) : 'No specific physical characteristics noted.',
             image: a.photo_url || (a.animal_type === 'Cat' ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80'),
             owner: a.owner_name || '-'
           }));
@@ -840,31 +848,36 @@
           const awaitingAdoptionCount = dogs.filter(d => d.status === 'awaiting_adoption').length;
           const activeInPound = redeemableCount + forAdoptionCount + awaitingRedemptionCount + awaitingAdoptionCount;
 
-          const displayPopulation = Math.min(60, activeInPound);
+          const displayPopulation = activeInPound;
 
+          if ($('stat-active-pound')) $('stat-active-pound').textContent = activeInPound;
           if ($('stat-redeemable')) $('stat-redeemable').textContent = redeemableCount;
           if ($('stat-for-adoption')) $('stat-for-adoption').textContent = forAdoptionCount;
           if ($('stat-awaiting-redemption')) $('stat-awaiting-redemption').textContent = awaitingRedemptionCount;
           if ($('stat-awaiting-adoption')) $('stat-awaiting-adoption').textContent = awaitingAdoptionCount;
           if ($('stat-pound-capacity')) $('stat-pound-capacity').textContent = `${displayPopulation} / 60`;
 
-          const pct = Math.min(100, Math.round((displayPopulation / 60) * 100));
-          if ($('capacity-bar')) $('capacity-bar').style.width = `${pct}%`;
-
-
-          renderDogs();
+          if (window.SmartRefresh) {
+            window.SmartRefresh.preserveUIState(() => {
+              renderDogs();
+            });
+          } else {
+            renderDogs();
+          }
         }
       } catch (err) {
         console.error('Failed to fetch impounded animals:', err);
       }
     }
 
-    // Auto-refresh impounded catalog data periodically and on tab focus
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && typeof loadDogsFromBackend === 'function') loadDogsFromBackend();
-    });
+    // Initial load & SmartRefresh subscription
     if (typeof loadDogsFromBackend === 'function') {
-      setInterval(loadDogsFromBackend, 4000);
+      loadDogsFromBackend();
+      if (window.SmartRefresh) {
+        window.SmartRefresh.subscribe('animals', () => {
+          loadDogsFromBackend();
+        });
+      }
     }
 
 
@@ -1168,7 +1181,7 @@
       if ($('modal-dog-breed')) $('modal-dog-breed').textContent = `${dog.type} — ${dog.breed}`;
       if ($('modal-dog-sex-color')) $('modal-dog-sex-color').textContent = `${dog.sex} (${dog.color})`;
       if ($('modal-dog-intake-date')) $('modal-dog-intake-date').textContent = dog.date || '-';
-      if ($('modal-dog-characteristics')) $('modal-dog-characteristics').textContent = dog.characteristics || 'No specific physical characteristics noted.';
+      if ($('modal-dog-characteristics')) $('modal-dog-characteristics').textContent = dog.characteristics ? capitalizeFirst(dog.characteristics) : 'No specific physical characteristics noted.';
       if ($('modal-dog-owner')) $('modal-dog-owner').textContent = dog.owner || '-';
 
       const badgeSpan = $('modal-dog-status-badge');
@@ -1412,6 +1425,7 @@
       }
     }
   </script>
+  <script src="../src/js/smart-refresh.js"></script>
   <script src="../src/js/sidebar.js"></script>
 </body>
 </html>

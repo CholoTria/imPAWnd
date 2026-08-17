@@ -1,4 +1,5 @@
 const { supabaseAdmin } = require('../config/supabaseAdmin');
+const { capitalizeFirst, formatCapitalizedReason } = require('../utils/textFormatter');
 
 /**
  * GET /api/admin/users
@@ -542,6 +543,12 @@ async function getReports(req, res) {
 
       return {
         ...r,
+        animal_type: r.animal_type ? capitalizeFirst(r.animal_type) : 'Dog',
+        report_type: r.report_type ? capitalizeFirst(r.report_type) : 'Loitering',
+        color: r.color ? capitalizeFirst(r.color) : null,
+        reason: r.reason ? formatCapitalizedReason(r.reason) : null,
+        location_description: r.location_description ? capitalizeFirst(r.location_description) : null,
+        usual_time_seen: r.usual_time_seen ? capitalizeFirst(r.usual_time_seen) : null,
         user: usersMap[r.user_id] || null,
         status: displayStatus
       };

@@ -1721,18 +1721,12 @@ function closeEditModal() {
     document.addEventListener('DOMContentLoaded', () => {
       initSession();
 
-      // Auto-refresh resident dashboard data periodically and when switching tabs back
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) {
+      // Smart Auto-Refresh Subscription
+      if (window.SmartRefresh) {
+        window.SmartRefresh.subscribe(['users', 'settings'], () => {
           if (typeof initSession === 'function') initSession();
-          if (typeof loadOwnedAnimals === 'function') loadOwnedAnimals();
-          if (typeof checkFreezeStatusForDashboard === 'function') checkFreezeStatusForDashboard();
-        }
-      });
-      setInterval(() => {
-        if (typeof loadOwnedAnimals === 'function') loadOwnedAnimals();
-        if (typeof checkFreezeStatusForDashboard === 'function') checkFreezeStatusForDashboard();
-      }, 4000);
+        });
+      }
 
       // Bind events
       $('btn-view-details')?.addEventListener('click', openDetailsModal);
@@ -1834,6 +1828,7 @@ function closeEditModal() {
     });
   </script>
 
+  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/email-verified-modal.js"></script>
   <script src="../../src/js/email-verify-prompt.js"></script>
   <script src="../../src/js/image-lightbox.js"></script>

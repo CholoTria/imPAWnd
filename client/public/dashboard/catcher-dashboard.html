@@ -1983,7 +1983,7 @@
       const cardsHtml = activeIncidents.map(inc => {
         const primaryReport = inc.reports && inc.reports[0];
         const barangay = primaryReport?.barangay || 'Unknown';
-        const locationDesc = primaryReport?.location_description || 'No location description';
+        const locationDesc = primaryReport?.location_description ? capitalizeFirst(primaryReport.location_description) : 'No location description';
         const sev = getIncidentSeverityText(inc);
         const distText = formatDistance(inc._distKm);
         

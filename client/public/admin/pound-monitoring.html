@@ -788,6 +788,13 @@
         return `<span class="inline-flex items-center gap-1.5 font-bold ${s.color}"><span class="w-2 h-2 rounded-full ${s.dot} inline-block"></span>${s.label}</span>`;
       }
 
+      function capitalizeFirst(str) {
+        if (!str || typeof str !== 'string') return str || '';
+        const trimmed = str.trim();
+        if (!trimmed) return '';
+        return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+      }
+
       function renderAnimalCard(animal, index) {
         const rawNum = ((animal.tag_no || animal.dog_cat_no || '').replace(/[^0-9]/g, '') || String(index + 1));
         const numStr = String(parseInt(rawNum, 10) || (index + 1));
@@ -795,11 +802,11 @@
         const dogCatNoDigits = animal.dog_cat_no ? String(animal.dog_cat_no).replace(/[^0-9]/g, '') : '';
         const dogCatNo = dogCatNoDigits ? String(parseInt(dogCatNoDigits, 10)) : numStr;
         const cageNo = (animal.cage_no && animal.cage_no !== '-' && animal.cage_no !== '1') ? animal.cage_no : numStr;
-        const breed = animal.breed || 'Unknown';
-        const type = animal.animal_type || 'Dog';
-        const sex = animal.sex || 'Unknown';
-        const color = animal.primary_color || 'Unknown';
-        const characteristics = animal.characteristics || 'No characteristics specified.';
+        const breed = animal.breed ? capitalizeFirst(animal.breed) : 'Unknown';
+        const type = animal.animal_type || animal.type ? capitalizeFirst(animal.animal_type || animal.type) : 'Dog';
+        const sex = animal.sex ? capitalizeFirst(animal.sex) : 'Unknown';
+        const color = animal.primary_color ? capitalizeFirst(animal.primary_color) : 'Unknown';
+        const characteristics = animal.characteristics ? capitalizeFirst(animal.characteristics) : 'No characteristics specified.';
         let status = (animal.status || 'reclaimable').toLowerCase();
         const refIntake = animal.intake_date || animal.created_at;
         if ((status === 'reclaimable' || status === 'redeemable') && refIntake) {
@@ -1390,22 +1397,35 @@
       }
 
       async function loadPoundMonitoring() {
-        try {
-          const allAnimals = await fetchAnimalsData();
-          cardsContainer.innerHTML = '';
+        const allAnimals = await fetchAnimalsData();
 
-          const activeAnimals = allAnimals.filter(a => {
-            const s = (a.status || '').toLowerCase();
-            return s === 'reclaimable' || s === 'redeemable' || s === 'adoptable'
-              || s === 'awaiting_redemption' || s === 'awaiting_adoption';
+        if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('admin_pound_animals', allAnimals)) {
+          return; // No data change, keep UI, state, filters, open details untouched
+        }
+
+        const activeAnimals = allAnimals.filter(a => {
+          const s = (a.status || '').toLowerCase();
+          return s === 'reclaimable' || s === 'redeemable' || s === 'adoptable'
+            || s === 'awaiting_redemption' || s === 'awaiting_adoption';
+        });
+
+        if (window.SmartRefresh) {
+          window.SmartRefresh.preserveUIState(() => {
+            cardsContainer.innerHTML = '';
+            activeAnimals.forEach((animal, index) => {
+              renderAnimalCard(animal, index);
+            });
+            updateStatCounts(activeAnimals);
+            filterCards();
           });
-
+        } else {
+          cardsContainer.innerHTML = '';
           activeAnimals.forEach((animal, index) => {
             renderAnimalCard(animal, index);
           });
-
           updateStatCounts(activeAnimals);
           filterCards();
+        }
         } catch (err) {
           console.error('Failed to load pound monitoring:', err);
           cardsContainer.innerHTML = '';
@@ -1465,17 +1485,12 @@
       loadPoundMonitoring();
       loadPoundSettings();
 
-      // Auto-sync when caretaker adds profiles
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) {
+      if (window.SmartRefresh) {
+        window.SmartRefresh.subscribe(['animals', 'settings'], () => {
           loadPoundMonitoring();
           loadPoundSettings();
-        }
-      });
-      setInterval(() => {
-        loadPoundMonitoring();
-        loadPoundSettings();
-      }, 4000);
+        });
+      }
     });
 
     async function loadPoundSettings() {
@@ -1502,6 +1517,7 @@
       window.location.href = '../login.html';
     }
   </script>
+  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/admin-dropdown.js"></script>
   <script src="../../src/js/image-lightbox.js"></script>
 </body>

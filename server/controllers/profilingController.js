@@ -1,5 +1,6 @@
 const { supabaseAdmin } = require('../config/supabaseAdmin');
 const { uploadAnimalProfileImage, uploadProofImage } = require('../services/cloudinaryService');
+const { capitalizeFirst } = require('../utils/textFormatter');
 
 /**
  * GET /api/profiling/residents
@@ -146,12 +147,12 @@ async function getAnimals(req, res) {
         animal_id: animId,
         tag_no: formattedTag,
         dog_cat_no: formattedTag,
-        animal_type: animal.type || animal.animal_type || 'Dog',
-        type: animal.type || animal.animal_type || 'Dog',
-        breed: animal.breed || 'Unknown',
-        primary_color: animal.primary_color || 'Unknown',
-        sex: animal.sex || 'Unknown',
-        characteristics: animal.unique_characteristics || animal.characteristics || '',
+        animal_type: (animal.type || animal.animal_type) ? capitalizeFirst(animal.type || animal.animal_type) : 'Dog',
+        type: (animal.type || animal.animal_type) ? capitalizeFirst(animal.type || animal.animal_type) : 'Dog',
+        breed: animal.breed ? capitalizeFirst(animal.breed) : 'Unknown',
+        primary_color: animal.primary_color ? capitalizeFirst(animal.primary_color) : 'Unknown',
+        sex: animal.sex ? capitalizeFirst(animal.sex) : 'Unknown',
+        characteristics: (animal.unique_characteristics || animal.characteristics) ? capitalizeFirst(animal.unique_characteristics || animal.characteristics) : '',
         photo_url: animal.picture_of_animal || animal.photo_url || null,
         status: (activeRec?.status || animal.status || 'redeemable').toLowerCase(),
         barangay: activeRec?.barangay_caught || animal.barangay || animal.barangay_caught || 'Centro I',
@@ -252,6 +253,12 @@ async function createAnimal(req, res) {
     let animId = null;
     let finalPhotoUrl = photoUrl;
 
+    const formattedColor = primary_color ? capitalizeFirst(primary_color.trim()) : 'Unknown';
+    const formattedCharacteristics = characteristics ? capitalizeFirst(characteristics.trim()) : '';
+    const formattedBreed = breed ? capitalizeFirst(breed.trim()) : 'Unknown';
+    const formattedType = animal_type ? capitalizeFirst(animal_type.trim()) : 'Dog';
+    const formattedSex = sex ? capitalizeFirst(sex.trim()) : 'Unknown';
+
     if (existingAnim) {
       animId = existingAnim.animal_id || existingAnim.id;
       finalPhotoUrl = photoUrl || existingAnim.picture_of_animal;
@@ -259,11 +266,11 @@ async function createAnimal(req, res) {
       // Update existing master animal profile
       const updatePayload = {
         status: targetStatus,
-        type: animal_type || existingAnim.type || 'Dog',
-        sex: sex || existingAnim.sex || 'Unknown',
-        breed: breed || existingAnim.breed || 'Unknown',
-        primary_color: primary_color || existingAnim.primary_color || 'Unknown',
-        unique_characteristics: characteristics || existingAnim.unique_characteristics || ''
+        type: formattedType,
+        sex: formattedSex,
+        breed: formattedBreed,
+        primary_color: formattedColor,
+        unique_characteristics: formattedCharacteristics
       };
       if (photoUrl) updatePayload.picture_of_animal = photoUrl;
 
@@ -273,11 +280,11 @@ async function createAnimal(req, res) {
       const { data: insertedAnim, error: animErr } = await supabaseAdmin
         .from('animals')
         .insert({
-          type: animal_type || 'Dog',
-          sex: sex || 'Unknown',
-          breed: breed || 'Unknown',
-          primary_color: primary_color || 'Unknown',
-          unique_characteristics: characteristics || '',
+          type: formattedType,
+          sex: formattedSex,
+          breed: formattedBreed,
+          primary_color: formattedColor,
+          unique_characteristics: formattedCharacteristics,
           picture_of_animal: photoUrl,
           status: targetStatus
         })

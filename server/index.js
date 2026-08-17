@@ -53,6 +53,14 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
+// ─── Realtime / Supabase Public Config ────────────────────────────────────────
+app.get('/api/realtime/config', (req, res) => {
+  return res.json({
+    supabaseUrl: process.env.SUPABASE_URL || '',
+    supabaseAnonKey: process.env.SUPABASE_ANON_KEY || ''
+  });
+});
+
 // ─── API Routes ───────────────────────────────────────────────────────────────
 // Route files will be wired here as modules are developed
 app.use('/api/auth',       require('./routes/auth.routes'));

@@ -1578,6 +1578,23 @@
       );
     });
 
+    function capitalizeFirst(str) {
+      if (!str || typeof str !== 'string') return str || '';
+      const trimmed = str.trim();
+      if (!trimmed) return '';
+      return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+    }
+
+    // Auto-capitalize resident input fields on blur
+    ['primary_color', 'reason', 'location_description', 'usual_time_seen', 'breed'].forEach(id => {
+      const el = $(id);
+      if (el) {
+        el.addEventListener('blur', () => {
+          if (el.value) el.value = capitalizeFirst(el.value);
+        });
+      }
+    });
+
     // ── FORM SUBMISSION HANDLER ───────────────────
     $('report-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1590,11 +1607,11 @@
       const animalType = $('animal_type').value;
       const numAnimals = $('number_of_animal').value;
       const reportType = $('report_type').value;
-      const primaryColor = $('primary_color').value.trim();
-      const reason = $('reason').value.trim();
-      const locationDesc = $('location_description').value.trim();
+      const primaryColor = capitalizeFirst($('primary_color').value.trim());
+      const reason = capitalizeFirst($('reason').value.trim());
+      const locationDesc = capitalizeFirst($('location_description').value.trim());
       const lastSeen = $('last_seen').value;
-      const usualTimeSeen = $('usual_time_seen').value.trim();
+      const usualTimeSeen = capitalizeFirst($('usual_time_seen').value.trim());
       const barangay = $('barangay').value;
       const lat = $('latitude').value;
       const lng = $('longitude').value;

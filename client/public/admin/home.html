@@ -537,9 +537,10 @@
           try {
             const res = await fetch(`${baseUrl}/api/admin/verifications?status=pending`);
             const data = await res.json();
-            if (typeof data.total === 'number') unverifiedCount = data.total;
-            else if (Array.isArray(data.verifications)) unverifiedCount = data.verifications.length;
-          } catch(e) {}
+          // Check if data actually changed across all endpoints
+          if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('admin_home_metrics', { animals, incidents, reports, unverifiedCount })) {
+            return; // Data is identical, keep charts & KPIs untouched
+          }
 
           // -------------------------------------------------------------
           // Compute KPIs
@@ -776,6 +777,12 @@
       }
 
       loadAllDashboardData();
+
+      if (window.SmartRefresh) {
+        window.SmartRefresh.subscribe(['reports', 'incidents', 'animals', 'users', 'notifications'], () => {
+          loadAllDashboardData();
+        });
+      }
     });
 
     function handleLogout() {
@@ -787,6 +794,7 @@
       window.location.href = '../login.html';
     }
   </script>
+  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/admin-dropdown.js"></script>
 </body>
 </html>

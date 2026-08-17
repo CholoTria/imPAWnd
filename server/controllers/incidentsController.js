@@ -1,4 +1,5 @@
 const { supabaseAdmin } = require('../config/supabaseAdmin');
+const { capitalizeFirst, formatCapitalizedReason } = require('../utils/textFormatter');
 
 // Helper to determine severity based on report type
 function getSeverityLevel(reportType) {
@@ -54,7 +55,7 @@ function getIncidentSummary(incident) {
   return {
     severity: maxSeverity,
     barangay: primaryReport.barangay || '-',
-    location_description: primaryReport.location_description || '-'
+    location_description: primaryReport.location_description ? capitalizeFirst(primaryReport.location_description) : '-'
   };
 }
 
@@ -117,8 +118,16 @@ async function getIncidents(req, res) {
     const { data, count, error } = await query;
     if (error) throw error;
 
-    // Enrich incidents with derived summary fields
+    // Enrich incidents with derived summary fields and format linked report text
     const enrichedIncidents = (data || []).map(inc => {
+      (inc.reports || []).forEach(r => {
+        r.animal_type = r.animal_type ? capitalizeFirst(r.animal_type) : 'Dog';
+        r.report_type = r.report_type ? capitalizeFirst(r.report_type) : 'Loitering';
+        r.color = r.color ? capitalizeFirst(r.color) : null;
+        r.reason = r.reason ? formatCapitalizedReason(r.reason) : null;
+        r.location_description = r.location_description ? capitalizeFirst(r.location_description) : null;
+        r.usual_time_seen = r.usual_time_seen ? capitalizeFirst(r.usual_time_seen) : null;
+      });
       const summary = getIncidentSummary(inc);
       return {
         ...inc,
@@ -174,6 +183,15 @@ async function getIncidentById(req, res) {
     if (!incident) {
       return res.status(404).json({ error: 'Incident not found.' });
     }
+
+    (incident.reports || []).forEach(r => {
+      r.animal_type = r.animal_type ? capitalizeFirst(r.animal_type) : 'Dog';
+      r.report_type = r.report_type ? capitalizeFirst(r.report_type) : 'Loitering';
+      r.color = r.color ? capitalizeFirst(r.color) : null;
+      r.reason = r.reason ? formatCapitalizedReason(r.reason) : null;
+      r.location_description = r.location_description ? capitalizeFirst(r.location_description) : null;
+      r.usual_time_seen = r.usual_time_seen ? capitalizeFirst(r.usual_time_seen) : null;
+    });
 
     const summary = getIncidentSummary(incident);
 
@@ -391,9 +409,9 @@ async function getPublicIncidents(req, res) {
           pins.push({
             incident_id: inc.incident_id,
             status: inc.status,
-            report_type: rep.report_type || 'Incident',
+            report_type: rep.report_type ? capitalizeFirst(rep.report_type) : 'Incident',
             barangay: rep.barangay || summary.barangay || 'Orani',
-            location_description: rep.location_description || summary.location_description || '',
+            location_description: rep.location_description ? capitalizeFirst(rep.location_description) : (summary.location_description || ''),
             latitude: parseFloat(rep.latitude),
             longitude: parseFloat(rep.longitude),
             severity: summary.severity,

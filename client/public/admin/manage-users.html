@@ -1817,23 +1817,29 @@
           bars[3].classList.replace('bg-slate-100', 'bg-emerald-500');
           strengthText.textContent = 'Strength: Strong';
           strengthText.className = 'text-[10px] font-bold mt-1 text-emerald-500';
-        }
+    // Auto-refresh users data via SmartRefresh
+    function refreshUsersData() {
+      if (window.SmartRefresh) {
+        window.SmartRefresh.preserveUIState(() => {
+          if (typeof loadStats === 'function') loadStats();
+          if (typeof fetchVerifiedUsers === 'function') fetchVerifiedUsers();
+          if (typeof fetchPendingUsers === 'function') fetchPendingUsers();
+        });
+      } else {
+        if (typeof loadStats === 'function') loadStats();
+        if (typeof fetchVerifiedUsers === 'function') fetchVerifiedUsers();
+        if (typeof fetchPendingUsers === 'function') fetchPendingUsers();
+      }
+    }
+
+    if (window.SmartRefresh) {
+      window.SmartRefresh.subscribe('users', () => {
+        refreshUsersData();
       });
     }
-
-    // Auto-refresh users data periodically and when tab becomes active
-    function refreshUsersData() {
-      if (typeof loadStats === 'function') loadStats();
-      if (typeof fetchVerifiedUsers === 'function') fetchVerifiedUsers();
-      if (typeof fetchPendingUsers === 'function') fetchPendingUsers();
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) refreshUsersData();
-    });
-    setInterval(refreshUsersData, 5000);
   </script>
 
+  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/admin-dropdown.js"></script>
   <script src="../../src/js/sidebar.js"></script>
 </body>

@@ -1,0 +1,262 @@
+/**
+ * imPAWnd Smart Auto-Refresh & Realtime Synchronization Engine
+ * 
+ * Provides intelligent, event-driven data updates without continuous full re-renders
+ * or UI disruption. Subscribes to Supabase Realtime when available and employs
+ * smart hash comparison to ensure DOM updates only occur when data actually changes.
+ */
+
+(function(window) {
+  'use strict';
+
+  // In-memory subscription registry
+  const subscribers = new Map(); // channelName -> Set of callback functions
+  const dataCache = new Map();   // key -> serialized string hash
+  let supabaseClient = null;
+  let isInitialized = false;
+  let activeChannels = new Set();
+
+  /**
+   * Fast, stable serialization for comparing datasets
+   */
+  function stableStringify(obj) {
+    if (obj === null || typeof obj !== 'object') {
+      return JSON.stringify(obj);
+    }
+    if (Array.isArray(obj)) {
+      return '[' + obj.map(stableStringify).join(',') + ']';
+    }
+    const keys = Object.keys(obj).sort();
+    return '{' + keys.map(k => JSON.stringify(k) + ':' + stableStringify(obj[k])).join(',') + '}';
+  }
+
+  /**
+   * Simple hash code generator from string
+   */
+  function hashString(str) {
+    let hash = 0;
+    if (!str || str.length === 0) return hash;
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash |= 0; // Convert to 32bit integer
+    }
+    return hash;
+  }
+
+  const SmartRefresh = {
+    /**
+     * Initialize Realtime connection with Supabase
+     */
+    async init() {
+      if (isInitialized) return;
+      isInitialized = true;
+
+      try {
+        // 1. Check if Supabase JS library is already loaded
+        const createSupabase = window.supabase?.createClient || (typeof createClient === 'function' ? createClient : null);
+        
+        let config = { supabaseUrl: '', supabaseAnonKey: '' };
+        try {
+          const res = await fetch('/api/realtime/config');
+          if (res.ok) {
+            config = await res.json();
+          }
+        } catch (e) {
+          // Fallback if server endpoint fails
+        }
+
+        if (createSupabase && config.supabaseUrl && config.supabaseAnonKey) {
+          supabaseClient = createSupabase(config.supabaseUrl, config.supabaseAnonKey);
+          this._initSupabaseRealtime();
+        }
+      } catch (err) {
+        console.warn('[SmartRefresh] Supabase Realtime init warning (falling back to smart hash sync):', err);
+      }
+
+      // Handle Tab Visibility (re-check on focus without blind reload)
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          this.notifyAll('visibility_resumed');
+        }
+      });
+    },
+
+    /**
+     * Wire up Supabase Realtime postgres_changes listeners
+     */
+    _initSupabaseRealtime() {
+      if (!supabaseClient) return;
+
+      const tables = ['reports', 'incidents', 'animals', 'users', 'notifications', 'system_settings'];
+      
+      tables.forEach(table => {
+        try {
+          const channel = supabaseClient
+            .channel(`public:${table}`)
+            .on('postgres_changes', { event: '*', schema: 'public', table: table }, payload => {
+              this.notify(table, payload);
+            })
+            .subscribe();
+          
+          activeChannels.add(channel);
+        } catch (e) {
+          console.warn(`[SmartRefresh] Failed to subscribe to realtime table: ${table}`, e);
+        }
+      });
+    },
+
+    /**
+     * Subscribe to one or more data topics/channels.
+     * @param {string|string[]} channels - e.g. 'reports', 'animals', or ['reports', 'incidents']
+     * @param {Function} callback - Function called when data change is detected
+     * @param {Object} [options] - Options: { debounceMs: 300 }
+     * @returns {Function} Unsubscribe function
+     */
+    subscribe(channels, callback, options = {}) {
+      if (!isInitialized) {
+        this.init();
+      }
+
+      const channelList = Array.isArray(channels) ? channels : [channels];
+      const debounceMs = options.debounceMs || 300;
+      
+      let timer = null;
+      const debouncedCallback = (payload) => {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          callback(payload);
+        }, debounceMs);
+      };
+
+      channelList.forEach(ch => {
+        if (!subscribers.has(ch)) {
+          subscribers.set(ch, new Set());
+        }
+        subscribers.get(ch).add(debouncedCallback);
+      });
+
+      return () => {
+        channelList.forEach(ch => {
+          const set = subscribers.get(ch);
+          if (set) {
+            set.delete(debouncedCallback);
+          }
+        });
+      };
+    },
+
+    /**
+     * Manually notify subscribers of a channel that data changed.
+     */
+    notify(channel, payload = {}) {
+      const set = subscribers.get(channel);
+      if (set && set.size > 0) {
+        set.forEach(cb => {
+          try {
+            cb(payload);
+          } catch (err) {
+            console.error(`[SmartRefresh] Error in subscriber callback for ${channel}:`, err);
+          }
+        });
+      }
+    },
+
+    /**
+     * Notify all channels (e.g. on window focus or global sync)
+     */
+    notifyAll(payload = {}) {
+      subscribers.forEach((set, ch) => {
+        set.forEach(cb => {
+          try {
+            cb(payload);
+          } catch (e) {}
+        });
+      });
+    },
+
+    /**
+     * Compare previous and new data. Returns true ONLY if data has actually changed.
+     */
+    hasDataChanged(cacheKey, newData) {
+      if (newData === undefined || newData === null) return false;
+      const newHash = hashString(stableStringify(newData));
+      const oldHash = dataCache.get(cacheKey);
+
+      if (oldHash === newHash) {
+        return false; // Data is identical
+      }
+
+      dataCache.set(cacheKey, newHash);
+      return true; // Data has changed
+    },
+
+    /**
+     * Clear cached hash for a key (forces next update to detect change)
+     */
+    invalidateCache(cacheKey) {
+      if (cacheKey) dataCache.delete(cacheKey);
+      else dataCache.clear();
+    },
+
+    /**
+     * Helper to preserve scroll position and focus across DOM updates
+     */
+    preserveUIState(renderFn) {
+      const scrollX = window.scrollX;
+      const scrollY = window.scrollY;
+      const activeEl = document.activeElement;
+      const activeId = activeEl ? activeEl.id : null;
+      let selectionStart = null;
+      let selectionEnd = null;
+
+      if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) {
+        try {
+          selectionStart = activeEl.selectionStart;
+          selectionEnd = activeEl.selectionEnd;
+        } catch (e) {}
+      }
+
+      // Execute render
+      renderFn();
+
+      // Restore scroll
+      window.scrollTo(scrollX, scrollY);
+
+      // Restore focus if appropriate
+      if (activeId) {
+        const restoredEl = document.getElementById(activeId);
+        if (restoredEl && document.activeElement !== restoredEl) {
+          try {
+            restoredEl.focus();
+            if (selectionStart !== null && selectionEnd !== null) {
+              restoredEl.setSelectionRange(selectionStart, selectionEnd);
+            }
+          } catch (e) {}
+        }
+      }
+    },
+
+    /**
+     * Check if a modal is currently open or user is actively typing in a form
+     */
+    isUserInteracting() {
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) {
+        return true;
+      }
+      return false;
+    }
+  };
+
+  // Expose globally
+  window.SmartRefresh = SmartRefresh;
+
+  // Auto-init when DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => SmartRefresh.init());
+  } else {
+    SmartRefresh.init();
+  }
+
+})(typeof window !== 'undefined' ? window : this);

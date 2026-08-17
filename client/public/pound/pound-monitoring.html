@@ -534,19 +534,24 @@
           const res = await fetch('/api/profiling/animals');
           const data = await res.json();
           if (data.success && data.animals) {
-            cardsContainer.innerHTML = '';
-            // Process 3-day status transition for active animals
-            const processedAnimals = data.animals.map(animal => {
-              const s = (animal.status || '').toLowerCase();
-              const refDate = animal.intake_date || animal.created_at;
+            if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('pound_monitoring_animals', data.animals)) {
+              return;
+            }
+
+            const nowMs = Date.now();
+            const processedAnimals = data.animals.map(a => {
+              let s = (a.status || 'reclaimable').toLowerCase();
+              const refDate = a.intake_date || a.created_at;
               if ((s === 'reclaimable' || s === 'redeemable') && refDate) {
                 const intakeTime = new Date(refDate).getTime();
-                if (!isNaN(intakeTime) && (Date.now() - intakeTime) >= 3 * 24 * 60 * 60 * 1000) {
-                  animal.status = 'adoptable';
+                if (!isNaN(intakeTime) && (nowMs - intakeTime) >= 3 * 24 * 60 * 60 * 1000) {
+                  s = 'adoptable';
+                  a.status = 'adoptable';
                 }
               }
-              return animal;
+              return { ...a, status: s };
             });
+
             // Show only relevant statuses in pound monitoring: reclaimable/redeemable, adoptable, awaiting redemption/adoption
             const activeAnimals = processedAnimals.filter(a => a.status === 'reclaimable' || a.status === 'redeemable' || a.status === 'adoptable' || a.status === 'awaiting_redemption' || a.status === 'awaiting_adoption');
             if (capacityDisplay) {
@@ -556,26 +561,31 @@
             // Sort active animals by creation date ascending (oldest to newest) so Dog/Cat No. & Cage No. increase: 1, 2, 3...
             const sortedActive = activeAnimals.sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
 
-            sortedActive.forEach((animal, index) => {
-              renderMonitoringCard(animal, index + 1);
-            });
+            const renderAll = () => {
+              cardsContainer.innerHTML = '';
+              sortedActive.forEach((animal, index) => {
+                renderMonitoringCard(animal, index + 1);
+              });
+            };
+
+            if (window.SmartRefresh) {
+              window.SmartRefresh.preserveUIState(renderAll);
+            } else {
+              renderAll();
+            }
           }
         } catch (err) {
           console.error('Failed to load pound monitoring data:', err);
         }
       }
 
-      // Initial load & 5-second auto-refresh for Caretaker Pound Monitoring
+      // Initial load & SmartRefresh subscription
       loadPoundMonitoring();
-      setInterval(() => {
-        const detailsModal = document.getElementById('details-modal-overlay');
-        const deceasedModal = document.getElementById('deceased-confirm-modal');
-        const isModalOpen = (detailsModal && !detailsModal.classList.contains('hidden')) ||
-                            (deceasedModal && !deceasedModal.classList.contains('hidden'));
-        if (!isModalOpen) {
+      if (window.SmartRefresh) {
+        window.SmartRefresh.subscribe('animals', () => {
           loadPoundMonitoring();
-        }
-      }, 5000);
+        });
+      }
 
 
       function formatTagNo(rawTag, fallbackId = 1) {
@@ -610,13 +620,20 @@
         }
       }
 
+      function capitalizeFirst(str) {
+        if (!str || typeof str !== 'string') return str || '';
+        const trimmed = str.trim();
+        if (!trimmed) return '';
+        return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+      }
+
       function renderMonitoringCard(animal, num) {
         const tagNo = formatTagNo(animal.tag_no || animal.dog_cat_no, num);
-        const type = animal.animal_type || 'Dog';
-        const sex = animal.sex || 'Unknown';
-        const breed = animal.breed || 'Unknown';
-        const color = animal.primary_color || 'Unknown';
-        const characteristics = animal.characteristics || 'No characteristics specified.';
+        const type = animal.animal_type || animal.type ? capitalizeFirst(animal.animal_type || animal.type) : 'Dog';
+        const sex = animal.sex ? capitalizeFirst(animal.sex) : 'Unknown';
+        const breed = animal.breed ? capitalizeFirst(animal.breed) : 'Unknown';
+        const color = animal.primary_color ? capitalizeFirst(animal.primary_color) : 'Unknown';
+        const characteristics = animal.characteristics ? capitalizeFirst(animal.characteristics) : 'No characteristics specified.';
         const rawIntakeDate = animal.intake_date || animal.created_at || '';
         const formattedIntakeDate = formatDateDisplay(rawIntakeDate);
         let status = (animal.status || 'reclaimable').toLowerCase();
@@ -1160,6 +1177,7 @@
       document.querySelectorAll('.animal-card').forEach(bindCardEvents);
     });
   </script>
+  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../src/js/custom-select.js"></script>
   <script src="../../src/js/image-lightbox.js"></script>
 </body>

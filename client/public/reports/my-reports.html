@@ -850,6 +850,14 @@
       }
     }
 
+    // Capitalize First Character Helper
+    function capitalizeFirst(str) {
+      if (!str || typeof str !== 'string') return str || '';
+      const trimmed = str.trim();
+      if (!trimmed) return '';
+      return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+    }
+
     // Modal Control Functions
     function openReportDetailsModal(reportId) {
       const r = loadedReports.find(item => item.report_id === reportId);
@@ -881,19 +889,19 @@
       $('modal-status-label').className = `text-xs sm:text-sm font-extrabold ${statusConfig.text}`;
       $('modal-submitted-at').textContent = formattedSubmitted;
 
-      $('modal-animal-type').textContent = r.animal_type || 'Dog';
+      $('modal-animal-type').textContent = r.animal_type ? capitalizeFirst(r.animal_type) : 'Dog';
       $('modal-number-of-animals').textContent = r.number_of_animal || 1;
-      $('modal-color').textContent = r.color || 'N/A';
-      $('modal-report-type').textContent = r.report_type || 'N/A';
-      $('modal-reason').textContent = cleanReason || 'No additional reason specified.';
+      $('modal-color').textContent = r.color ? capitalizeFirst(r.color) : 'N/A';
+      $('modal-report-type').textContent = r.report_type ? capitalizeFirst(r.report_type) : 'N/A';
+      $('modal-reason').textContent = cleanReason ? capitalizeFirst(cleanReason) : 'No additional reason specified.';
 
       $('modal-barangay').textContent = r.barangay || 'N/A';
       $('modal-last-seen').textContent = formatDate(r.last_seen);
-      $('modal-location-desc').textContent = r.location_description || 'No location description provided.';
+      $('modal-location-desc').textContent = r.location_description ? capitalizeFirst(r.location_description) : 'No location description provided.';
 
       const usualWrap = $('modal-usual-time-wrap');
       if (r.usual_time_seen && usualWrap) {
-        $('modal-usual-time').textContent = r.usual_time_seen;
+        $('modal-usual-time').textContent = capitalizeFirst(r.usual_time_seen);
         usualWrap.classList.remove('hidden');
       } else if (usualWrap) {
         usualWrap.classList.add('hidden');
@@ -1052,7 +1060,7 @@
               <!-- Report Number & Animal/Reason -->
               <div class="space-y-1 pt-0.5">
                 <h3 class="text-lg sm:text-xl font-black text-blue-700 tracking-tight group-hover:text-blue-800 transition-colors">${reportNum}</h3>
-                <p class="text-sm font-bold text-slate-900 leading-snug line-clamp-1">${cleanReason || r.report_type}</p>
+                <p class="text-sm font-bold text-slate-900 leading-snug line-clamp-1">${capitalizeFirst(cleanReason || r.report_type || 'Stray Animal')}</p>
               </div>
 
               <!-- Location Information (Clear Label & Value Layout) -->
@@ -1063,7 +1071,7 @@
                 </div>
                 <div class="space-y-1">
                   <span class="text-slate-400 font-extrabold text-[11px] uppercase tracking-wider block">Landmark / Location:</span>
-                  <p class="text-slate-700 leading-relaxed line-clamp-2 text-xs font-semibold bg-slate-50 p-2.5 rounded-xl border border-slate-200/60">${r.location_description || 'No specific location description provided.'}</p>
+                  <p class="text-slate-700 leading-relaxed line-clamp-2 text-xs font-semibold bg-slate-50 p-2.5 rounded-xl border border-slate-200/60">${r.location_description ? capitalizeFirst(r.location_description) : 'No specific location description provided.'}</p>
                 </div>
               </div>
             </div>
@@ -1111,6 +1119,12 @@
 
         const data = await res.json();
         const reports = data.reports || [];
+
+        // Check if reports data actually changed
+        if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('my_reports', reports)) {
+          return; // No data change, keep UI, state, filters untouched
+        }
+
         loadedReports = reports;
 
         // Calculate Stats Summary for ALL user reports
@@ -1126,7 +1140,13 @@
         if ($('stat-resolved-reports')) $('stat-resolved-reports').textContent = resolvedCount;
         if ($('stat-unsuccessful-reports')) $('stat-unsuccessful-reports').textContent = unsuccessfulCount;
 
-        renderFilteredReports();
+        if (window.SmartRefresh) {
+          window.SmartRefresh.preserveUIState(() => {
+            renderFilteredReports();
+          });
+        } else {
+          renderFilteredReports();
+        }
 
       } catch (err) {
         console.error('Error loading reports:', err);
@@ -1263,12 +1283,11 @@
       loadUserProfile();
       loadReports();
 
-      // Auto-refresh resident reports periodically and on tab focus
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && typeof loadReports === 'function') loadReports();
-      });
-      if (typeof loadReports === 'function') {
-        setInterval(loadReports, 4000);
+      // Smart Auto-Refresh Subscription
+      if (window.SmartRefresh) {
+        window.SmartRefresh.subscribe('reports', () => {
+          loadReports();
+        });
       }
 
       // Filter Reset Event Listener
@@ -1328,6 +1347,7 @@
     });
   </script>
 
+  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/sidebar.js"></script>
 </body>
 </html>

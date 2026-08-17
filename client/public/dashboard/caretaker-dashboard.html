@@ -1010,23 +1010,53 @@
           }
           const data = await res.json();
           if (data.success && data.animals) {
-            cardsContainer.innerHTML = '';
-            data.animals.forEach(animal => {
-              renderAnimalCard(animal);
-            });
+            if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('caretaker_animals', data.animals)) {
+              return;
+            }
+            if (window.SmartRefresh) {
+              window.SmartRefresh.preserveUIState(() => {
+                cardsContainer.innerHTML = '';
+                data.animals.forEach(animal => {
+                  renderAnimalCard(animal);
+                });
+                if (typeof filterCards === 'function') filterCards();
+              });
+            } else {
+              cardsContainer.innerHTML = '';
+              data.animals.forEach(animal => {
+                renderAnimalCard(animal);
+              });
+              if (typeof filterCards === 'function') filterCards();
+            }
           }
         } catch (err) {
           console.error('Failed to load animals:', err);
         }
       }
 
+      function capitalizeFirst(str) {
+        if (!str || typeof str !== 'string') return str || '';
+        const trimmed = str.trim();
+        if (!trimmed) return '';
+        return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+      }
+
+      ['add-breed', 'add-color', 'add-characteristics'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('blur', () => {
+            if (el.value) el.value = capitalizeFirst(el.value);
+          });
+        }
+      });
+
       function renderAnimalCard(animal) {
         const tagNo = animal.tag_no || '#PAW - 0000';
-        const type = animal.animal_type || 'Dog';
-        const sex = animal.sex || 'Unknown';
-        const breed = animal.breed || 'Unknown';
-        const color = animal.primary_color || 'Unknown';
-        const characteristics = animal.characteristics || 'No characteristics specified.';
+        const type = animal.animal_type || animal.type ? capitalizeFirst(animal.animal_type || animal.type) : 'Dog';
+        const sex = animal.sex ? capitalizeFirst(animal.sex) : 'Unknown';
+        const breed = animal.breed ? capitalizeFirst(animal.breed) : 'Unknown';
+        const color = animal.primary_color ? capitalizeFirst(animal.primary_color) : 'Unknown';
+        const characteristics = animal.characteristics ? capitalizeFirst(animal.characteristics) : 'No characteristics specified.';
         let status = (animal.status || 'reclaimable').toLowerCase();
         const refDate = animal.intake_date || animal.created_at;
         if ((status === 'reclaimable' || status === 'redeemable') && refDate) {
@@ -1114,18 +1144,11 @@
       // Initial fetch on page load
       loadAnimalsFromBackend();
 
-      // Auto-refresh Caretaker Animal Profiling every 5 seconds (skips if any modal is active)
-      setInterval(() => {
-        const detailsModal = document.getElementById('details-modal-overlay');
-        const addModal = document.getElementById('add-modal-overlay');
-        const impoundSubmodal = document.getElementById('impound-submodal-overlay');
-        const isModalOpen = (detailsModal && !detailsModal.classList.contains('hidden')) ||
-                            (addModal && !addModal.classList.contains('hidden')) ||
-                            (impoundSubmodal && !impoundSubmodal.classList.contains('hidden'));
-        if (!isModalOpen) {
+      if (window.SmartRefresh) {
+        window.SmartRefresh.subscribe('animals', () => {
           loadAnimalsFromBackend();
-        }
-      }, 5000);
+        });
+      }
 
 
       // Add animal form submit
@@ -1146,11 +1169,11 @@
           const tagInput = document.getElementById('add-tag-no');
           const rawTag = tagInput ? tagInput.value.trim() : '';
           const tagNo = rawTag ? (rawTag.startsWith('#') ? rawTag : `#PAW - ${rawTag.padStart(4, '0')}`) : `#PAW - ${String(Date.now()).slice(-4)}`;
-          const type = document.getElementById('add-type').value || 'Dog';
-          const sex = document.getElementById('add-sex').value || 'Unknown';
-          const breed = document.getElementById('add-breed').value.trim() || 'Unknown Breed';
-          const color = document.getElementById('add-color').value.trim() || 'Unknown Color';
-          const characteristics = document.getElementById('add-characteristics').value.trim() || 'No specific characteristics noted.';
+          const type = capitalizeFirst(document.getElementById('add-type').value) || 'Dog';
+          const sex = capitalizeFirst(document.getElementById('add-sex').value) || 'Unknown';
+          const breed = capitalizeFirst(document.getElementById('add-breed').value.trim()) || 'Unknown Breed';
+          const color = capitalizeFirst(document.getElementById('add-color').value.trim()) || 'Unknown Color';
+          const characteristics = capitalizeFirst(document.getElementById('add-characteristics').value.trim()) || 'No specific characteristics noted.';
           const status = document.getElementById('add-status').value || 'Redeemable';
           const barangayVal = (document.getElementById('add-barangay')?.value) || 'Centro I';
 
@@ -1729,17 +1752,10 @@
       }
 
       document.querySelectorAll('.animal-card').forEach(bindCardEvents);
-
-      // Auto-sync data periodically and when tab becomes active
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && typeof loadAnimals === 'function') loadAnimals();
-      });
-      if (typeof loadAnimals === 'function') {
-        setInterval(loadAnimals, 4000);
-      }
     });
 
   </script>
+  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../src/js/custom-select.js"></script>
   <script src="../../src/js/image-lightbox.js"></script>
 </body>

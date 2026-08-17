@@ -165,7 +165,7 @@ test.describe('Dog Catcher Dashboard — Status Confirmation Modals Suite', () =
     // Verify Modal content
     await expect(page.locator('#modal-title')).toHaveText('Mark as Resolved');
     await expect(page.locator('#modal-badge')).toHaveText('RESOLVE INCIDENT');
-    await expect(page.locator('#modal-incident-id')).toHaveText(`#INC-${testIncidentId1}`);
+    await expect(page.locator('#modal-incident-id')).toHaveText(`#INC-${String(testIncidentId1).slice(0, 8).toUpperCase()}`);
     await expect(page.locator('#modal-incident-barangay')).toHaveText('Doña');
     await expect(page.locator('#modal-confirm-btn')).toContainText('Yes, Resolved');
 
@@ -235,7 +235,7 @@ test.describe('Dog Catcher Dashboard — Status Confirmation Modals Suite', () =
 
     await expect(page.locator('#modal-title')).toHaveText('Mark as Unsuccessful');
     await expect(page.locator('#modal-badge')).toHaveText('UNSUCCESSFUL OPERATION');
-    await expect(page.locator('#modal-incident-id')).toHaveText(`#INC-${testIncidentId2}`);
+    await expect(page.locator('#modal-incident-id')).toHaveText(`#INC-${String(testIncidentId2).slice(0, 8).toUpperCase()}`);
     await expect(page.locator('#modal-confirm-btn')).toContainText('Yes, Unsuccessful');
 
     // Test close button (x)

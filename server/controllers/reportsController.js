@@ -1,6 +1,7 @@
 const { supabaseAdmin } = require('../config/supabaseAdmin');
 const { uploadReportImage } = require('../services/cloudinaryService');
 const { getPoundStatusHelper } = require('./poundController');
+const { capitalizeFirst, formatCapitalizedReason } = require('../utils/textFormatter');
 
 /**
  * POST /api/reports/submit
@@ -50,11 +51,18 @@ async function submitReport(req, res) {
       }
     }
 
-    // Construct final reason to store breed if provided
-    let finalReason = reason || '';
-    if (breed) {
-      finalReason = `[Breed: ${breed}] ${finalReason}`;
+    // Format capitalized fields
+    const formattedReasonText = reason ? capitalizeFirst(reason.trim()) : '';
+    let finalReason = formattedReasonText;
+    if (breed && breed.trim()) {
+      finalReason = `[Breed: ${capitalizeFirst(breed.trim())}] ${formattedReasonText}`.trim();
     }
+
+    const formattedColor = primary_color ? capitalizeFirst(primary_color.trim()) : null;
+    const formattedLocationDesc = location_description ? capitalizeFirst(location_description.trim()) : null;
+    const formattedUsualTime = usual_time_seen ? capitalizeFirst(usual_time_seen.trim()) : null;
+    const formattedAnimalType = capitalizeFirst((animal_type || 'Dog').trim());
+    const formattedReportType = capitalizeFirst((report_type || 'Loitering').trim());
 
     // Parse values
     const parsedLat = latitude ? parseFloat(latitude) : null;
@@ -76,14 +84,14 @@ async function submitReport(req, res) {
       .from('reports')
       .insert({
         user_id: req.user.user_id, // Attached by authMiddleware
-        animal_type,
+        animal_type: formattedAnimalType,
         number_of_animal: numAnimals,
-        report_type: report_type,
+        report_type: formattedReportType,
         reason: finalReason,
-        color: primary_color || null,
-        location_description: location_description || null,
+        color: formattedColor,
+        location_description: formattedLocationDesc,
         last_seen: last_seen || null,
-        usual_time_seen: usual_time_seen || null,
+        usual_time_seen: formattedUsualTime,
         barangay: finalBarangay,
         latitude: parsedLat,
         longitude: parsedLng,
@@ -168,6 +176,12 @@ async function getMyReports(req, res) {
       const { incidents, ...cleanReport } = r;
       return {
         ...cleanReport,
+        animal_type: cleanReport.animal_type ? capitalizeFirst(cleanReport.animal_type) : 'Dog',
+        report_type: cleanReport.report_type ? capitalizeFirst(cleanReport.report_type) : 'Loitering',
+        color: cleanReport.color ? capitalizeFirst(cleanReport.color) : null,
+        reason: cleanReport.reason ? formatCapitalizedReason(cleanReport.reason) : null,
+        location_description: cleanReport.location_description ? capitalizeFirst(cleanReport.location_description) : null,
+        usual_time_seen: cleanReport.usual_time_seen ? capitalizeFirst(cleanReport.usual_time_seen) : null,
         status: effectiveStatus
       };
     });
