@@ -10,7 +10,7 @@ exec('npm install pg', (err, stdout, stderr) => {
 
   const { Client } = require('pg');
   const password = 'AdminPassword123!';
-  const host = 'db.kwxzknjrqnctnqwixdqu.supabase.co';
+  const host = '2406:da14:1d4f:7402:9722:6cda:e289:721';
   const user = 'postgres';
   const database = 'postgres';
 

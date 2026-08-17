@@ -1560,11 +1560,17 @@
     });
 
     let pendingStatusUpdate = null;
+    let closeConfirmTimeout = null;
 
     // Open Custom Status Confirmation Modal
     function openConfirmModal(statusValue) {
       if (!selectedIncident) return;
       pendingStatusUpdate = statusValue;
+
+      if (closeConfirmTimeout) {
+        clearTimeout(closeConfirmTimeout);
+        closeConfirmTimeout = null;
+      }
 
       const isResolved = statusValue === 'accomplished';
       const rep = selectedReport || (selectedIncident.reports && selectedIncident.reports[0]) || {};
@@ -1644,9 +1650,13 @@
       const modal = document.getElementById('status-confirm-modal');
       if (!modal) return;
       modal.classList.remove('active');
-      setTimeout(() => {
+      if (closeConfirmTimeout) {
+        clearTimeout(closeConfirmTimeout);
+      }
+      closeConfirmTimeout = setTimeout(() => {
         modal.classList.add('hidden');
         pendingStatusUpdate = null;
+        closeConfirmTimeout = null;
       }, 220);
     }
 

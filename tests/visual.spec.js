@@ -7,7 +7,7 @@ test.describe('Admin UI Visual Verification', () => {
 
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
-      localStorage.setItem('access_token', 'test_admin_token');
+      localStorage.setItem('access_token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDAifQ.signature');
       localStorage.setItem('user', JSON.stringify({ given_name: 'Admin', last_name: 'User', role: 'admin' }));
     });
   });

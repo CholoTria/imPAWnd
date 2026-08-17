@@ -71,11 +71,9 @@ test.describe('Public & Auth Side UI Verification', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${BASE_URL}/register.html`);
 
-    // 1. Verify ID Number input visibility & default readability
-    const idNumberInput = page.locator('#id_number');
-    await expect(idNumberInput).toBeVisible();
-    await idNumberInput.fill('1234-5678-9012-3456');
-    await expect(idNumberInput).toHaveValue('1234-5678-9012-3456');
+    // 1. Verify ID Type select visibility
+    const idTypeSelect = page.locator('#id_type');
+    await expect(idTypeSelect).toBeVisible();
 
     // 2. Verify non-sticky mobile header
     const body = page.locator('body');

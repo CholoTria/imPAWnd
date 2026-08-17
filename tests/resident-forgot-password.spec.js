@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const { supabaseAdmin } = require('../server/config/supabaseAdmin');
 
 const BASE_URL = 'http://localhost:3000';
-const TEST_EMAIL = 'test_pw_change_user@example.com';
+const TEST_EMAIL = 'test_forgot_password_user@example.com';
 const INITIAL_PASSWORD = 'Password123!';
 const NEW_PASSWORD = 'NewPassword456!';
 

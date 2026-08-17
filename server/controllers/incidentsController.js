@@ -223,20 +223,9 @@ async function updateIncidentStatus(req, res) {
       return res.status(404).json({ error: 'Incident not found.' });
     }
 
-    // Also update any linked reports' status in the reports table
-    let reportStatus = status;
-    if (status === 'accomplished') reportStatus = 'resolved';
-    else if (status === 'in-progress') reportStatus = 'in_progress';
-    else if (status === 'unsuccessful') reportStatus = 'unsuccessful';
-
-    const { error: reportsUpdateErr } = await supabaseAdmin
-      .from('reports')
-      .update({ status: reportStatus })
-      .eq('incident_id', id);
-
-    if (reportsUpdateErr) {
-      console.error('[updateIncidentStatus] error updating linked reports status:', reportsUpdateErr);
-    }
+    // Note: reports.status check constraint only allows 'pending' or 'rejected'.
+    // Other statuses like 'resolved', 'in_progress', and 'unsuccessful' are derived
+    // dynamically from the incident's status. Therefore, we do not update reports.status here.
 
     // Trigger automatic notification for Admins & Report Submitters
     try {
@@ -385,7 +374,7 @@ async function getPublicIncidents(req, res) {
           latitude,
           longitude,
           location_description,
-          created_at
+          submitted_at
         )
       `)
       .order('created_at', { ascending: false })
@@ -408,7 +397,7 @@ async function getPublicIncidents(req, res) {
             latitude: parseFloat(rep.latitude),
             longitude: parseFloat(rep.longitude),
             severity: summary.severity,
-            created_at: rep.created_at || inc.created_at
+            created_at: rep.submitted_at || inc.created_at
           });
         }
       });

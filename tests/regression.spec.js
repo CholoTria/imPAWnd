@@ -21,7 +21,7 @@ test.describe('Comprehensive Playwright Regression Test Suite', () => {
     });
     
     await page.addInitScript(() => {
-      localStorage.setItem('access_token', 'test_regression_token');
+      localStorage.setItem('access_token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDAifQ.signature');
       localStorage.setItem('user', JSON.stringify({
         given_name: 'Test',
         last_name: 'User',

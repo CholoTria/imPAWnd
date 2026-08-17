@@ -67,11 +67,6 @@ async function setupCatcherAndIncidents() {
   if (repErr1) throw repErr1;
   testReportId1 = rep1.report_id;
 
-  await supabaseAdmin.from('incident_reports').insert({
-    incident_id: testIncidentId1,
-    report_id: testReportId1
-  });
-
   // Create Incident 2 and linked Report 2
   const { data: inc2, error: incErr2 } = await supabaseAdmin.from('incidents').insert({
     status: 'in-progress',
@@ -97,27 +92,20 @@ async function setupCatcherAndIncidents() {
   }).select().single();
   if (repErr2) throw repErr2;
   testReportId2 = rep2.report_id;
-
-  await supabaseAdmin.from('incident_reports').insert({
-    incident_id: testIncidentId2,
-    report_id: testReportId2
-  });
 }
 
 async function cleanupCatcherAndIncidents() {
-  if (testIncidentId1) {
-    await supabaseAdmin.from('incident_reports').delete().eq('incident_id', testIncidentId1);
-    await supabaseAdmin.from('incidents').delete().eq('incident_id', testIncidentId1);
-  }
-  if (testIncidentId2) {
-    await supabaseAdmin.from('incident_reports').delete().eq('incident_id', testIncidentId2);
-    await supabaseAdmin.from('incidents').delete().eq('incident_id', testIncidentId2);
-  }
   if (testReportId1) {
     await supabaseAdmin.from('reports').delete().eq('report_id', testReportId1);
   }
   if (testReportId2) {
     await supabaseAdmin.from('reports').delete().eq('report_id', testReportId2);
+  }
+  if (testIncidentId1) {
+    await supabaseAdmin.from('incidents').delete().eq('incident_id', testIncidentId1);
+  }
+  if (testIncidentId2) {
+    await supabaseAdmin.from('incidents').delete().eq('incident_id', testIncidentId2);
   }
   if (catcherUserId) {
     await supabaseAdmin.auth.admin.deleteUser(catcherUserId);
@@ -295,10 +283,6 @@ test.describe('Dog Catcher Dashboard — Status Confirmation Modals Suite', () =
       reason: 'Stray dog in school perimeter'
     }).select().single();
 
-    await supabaseAdmin.from('incident_reports').insert({
-      incident_id: incMob.incident_id,
-      report_id: repMob.report_id
-    });
 
     await page.goto(`${BASE_URL}/login.html`);
     await page.locator('#email').fill(CATCHER_EMAIL);
@@ -330,8 +314,7 @@ test.describe('Dog Catcher Dashboard — Status Confirmation Modals Suite', () =
     await expect(toast).toBeVisible();
 
     // Clean up mobile test incident
-    await supabaseAdmin.from('incident_reports').delete().eq('incident_id', incMob.incident_id);
-    await supabaseAdmin.from('incidents').delete().eq('incident_id', incMob.incident_id);
     await supabaseAdmin.from('reports').delete().eq('report_id', repMob.report_id);
+    await supabaseAdmin.from('incidents').delete().eq('incident_id', incMob.incident_id);
   });
 });
