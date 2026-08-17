@@ -63,8 +63,12 @@ async function submitReport(req, res) {
 
     // Normalize barangay if necessary
     let finalBarangay = (barangay || '').trim() || null;
-    if (finalBarangay && finalBarangay.toLowerCase() === 'dona') {
-      finalBarangay = 'Doña';
+    if (finalBarangay) {
+      if (finalBarangay.toLowerCase() === 'dona') {
+        finalBarangay = 'Doña';
+      } else if (/^bayan(\s*\(poblacion\))?$/i.test(finalBarangay)) {
+        finalBarangay = 'Bayan';
+      }
     }
 
     // Insert report record in the database

@@ -1435,7 +1435,7 @@
       }
 
       container.innerHTML = filtered.map(name => {
-        const isSelected = name === selectedVal;
+        const isSelected = (name === selectedVal) || (name === 'Bayan (Poblacion)' && selectedVal === 'Bayan');
         return `
           <button onclick="selectBarangay('${name}')" type="button" 
                   class="bgy-opt-btn w-full px-3 py-2 rounded-xl text-left flex items-center justify-between hover:bg-slate-100 transition-colors cursor-pointer group" data-value="${name}">
@@ -1477,7 +1477,8 @@
     }
 
     function updateBarangayUI(name) {
-      if ($('barangay')) $('barangay').value = name;
+      const submitVal = (name && /^bayan(\s*\(poblacion\))?$/i.test(name)) ? 'Bayan' : name;
+      if ($('barangay')) $('barangay').value = submitVal;
       const textEl = $('barangay-badge-text');
       if (textEl) {
         if (name) {

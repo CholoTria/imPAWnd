@@ -13,6 +13,7 @@ function normalizeBarangay(name) {
   if (!name) return '';
   const trimmed = name.trim();
   if (trimmed.toLowerCase() === 'dona') return 'Doña';
+  if (/^bayan(\s*\(poblacion\))?$/i.test(trimmed)) return 'Bayan';
   return trimmed;
 }
 
