@@ -104,17 +104,17 @@
     }
     .detail-field.rejection { border-color: #fecaca; background: #fef2f2; }
     .id-upload-zone {
-      border: 2px dashed #e2e8f0; border-radius: 0.75rem;
-      min-height: 160px; display: flex; flex-direction: column;
+      border: 2px dashed #cbd5e1; border-radius: 0.75rem;
+      min-height: 180px; max-height: 240px; display: flex; flex-direction: column;
       align-items: center; justify-content: center; cursor: pointer;
       transition: border-color 0.2s, background 0.2s; overflow: hidden;
-      position: relative;
+      position: relative; background: #f8fafc;
     }
     .id-upload-zone:hover { border-color: #60a5fa; background: #eff6ff; }
-    .id-upload-zone.has-image { border-style: solid; padding: 0; }
-    .id-upload-zone img { width: 100%; height: 160px; object-fit: cover; }
+    .id-upload-zone.has-image { border-style: solid; border-color: #cbd5e1; padding: 0.5rem; background: #f1f5f9; }
+    .id-upload-zone img { max-width: 100%; max-height: 200px; width: auto; height: auto; object-fit: contain; border-radius: 0.5rem; }
     .id-upload-zone .upload-hint { font-size: 0.75rem; color: #64748b; padding: 1rem; text-align: center; }
-    .id-upload-zone .remove-id-btn { position: absolute; top: 0.5rem; right: 0.5rem; }
+    .id-upload-zone .remove-id-btn { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 10; }
 
 /* Verification modal modes */
     #details-modal-box:not([data-mode="rejected"]) .id-type-dropdown-wrap,
@@ -268,8 +268,8 @@
       <div class="border-t border-white/10 my-2"></div>
 
       <!-- Sign out -->
-      <button onclick="handleSignOut()"
-         class="sidebar-nav-item nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm text-left">
+      <button id="btn-signout" onclick="handleSignOut()"
+         class="sidebar-nav-item nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-blue-100 hover:text-white font-medium text-sm text-left cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
         </svg>
@@ -556,17 +556,21 @@
           </div>
 
           <!-- ID Images -->
-          <div id="modal-id-images-section" class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
+          <div id="modal-id-images-section" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 pt-2">
             <div>
               <p class="text-sm font-bold text-blue-900 mb-2">Front</p>
-              <div id="modal-id-front-view" class="id-img-view rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-                <img id="modal-id-front-img" src="" alt="ID Front" class="id-img-zoomable w-full h-44 object-cover" style="display:none" title="Click to view larger">
-                <div id="modal-id-front-placeholder" class="h-44 flex items-center justify-center text-sm text-slate-400">No image available</div>
+              <div id="modal-id-front-view" class="id-img-view relative rounded-xl overflow-hidden border border-slate-200/90 bg-slate-100/80 min-h-[170px] sm:min-h-[190px] max-h-[240px] flex items-center justify-center p-2 group transition-all">
+                <img id="modal-id-front-img" src="" alt="ID Front" class="id-img-zoomable max-h-[210px] max-w-full w-auto h-auto object-contain rounded-lg transition-transform duration-200 group-hover:scale-[1.02]" style="display:none" title="Click to view larger">
+                <div id="modal-id-front-placeholder" class="h-44 flex items-center justify-center text-sm text-slate-400 font-medium">No image available</div>
+                <div class="absolute bottom-2 right-2 bg-slate-900/60 backdrop-blur-xs text-white text-[10px] font-semibold px-2 py-0.5 rounded-md pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0zM11 8v3m0 0v3m0-3h3m-3 0H8"/></svg>
+                  Click to zoom
+                </div>
               </div>
               <div id="modal-id-front-zone" class="id-upload-zone id-img-upload mt-0">
                 <input type="file" id="modal-id-front" accept="image/*" class="hidden">
-                <img id="modal-id-front-preview" src="" alt="" style="display:none">
-                <button type="button" class="remove-id-btn bg-white/90 hover:bg-white text-slate-500 hover:text-red-500 rounded-full p-1 shadow transition-colors hidden" title="Remove image">
+                <img id="modal-id-front-preview" src="" alt="ID Front Preview" class="id-img-zoomable" style="display:none" title="Click to view larger">
+                <button type="button" class="remove-id-btn bg-white/90 hover:bg-white text-slate-500 hover:text-red-500 rounded-full p-1.5 shadow transition-colors hidden" title="Remove image">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
@@ -580,14 +584,18 @@
             </div>
             <div>
               <p class="text-sm font-bold text-blue-900 mb-2">Back</p>
-              <div id="modal-id-back-view" class="id-img-view rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-                <img id="modal-id-back-img" src="" alt="ID Back" class="id-img-zoomable w-full h-44 object-cover" style="display:none" title="Click to view larger">
-                <div id="modal-id-back-placeholder" class="h-44 flex items-center justify-center text-sm text-slate-400">No image available</div>
+              <div id="modal-id-back-view" class="id-img-view relative rounded-xl overflow-hidden border border-slate-200/90 bg-slate-100/80 min-h-[170px] sm:min-h-[190px] max-h-[240px] flex items-center justify-center p-2 group transition-all">
+                <img id="modal-id-back-img" src="" alt="ID Back" class="id-img-zoomable max-h-[210px] max-w-full w-auto h-auto object-contain rounded-lg transition-transform duration-200 group-hover:scale-[1.02]" style="display:none" title="Click to view larger">
+                <div id="modal-id-back-placeholder" class="h-44 flex items-center justify-center text-sm text-slate-400 font-medium">No image available</div>
+                <div class="absolute bottom-2 right-2 bg-slate-900/60 backdrop-blur-xs text-white text-[10px] font-semibold px-2 py-0.5 rounded-md pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0zM11 8v3m0 0v3m0-3h3m-3 0H8"/></svg>
+                  Click to zoom
+                </div>
               </div>
               <div id="modal-id-back-zone" class="id-upload-zone id-img-upload mt-0">
                 <input type="file" id="modal-id-back" accept="image/*" class="hidden">
-                <img id="modal-id-back-preview" src="" alt="" style="display:none">
-                <button type="button" class="remove-id-btn bg-white/90 hover:bg-white text-slate-500 hover:text-red-500 rounded-full p-1 shadow transition-colors hidden" title="Remove image">
+                <img id="modal-id-back-preview" src="" alt="ID Back Preview" class="id-img-zoomable" style="display:none" title="Click to view larger">
+                <button type="button" class="remove-id-btn bg-white/90 hover:bg-white text-slate-500 hover:text-red-500 rounded-full p-1.5 shadow transition-colors hidden" title="Remove image">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
@@ -744,20 +752,56 @@
         <form id="change-password-form" class="p-6 space-y-5">
           <div class="space-y-1">
             <label class="text-[10px] font-bold text-slate-500 uppercase">Current Password <span class="text-rose-500">*</span></label>
-            <input type="password" id="current-password" name="current_password" required
-                   class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 outline-none text-sm transition-all">
+            <div class="relative">
+              <input type="password" id="current-password" name="current_password" required maxlength="23"
+                     class="w-full pl-4 pr-11 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 outline-none text-sm transition-all">
+              <button type="button" onclick="togglePasswordVisibility('current-password', this)" aria-label="Toggle current password visibility" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 focus:outline-none rounded-lg transition-colors cursor-pointer">
+                <svg class="eye-closed-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                  <line x1="3" y1="3" x2="21" y2="21" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <svg class="eye-open-icon w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </button>
+            </div>
           </div>
           <div class="space-y-1">
             <label class="text-[10px] font-bold text-slate-500 uppercase">New Password <span class="text-rose-500">*</span></label>
-            <input type="password" id="new-password" name="new_password" required minlength="8"
-                   class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 outline-none text-sm transition-all">
+            <div class="relative">
+              <input type="password" id="new-password" name="new_password" required minlength="8" maxlength="23"
+                     class="w-full pl-4 pr-11 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 outline-none text-sm transition-all">
+              <button type="button" onclick="togglePasswordVisibility('new-password', this)" aria-label="Toggle new password visibility" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 focus:outline-none rounded-lg transition-colors cursor-pointer">
+                <svg class="eye-closed-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                  <line x1="3" y1="3" x2="21" y2="21" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <svg class="eye-open-icon w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </button>
+            </div>
           </div>
           <div class="space-y-1">
             <label class="text-[10px] font-bold text-slate-500 uppercase">Confirm New Password <span class="text-rose-500">*</span></label>
-            <input type="password" id="confirm-password" name="confirm_password" required
-                   class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 outline-none text-sm transition-all">
+            <div class="relative">
+              <input type="password" id="confirm-password" name="confirm_password" required minlength="8" maxlength="23"
+                     class="w-full pl-4 pr-11 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 outline-none text-sm transition-all">
+              <button type="button" onclick="togglePasswordVisibility('confirm-password', this)" aria-label="Toggle confirm password visibility" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 focus:outline-none rounded-lg transition-colors cursor-pointer">
+                <svg class="eye-closed-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                  <line x1="3" y1="3" x2="21" y2="21" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <svg class="eye-open-icon w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </button>
+            </div>
           </div>
-          <p class="text-xs text-slate-500 text-center">Password must be at least 8 characters.</p>
+          <p class="text-xs text-slate-500 text-center">Password must be between 8 and 23 characters.</p>
         </form>
         <div class="flex gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50">
           <button id="cancel-change-password-btn" type="button" onclick="closeChangePasswordModal()" class="flex-1 px-5 py-2.5 text-sm font-semibold text-slate-600 border border-slate-300 hover:bg-white rounded-xl transition-colors">Cancel</button>
@@ -1543,35 +1587,101 @@ function closeEditModal() {
     }
 
     /* ─── Change Password Modal ─────────────────────────── */
+    function togglePasswordVisibility(inputId, buttonEl) {
+      const input = $(inputId);
+      if (!input) return;
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      const closedIcon = buttonEl?.querySelector('.eye-closed-icon');
+      const openIcon = buttonEl?.querySelector('.eye-open-icon');
+      if (closedIcon && openIcon) {
+        if (isPassword) {
+          closedIcon.classList.add('hidden');
+          openIcon.classList.remove('hidden');
+        } else {
+          closedIcon.classList.remove('hidden');
+          openIcon.classList.add('hidden');
+        }
+      }
+    }
+
+    function resetPasswordToggles() {
+      ['current-password', 'new-password', 'confirm-password'].forEach(id => {
+        const input = $(id);
+        if (input) input.type = 'password';
+      });
+      document.querySelectorAll('#change-password-form .eye-closed-icon').forEach(el => el.classList.remove('hidden'));
+      document.querySelectorAll('#change-password-form .eye-open-icon').forEach(el => el.classList.add('hidden'));
+    }
+
     function openChangePasswordModal() {
-      $('change-password-form').reset();
-      $('change-password-modal').classList.remove('hidden');
+      $('change-password-form')?.reset();
+      resetPasswordToggles();
+      $('change-password-modal')?.classList.remove('hidden');
     }
     function closeChangePasswordModal() {
-      $('change-password-modal').classList.add('hidden');
+      $('change-password-modal')?.classList.add('hidden');
+      resetPasswordToggles();
     }
 
     async function handleChangePassword() {
       const btn = $('save-change-password-btn');
-      const originalText = btn.textContent;
-      const currentPassword = $('current-password').value;
-      const newPassword = $('new-password').value;
-      const confirmPassword = $('confirm-password').value;
+      if (!btn || btn.disabled) return;
 
-      if (newPassword !== confirmPassword) {
-        showToast('New passwords do not match.', 'error');
+      const currentPassword = $('current-password')?.value || '';
+      const newPassword = $('new-password')?.value || '';
+      const confirmPassword = $('confirm-password')?.value || '';
+
+      if (!currentPassword) {
+        showToast('Please enter your current password.', 'error');
+        $('current-password')?.focus();
+        return;
+      }
+      if (currentPassword.length > 23) {
+        showToast('Current password cannot exceed 23 characters.', 'error');
+        return;
+      }
+      if (!newPassword) {
+        showToast('Please enter your new password.', 'error');
+        $('new-password')?.focus();
+        return;
+      }
+      if (newPassword === currentPassword) {
+        showToast('New password must be different from current password.', 'error');
+        $('new-password')?.focus();
         return;
       }
       if (newPassword.length < 8) {
         showToast('New password must be at least 8 characters.', 'error');
+        $('new-password')?.focus();
+        return;
+      }
+      if (newPassword.length > 23) {
+        showToast('New password cannot exceed 23 characters.', 'error');
+        return;
+      }
+      if (!confirmPassword) {
+        showToast('Please confirm your new password.', 'error');
+        $('confirm-password')?.focus();
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showToast('New passwords do not match.', 'error');
+        $('confirm-password')?.focus();
         return;
       }
 
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        showToast('Session expired. Please log in again.', 'error');
+        return;
+      }
+
+      const originalText = btn.textContent;
       btn.textContent = 'Saving…';
       btn.disabled = true;
 
       try {
-        const token = localStorage.getItem('access_token');
         const res = await fetch('/api/auth/change-password', {
           method: 'POST',
           headers: {
@@ -1581,14 +1691,14 @@ function closeEditModal() {
           body: JSON.stringify({ current_password: currentPassword, new_password: newPassword })
         });
 
-        const result = await res.json();
+        const result = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(result.error || 'Failed to change password');
 
         showToast(result.message || 'Password changed successfully.', 'success');
         closeChangePasswordModal();
       } catch (err) {
         console.error('Change password error:', err);
-        showToast(err.message || 'Failed to change password. Please try again.', 'error');
+        showToast(err.message || 'Failed to change password. Please check your current password.', 'error');
       } finally {
         btn.textContent = originalText;
         btn.disabled = false;

@@ -99,6 +99,13 @@
       return;
     }
 
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(email)) {
+      setMessage('forgot-error', 'Please enter a valid email address.');
+      $('reset-email').focus();
+      return;
+    }
+
     setMessage('forgot-error', '');
     setMessage('forgot-success', '');
     setLoading(btn, true);
@@ -142,6 +149,11 @@
     }
     if (newPassword.length < 8) {
       setMessage('reset-error', 'Password must be at least 8 characters.');
+      $('new-password').focus();
+      return;
+    }
+    if (newPassword.length > 23) {
+      setMessage('reset-error', 'Password cannot exceed 23 characters.');
       $('new-password').focus();
       return;
     }

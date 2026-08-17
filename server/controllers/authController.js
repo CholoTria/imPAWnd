@@ -447,49 +447,61 @@ async function changePassword(req, res) {
       return res.status(400).json({ error: 'Current password and new password are required.' });
     }
 
+    if (current_password === new_password) {
+      return res.status(400).json({ error: 'New password must be different from current password.' });
+    }
+
+    if (current_password.length > 23) {
+      return res.status(400).json({ error: 'Current password cannot exceed 23 characters.' });
+    }
+
     if (new_password.length < 8) {
       return res.status(400).json({ error: 'New password must be at least 8 characters long.' });
     }
 
-    // Get the access token from the request
-    const authHeader = req.headers.authorization || '';
-    const accessToken = authHeader.replace('Bearer ', '');
-
-    if (!accessToken) {
-      return res.status(401).json({ error: 'Authentication required.' });
+    if (new_password.length > 23) {
+      return res.status(400).json({ error: 'New password cannot exceed 23 characters.' });
     }
 
-    // First verify the current password by attempting to sign in
-    const { data: signInData, error: signInError } = await supabaseAdmin.auth.signInWithPassword({
-      email: req.user.email,
+    const email = req.user?.email;
+    const userId = req.user?.user_id || req.user?.id;
+
+    if (!email || !userId) {
+      return res.status(401).json({ error: 'Authentication required. Please log in again.' });
+    }
+
+    // 1. Verify the current password by attempting to sign in
+    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+      email: email,
       password: current_password,
     });
 
-    if (signInError || !signInData.user) {
+    if (signInError || !signInData?.user) {
       return res.status(400).json({ error: 'Current password is incorrect.' });
     }
 
-    // Update the password using the user's access token
-    const { error: updateError } = await supabase.auth.updateUser(accessToken, {
+    // 2. Update the password using Supabase Admin with the authenticated user ID
+    const targetUserId = signInData.user.id || userId;
+    const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(targetUserId, {
       password: new_password
     });
 
     if (updateError) {
       console.error('[changePassword] Supabase update error:', updateError);
-      throw updateError;
+      return res.status(400).json({ error: updateError.message || 'Failed to update password in authentication service.' });
     }
 
     return res.json({ message: 'Password changed successfully.' });
   } catch (err) {
     console.error('[changePassword] error:', err);
-    return res.status(500).json({ error: 'Failed to change password.' });
+    return res.status(500).json({ error: 'Failed to change password. Please try again.' });
   }
 }
 
 /**
  * POST /api/auth/forgot-password
  * Sends a password reset email to the user.
- * Always returns 200 to avoid leaking whether an account exists.
+ * Always returns 200 for valid emails to avoid leaking whether an account exists.
  */
 async function forgotPassword(req, res) {
   try {
@@ -502,22 +514,26 @@ async function forgotPassword(req, res) {
     // Normalize email
     const normalizedEmail = email.trim().toLowerCase();
 
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(normalizedEmail)) {
+      return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+
     // Check if user exists in our users table
     const { data: user, error: userError } = await supabaseAdmin
       .from('users')
       .select('user_id, given_name, email')
       .eq('email', normalizedEmail)
-      .single();
+      .maybeSingle();
 
     // Always return success to avoid leaking whether an account exists
-    // (But log internally for debugging)
     if (userError || !user) {
       console.log(`[forgotPassword] No user found for email: ${normalizedEmail}`);
       return res.json({ message: 'If an account exists, a password reset link has been sent.' });
     }
 
     // Generate password reset link using Supabase Admin
-    // Use generateLink for recovery type
     const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
       type: 'recovery',
       email: normalizedEmail,
@@ -528,29 +544,24 @@ async function forgotPassword(req, res) {
 
     if (linkError) {
       console.error('[forgotPassword] generateLink error:', linkError);
-      throw linkError;
+      return res.status(500).json({ error: 'Failed to generate reset link.' });
     }
 
     const resetUrl = linkData.properties?.action_link || linkData.action_link;
 
     if (!resetUrl) {
       console.error('[forgotPassword] No reset URL generated');
-      throw new Error('Failed to generate reset link');
+      return res.status(500).json({ error: 'Failed to generate reset link' });
     }
 
     // Send reset email using existing mailer service
-    const { sendMail } = require('../services/mailerService');
-    await sendMail({
-      to: user.email,
-      subject: 'Reset Your Password — imPAWnd',
-      templateName: 'reset-password',
-      context: {
-        name: user.given_name || 'User',
-        email: user.email,
-        resetUrl: resetUrl,
-        year: new Date().getFullYear().toString()
-      }
-    });
+    try {
+      const { sendResetPasswordEmail } = require('../services/mailerService');
+      await sendResetPasswordEmail(user.email, user.given_name || 'User', resetUrl);
+    } catch (mailErr) {
+      console.warn('[forgotPassword] mailerService warning:', mailErr.message);
+      console.log(`[forgotPassword] [LOCAL DEV RECOVERY LINK]: ${resetUrl}`);
+    }
 
     return res.json({ message: 'If an account exists, a password reset link has been sent.' });
   } catch (err) {
@@ -580,6 +591,10 @@ async function resetPassword(req, res) {
       return res.status(400).json({ error: 'New password must be at least 8 characters long.' });
     }
 
+    if (new_password.length > 23) {
+      return res.status(400).json({ error: 'New password cannot exceed 23 characters.' });
+    }
+
     // Verify the recovery token (JWT) and get the user
     const { data: userData, error: userError } = await supabaseAdmin.auth.getUser(token);
 
@@ -597,7 +612,7 @@ async function resetPassword(req, res) {
 
     if (updateError) {
       console.error('[resetPassword] updateUserById error:', updateError);
-      throw updateError;
+      return res.status(400).json({ error: updateError.message || 'Failed to update password.' });
     }
 
     return res.json({ message: 'Password has been reset successfully. You can now log in with your new password.' });

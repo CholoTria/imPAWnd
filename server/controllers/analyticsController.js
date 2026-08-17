@@ -2,12 +2,19 @@ const { supabaseAdmin } = require('../config/supabaseAdmin');
 
 const ALL_BARANGAYS = [
   'Apollo', 'Bagong Paraiso', 'Balut', 'Bayan', 'Calero', 
-  'Centro I', 'Centro II', 'Dona', 'Kabalutan', 'Kaparangan', 
+  'Centro I', 'Centro II', 'Doña', 'Kabalutan', 'Kaparangan', 
   'Masantol', 'Maria Fe', 'Mulawin', 'Pag-asa', 'Paking-Carbonero', 
   'Palihan', 'Pantalan Bago', 'Pantalan Luma', 'Parang Parang', 'Puksuan', 
   'Sibul', 'Silahis', 'Tagumpay', 'Tala', 'Talimundoc', 
   'Tapulao', 'Tenejero', 'Tugatog', 'Wawa'
 ];
+
+function normalizeBarangay(name) {
+  if (!name) return '';
+  const trimmed = name.trim();
+  if (trimmed.toLowerCase() === 'dona') return 'Doña';
+  return trimmed;
+}
 
 /**
  * Helper to retrieve the latest approved/linked report for an incident.
@@ -138,8 +145,9 @@ async function getAnalyticsData(req, res) {
       else if (rt.includes('rabies') || rt.includes('suspicion')) reportTypes.suspicionOfRabies++;
       else reportTypes.loitering++;
 
-      if (r.barangay && reportsPerBarangayMap[r.barangay] !== undefined) {
-        reportsPerBarangayMap[r.barangay]++;
+      const bgy = normalizeBarangay(r.barangay);
+      if (bgy && reportsPerBarangayMap[bgy] !== undefined) {
+        reportsPerBarangayMap[bgy]++;
       }
     });
 
@@ -159,8 +167,9 @@ async function getAnalyticsData(req, res) {
       else inProgressIncidents++;
 
       const rep = getLatestReport(inc.reports);
-      if (rep && rep.barangay && incidentsPerBarangayMap[rep.barangay] !== undefined) {
-        incidentsPerBarangayMap[rep.barangay]++;
+      const bgy = normalizeBarangay(rep?.barangay);
+      if (bgy && incidentsPerBarangayMap[bgy] !== undefined) {
+        incidentsPerBarangayMap[bgy]++;
       }
     });
 
@@ -178,7 +187,7 @@ async function getAnalyticsData(req, res) {
       if (type.includes('cat')) totalCats++;
       else totalDogs++;
 
-      const bgy = imp.barangay_caught || anim.barangay || 'Apollo';
+      const bgy = normalizeBarangay(imp.barangay_caught || anim.barangay || 'Apollo');
       if (animalsCaughtPerBarangayMap[bgy] !== undefined) {
         animalsCaughtPerBarangayMap[bgy]++;
       }

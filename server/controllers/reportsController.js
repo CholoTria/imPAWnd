@@ -61,6 +61,12 @@ async function submitReport(req, res) {
     const parsedLng = longitude ? parseFloat(longitude) : null;
     const numAnimals = number_of_animal ? parseInt(number_of_animal, 10) : 1;
 
+    // Normalize barangay if necessary
+    let finalBarangay = (barangay || '').trim() || null;
+    if (finalBarangay && finalBarangay.toLowerCase() === 'dona') {
+      finalBarangay = 'Doña';
+    }
+
     // Insert report record in the database
     const { data, error } = await supabaseAdmin
       .from('reports')
@@ -74,7 +80,7 @@ async function submitReport(req, res) {
         location_description: location_description || null,
         last_seen: last_seen || null,
         usual_time_seen: usual_time_seen || null,
-        barangay: barangay || null,
+        barangay: finalBarangay,
         latitude: parsedLat,
         longitude: parsedLng,
         picture_url: pictureUrl,

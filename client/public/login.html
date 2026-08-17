@@ -185,7 +185,7 @@
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
-        <form id="forgot-password-form" class="p-6 space-y-5">
+        <form id="forgot-password-form" novalidate class="p-6 space-y-5">
           <div id="forgot-message" class="text-sm text-emerald-600 hidden" role="status"></div>
           <div class="space-y-1.5">
             <label for="reset-email" class="text-xs font-bold text-slate-500 uppercase tracking-wider">Email Address <span class="text-rose-500">*</span></label>
@@ -228,7 +228,7 @@
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
-        <form id="reset-password-form" class="p-6 space-y-5">
+        <form id="reset-password-form" novalidate class="p-6 space-y-5">
           <input type="hidden" id="reset-token" name="token">
           <div class="space-y-1.5">
             <label for="new-password" class="text-xs font-bold text-slate-500 uppercase tracking-wider">New Password <span class="text-rose-500">*</span></label>
@@ -236,9 +236,19 @@
               <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
               </span>
-              <input type="password" id="new-password" name="new_password" required minlength="8"
+              <input type="password" id="new-password" name="new_password" required minlength="8" maxlength="23"
                      placeholder="••••••••"
-                     class="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-sm">
+                     class="w-full pl-12 pr-12 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-sm">
+              <button type="button" id="toggle-reset-new-password" aria-label="Toggle new password visibility" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 focus:outline-none rounded-xl transition-colors z-10 cursor-pointer">
+                <svg class="eye-closed-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                  <line x1="3" y1="3" x2="21" y2="21" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <svg class="eye-open-icon w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </button>
             </div>
           </div>
           <div class="space-y-1.5">
@@ -247,12 +257,22 @@
               <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
               </span>
-              <input type="password" id="confirm-password" name="confirm_password" required
+              <input type="password" id="confirm-password" name="confirm_password" required minlength="8" maxlength="23"
                      placeholder="••••••••"
-                     class="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-sm">
+                     class="w-full pl-12 pr-12 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-sm">
+              <button type="button" id="toggle-reset-confirm-password" aria-label="Toggle confirm password visibility" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 focus:outline-none rounded-xl transition-colors z-10 cursor-pointer">
+                <svg class="eye-closed-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                  <line x1="3" y1="3" x2="21" y2="21" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <svg class="eye-open-icon w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </button>
             </div>
           </div>
-          <p class="text-xs text-slate-500 text-center">Password must be at least 8 characters.</p>
+          <p class="text-xs text-slate-500 text-center">Password must be between 8 and 23 characters.</p>
           <p id="reset-error" class="text-sm text-rose-600 hidden" role="alert"></p>
           <p id="reset-success" class="text-sm text-emerald-600 hidden" role="status"></p>
           <button type="submit" id="reset-submit-btn"
@@ -303,6 +323,8 @@
       const resetTokenInput     = document.getElementById('reset-token');
       const newPasswordInput    = document.getElementById('new-password');
       const confirmPasswordInput= document.getElementById('confirm-password');
+      const toggleResetNewBtn   = document.getElementById('toggle-reset-new-password');
+      const toggleResetConfBtn  = document.getElementById('toggle-reset-confirm-password');
       const resetError          = document.getElementById('reset-error');
       const resetSuccess        = document.getElementById('reset-success');
       const resetSubmitBtn      = document.getElementById('reset-submit-btn');
@@ -311,28 +333,32 @@
       // ─── Utility functions ────────────────────────────────────────────────────
 
       function showError(el, message) {
+        if (!el) return;
         el.textContent = message;
         el.classList.remove('hidden');
       }
 
       function hideError(el) {
+        if (!el) return;
         el.classList.add('hidden');
         el.textContent = '';
       }
 
       function showSuccess(el, message) {
+        if (!el) return;
         el.textContent = message;
         el.classList.remove('hidden');
       }
 
       function hideSuccess(el) {
+        if (!el) return;
         el.classList.add('hidden');
         el.textContent = '';
       }
 
       function setLoading(btn, loading) {
+        if (!btn) return;
         if (loading) {
-          // Save original text first time
           if (!btn.dataset.originalText) {
             btn.dataset.originalText = btn.textContent.trim();
           }
@@ -345,6 +371,30 @@
       }
 
       // ─── Toggle Password Visibility ──────────────────────────────────────────
+      function setupPasswordToggle(toggleBtn, inputEl) {
+        if (!toggleBtn || !inputEl) return;
+        toggleBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const isPassword = inputEl.type === 'password';
+          inputEl.type = isPassword ? 'text' : 'password';
+          const closedIcon = toggleBtn.querySelector('.eye-closed-icon');
+          const openIcon = toggleBtn.querySelector('.eye-open-icon');
+          if (closedIcon && openIcon) {
+            closedIcon.classList.toggle('hidden', isPassword);
+            openIcon.classList.toggle('hidden', !isPassword);
+          }
+        });
+      }
+
+      function resetPasswordToggleIcons(formEl) {
+        if (!formEl) return;
+        formEl.querySelectorAll('input[type="text"]').forEach(input => {
+          if (input.id.includes('password')) input.type = 'password';
+        });
+        formEl.querySelectorAll('.eye-closed-icon').forEach(icon => icon.classList.remove('hidden'));
+        formEl.querySelectorAll('.eye-open-icon').forEach(icon => icon.classList.add('hidden'));
+      }
+
       if (togglePasswordBtn) {
         togglePasswordBtn.addEventListener('click', function() {
           const isHidden = passwordInput.type === 'password';
@@ -356,6 +406,8 @@
         });
       }
 
+      setupPasswordToggle(toggleResetNewBtn, newPasswordInput);
+      setupPasswordToggle(toggleResetConfBtn, confirmPasswordInput);
 
       // ─── Modal helper functions ──────────────────────────────────────────────
 
@@ -377,6 +429,7 @@
         resetTokenInput.value = token || '';
         newPasswordInput.value = '';
         confirmPasswordInput.value = '';
+        resetPasswordToggleIcons(resetForm);
         hideError(resetError);
         hideSuccess(resetSuccess);
         setLoading(resetSubmitBtn, false);
@@ -387,6 +440,7 @@
       function hideResetModal() {
         resetModal.classList.add('hidden');
         document.body.style.overflow = '';
+        resetPasswordToggleIcons(resetForm);
         // Clean URL parameters after closing
         if (window.history.replaceState) {
           window.history.replaceState({}, document.title, window.location.pathname);
@@ -406,7 +460,6 @@
           const password = document.getElementById('password').value;
 
           if (!email || !password) {
-            // Let the browser handle validation with required attributes
             return;
           }
 
@@ -486,7 +539,6 @@
       if (backToLoginFromReset) {
         backToLoginFromReset.addEventListener('click', function() {
           hideResetModal();
-          // If there's a token in URL, clean it
           if (window.history.replaceState) {
             window.history.replaceState({}, document.title, window.location.pathname);
           }
@@ -513,6 +565,13 @@
             return;
           }
 
+          // Email format check
+          const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailPattern.test(email)) {
+            showError(forgotError, 'Please enter a valid email address.');
+            return;
+          }
+
           setLoading(sendResetBtn, true);
 
           try {
@@ -530,7 +589,7 @@
               return;
             }
 
-            // Success — always show the same message (don't leak whether account exists)
+            // Success — always show generic message to prevent account enumeration
             showSuccess(forgotMessage, 'If an account exists with this email, a password reset link has been sent. Please check your inbox and spam folder.');
             resetEmailInput.value = '';
             setLoading(sendResetBtn, false);
@@ -543,33 +602,47 @@
         });
       }
 
-      // ─── Parse URL fragment for recovery token on page load ──────────────────
+      // ─── Parse URL fragment or query for recovery token / errors on page load ──
       function parseRecoveryToken() {
-        // Supabase sends the recovery token in the URL fragment (hash)
-        // Format: #access_token=xxx&refresh_token=xxx&type=recovery&expires_in=3600
         const hash = window.location.hash.substring(1);
-        if (!hash) return null;
+        const search = window.location.search.substring(1);
+        const hashParams = new URLSearchParams(hash);
+        const searchParams = new URLSearchParams(search);
 
-        const params = new URLSearchParams(hash);
-        const type = params.get('type');
-        const accessToken = params.get('access_token');
-        const refreshToken = params.get('refresh_token');
+        // Check for error in hash or query (e.g. from Supabase expired/invalid link)
+        const error = hashParams.get('error') || searchParams.get('error');
+        const errorDescription = hashParams.get('error_description') || searchParams.get('error_description');
+        if (error) {
+          return {
+            error: error,
+            errorDescription: errorDescription ? decodeURIComponent(errorDescription.replace(/\+/g, ' ')) : 'Your password reset link is invalid or has expired. Please request a new one.'
+          };
+        }
 
-        if (type === 'recovery' && accessToken) {
+        const type = hashParams.get('type') || searchParams.get('type');
+        const accessToken = hashParams.get('access_token') || searchParams.get('access_token') || hashParams.get('token') || searchParams.get('token') || searchParams.get('recovery_token');
+        const refreshToken = hashParams.get('refresh_token') || searchParams.get('refresh_token');
+
+        if (accessToken && (type === 'recovery' || !type)) {
           return { accessToken, refreshToken };
         }
         return null;
       }
 
-      // ─── Attempt auto-show reset modal on page load ──────────────────────────
+      // ─── Attempt auto-show reset modal or error notice on page load ─────────
       const recovery = parseRecoveryToken();
       if (recovery) {
-        // Open the reset password modal with the access token
-        openResetModal(recovery.accessToken);
-
-        // Store refresh token in a data attribute for later use if needed
-        if (recovery.refreshToken) {
-          resetForm.dataset.refreshToken = recovery.refreshToken;
+        if (recovery.error) {
+          openForgotModal();
+          showError(forgotError, recovery.errorDescription || 'Your password reset link is invalid or has expired. Please request a new one.');
+          if (window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        } else if (recovery.accessToken) {
+          openResetModal(recovery.accessToken);
+          if (recovery.refreshToken) {
+            resetForm.dataset.refreshToken = recovery.refreshToken;
+          }
         }
       }
 
@@ -589,13 +662,33 @@
             return;
           }
 
-          if (!newPassword || newPassword.length < 8) {
+          if (!newPassword) {
+            showError(resetError, 'Please enter your new password.');
+            newPasswordInput.focus();
+            return;
+          }
+
+          if (newPassword.length < 8) {
             showError(resetError, 'Password must be at least 8 characters long.');
+            newPasswordInput.focus();
+            return;
+          }
+
+          if (newPassword.length > 23) {
+            showError(resetError, 'Password cannot exceed 23 characters.');
+            newPasswordInput.focus();
+            return;
+          }
+
+          if (!confirmPassword) {
+            showError(resetError, 'Please confirm your new password.');
+            confirmPasswordInput.focus();
             return;
           }
 
           if (newPassword !== confirmPassword) {
             showError(resetError, 'Passwords do not match.');
+            confirmPasswordInput.focus();
             return;
           }
 
