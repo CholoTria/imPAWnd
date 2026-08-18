@@ -1101,7 +1101,9 @@
         return;
       }
 
-      renderSkeletons();
+      if (!loadedReports || loadedReports.length === 0) {
+        renderSkeletons();
+      }
 
       try {
         const res = await fetch('/api/reports/my-reports?status=all&date_range=all', {

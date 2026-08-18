@@ -147,6 +147,20 @@
 
       renderOptions();
       menu.classList.remove('hidden');
+
+      // Adjust alignment dynamically to avoid offscreen clipping on the right
+      const rect = container.getBoundingClientRect();
+      const menuWidth = menu.offsetWidth || 160; // fallback width estimation
+      const isCloseToRightEdge = (window.innerWidth - rect.left) < menuWidth + 20;
+
+      if (isCloseToRightEdge || selectEl.dataset.dropdownAlign === 'right') {
+        menu.classList.remove('left-0');
+        menu.classList.add('right-0');
+      } else {
+        menu.classList.remove('right-0');
+        menu.classList.add('left-0');
+      }
+
       // Trigger animation
       requestAnimationFrame(() => {
         menu.classList.remove('opacity-0', 'scale-95');
@@ -193,6 +207,15 @@
     selectEl.addEventListener('change', () => {
       renderOptions();
     });
+
+    // Listen for form reset to update custom dropdown label/options
+    if (selectEl.form) {
+      selectEl.form.addEventListener('reset', () => {
+        setTimeout(() => {
+          renderOptions();
+        }, 0);
+      });
+    }
 
     // Observe option changes dynamically (e.g. year dropdown populated by JS)
     const observer = new MutationObserver(() => {
