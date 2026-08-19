@@ -147,7 +147,7 @@ async function login(req, res) {
     // ── 2. Fetch user profile from users table ─────────────────────────────────
     const { data: profile, error: profileError } = await supabaseAdmin
       .from('users')
-      .select('user_id, given_name, last_name, role, email_verified, id_verified')
+      .select('user_id, given_name, last_name, role, email_verified, id_verified, account_status')
       .eq('user_id', data.user.id)
       .single();
 
@@ -166,6 +166,7 @@ async function login(req, res) {
         role: profile.role,
         email_verified: profile.email_verified,
         id_verified: profile.id_verified,
+        account_status: profile.account_status || 'Active',
       },
     });
 
@@ -199,7 +200,7 @@ async function logout(req, res) {
 
 /**
  * GET /api/auth/status
- * Returns current verification status for the logged-in user.
+ * Returns current verification and suspension status for the logged-in user.
  */
 async function getStatus(req, res) {
   try {
@@ -213,10 +214,26 @@ async function getStatus(req, res) {
 
     if (verificationError) throw verificationError;
 
+    let suspensionDetails = null;
+    if (req.user.account_status === 'Suspended') {
+      const { getSuspensionDetailsForUser } = require('./adminController');
+      suspensionDetails = await getSuspensionDetailsForUser(req.user.user_id);
+    }
+
     return res.json({
       email_verified: req.user.email_verified,
       id_verified: req.user.id_verified,
-      user: req.user,
+      account_status: req.user.account_status || 'Active',
+      suspension_reason: suspensionDetails?.suspension_reason || null,
+      suspended_at: suspensionDetails?.suspended_at || null,
+      suspended_by_name: suspensionDetails?.suspended_by_name || null,
+      user: {
+        ...req.user,
+        account_status: req.user.account_status || 'Active',
+        suspension_reason: suspensionDetails?.suspension_reason || null,
+        suspended_at: suspensionDetails?.suspended_at || null,
+        suspended_by_name: suspensionDetails?.suspended_by_name || null,
+      },
       verification: verification || null
     });
   } catch (err) {
@@ -269,11 +286,17 @@ async function resendVerification(req, res) {
 
 /**
  * GET /api/auth/me
- * Returns the full profile of the currently authenticated user.
+ * Returns the full profile of the currently authenticated user with suspension info.
  */
 async function getProfile(req, res) {
   try {
     const profile = req.user;
+    let suspensionDetails = null;
+    if (profile.account_status === 'Suspended') {
+      const { getSuspensionDetailsForUser } = require('./adminController');
+      suspensionDetails = await getSuspensionDetailsForUser(profile.user_id);
+    }
+
     return res.json({
       user: {
         user_id: profile.user_id,
@@ -289,6 +312,10 @@ async function getProfile(req, res) {
         role: profile.role,
         email_verified: profile.email_verified,
         id_verified: profile.id_verified,
+        account_status: profile.account_status || 'Active',
+        suspension_reason: suspensionDetails?.suspension_reason || null,
+        suspended_at: suspensionDetails?.suspended_at || null,
+        suspended_by_name: suspensionDetails?.suspended_by_name || null,
         created_at: profile.created_at,
         updated_at: profile.updated_at,
       },

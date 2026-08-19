@@ -397,6 +397,45 @@
     <!-- Scrollable form area -->
     <main class="p-3.5 sm:p-5 lg:p-6 space-y-2.5 sm:space-y-3 max-w-7xl w-full mx-auto pb-16">
 
+      <!-- ── Suspension Alert Banner ── -->
+      <div id="suspension-alert-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-3xl p-5 shadow-sm text-amber-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-700 flex items-center justify-center flex-shrink-0 font-bold text-xl shadow-inner">
+            <i class="fa-solid fa-ban"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h4 class="font-extrabold text-amber-950 text-base">Account Suspended</h4>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-200 text-amber-900 border border-amber-300">Reporting Unavailable</span>
+            </div>
+            <p class="text-xs text-amber-900 mt-1 leading-relaxed">
+              Your account is currently suspended and unable to submit new stray animal reports.
+              <span class="font-bold">Reason:</span> <span id="suspension-alert-reason" class="font-semibold text-amber-950 italic">Violation of terms</span>
+            </p>
+            <p class="text-[11px] text-amber-800 mt-0.5">Please check your <a href="../dashboard/resident-profile.html" class="underline font-bold text-amber-950 hover:text-amber-800">Profile</a> for full account status and suspension details.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Verification Required Alert Banner ── -->
+      <div id="unverified-alert-banner" class="hidden bg-blue-50 border-2 border-blue-200 rounded-3xl p-5 shadow-sm text-blue-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-blue-500/20 text-blue-700 flex items-center justify-center flex-shrink-0 font-bold text-xl shadow-inner">
+            <i class="fa-solid fa-id-card"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h4 id="unverified-alert-title" class="font-extrabold text-blue-950 text-base">Account Verification Required</h4>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-200 text-blue-900 border border-blue-300">Reporting Unavailable</span>
+            </div>
+            <p id="unverified-alert-message" class="text-xs text-blue-900 mt-1 leading-relaxed">
+              You must have a verified email and an approved valid ID to submit stray animal reports to the municipal pound.
+            </p>
+            <p class="text-[11px] text-blue-800 mt-0.5">Please visit your <a href="../dashboard/user-dashboard.html" class="underline font-bold text-blue-950 hover:text-blue-800">Profile / Verification</a> page to complete your account setup.</p>
+          </div>
+        </div>
+      </div>
+
       <!-- ── Hero Banner Card ── -->
       <div
         class="relative overflow-hidden bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 text-white rounded-3xl p-3.5 sm:p-4 lg:p-5 shadow-xl">
@@ -1599,8 +1638,23 @@
     $('report-form').addEventListener('submit', async (e) => {
       e.preventDefault();
 
+      if (userData.account_status === 'Suspended') {
+        showToast('error', 'Account Suspended', 'Your account is currently suspended and cannot submit stray animal reports. Please check your profile.', 6000);
+        return;
+      }
+
+      if (!userData.email_verified && !userData.id_verified) {
+        showToast('error', 'Verification Required', 'You must verify your email and have an approved valid ID to submit stray animal reports.', 6000);
+        return;
+      }
+
+      if (!userData.email_verified) {
+        showToast('error', 'Email Verification Required', 'Please verify your email address before submitting stray animal reports.', 6000);
+        return;
+      }
+
       if (!userData.id_verified) {
-        showToast('error', 'Account Not Verified', 'Your account ID has not been accepted by the admin yet. You cannot submit reports until validated.', 6000);
+        showToast('error', 'ID Verification Required', 'Your valid ID verification is pending or unverified. You cannot submit reports until approved.', 6000);
         return;
       }
 
@@ -1684,7 +1738,7 @@
 
         if (!res.ok) {
           const err = await res.json();
-          throw new Error(err.error || 'Submission failed.');
+          throw new Error(err.error || err.message || 'Submission failed.');
         }
 
         showToast('success', 'Report Submitted!', 'Our municipal animal control catchers have been notified.');
@@ -1722,7 +1776,116 @@
       }
     });
 
-    async function checkReportingFreezeStatus() {
+    async function checkAccountAndPoundStatus() {
+      const token = localStorage.getItem('access_token');
+      if (!token) return;
+
+      // 1. Check user account status & verification
+      try {
+        const res = await fetch('/api/auth/status', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (res.ok) {
+          const statusData = await res.json();
+          const isSuspended = statusData.account_status === 'Suspended' || statusData.user?.account_status === 'Suspended';
+          const suspensionReason = statusData.suspension_reason || statusData.user?.suspension_reason || 'Violation of community terms';
+
+          const emailVerified = !!(statusData.email_verified ?? statusData.user?.email_verified);
+          const idVerified = !!(statusData.id_verified ?? statusData.user?.id_verified);
+
+          userData.email_verified = emailVerified;
+          userData.id_verified = idVerified;
+
+          if (isSuspended) {
+            userData.account_status = 'Suspended';
+            userData.suspension_reason = suspensionReason;
+            localStorage.setItem('user', JSON.stringify(userData));
+
+            const banner = $('suspension-alert-banner');
+            const unverifiedBanner = $('unverified-alert-banner');
+            if (unverifiedBanner) unverifiedBanner.classList.add('hidden');
+            const reasonEl = $('suspension-alert-reason');
+            const submitBtn = $('submit-btn');
+            const mobileSubmitBtn = $('mobile-submit-btn');
+            const formInputs = document.querySelectorAll('#report-form input, #report-form select, #report-form textarea, #select-image-btn, #change-photo-btn, #remove-photo-btn, #use-location-btn');
+
+            if (reasonEl) reasonEl.textContent = suspensionReason;
+            if (banner) banner.classList.remove('hidden');
+
+            formInputs.forEach(el => {
+              el.disabled = true;
+              el.classList.add('opacity-50', 'cursor-not-allowed');
+            });
+
+            [submitBtn, mobileSubmitBtn].forEach(btn => {
+              if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-ban mr-2"></i><span>Reporting Unavailable (Account Suspended)</span>`;
+                btn.className = 'w-full py-3.5 bg-amber-200 text-amber-800 border border-amber-300 font-bold rounded-xl cursor-not-allowed text-center';
+              }
+            });
+            return; // If suspended, stop further checks
+          } else {
+            const banner = $('suspension-alert-banner');
+            if (banner) banner.classList.add('hidden');
+            userData.account_status = 'Active';
+            localStorage.setItem('user', JSON.stringify(userData));
+          }
+
+          // Check if Email or ID is unverified
+          if (!emailVerified || !idVerified) {
+            const unverifiedBanner = $('unverified-alert-banner');
+            const titleEl = $('unverified-alert-title');
+            const msgEl = $('unverified-alert-message');
+            const submitBtn = $('submit-btn');
+            const mobileSubmitBtn = $('mobile-submit-btn');
+            const formInputs = document.querySelectorAll('#report-form input, #report-form select, #report-form textarea, #select-image-btn, #change-photo-btn, #remove-photo-btn, #use-location-btn');
+
+            let bannerTitle = 'Account Verification Required';
+            let bannerMsg = 'You must have a verified email and an approved valid ID to submit stray animal reports.';
+            let btnReasonText = 'Verification Required';
+
+            if (!emailVerified && !idVerified) {
+              bannerTitle = 'Email & ID Verification Required';
+              bannerMsg = 'Please verify your email address and submit your valid ID for municipal verification before submitting stray animal reports.';
+              btnReasonText = 'Email & ID Verification Required';
+            } else if (!emailVerified) {
+              bannerTitle = 'Email Verification Required';
+              bannerMsg = 'Please verify your email address. An email verification link was sent to your inbox upon registration.';
+              btnReasonText = 'Email Verification Required';
+            } else if (!idVerified) {
+              bannerTitle = 'Valid ID Verification Required';
+              bannerMsg = 'Your valid ID verification is pending or unverified. An approved valid ID is required to submit stray animal reports.';
+              btnReasonText = 'ID Verification Required';
+            }
+
+            if (titleEl) titleEl.textContent = bannerTitle;
+            if (msgEl) msgEl.textContent = bannerMsg;
+            if (unverifiedBanner) unverifiedBanner.classList.remove('hidden');
+
+            formInputs.forEach(el => {
+              el.disabled = true;
+              el.classList.add('opacity-50', 'cursor-not-allowed');
+            });
+
+            [submitBtn, mobileSubmitBtn].forEach(btn => {
+              if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-lock mr-2"></i><span>Reporting Unavailable (${btnReasonText})</span>`;
+                btn.className = 'w-full py-3.5 bg-slate-200 text-slate-600 border border-slate-300 font-bold rounded-xl cursor-not-allowed text-center';
+              }
+            });
+            return;
+          } else {
+            const unverifiedBanner = $('unverified-alert-banner');
+            if (unverifiedBanner) unverifiedBanner.classList.add('hidden');
+          }
+        }
+      } catch (err) {
+        console.warn('[checkAccountAndPoundStatus] Auth status check warning:', err);
+      }
+
+      // 2. Check pound freeze status
       try {
         const res = await fetch('/api/pound/settings');
         const data = await res.json();
@@ -1750,11 +1913,11 @@
           });
         }
       } catch (err) {
-        console.error('[checkReportingFreezeStatus] Error:', err);
+        console.error('[checkAccountAndPoundStatus] Error:', err);
       }
     }
 
-    checkReportingFreezeStatus();
+    checkAccountAndPoundStatus();
 
     // Mobile Sidebar sliding drawer toggle logic & Popover dismissals
     document.addEventListener('DOMContentLoaded', () => {

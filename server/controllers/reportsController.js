@@ -20,6 +20,39 @@ async function submitReport(req, res) {
       });
     }
 
+    // 0b. Check if resident account is currently suspended
+    if (req.user && req.user.account_status === 'Suspended') {
+      return res.status(403).json({
+        error: 'Account Suspended',
+        message: 'Your account is currently suspended and cannot submit stray animal reports. Please check your profile for details.',
+        isSuspended: true
+      });
+    }
+
+    // 0c. Check if resident email or ID is unverified
+    if (req.user && (!req.user.email_verified || !req.user.id_verified)) {
+      let unverifiedReason = 'Account Verification Required';
+      let message = 'You must have a verified email and an approved valid ID to submit stray animal reports.';
+      if (!req.user.email_verified && !req.user.id_verified) {
+        unverifiedReason = 'Email & ID Unverified';
+        message = 'Please verify your email address and submit your valid ID for verification before submitting stray animal reports.';
+      } else if (!req.user.email_verified) {
+        unverifiedReason = 'Email Unverified';
+        message = 'Please verify your email address before submitting stray animal reports.';
+      } else if (!req.user.id_verified) {
+        unverifiedReason = 'ID Verification Required';
+        message = 'Your valid ID verification is pending or unverified. An approved valid ID is required to submit stray animal reports.';
+      }
+
+      return res.status(403).json({
+        error: unverifiedReason,
+        message: message,
+        isUnverified: true,
+        email_verified: !!req.user.email_verified,
+        id_verified: !!req.user.id_verified
+      });
+    }
+
     const {
       animal_type,
       number_of_animal,

@@ -40,6 +40,10 @@
     ensureModal();
     const modal = document.getElementById(MODAL_ID);
     if (modal) modal.classList.remove('hidden');
+
+    if (window.SmartRefresh) {
+      window.SmartRefresh.notify('users', { action: 'email_verified' });
+    }
   }
 
   function closeEmailVerifiedSuccessModal() {

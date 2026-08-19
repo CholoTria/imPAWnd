@@ -2,18 +2,112 @@ const { supabaseAdmin } = require('../config/supabaseAdmin');
 const { capitalizeFirst, formatCapitalizedReason } = require('../utils/textFormatter');
 
 /**
+ * Helper to fetch latest suspension details (reason, date, admin) for a user
+ */
+async function getSuspensionDetailsForUser(userId) {
+  try {
+    // 1. Check user_suspensions table first
+    const { data: record, error: suspErr } = await supabaseAdmin
+      .from('user_suspensions')
+      .select('*')
+      .eq('user_id', userId)
+      .order('suspended_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (record && !suspErr) {
+      let adminName = 'Admin';
+      if (record.suspended_by) {
+        const { data: adminUser } = await supabaseAdmin
+          .from('users')
+          .select('given_name, last_name')
+          .eq('user_id', record.suspended_by)
+          .maybeSingle();
+        if (adminUser) {
+          adminName = `${adminUser.given_name || ''} ${adminUser.last_name || ''}`.trim() || 'Admin';
+        }
+      }
+
+      return {
+        suspension_reason: record.reason || 'Violation of terms',
+        suspended_at: record.suspended_at,
+        suspended_by: record.suspended_by,
+        suspended_by_name: adminName
+      };
+    }
+
+    // 2. Fallback to notification parsing for legacy records
+    const { data: recs, error } = await supabaseAdmin
+      .from('notification_recipients')
+      .select('notification_id, notifications(*)')
+      .eq('user_id', userId);
+
+    if (error || !recs) return null;
+
+    const suspensionNotifs = recs
+      .map(r => r.notifications)
+      .filter(n => n && n.title === 'Account Suspended')
+      .sort((a, b) => new Date(b.sent_at) - new Date(a.sent_at));
+
+    if (suspensionNotifs.length === 0) return null;
+
+    const latest = suspensionNotifs[0];
+    let reason = 'Violation of terms';
+    if (latest.body) {
+      const match = latest.body.match(/Reason:\s*([^.]+?)(?:\.\s*You are currently unable|\.|$)/i);
+      if (match && match[1]) {
+        reason = match[1].trim();
+      } else {
+        reason = latest.body;
+      }
+    }
+
+    let adminName = 'Admin';
+    if (latest.sent_by) {
+      const { data: adminUser } = await supabaseAdmin
+        .from('users')
+        .select('given_name, last_name')
+        .eq('user_id', latest.sent_by)
+        .maybeSingle();
+      if (adminUser) {
+        adminName = `${adminUser.given_name || ''} ${adminUser.last_name || ''}`.trim() || 'Admin';
+      }
+    }
+
+    return {
+      suspension_reason: reason,
+      suspended_at: latest.sent_at,
+      suspended_by: latest.sent_by,
+      suspended_by_name: adminName
+    };
+  } catch (e) {
+    console.warn('[getSuspensionDetailsForUser] warning:', e.message);
+    return null;
+  }
+}
+
+/**
  * GET /api/admin/users
  * Retrieve list of registered users.
  * Supports filtering by role, search (name/email), and pagination.
  */
 async function getUsers(req, res) {
   try {
-    const { role, search, page = 1, limit = 10 } = req.query;
+    const { role, search, account_status, page = 1, limit = 10 } = req.query;
 
-   let query = supabaseAdmin
-     .from('users')
-     .select('*', { count: 'exact' })
-     .eq('id_verified', true); // Only show ID-verified accounts
+    let query = supabaseAdmin
+      .from('users')
+      .select('*', { count: 'exact' })
+      .eq('id_verified', true); // Only show ID-verified accounts
+
+    // Filter by account_status if specified
+    if (account_status) {
+      if (account_status.toLowerCase() === 'suspended') {
+        query = query.eq('account_status', 'Suspended');
+      } else if (account_status.toLowerCase() === 'active') {
+        query = query.neq('account_status', 'Suspended');
+      }
+    }
 
     // Filter by role if specified
     if (role) {
@@ -37,8 +131,29 @@ async function getUsers(req, res) {
 
     if (error) throw error;
 
+    const usersWithSuspension = await Promise.all((data || []).map(async (u) => {
+      if (u.account_status === 'Suspended') {
+        const details = await getSuspensionDetailsForUser(u.user_id);
+        return {
+          ...u,
+          suspension_reason: details?.suspension_reason || null,
+          suspended_at: details?.suspended_at || null,
+          suspended_by: details?.suspended_by || null,
+          suspended_by_name: details?.suspended_by_name || null,
+        };
+      }
+      return {
+        ...u,
+        account_status: u.account_status || 'Active',
+        suspension_reason: null,
+        suspended_at: null,
+        suspended_by: null,
+        suspended_by_name: null,
+      };
+    }));
+
     return res.json({
-      users: data,
+      users: usersWithSuspension,
       total: count,
       page: parseInt(page),
       limit: parseInt(limit),
@@ -739,6 +854,174 @@ async function rejectReport(req, res) {
   }
 }
 
+/**
+ * POST /api/admin/users/:userId/suspend
+ * Suspend a resident user account with a reason.
+ */
+async function suspendUser(req, res) {
+  try {
+    const { userId } = req.params;
+    const { reason } = req.body;
+    const adminId = req.user.user_id;
+
+    if (!userId) {
+      return res.status(400).json({ error: 'User ID is required.' });
+    }
+
+    if (!reason || !reason.trim()) {
+      return res.status(400).json({ error: 'Suspension reason is required.' });
+    }
+
+    const trimmedReason = reason.trim();
+
+    // 1. Fetch user
+    const { data: user, error: fetchErr } = await supabaseAdmin
+      .from('users')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (fetchErr || !user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    const roleLower = (user.role || '').toLowerCase();
+    if (roleLower === 'admin' || roleLower === 'administrator') {
+      return res.status(400).json({ error: 'Admin accounts cannot be suspended.' });
+    }
+
+    if (user.account_status === 'Suspended') {
+      return res.status(400).json({ error: 'This resident account is already suspended.' });
+    }
+
+    // 2. Update account status
+    const { error: updateErr } = await supabaseAdmin
+      .from('users')
+      .update({ account_status: 'Suspended' })
+      .eq('user_id', userId);
+
+    if (updateErr) throw updateErr;
+
+    // 3. Record in user_suspensions table
+    try {
+      const { error: recordErr } = await supabaseAdmin
+        .from('user_suspensions')
+        .insert({
+          user_id: userId,
+          reason: trimmedReason,
+          suspended_by: adminId,
+          suspended_at: new Date().toISOString()
+        });
+      if (recordErr) {
+        console.warn('[suspendUser] user_suspensions insert warning:', recordErr.message);
+      }
+    } catch (recErr) {
+      console.warn('[suspendUser] user_suspensions insert exception:', recErr.message);
+    }
+
+    // 4. Send automated suspension notification
+    try {
+      const { createNotificationHelper } = require('./notificationController');
+      await createNotificationHelper({
+        title: 'Account Suspended',
+        body: `Your imPAWnd account has been suspended. Reason: ${trimmedReason}. You are currently unable to submit stray animal reports. Please check your profile for your current account status.`,
+        type: 'Accounts',
+        sent_by: adminId,
+        recipientUserIds: [userId]
+      });
+    } catch (notifErr) {
+      console.warn('[suspendUser] notification trigger warning:', notifErr.message);
+    }
+
+    return res.json({
+      success: true,
+      message: `Resident ${user.given_name} ${user.last_name} has been suspended.`,
+      account_status: 'Suspended'
+    });
+  } catch (err) {
+    console.error('[suspendUser] error:', err);
+    return res.status(500).json({ error: 'Failed to suspend resident account.' });
+  }
+}
+
+/**
+ * POST /api/admin/users/:userId/unsuspend
+ * Restore a suspended resident user account back to Active.
+ */
+async function unsuspendUser(req, res) {
+  try {
+    const { userId } = req.params;
+    const adminId = req.user.user_id;
+
+    if (!userId) {
+      return res.status(400).json({ error: 'User ID is required.' });
+    }
+
+    // 1. Fetch user
+    const { data: user, error: fetchErr } = await supabaseAdmin
+      .from('users')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (fetchErr || !user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    if (user.account_status !== 'Suspended') {
+      return res.status(400).json({ error: 'This resident account is not currently suspended.' });
+    }
+
+    // 2. Update account status back to Active
+    const { error: updateErr } = await supabaseAdmin
+      .from('users')
+      .update({ account_status: 'Active' })
+      .eq('user_id', userId);
+
+    if (updateErr) throw updateErr;
+
+    // 3. Update user_suspensions table with lifted_at and lifted_by
+    try {
+      const { error: liftErr } = await supabaseAdmin
+        .from('user_suspensions')
+        .update({
+          lifted_at: new Date().toISOString(),
+          lifted_by: adminId
+        })
+        .eq('user_id', userId)
+        .is('lifted_at', null);
+      if (liftErr) {
+        console.warn('[unsuspendUser] user_suspensions update warning:', liftErr.message);
+      }
+    } catch (liftEx) {
+      console.warn('[unsuspendUser] user_suspensions update exception:', liftEx.message);
+    }
+
+    // 4. Send automated restoration notification
+    try {
+      const { createNotificationHelper } = require('./notificationController');
+      await createNotificationHelper({
+        title: 'Account Restored',
+        body: 'Your imPAWnd account has been restored. You can now submit stray animal reports again.',
+        type: 'Accounts',
+        sent_by: adminId,
+        recipientUserIds: [userId]
+      });
+    } catch (notifErr) {
+      console.warn('[unsuspendUser] notification trigger warning:', notifErr.message);
+    }
+
+    return res.json({
+      success: true,
+      message: `Resident ${user.given_name} ${user.last_name} account restored to Active.`,
+      account_status: 'Active'
+    });
+  } catch (err) {
+    console.error('[unsuspendUser] error:', err);
+    return res.status(500).json({ error: 'Failed to restore resident account.' });
+  }
+}
+
 module.exports = {
   getUsers,
   getVerificationRequests,
@@ -750,4 +1033,7 @@ module.exports = {
   getReports,
   verifyReport,
   rejectReport,
+  suspendUser,
+  unsuspendUser,
+  getSuspensionDetailsForUser,
 };

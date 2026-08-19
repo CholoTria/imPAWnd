@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../src/css/admin-shared.css">
+  <script src="../../src/js/smart-refresh.js"></script>
   <style>
     * { font-family: 'Inter', sans-serif; }
 
@@ -287,7 +288,7 @@
       <!-- ── Stats Cards ─────────────────────────────────────────── -->
       <div class="grid grid-cols-2 gap-5">
         <!-- Total Users -->
-        <div class="bg-white rounded-2xl px-6 py-5 border border-slate-200/70 shadow-sm flex items-center space-x-4">
+        <div onclick="switchAccountView('active')" class="bg-white rounded-2xl px-6 py-5 border border-slate-200/70 shadow-sm flex items-center space-x-4 cursor-pointer hover:shadow-md transition-shadow">
           <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 flex-shrink-0">
             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
@@ -305,7 +306,7 @@
         </div>
 
         <!-- Verification Requests -->
-        <div class="bg-white rounded-2xl px-6 py-5 border border-slate-200/70 shadow-sm flex items-center space-x-4">
+        <div onclick="switchAccountView('verification')" class="bg-white rounded-2xl px-6 py-5 border border-slate-200/70 shadow-sm flex items-center space-x-4 cursor-pointer hover:shadow-md transition-shadow">
           <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 flex-shrink-0">
             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
@@ -324,11 +325,32 @@
         </div>
       </div>
 
-      <!-- ── Verified Accounts Table ─────────────────────────────── -->
-      <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm relative">
-        <!-- Table Header -->
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-          <h2 class="text-base font-bold text-slate-900">Verified Accounts</h2>
+      <!-- ── View Switcher Navigation Bar ── -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl w-fit flex-wrap">
+          <button id="tab-btn-active" onclick="switchAccountView('active')"
+            class="px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white text-blue-600 shadow-xs border border-slate-200/50 flex items-center gap-2">
+            <span>Active Residents</span>
+            <span id="badge-active-count" class="px-2 py-0.5 rounded-full text-[10px] bg-blue-50 text-blue-700 font-extrabold">—</span>
+          </button>
+          <button id="tab-btn-suspended" onclick="switchAccountView('suspended')"
+            class="px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 bg-transparent flex items-center gap-2">
+            <span>Suspended Accounts</span>
+            <span id="badge-suspended-count" class="px-2 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800 font-extrabold">—</span>
+          </button>
+          <button id="tab-btn-verification" onclick="switchAccountView('verification')"
+            class="px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 bg-transparent flex items-center gap-2">
+            <span>Verification Requests</span>
+            <span id="badge-verification-count" class="px-2 py-0.5 rounded-full text-[10px] bg-amber-50 text-amber-700 font-extrabold">—</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Registered Accounts Card (Active Residents & Suspended Accounts) ── -->
+      <div id="card-registered-accounts" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm relative">
+        <!-- Table Header Controls: Search & Role Filter -->
+        <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 id="registered-accounts-title" class="text-base font-bold text-slate-900">Registered Accounts</h2>
           <div class="flex items-center space-x-3">
             <!-- Search -->
             <div class="relative">
@@ -338,12 +360,12 @@
               <input id="search-verified" type="text" placeholder="Search by name, email or role…"
                 class="pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 w-64 transition-all duration-200">
             </div>
-            <div class="relative">
+            <div id="filter-role-verified-container" class="relative">
               <select id="filter-role-verified" onchange="verifiedPage=1; fetchVerifiedUsers()"
                 class="custom-select pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs transition-all">
                 <option value="">All Roles</option>
-                <option value="Admin">Admin</option>
                 <option value="Resident">Resident</option>
+                <option value="Admin">Admin</option>
                 <option value="Dog Catcher">Dog Catcher</option>
                 <option value="Caretaker">Caretaker</option>
               </select>
@@ -354,13 +376,22 @@
         <!-- Table -->
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
+            <colgroup>
+              <col class="w-[28%]">
+              <col class="w-[14%]">
+              <col class="w-[16%]">
+              <col class="w-[14%]">
+              <col class="w-[14%]">
+              <col class="w-[14%]">
+            </colgroup>
             <thead>
               <tr class="bg-slate-50 border-b border-slate-100 sticky top-0">
-                <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">User</th>
-                <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Role</th>
-                <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">ID Status</th>
-                <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Email Status</th>
-                <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Details</th>
+                <th class="text-left px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">User</th>
+                <th class="text-left px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Role</th>
+                <th class="text-left px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Account Status</th>
+                <th class="text-left px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">ID Status</th>
+                <th class="text-left px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Email Status</th>
+                <th class="text-center px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Details</th>
               </tr>
             </thead>
             <tbody id="verified-tbody">
@@ -377,27 +408,17 @@
       </div>
 
       <!-- ── Verification Requests Table ─────────────────────────── -->
-      <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm relative">
+      <div id="card-verification-requests" class="hidden bg-white rounded-2xl border border-slate-200/70 shadow-sm relative">
         <!-- Table Header -->
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 class="text-base font-bold text-slate-900">Verification Requests</h2>
           <div class="flex items-center space-x-3">
             <div class="relative">
               <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
               </svg>
-              <input id="search-requests" type="text" placeholder="Search by name, email or role…"
+              <input id="search-requests" type="text" placeholder="Search by name or email…"
                 class="pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 w-64 transition-all duration-200">
-            </div>
-            <div class="relative">
-              <select id="filter-role-requests" onchange="requestsPage=1; fetchVerificationRequests()"
-                class="custom-select pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs transition-all">
-                <option value="">All Roles</option>
-                <option value="Admin">Admin</option>
-                <option value="Resident">Resident</option>
-                <option value="Dog Catcher">Dog Catcher</option>
-                <option value="Caretaker">Caretaker</option>
-              </select>
             </div>
           </div>
         </div>
@@ -405,13 +426,20 @@
         <!-- Table -->
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
+            <colgroup>
+              <col class="w-[30%]">
+              <col class="w-[16%]">
+              <col class="w-[18%]">
+              <col class="w-[18%]">
+              <col class="w-[18%]">
+            </colgroup>
             <thead>
               <tr class="bg-slate-50 border-b border-slate-100 sticky top-0">
-                <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">User</th>
-                <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Role</th>
-                <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">ID Status</th>
-                <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Email Status</th>
-                <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Action</th>
+                <th class="text-left px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">User</th>
+                <th class="text-left px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Role</th>
+                <th class="text-left px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">ID Status</th>
+                <th class="text-left px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Email Status</th>
+                <th class="text-center px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Action</th>
               </tr>
             </thead>
             <tbody id="requests-tbody">
@@ -722,21 +750,242 @@
             <span id="d-vby" class="text-sm font-semibold text-slate-800">—</span>
           </div>
         </div>
+
+        <!-- Account Status -->
+        <div class="border-t border-slate-100 pt-4">
+          <div class="flex items-center justify-between">
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide">Account Status</p>
+            <span id="d-account-status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Active
+            </span>
+          </div>
+        </div>
       </div>
 
       <!-- Action Buttons -->
-      <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-end space-x-3 flex-shrink-0">
+      <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-end space-x-3 flex-shrink-0 flex-wrap gap-y-2">
+        <button id="d-btn-suspend" onclick="confirmSuspendUser(currentDetailsRow)"
+          class="hidden px-4 py-2 text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 hover:border-amber-300 rounded-xl transition-all duration-200">
+          Suspend Resident
+        </button>
         <button id="d-btn-delete" onclick="confirmDeleteUser(currentDetailsRow?.id, currentDetailsRow?.name)"
-          class="hidden px-5 py-2.5 text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-100 hover:border-red-200 rounded-xl transition-all duration-200">
+          class="hidden px-4 py-2 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-100 hover:border-red-200 rounded-xl transition-all duration-200">
           Delete User
         </button>
         <button id="d-btn-reject" onclick="handleRejectVerified()"
-          class="hidden px-5 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-red-50 hover:text-red-600 border border-slate-200 hover:border-red-200 rounded-xl transition-all duration-200">
+          class="hidden px-4 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-red-50 hover:text-red-600 border border-slate-200 hover:border-red-200 rounded-xl transition-all duration-200">
           Reject Verification
         </button>
         <button onclick="closeModal('modal-details')"
-          class="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-all duration-200">
+          class="px-4 py-2 text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-all duration-200">
           Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MODAL: VIEW SUSPENSION DETAILS
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="modal-suspension-details" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="modal-overlay absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="closeModal('modal-suspension-details')"></div>
+    <div class="modal-box relative bg-white rounded-2xl shadow-2xl w-full max-w-lg z-10 overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
+            <svg class="w-4.5 h-4.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+          </div>
+          <span>Suspension Details</span>
+        </h3>
+        <button onclick="closeModal('modal-suspension-details')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="px-6 py-5 space-y-4 overflow-y-auto flex-1 text-sm">
+        
+        <!-- Resident Info Header -->
+        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
+          <div class="min-w-0 flex-1">
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-0.5">Resident</p>
+            <p id="sd-user-name" class="text-sm font-bold text-slate-900 truncate">—</p>
+            <p id="sd-user-email" class="text-xs text-slate-500 truncate">—</p>
+          </div>
+          <div class="text-left sm:text-right flex-shrink-0">
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-0.5">Suspension Status</p>
+            <span id="sd-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 border border-amber-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              Suspended
+            </span>
+          </div>
+        </div>
+
+        <!-- Suspension Reason Box -->
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+            Suspension Reason
+          </label>
+          <div class="p-4 bg-amber-50/70 border border-amber-200/90 rounded-xl text-amber-950 font-medium text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words max-h-52 overflow-y-auto" id="sd-reason">
+            —
+          </div>
+        </div>
+
+        <!-- Metadata Grid: Suspended Date & Suspended By -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-1">Suspended Date</p>
+            <div class="flex items-center gap-2 text-slate-800 font-semibold text-xs sm:text-sm">
+              <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <span id="sd-suspended-at">—</span>
+            </div>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-1">Suspended By</p>
+            <div class="flex items-center gap-2 text-slate-800 font-semibold text-xs sm:text-sm">
+              <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+              </svg>
+              <span id="sd-suspended-by">Admin</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Notice -->
+        <div class="p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-xs text-blue-800 flex items-start gap-2.5">
+          <svg class="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <p class="leading-relaxed">
+            While suspended, this resident cannot submit new stray animal reports. Restoring their account will immediately re-enable stray animal reporting and dispatch an automated confirmation notification.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Footer Action Buttons -->
+      <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-between flex-shrink-0 bg-slate-50/50">
+        <button onclick="closeModal('modal-suspension-details')"
+          class="px-4 py-2.5 text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-all duration-200">
+          Close
+        </button>
+        <button id="btn-unsuspend-from-modal" onclick="confirmUnsuspendUser(currentSuspensionRow)"
+          class="px-5 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md shadow-emerald-500/20 hover:shadow-emerald-500/30 transition-all duration-200 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>Unsuspend Resident</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MODAL: SUSPEND RESIDENT
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="modal-suspend" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="modal-overlay absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="closeModal('modal-suspend')"></div>
+    <div class="modal-box relative bg-white rounded-2xl shadow-2xl w-full max-w-md z-10 overflow-hidden">
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <svg class="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+          <span>Suspend Resident</span>
+        </h3>
+        <button onclick="closeModal('modal-suspend')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="px-6 py-5 space-y-4">
+        <div>
+          <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1">Resident</p>
+          <p id="suspend-user-name" class="text-sm font-bold text-slate-900 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-100">—</p>
+        </div>
+
+        <div>
+          <label for="suspend-reason" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1.5">
+            Reason for Suspension <span class="text-rose-500">*</span>
+          </label>
+          <textarea id="suspend-reason" rows="3" placeholder="Enter reason for suspension (e.g. Repeated false stray reports, violation of community rules)..."
+            class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 text-slate-800 placeholder-slate-400 transition-all resize-none"></textarea>
+          <p id="suspend-error-msg" class="hidden text-xs text-rose-500 font-semibold mt-1"></p>
+        </div>
+
+        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200/60 text-xs text-amber-900 space-y-1">
+          <p class="font-bold">System Consequences:</p>
+          <ul class="list-disc list-inside space-y-0.5 text-amber-800">
+            <li>Resident will be blocked from submitting stray animal reports.</li>
+            <li>Resident will receive an automated suspension notification.</li>
+            <li>Resident's profile will reflect Suspended account status.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-end space-x-3">
+        <button onclick="closeModal('modal-suspend')"
+          class="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-all duration-200">
+          Cancel
+        </button>
+        <button id="btn-confirm-suspend" onclick="handleSuspendResident()"
+          class="px-5 py-2.5 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-md shadow-amber-500/20 hover:shadow-amber-500/30 transition-all duration-200 flex items-center gap-2">
+          <span>Suspend Resident</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MODAL: UNSUSPEND / RESTORE RESIDENT
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="modal-unsuspend" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="modal-overlay absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="closeModal('modal-unsuspend')"></div>
+    <div class="modal-box relative bg-white rounded-2xl shadow-2xl w-full max-w-md z-10 overflow-hidden">
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <svg class="w-5 h-5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>Restore Resident Account</span>
+        </h3>
+        <button onclick="closeModal('modal-unsuspend')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="px-6 py-5 space-y-4">
+        <div>
+          <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1">Resident</p>
+          <p id="unsuspend-user-name" class="text-sm font-bold text-slate-900 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-100">—</p>
+        </div>
+
+        <p class="text-sm text-slate-700 leading-relaxed">Are you sure you want to restore this resident's account back to Active? They will immediately regain the ability to submit stray animal reports and will receive an automated restoration notification.</p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-end space-x-3">
+        <button onclick="closeModal('modal-unsuspend')"
+          class="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-all duration-200">
+          Cancel
+        </button>
+        <button id="btn-confirm-unsuspend" onclick="handleUnsuspendResident()"
+          class="px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md shadow-emerald-500/20 hover:shadow-emerald-500/30 transition-all duration-200 flex items-center gap-2">
+          <span>Restore Account</span>
         </button>
       </div>
     </div>
@@ -1056,6 +1305,20 @@
       return `<span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full ${cls}">${role}</span>`;
     }
 
+    function accountStatusBadge(status) {
+      const isSuspended = (status || '').toLowerCase() === 'suspended';
+      if (isSuspended) {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          Suspended
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        Active
+      </span>`;
+    }
+
     function statusDot(status) {
       const lower = (status || '').toLowerCase();
       let label = 'Pending';
@@ -1069,7 +1332,7 @@
         dotClass = 'dot-inactive';
       }
 
-      return `<span class="flex items-center space-x-1.5">
+      return `<span class="inline-flex items-center space-x-1.5">
         <span class="w-2 h-2 rounded-full ${dotClass}"></span>
         <span class="text-xs font-semibold text-slate-600">${label}</span>
       </span>`;
@@ -1156,30 +1419,293 @@
         if (!res.ok) throw new Error('API failed');
         const data = await res.json();
         
-        document.getElementById('stat-total').textContent = (data.totalUsers || 0).toLocaleString();
-        document.getElementById('stat-verif').textContent = (data.pendingVerifications || 0).toLocaleString();
-        document.getElementById('stat-total-growth').textContent = `↑ +${data.newUsersThisWeek || 0} this week`;
+        const elTotal = document.getElementById('stat-total') || document.getElementById('stat-total-users');
+        if (elTotal) elTotal.textContent = (data.totalUsers || 0).toLocaleString();
+        
+        const elVerif = document.getElementById('stat-verif');
+        if (elVerif) elVerif.textContent = (data.pendingVerifications || 0).toLocaleString();
+        
+        const elGrowth = document.getElementById('stat-total-growth');
+        if (elGrowth) elGrowth.textContent = `↑ +${data.newUsersThisWeek || 0} this week`;
+        
+        updateAccountTabCounts();
       } catch (err) {
         console.error('Failed to load stats:', err);
-        document.getElementById('stat-total').textContent = '—';
-        document.getElementById('stat-verif').textContent = '—';
-        document.getElementById('stat-total-growth').textContent = 'Unable to load';
+        const elTotal = document.getElementById('stat-total') || document.getElementById('stat-total-users');
+        if (elTotal) elTotal.textContent = '—';
+        const elVerif = document.getElementById('stat-verif');
+        if (elVerif) elVerif.textContent = '—';
+        const elGrowth = document.getElementById('stat-total-growth');
+        if (elGrowth) elGrowth.textContent = 'Unable to load';
       }
     }
 
-    // ─── Load Verified Users ───────────────────────────────────────────────────────
+    // ─── View Switcher Controls (Active / Suspended / Verification) ─────────────────
+    let currentAccountView = 'active'; // 'active' | 'suspended' | 'verification'
+    let fetchVerifiedSeq = 0;
+    let fetchRequestsSeq = 0;
+    const accountViewCache = {
+      active: null,
+      suspended: null,
+      verification: null
+    };
+
+    function renderSkeletonRows(tbody, cols = 6) {
+      if (!tbody) return;
+      tbody.innerHTML = Array.from({ length: 4 }).map(() => `
+        <tr class="border-b border-slate-50 animate-pulse">
+          <td class="px-6 py-4">
+            <div class="flex items-center space-x-3">
+              <div class="w-8 h-8 rounded-full bg-slate-100"></div>
+              <div class="space-y-1.5">
+                <div class="w-28 h-3.5 bg-slate-200 rounded"></div>
+                <div class="w-36 h-2.5 bg-slate-100 rounded"></div>
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-4"><div class="w-16 h-5 bg-slate-100 rounded-full"></div></td>
+          <td class="px-4 py-4"><div class="w-16 h-5 bg-slate-100 rounded-full"></div></td>
+          <td class="px-4 py-4"><div class="w-20 h-4 bg-slate-100 rounded"></div></td>
+          <td class="px-4 py-4"><div class="w-20 h-4 bg-slate-100 rounded"></div></td>
+          <td class="px-4 py-4 text-center"><div class="w-24 h-7 bg-slate-100 rounded-lg mx-auto"></div></td>
+        </tr>
+      `).join('');
+    }
+
+    function switchAccountView(view) {
+      currentAccountView = view;
+
+      const activeBtn = document.getElementById('tab-btn-active');
+      const suspBtn = document.getElementById('tab-btn-suspended');
+      const verifBtn = document.getElementById('tab-btn-verification');
+      const regCard = document.getElementById('card-registered-accounts');
+      const verifCard = document.getElementById('card-verification-requests');
+      const regTitle = document.getElementById('registered-accounts-title');
+
+      const inactiveCls = 'px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 bg-transparent flex items-center gap-2';
+      if (activeBtn) activeBtn.className = inactiveCls;
+      if (suspBtn) suspBtn.className = inactiveCls;
+      if (verifBtn) verifBtn.className = inactiveCls;
+
+      if (view === 'active') {
+        if (activeBtn) activeBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white text-blue-600 shadow-xs border border-slate-200/50 flex items-center gap-2';
+        if (regCard) regCard.classList.remove('hidden');
+        if (verifCard) verifCard.classList.add('hidden');
+        if (regTitle) regTitle.textContent = 'Active Residents';
+        const roleContainer = document.getElementById('filter-role-verified-container');
+        if (roleContainer) roleContainer.classList.remove('hidden');
+        verifiedPage = 1;
+
+        // Instant render from cache (0ms delay)
+        const searchVal = document.getElementById('search-verified')?.value.trim() || '';
+        const roleFilter = document.getElementById('filter-role-verified')?.value || '';
+        if (accountViewCache.active && !searchVal && !roleFilter) {
+          renderVerifiedUsersTable(accountViewCache.active.users, accountViewCache.active.total, 'active');
+        } else if (!accountViewCache.active) {
+          renderSkeletonRows(document.getElementById('verified-tbody'));
+        }
+        fetchVerifiedUsers();
+      } else if (view === 'suspended') {
+        if (suspBtn) suspBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white text-amber-700 shadow-xs border border-slate-200/50 flex items-center gap-2';
+        if (regCard) regCard.classList.remove('hidden');
+        if (verifCard) verifCard.classList.add('hidden');
+        if (regTitle) regTitle.textContent = 'Suspended Accounts';
+        const roleContainer = document.getElementById('filter-role-verified-container');
+        if (roleContainer) roleContainer.classList.add('hidden');
+        const roleFilterEl = document.getElementById('filter-role-verified');
+        if (roleFilterEl) roleFilterEl.value = '';
+        verifiedPage = 1;
+
+        // Instant render from cache (0ms delay)
+        const searchVal = document.getElementById('search-verified')?.value.trim() || '';
+        if (accountViewCache.suspended && !searchVal) {
+          renderVerifiedUsersTable(accountViewCache.suspended.users, accountViewCache.suspended.total, 'suspended');
+        } else if (!accountViewCache.suspended) {
+          renderSkeletonRows(document.getElementById('verified-tbody'));
+        }
+        fetchVerifiedUsers();
+      } else if (view === 'verification') {
+        if (verifBtn) verifBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white text-blue-600 shadow-xs border border-slate-200/50 flex items-center gap-2';
+        if (regCard) regCard.classList.add('hidden');
+        if (verifCard) verifCard.classList.remove('hidden');
+        requestsPage = 1;
+
+        const searchVal = document.getElementById('search-requests')?.value.trim() || '';
+        if (accountViewCache.verification && !searchVal) {
+          renderRequestsTable(accountViewCache.verification.slice, accountViewCache.verification.total, accountViewCache.verification.pages);
+        } else if (!accountViewCache.verification) {
+          renderSkeletonRows(document.getElementById('requests-tbody'), 5);
+        }
+        fetchVerificationRequests();
+      }
+    }
+
+    async function updateAccountTabCounts() {
+      try {
+        const [resActive, resSusp, resVerif] = await Promise.all([
+          fetch('/api/admin/users?limit=1&account_status=Active', { headers: API_HEADERS }),
+          fetch('/api/admin/users?limit=1&account_status=Suspended', { headers: API_HEADERS }),
+          fetch('/api/admin/verifications?limit=1&status=pending', { headers: API_HEADERS })
+        ]);
+        if (resActive.ok) {
+          const d = await resActive.json();
+          const badge = document.getElementById('badge-active-count');
+          if (badge) badge.textContent = (d.total || 0).toLocaleString();
+        }
+        if (resSusp.ok) {
+          const d = await resSusp.json();
+          const badge = document.getElementById('badge-suspended-count');
+          if (badge) badge.textContent = (d.total || 0).toLocaleString();
+        }
+        if (resVerif.ok) {
+          const d = await resVerif.json();
+          const badge = document.getElementById('badge-verification-count');
+          if (badge) badge.textContent = (d.total || 0).toLocaleString();
+        }
+      } catch (e) {
+        console.warn('Failed to load account tab counts:', e);
+      }
+    }
+
+    // ─── Render Helper for Verified Users Table ──────────────────────────────────
+    function renderVerifiedUsersTable(users, total, expectedView) {
+      const tbody  = document.getElementById('verified-tbody');
+      const showEl = document.getElementById('verified-showing');
+      const pagEl  = document.getElementById('verified-pagination');
+      if (!tbody || !showEl || !pagEl) return;
+
+      const pages = Math.ceil(total / PAGE_SIZE);
+
+      if (users.length === 0) {
+        if (expectedView === 'suspended') {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="px-6 py-12 text-center">
+                <div class="max-w-sm mx-auto flex flex-col items-center justify-center text-center space-y-2">
+                  <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-1">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                  </div>
+                  <h3 class="text-base font-extrabold text-slate-900">No Suspended Accounts</h3>
+                  <p class="text-xs text-slate-500 leading-relaxed font-medium">
+                    There are currently no suspended resident accounts. All registered users have full reporting privileges.
+                  </p>
+                </div>
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="px-6 py-12 text-center">
+                <div class="max-w-sm mx-auto flex flex-col items-center justify-center text-center space-y-2">
+                  <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-1">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                  </div>
+                  <h3 class="text-base font-extrabold text-slate-900">No Active Accounts Found</h3>
+                  <p class="text-xs text-slate-500 leading-relaxed font-medium">
+                    No active user accounts found matching your current filter or search criteria.
+                  </p>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+        showEl.textContent = `Showing 0 of 0 ${expectedView === 'suspended' ? 'suspended' : 'active'} accounts`;
+        pagEl.innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => {
+        const fullName = `${u.given_name} ${u.last_name}`;
+        const idVerified = u.id_verified ? 'Verified' : 'Unverified';
+        const emailVerified = u.email_verified ? 'Verified' : 'Unverified';
+        const accountStatus = u.account_status || 'Active';
+
+        const uObj = {
+          id: u.user_id,
+          name: fullName,
+          email: u.email,
+          role: u.role,
+          account_status: accountStatus,
+          suspension_reason: u.suspension_reason || null,
+          suspended_at: u.suspended_at || null,
+          suspended_by: u.suspended_by || null,
+          suspended_by_name: u.suspended_by_name || null,
+          status: idVerified,
+          given: u.given_name,
+          middle: u.middle_name,
+          last: u.last_name,
+          phone: u.phone_number,
+          sex: u.sex,
+          house: u.house_number,
+          street: u.street,
+          barangay: u.barangay,
+          vstatus: idVerified,
+          vmethod: 'System Record',
+          vby: 'Admin Panel'
+        };
+
+        return `
+          <tr class="table-row border-b border-slate-50 transition-colors cursor-default">
+            <td class="px-6 py-3.5">
+              <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0"
+                  style="background: ${stringToColor(fullName)}">
+                  ${fullName.charAt(0)}
+                </div>
+                <div>
+                  <p class="text-sm font-semibold text-slate-800 leading-snug">${fullName}</p>
+                  <p class="text-xs text-slate-400">${u.email}</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3.5">${roleBadge(u.role)}</td>
+            <td class="px-4 py-3.5">${accountStatusBadge(accountStatus)}</td>
+            <td class="px-4 py-3.5">${statusDot(idVerified)}</td>
+            <td class="px-4 py-3.5">${statusDot(emailVerified)}</td>
+            <td class="px-4 py-3.5 text-center">
+              <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                <button onclick='openDetailsModal(${JSON.stringify(uObj)})'
+                  class="px-2.5 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-100 hover:border-blue-200 transition-all duration-150">
+                  View Details
+                </button>
+                ${(u.role || '').toLowerCase() === 'resident' && accountStatus.toLowerCase() === 'suspended' ? `
+                <button onclick='openSuspensionDetailsModal(${JSON.stringify(uObj)})'
+                  class="px-2.5 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-lg border border-amber-200 hover:border-amber-300 transition-all duration-150 flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                  <span>View Suspension Details</span>
+                </button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const startIdx = (verifiedPage - 1) * PAGE_SIZE;
+      showEl.textContent = `Showing ${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, total)} of ${total.toLocaleString()} users`;
+      renderPagination(pagEl, verifiedPage, pages, (p) => { verifiedPage = p; fetchVerifiedUsers(); });
+    }
+
+    // ─── Load Verified Users (Active / Suspended) ──────────────────────────────────
     async function fetchVerifiedUsers() {
-      const searchVal  = document.getElementById('search-verified').value.trim();
-      const roleFilter = document.getElementById('filter-role-verified')?.value || '';
-      const tbody      = document.getElementById('verified-tbody');
-      const showEl     = document.getElementById('verified-showing');
-      const pagEl      = document.getElementById('verified-pagination');
+      const thisSeq = ++fetchVerifiedSeq;
+      const expectedView = currentAccountView;
+      if (expectedView === 'verification') return;
+
+      const searchVal  = document.getElementById('search-verified')?.value.trim() || '';
+      const roleFilter = expectedView === 'suspended' ? '' : (document.getElementById('filter-role-verified')?.value || '');
 
       try {
         const queryParams = new URLSearchParams({
           page: verifiedPage,
           limit: PAGE_SIZE,
-          search: searchVal
+          search: searchVal,
+          account_status: expectedView === 'suspended' ? 'Suspended' : 'Active'
         });
         if (roleFilter) queryParams.set('role', roleFilter);
 
@@ -1187,87 +1713,134 @@
         if (!res.ok) throw new Error('API failed');
         
         const data = await res.json();
+
+        // Guard against race conditions when switching tabs
+        if (thisSeq !== fetchVerifiedSeq || currentAccountView !== expectedView) return;
+
         const users = data.users || [];
         const total = data.total || 0;
-        const pages = Math.ceil(total / PAGE_SIZE);
 
-        if (users.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-10 text-center text-slate-400 text-sm">No verified users found.</td></tr>';
-          showEl.textContent = 'Showing 0 of 0 users';
-          pagEl.innerHTML = '';
-          return;
+        // Cache clean unfiltered view data
+        if (!searchVal && !roleFilter && verifiedPage === 1) {
+          accountViewCache[expectedView] = { users, total };
         }
 
-        tbody.innerHTML = users.map(u => {
-          const fullName = `${u.given_name} ${u.last_name}`;
-          const idVerified = u.id_verified ? 'Verified' : 'Unverified';
-          const emailVerified = u.email_verified ? 'Verified' : 'Unverified';
+        // Update active tab badge immediately without extra network roundtrips
+        if (expectedView === 'active') {
+          const b = document.getElementById('badge-active-count');
+          if (b) b.textContent = total.toLocaleString();
+        } else if (expectedView === 'suspended') {
+          const b = document.getElementById('badge-suspended-count');
+          if (b) b.textContent = total.toLocaleString();
+        }
 
-          const uObj = {
-            id: u.user_id,
-            name: fullName,
-            email: u.email,
-            role: u.role,
-            status: idVerified,
-            given: u.given_name,
-            middle: u.middle_name,
-            last: u.last_name,
-            phone: u.phone_number,
-            sex: u.sex,
-            house: u.house_number,
-            street: u.street,
-            barangay: u.barangay,
-            vstatus: idVerified,
-            vmethod: 'System Record',
-            vby: 'Admin Panel'
-          };
-
-           return `
-             <tr class="table-row border-b border-slate-50 transition-colors cursor-default">
-               <td class="px-6 py-3.5">
-                 <div class="flex items-center space-x-3">
-                   <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0"
-                     style="background: ${stringToColor(fullName)}">
-                     ${fullName.charAt(0)}
-                   </div>
-                   <div>
-                     <p class="text-sm font-semibold text-slate-800 leading-snug">${fullName}</p>
-                     <p class="text-xs text-slate-400">${u.email}</p>
-                   </div>
-                 </div>
-               </td>
-               <td class="px-4 py-3.5">${roleBadge(u.role)}</td>
-               <td class="px-4 py-3.5">${statusDot(idVerified)}</td>
-               <td class="px-4 py-3.5">${statusDot(emailVerified)}</td>
-               <td class="px-4 py-3.5">
-                 <button onclick='openDetailsModal(${JSON.stringify(uObj)})'
-                   class="px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-100 hover:border-blue-200 transition-all duration-150">
-                   View Details
-                 </button>
-               </td>
-             </tr>
-           `;
-         }).join('');
-
-        const startIdx = (verifiedPage - 1) * PAGE_SIZE;
-        showEl.textContent = `Showing ${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, total)} of ${total.toLocaleString()} users`;
-        renderPagination(pagEl, verifiedPage, pages, (p) => { verifiedPage = p; fetchVerifiedUsers(); });
-
+        renderVerifiedUsersTable(users, total, expectedView);
       } catch (err) {
         console.error('Failed to load verified users:', err);
-        tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-10 text-center text-red-500 text-sm font-medium">Failed to load users. Please refresh the page or contact support.</td></tr>';
-        showEl.textContent = 'Showing 0 of 0 users';
-        pagEl.innerHTML = '';
+        const tbody = document.getElementById('verified-tbody');
+        const showEl = document.getElementById('verified-showing');
+        const pagEl = document.getElementById('verified-pagination');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-10 text-center text-red-500 text-sm font-medium">Failed to load users. Please refresh the page or contact support.</td></tr>';
+        if (showEl) showEl.textContent = 'Showing 0 of 0 users';
+        if (pagEl) pagEl.innerHTML = '';
       }
+    }
+
+    // ─── Render Helper for Verification Requests Table ───────────────────────────
+    function renderRequestsTable(slice, total, pages) {
+      const tbody  = document.getElementById('requests-tbody');
+      const showEl = document.getElementById('requests-showing');
+      const pagEl  = document.getElementById('requests-pagination');
+      if (!tbody || !showEl || !pagEl) return;
+
+      if (slice.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="px-6 py-12 text-center">
+              <div class="max-w-sm mx-auto flex flex-col items-center justify-center text-center space-y-2">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-1">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138z"/>
+                  </svg>
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900">No Verification Requests</h3>
+                <p class="text-xs text-slate-500 leading-relaxed font-medium">
+                  There are currently no pending verification requests. All submitted resident ID verifications have been processed.
+                </p>
+              </div>
+            </td>
+          </tr>
+        `;
+        showEl.textContent = `Showing 0–0 of 0 requests`;
+        pagEl.innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = slice.map(r => {
+        const u = r.user || {};
+        const fullName = `${u.given_name} ${u.last_name}`;
+        const rObj = {
+          id: r.verification_id,
+          name: fullName,
+          email: u.email,
+          role: u.role,
+          vstatus: r.verification_status,
+          given: u.given_name,
+          middle: u.middle_name,
+          last: u.last_name,
+          phone: u.phone_number,
+          sex: u.sex,
+          street: u.street,
+          barangay: u.barangay,
+          vmethod: r.verification_method,
+          idtype: r.id_type,
+          imgFront: r.id_picture_front_url || PLACEHOLDER_ID_FRONT,
+          imgBack: r.id_picture_back_url || PLACEHOLDER_ID_BACK
+        };
+
+        const reqIdVerified = r.verification_status;
+        const reqEmailVerified = u.email_verified ? 'Verified' : 'Unverified';
+
+        return `
+          <tr class="table-row border-b border-slate-50 transition-colors cursor-default">
+            <td class="px-6 py-3.5">
+              <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0"
+                  style="background: ${stringToColor(fullName)}">
+                  ${fullName.charAt(0)}
+                </div>
+                <div>
+                  <p class="text-sm font-semibold text-slate-800 leading-snug">${fullName}</p>
+                  <p class="text-xs text-slate-400">${u.email}</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3.5">${roleBadge(u.role)}</td>
+            <td class="px-4 py-3.5">${statusDot(reqIdVerified)}</td>
+            <td class="px-4 py-3.5">${statusDot(reqEmailVerified)}</td>
+            <td class="px-4 py-3.5 text-center">
+              <div class="flex items-center justify-center">
+                <button onclick='openVerifModal(${JSON.stringify(rObj)})'
+                  class="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm shadow-blue-500/20 transition-all duration-150">
+                  View Request
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const startIdx = (requestsPage - 1) * PAGE_SIZE;
+      showEl.textContent = `Showing ${total > 0 ? startIdx + 1 : 0}–${Math.min(startIdx + PAGE_SIZE, total)} of ${total.toLocaleString()} requests`;
+      renderPagination(pagEl, requestsPage, pages, (p) => { requestsPage = p; fetchVerificationRequests(); });
     }
 
     // ─── Load Verification Requests ────────────────────────────────────────────────
     async function fetchVerificationRequests() {
-      const searchVal  = document.getElementById('search-requests').value.trim();
-      const roleFilter = document.getElementById('filter-role-requests')?.value || '';
-      const tbody      = document.getElementById('requests-tbody');
-      const showEl     = document.getElementById('requests-showing');
-      const pagEl      = document.getElementById('requests-pagination');
+      const thisSeq = ++fetchRequestsSeq;
+      if (currentAccountView !== 'verification') return;
+
+      const searchVal = document.getElementById('search-requests')?.value.trim() || '';
 
       try {
         const queryParams = new URLSearchParams({
@@ -1276,7 +1849,6 @@
           status: 'pending',
           search: searchVal
         });
-        if (roleFilter) queryParams.set('role', roleFilter);
 
         const res = await fetch(`/api/admin/verifications?${queryParams}`, { headers: API_HEADERS });
         if (!res.ok) throw new Error('API failed');
@@ -1297,6 +1869,9 @@
           requests = requests.concat(rejectedData.requests || []);
         }
 
+        // Guard against race conditions when switching tabs
+        if (thisSeq !== fetchRequestsSeq || currentAccountView !== 'verification') return;
+
         requests.sort((a, b) => new Date(b.submitted_at) - new Date(a.submitted_at));
 
         const total = requests.length;
@@ -1305,76 +1880,25 @@
         const end = start + PAGE_SIZE;
         const slice = requests.slice(start, end);
 
-        if (slice.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-10 text-center text-slate-400 text-sm">No verification requests found.</td></tr>';
-          showEl.textContent = `Showing 0–0 of ${total} requests`;
-          renderPagination(pagEl, requestsPage, pages, (p) => { requestsPage = p; fetchVerificationRequests(); });
-          return;
+        // Cache clean unfiltered view data
+        if (!searchVal && requestsPage === 1) {
+          accountViewCache.verification = { slice, total, pages };
         }
 
-        tbody.innerHTML = slice.map(r => {
-          const u = r.user || {};
-          const fullName = `${u.given_name} ${u.last_name}`;
-          const rObj = {
-            id: r.verification_id,
-            name: fullName,
-            email: u.email,
-            role: u.role,
-            vstatus: r.verification_status,
-            given: u.given_name,
-            middle: u.middle_name,
-            last: u.last_name,
-            phone: u.phone_number,
-            sex: u.sex,
-            street: u.street,
-            barangay: u.barangay,
-            vmethod: r.verification_method,
-            idtype: r.id_type,
-            imgFront: r.id_picture_front_url || PLACEHOLDER_ID_FRONT,
-            imgBack: r.id_picture_back_url || PLACEHOLDER_ID_BACK
-          };
+        const b = document.getElementById('badge-verification-count');
+        if (b) b.textContent = total.toLocaleString();
 
-          const reqIdVerified = r.verification_status;
-          const reqEmailVerified = u.email_verified ? 'Verified' : 'Unverified';
-
-          return `
-            <tr class="table-row border-b border-slate-50 transition-colors cursor-default">
-              <td class="px-6 py-3.5">
-                <div class="flex items-center space-x-3">
-                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0"
-                    style="background: ${stringToColor(fullName)}">
-                    ${fullName.charAt(0)}
-                  </div>
-                  <div>
-                    <p class="text-sm font-semibold text-slate-800 leading-snug">${fullName}</p>
-                    <p class="text-xs text-slate-400">${u.email}</p>
-                  </div>
-                </div>
-              </td>
-              <td class="px-4 py-3.5">${roleBadge(u.role)}</td>
-              <td class="px-4 py-3.5">${statusDot(reqIdVerified)}</td>
-              <td class="px-4 py-3.5">${statusDot(reqEmailVerified)}</td>
-              <td class="px-4 py-3.5">
-                <button onclick='openVerifModal(${JSON.stringify(rObj)})'
-                  class="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm shadow-blue-500/20 transition-all duration-150">
-                  View Request
-                </button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        const startIdx = (requestsPage - 1) * PAGE_SIZE;
-        showEl.textContent = `Showing ${total > 0 ? startIdx + 1 : 0}–${Math.min(end, total)} of ${total.toLocaleString()} requests`;
-        renderPagination(pagEl, requestsPage, pages, (p) => { requestsPage = p; fetchVerificationRequests(); });
-
-       } catch (err) {
-         console.error('Failed to load verification requests:', err);
-         tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-10 text-center text-red-500 text-sm font-medium">Unable to load verification requests. Please try again later.</td></tr>';
-         showEl.textContent = 'Showing 0 of 0 requests';
-         pagEl.innerHTML = '';
-       }
-     }
+        renderRequestsTable(slice, total, pages);
+      } catch (err) {
+        console.error('Failed to load verification requests:', err);
+        const tbody = document.getElementById('requests-tbody');
+        const showEl = document.getElementById('requests-showing');
+        const pagEl = document.getElementById('requests-pagination');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-10 text-center text-red-500 text-sm font-medium">Unable to load verification requests. Please try again later.</td></tr>';
+        if (showEl) showEl.textContent = 'Showing 0 of 0 requests';
+        if (pagEl) pagEl.innerHTML = '';
+      }
+    }
 
     function renderPagination(container, current, total, onPage) {
       let btns = '';
@@ -1456,10 +1980,26 @@
       else if (lowerStatus === 'rejected') vsBadge.className += 'bg-red-100 text-red-700';
       else vsBadge.className += 'bg-amber-100 text-amber-700';
 
+      // Account Status section
+      const isSuspended = (user.account_status || '').toLowerCase() === 'suspended';
+      const accBadge = document.getElementById('d-account-status');
+      
+      if (accBadge) {
+        if (isSuspended) {
+          accBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 border border-amber-200';
+          accBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Suspended';
+        } else {
+          accBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200';
+          accBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Active';
+        }
+      }
+
       const btnReject = document.getElementById('d-btn-reject');
       const btnDelete = document.getElementById('d-btn-delete');
+      const btnSuspend = document.getElementById('d-btn-suspend');
 
       const roleLower = (user.role || '').toLowerCase();
+      const isResident = roleLower === 'resident' || roleLower === 'user' || !user.role;
       const isSystemRole = ['caretaker', 'pound caretaker', 'dog catcher', 'catcher', 'admin', 'administrator'].includes(roleLower);
 
       if (lowerStatus === 'verified' || lowerStatus === 'approved') {
@@ -1474,7 +2014,53 @@
         btnDelete.classList.add('hidden');
       }
 
+      // Suspend button visibility (only for active residents)
+      if (isResident && !isSuspended) {
+        btnSuspend?.classList.remove('hidden');
+      } else {
+        btnSuspend?.classList.add('hidden');
+      }
+
       openModal('modal-details');
+    }
+
+    let currentSuspensionRow = null;
+
+    function openSuspensionDetailsModal(user) {
+      if (!user) return;
+      currentSuspensionRow = user;
+
+      const fullName = user.name || `${user.given || ''} ${user.last || ''}`.trim() || 'Resident';
+      const email = user.email || '—';
+      const reason = user.suspension_reason || 'Violation of community terms';
+
+      document.getElementById('sd-user-name').textContent = fullName;
+      document.getElementById('sd-user-email').textContent = email;
+      document.getElementById('sd-reason').textContent = reason;
+
+      let dateStr = '—';
+      if (user.suspended_at) {
+        try {
+          const d = new Date(user.suspended_at);
+          if (!isNaN(d.getTime())) {
+            dateStr = d.toLocaleDateString('en-US', {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            });
+          } else {
+            dateStr = user.suspended_at;
+          }
+        } catch (_) {
+          dateStr = user.suspended_at;
+        }
+      }
+      document.getElementById('sd-suspended-at').textContent = dateStr;
+      document.getElementById('sd-suspended-by').textContent = user.suspended_by_name || 'Admin';
+
+      openModal('modal-suspension-details');
     }
 
     function openVerifModal(user) {
@@ -1532,6 +2118,12 @@
       openModal('modal-verif');
     }
 
+    function clearAccountCache() {
+      accountViewCache.active = null;
+      accountViewCache.suspended = null;
+      accountViewCache.verification = null;
+    }
+
     // ─── Verification Action ──────────────────────────────────────────────────────
     async function handleVerification(action) {
       if (!currentVerifRow) return;
@@ -1563,12 +2155,17 @@
           }
         }
         
-        // Refresh data and close modal after successful action
-        await loadStats();
-        await fetchVerifiedUsers();
-        await fetchVerificationRequests();
+        clearAccountCache();
         closeModal('modal-verif');
         currentVerifRow = null;
+        if (window.SmartRefresh) {
+          window.SmartRefresh.notify('verifications', { action });
+          window.SmartRefresh.notify('users', { action });
+        }
+        await loadStats();
+        await updateAccountTabCounts();
+        await fetchVerifiedUsers();
+        await fetchVerificationRequests();
       } catch (err) {
         showToast('error', err.message || 'Operation failed. Please try again.');
       }
@@ -1593,12 +2190,149 @@
         }
 
         showToast('success', `${currentDetailsRow.name}'s verification has been rejected.`);
+        clearAccountCache();
         closeModal('modal-details');
+        if (window.SmartRefresh) {
+          window.SmartRefresh.notify('verifications', { action: 'reject' });
+          window.SmartRefresh.notify('users', { action: 'reject' });
+        }
         await loadStats();
+        await updateAccountTabCounts();
         await fetchVerifiedUsers();
         await fetchVerificationRequests();
       } catch (err) {
         showToast('error', err.message || 'Operation failed. Please try again.');
+      }
+    }
+
+    // ─── Suspend / Unsuspend Resident Handlers ────────────────────────────────────
+    let userToSuspend = null;
+    let userToUnsuspend = null;
+
+    function confirmSuspendUser(user) {
+      if (!user) return;
+      userToSuspend = user;
+      document.getElementById('suspend-user-name').textContent = `${user.name || user.given || ''} (${user.email || ''})`;
+      document.getElementById('suspend-reason').value = '';
+      const errEl = document.getElementById('suspend-error-msg');
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+      openModal('modal-suspend');
+    }
+
+    async function handleSuspendResident() {
+      if (!userToSuspend) return;
+      const reasonEl = document.getElementById('suspend-reason');
+      const reason = (reasonEl.value || '').trim();
+      const errEl = document.getElementById('suspend-error-msg');
+
+      if (!reason) {
+        if (errEl) {
+          errEl.textContent = 'Please enter a valid suspension reason.';
+          errEl.classList.remove('hidden');
+        }
+        reasonEl.focus();
+        return;
+      }
+
+      if (errEl) errEl.classList.add('hidden');
+      const btn = document.getElementById('btn-confirm-suspend');
+      btn.disabled = true;
+      btn.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Suspending…</span>';
+
+      try {
+        const res = await fetch(`/api/admin/users/${userToSuspend.id}/suspend`, {
+          method: 'POST',
+          headers: API_HEADERS,
+          body: JSON.stringify({ reason })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to suspend resident.');
+
+        clearAccountCache();
+        showToast('success', data.message || 'Resident suspended successfully.');
+        closeModal('modal-suspend');
+        closeModal('modal-details');
+
+        // Optimistic DOM update: remove suspended row from active table if present
+        const activeTbody = document.getElementById('verified-tbody');
+        if (activeTbody && currentAccountView === 'active' && userToSuspend) {
+          const rows = Array.from(activeTbody.querySelectorAll('tr'));
+          rows.forEach(tr => {
+            if (tr.textContent.includes(userToSuspend.email)) tr.remove();
+          });
+        }
+
+        userToSuspend = null;
+        if (window.SmartRefresh) {
+          window.SmartRefresh.notify('user_suspensions', { action: 'suspend' });
+          window.SmartRefresh.notify('users', { action: 'suspend' });
+        }
+        await fetchVerifiedUsers();
+        await updateAccountTabCounts();
+        await loadStats();
+      } catch (err) {
+        showToast('error', err.message || 'Operation failed. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Suspend Resident</span>';
+      }
+    }
+
+    function confirmUnsuspendUser(user) {
+      if (!user) return;
+      userToUnsuspend = user;
+      document.getElementById('unsuspend-user-name').textContent = `${user.name || user.given || ''} (${user.email || ''})`;
+      openModal('modal-unsuspend');
+    }
+
+    async function handleUnsuspendResident() {
+      if (!userToUnsuspend) return;
+      const btn = document.getElementById('btn-confirm-unsuspend');
+      btn.disabled = true;
+      btn.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Restoring…</span>';
+
+      try {
+        const res = await fetch(`/api/admin/users/${userToUnsuspend.id}/unsuspend`, {
+          method: 'POST',
+          headers: API_HEADERS
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to restore resident.');
+
+        clearAccountCache();
+        showToast('success', data.message || 'Resident account restored to Active.');
+        closeModal('modal-unsuspend');
+        closeModal('modal-suspension-details');
+        closeModal('modal-details');
+
+        // Optimistic DOM update: remove unsuspended row from suspended table if present
+        const suspTbody = document.getElementById('verified-tbody');
+        if (suspTbody && currentAccountView === 'suspended' && userToUnsuspend) {
+          const rows = Array.from(suspTbody.querySelectorAll('tr'));
+          rows.forEach(tr => {
+            if (tr.textContent.includes(userToUnsuspend.email)) tr.remove();
+          });
+        }
+
+        userToUnsuspend = null;
+        currentSuspensionRow = null;
+        if (window.SmartRefresh) {
+          window.SmartRefresh.notify('user_suspensions', { action: 'unsuspend' });
+          window.SmartRefresh.notify('users', { action: 'unsuspend' });
+        }
+        await fetchVerifiedUsers();
+        await updateAccountTabCounts();
+        await loadStats();
+      } catch (err) {
+        showToast('error', err.message || 'Operation failed. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Unsuspend Resident</span>';
       }
     }
 
@@ -1628,12 +2362,18 @@
         if (!res.ok) throw new Error(data.error || 'Failed to delete user.');
 
         showToast('success', data.message || 'User deleted successfully.');
+        clearAccountCache();
         closeModal('modal-delete');
         closeModal('modal-details');
         btn.disabled = false;
         btn.innerHTML = 'Delete User';
         userToDelete = null;
+        if (window.SmartRefresh) {
+          window.SmartRefresh.notify('users', { action: 'delete' });
+          window.SmartRefresh.notify('verifications', { action: 'delete' });
+        }
         await loadStats();
+        await updateAccountTabCounts();
         await fetchVerifiedUsers();
         await fetchVerificationRequests();
       } catch (err) {
@@ -1673,26 +2413,31 @@
         if (!res.ok) throw new Error(result.error || 'Failed to create user.');
 
         showToast('success', 'User account created successfully!');
+        clearAccountCache();
         form.reset();
         closeModal('modal-create');
         btn.disabled = false;
         btn.innerHTML = '<span>Create Account</span><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>';
+        if (window.SmartRefresh) {
+          window.SmartRefresh.notify('users', { action: 'create' });
+        }
         await loadStats();
+        await updateAccountTabCounts();
         await fetchVerifiedUsers();
         await fetchVerificationRequests();
-       } catch (err) {
-         showToast('error', err.message || 'Failed to create account. Please try again.');
-         btn.disabled = false;
-         btn.innerHTML = '<span>Create Account</span><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>';
-       }
+      } catch (err) {
+        showToast('error', err.message || 'Failed to create account. Please try again.');
+        btn.disabled = false;
+        btn.innerHTML = '<span>Create Account</span><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>';
+      }
      }
 
     // ─── Keyboard: close modal on Escape ──────────────────────────────────────────
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
-        ['modal-create','modal-details','modal-verif','modal-delete','lightbox'].forEach(id => {
+        ['modal-create','modal-details','modal-verif','modal-suspend','modal-unsuspend','modal-delete','lightbox'].forEach(id => {
           const el = document.getElementById(id);
-          if (!el.classList.contains('hidden')) {
+          if (el && !el.classList.contains('hidden')) {
             if (id === 'lightbox') closeLightbox();
             else closeModal(id);
           }
@@ -1844,29 +2589,45 @@
       });
     }
 
-    // Auto-refresh users data via SmartRefresh
-    function refreshUsersData() {
-      if (window.SmartRefresh) {
-        window.SmartRefresh.preserveUIState(() => {
-          if (typeof loadStats === 'function') loadStats();
-          if (typeof fetchVerifiedUsers === 'function') fetchVerifiedUsers();
-          if (typeof fetchPendingUsers === 'function') fetchPendingUsers();
+    // Escape key modal dismiss
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['modal-unsuspend', 'modal-suspend', 'modal-suspension-details', 'modal-details', 'modal-verif', 'modal-create', 'modal-delete'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) {
+            closeModal(id);
+          }
         });
+      }
+    });
+
+    // Event-driven real-time refresh (updates immediately on status changes across all tabs/devices)
+    async function refreshUsersData() {
+      clearAccountCache();
+      if (typeof loadStats === 'function') loadStats();
+      if (typeof updateAccountTabCounts === 'function') updateAccountTabCounts();
+      if (currentAccountView === 'verification') {
+        if (typeof fetchVerificationRequests === 'function') fetchVerificationRequests();
       } else {
-        if (typeof loadStats === 'function') loadStats();
         if (typeof fetchVerifiedUsers === 'function') fetchVerifiedUsers();
-        if (typeof fetchPendingUsers === 'function') fetchPendingUsers();
       }
     }
 
-    if (window.SmartRefresh) {
-      window.SmartRefresh.subscribe('users', () => {
-        refreshUsersData();
-      });
+    function initUserManagementRealtime() {
+      if (window.SmartRefresh) {
+        window.SmartRefresh.subscribe(['users', 'verifications', 'user_suspensions'], () => {
+          refreshUsersData();
+        });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initUserManagementRealtime);
+    } else {
+      initUserManagementRealtime();
     }
   </script>
 
-  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/admin-dropdown.js"></script>
   <script src="../../src/js/sidebar.js"></script>
 </body>

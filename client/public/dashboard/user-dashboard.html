@@ -116,7 +116,7 @@
     .id-upload-zone .upload-hint { font-size: 0.75rem; color: #64748b; padding: 1rem; text-align: center; }
     .id-upload-zone .remove-id-btn { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 10; }
 
-/* Verification modal modes */
+    /* Verification modal modes */
     #details-modal-box:not([data-mode="rejected"]) .id-type-dropdown-wrap,
     #details-modal-box:not([data-mode="rejected"]) .id-img-upload,
     #details-modal-box:not([data-mode="rejected"]) .rejection-block { display: none !important; }
@@ -129,10 +129,10 @@
     #details-modal-box[data-mode="verified"] .id-type-readonly,
     #details-modal-box[data-mode="default"] .id-type-readonly { display: flex !important; }
 
-    #details-modal-box[data-mode="rejected"] .id-type-dropdown-wrap { display: flex !important; }
+    #details-modal-box[data-mode="rejected"] .id-type-dropdown-wrap { display: block !important; }
     #details-modal-box[data-mode="rejected"] .id-img-upload { display: flex !important; }
     #details-modal-box[data-mode="rejected"] .rejection-block { display: block !important; }
-#details-modal-box[data-mode="rejected"] #modal-submit-reapply { display: inline-flex !important; }
+    #details-modal-box[data-mode="rejected"] #modal-submit-reapply { display: inline-flex !important; }
 
     /* Hide submit button by default, show only in rejected mode */
     #modal-submit-reapply { display: none; }
@@ -142,8 +142,7 @@
     #btn-reapply.is-visible { display: inline-flex; }
 
     /* Email verify button / badge */
-    #verification-badge { display: none; }
-    #verification-badge.is-visible { display: inline-flex; }
+    #verification-badge { display: inline-flex; }
     #btn-verify-email { display: none; }
     #btn-verify-email.is-visible { display: inline-flex; }
     #btn-verify-email:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -301,6 +300,27 @@
     <!-- Scrollable content area -->
     <main class="flex-1 overflow-y-auto p-6 lg:p-8 space-y-8 pb-20">
 
+      <!-- Account Suspension Warning Banner -->
+      <div id="dashboard-suspension-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 shadow-sm text-amber-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-700 flex items-center justify-center flex-shrink-0 font-bold text-lg">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap mb-0.5">
+              <h4 class="font-extrabold text-amber-950 text-sm sm:text-base">Account Suspended</h4>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-200 text-amber-900 border border-amber-300">Reporting Blocked</span>
+            </div>
+            <p class="text-xs text-amber-900 leading-relaxed">
+              Your account is currently suspended and unable to submit new stray animal reports.
+              <span class="font-bold">Reason:</span> <span id="dashboard-suspension-reason" class="font-semibold text-amber-950 italic">Violation of terms</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
       <!-- Stray Reporting Freeze Warning Banner -->
       <div id="dashboard-freeze-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm text-amber-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -342,59 +362,66 @@
           </div>
 
           <!-- Details Info -->
-          <div class="flex-1 text-center sm:text-left min-w-0 space-y-1">
+          <div class="flex-1 text-center sm:text-left min-w-0 space-y-3">
+            <!-- Full Name -->
             <div>
-              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <h2 id="profile-full-name" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">—</h2>
-                
-                <!-- Email Verified Badge / Verify Button -->
-                <span id="verification-badge" class="verified-badge shrink-0 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  Verified
-                </span>
-                <button id="btn-verify-email" type="button"
-                        class="px-3 py-1 rounded-full text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 shadow-sm transition-colors items-center shrink-0">
-                  Verify
-                </button>
-              </div>
-              
-              <!-- Email -->
-              <div class="flex items-center justify-center sm:justify-start gap-2 mt-1.5 min-w-0">
-                <span class="flex items-center gap-2 text-sm text-slate-650 min-w-0">
-                  <svg class="w-4.5 h-4.5 text-blue-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                  </svg>
-                  <span id="profile-email" class="truncate">—</span>
-                </span>
-              </div>
+              <h2 id="profile-full-name" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">—</h2>
+            </div>
+            
+            <!-- Grouped Status Badges Row -->
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5">
+              <!-- Account Status Badge -->
+              <span id="account-status-badge" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Active
+              </span>
+
+              <!-- Email Verification Status Badge / Button -->
+              <span id="verification-badge" class="verified-badge shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                Email Verified
+              </span>
+              <button id="btn-verify-email" type="button"
+                class="px-3.5 py-1 rounded-full text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 shadow-xs transition-all inline-flex items-center shrink-0 cursor-pointer">
+                Verify Email
+              </button>
+
+              <!-- ID Verification Status Badge & Reapply Button -->
+              <span id="id-approved-badge" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                ID Not Submitted
+              </span>
+              <button id="btn-reapply" type="button"
+                class="px-3.5 py-1 bg-blue-900 hover:bg-blue-950 text-white text-xs font-bold rounded-full shadow-xs transition-all inline-flex items-center shrink-0 cursor-pointer">
+                Reapply ID
+              </button>
             </div>
 
-            <!-- Contact items grid (Phone & Address) -->
-            <div class="flex flex-col gap-1 -mt-1.5">
-              <span class="flex items-center gap-2 text-sm text-slate-650 justify-center sm:justify-start">
-                <svg class="w-4.5 h-4.5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <!-- Contact items list (Email, Phone & Address) -->
+            <div class="flex flex-col gap-1.5 pt-1 text-sm text-slate-600">
+              <!-- Email -->
+              <div class="flex items-center justify-center sm:justify-start gap-2 min-w-0">
+                <svg class="w-4 h-4 text-blue-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                <span id="profile-email" class="truncate font-medium text-slate-700">—</span>
+              </div>
+
+              <!-- Phone -->
+              <div class="flex items-center justify-center sm:justify-start gap-2">
+                <svg class="w-4 h-4 text-blue-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
                 </svg>
-                <span id="profile-phone">—</span>
-              </span>
+                <span id="profile-phone" class="font-medium text-slate-700">—</span>
+              </div>
               
-              <p id="profile-location-short" class="text-sm font-medium text-slate-500 flex items-center justify-center sm:justify-start gap-1">
+              <!-- Address -->
+              <div class="flex items-center justify-center sm:justify-start gap-2">
                 <svg class="w-4 h-4 text-blue-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                 </svg>
-                <span id="profile-short-address">—</span>
-              </p>
-
-              <!-- Account Status + Reapply -->
-              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2">
-                <span id="id-approved-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                  Account Not Submitted
-                </span>
-                <button id="btn-reapply" type="button"
-                        class="px-5 py-1.5 bg-blue-900 hover:bg-blue-950 text-white text-xs font-bold rounded-full shadow-sm transition-colors items-center">
-                  Reapply
-                </button>
+                <span id="profile-short-address" class="font-medium text-slate-700 leading-snug">—</span>
               </div>
             </div>
           </div>
@@ -531,11 +558,12 @@
                 <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0"/></svg>
                 <span id="modal-id-type-text">—</span>
               </div>
-              <div id="modal-id-type-editable" class="detail-field id-type-dropdown-wrap">
-                <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0"/></svg>
-                <select id="modal-id-type">
+              <div id="modal-id-type-editable" class="id-type-dropdown-wrap">
+                <select id="modal-id-type" data-custom-select
+                  class="custom-select w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-xs sm:text-sm text-slate-800">
                   <option value="" disabled selected>Select ID type...</option>
                   <option value="National ID">National ID (PhilSys)</option>
+                  <option value="Passport ID">Passport ID</option>
                   <option value="Driver's License">Driver's License</option>
                   <option value="Postal ID">Postal ID</option>
                   <option value="Senior Citizen ID">Senior Citizen ID</option>
@@ -990,13 +1018,47 @@
       // Verification Status Badge (email) + Verify button
       const badge = $('verification-badge');
       const verifyBtn = $('btn-verify-email');
-      if (badge && verifyBtn) {
-        if (data.is_verified) {
-          badge.classList.add('is-visible');
+      const isEmailVerified = !!(data.email_verified || data.is_verified);
+
+      if (badge) {
+        if (isEmailVerified) {
+          badge.className = 'verified-badge shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200';
+          badge.innerHTML = '<svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Email Verified';
+        } else {
+          badge.className = 'verified-badge shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>Email Unverified';
+        }
+      }
+
+      if (verifyBtn) {
+        if (isEmailVerified) {
           verifyBtn.classList.remove('is-visible');
         } else {
-          badge.classList.remove('is-visible');
           verifyBtn.classList.add('is-visible');
+        }
+      }
+
+      // Account Status Badge & Suspension Banner
+      const isSuspended = (data.account_status || '').toLowerCase() === 'suspended';
+      const accBadge = $('account-status-badge');
+      const suspBanner = $('dashboard-suspension-banner');
+
+      if (accBadge) {
+        if (isSuspended) {
+          accBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300';
+          accBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Suspended';
+        } else {
+          accBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          accBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Active';
+        }
+      }
+
+      if (suspBanner) {
+        if (isSuspended) {
+          suspBanner.classList.remove('hidden');
+          setText('dashboard-suspension-reason', data.suspension_reason || 'Violation of community terms');
+        } else {
+          suspBanner.classList.add('hidden');
         }
       }
 
@@ -1006,15 +1068,13 @@
       const accountStatus = data.id_status || data.verification?.verification_status;
       if (idBadge) {
         const statusMap = {
-          'verified':  { cls: 'bg-blue-50 text-blue-700 border-blue-200',   dot: 'bg-blue-500',   label: 'Account Verified',  showDot: true },
-          'pending':   { cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500 animate-pulse', label: 'Account Pending', showDot: true },
-          'rejected':  { cls: 'bg-red-50 text-red-700 border-red-200',       dot: '',              label: 'Account Rejected',  showDot: false },
+          'verified':  { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'ID Verified', icon: '<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' },
+          'pending':   { cls: 'bg-amber-50 text-amber-700 border-amber-200', label: 'ID Pending Review', icon: '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>' },
+          'rejected':  { cls: 'bg-red-50 text-red-700 border-red-200', label: 'ID Rejected', icon: '<svg class="w-3.5 h-3.5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>' },
         };
-        const s = statusMap[accountStatus] || { cls: 'bg-slate-100 text-slate-500 border-slate-200', dot: 'bg-slate-400', label: 'Account Not Submitted', showDot: true };
-        idBadge.className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border ${s.cls}`;
-        idBadge.innerHTML = s.showDot
-          ? `<span class="w-1.5 h-1.5 rounded-full ${s.dot}"></span>${s.label}`
-          : s.label;
+        const s = statusMap[accountStatus] || { cls: 'bg-slate-100 text-slate-500 border-slate-200', label: 'ID Not Submitted', icon: '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>' };
+        idBadge.className = `shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${s.cls}`;
+        idBadge.innerHTML = `${s.icon}${s.label}`;
       }
       if (reapplyBtn) {
         reapplyBtn.classList.toggle('is-visible', accountStatus === 'rejected');
@@ -1337,6 +1397,7 @@
       const idTypeSelect = $('modal-id-type');
       if (idTypeSelect && isRejected) {
         idTypeSelect.selectedIndex = 0;
+        idTypeSelect.dispatchEvent(new Event('change', { bubbles: true }));
       }
 
       if (isRejected && verif.rejection_reason) {
@@ -1465,6 +1526,11 @@
           profileData.verification.rejection_reason = null;
         }
         populateProfile(profileData);
+
+        if (window.SmartRefresh) {
+          window.SmartRefresh.notify('verifications', { action: 'reapply' });
+          window.SmartRefresh.notify('users', { action: 'reapply' });
+        }
       } catch (err) {
         console.error('Reapplication error:', err);
         showToast(err.message || 'Failed to submit. Please try again.', 'error');
@@ -1520,15 +1586,7 @@
         const { user } = await res.json();
 
         profileData = {
-          given_name: user.given_name,
-          middle_name: user.middle_name,
-          last_name: user.last_name,
-          sex: user.sex,
-          email: user.email,
-          phone_number: user.phone_number,
-          house_number: user.house_number,
-          street: user.street,
-          barangay: user.barangay,
+          ...user,
           is_verified: user.email_verified,
           id_status: null,
         };
@@ -1828,6 +1886,7 @@ function closeEditModal() {
     });
   </script>
 
+  <script src="../../src/js/custom-select.js"></script>
   <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/email-verified-modal.js"></script>
   <script src="../../src/js/email-verify-prompt.js"></script>

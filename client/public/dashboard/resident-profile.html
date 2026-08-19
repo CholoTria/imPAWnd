@@ -279,16 +279,26 @@
 
           <!-- Info -->
           <div class="flex-1 min-w-0 w-full">
-            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
+            <div class="flex flex-col items-center sm:items-start gap-1">
               <h2 id="profile-full-name" class="text-lg sm:text-xl font-extrabold text-slate-900 truncate max-w-full">Juan Dela Cruz</h2>
               
-              <!-- Verified Badge -->
-              <span id="verification-badge" class="verified-badge shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
-                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                Verified
-              </span>
+              <!-- Verification & Account Status Badges Group -->
+              <div class="flex items-center justify-center sm:justify-start gap-1.5 flex-wrap my-1">
+                <span id="account-status-badge" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Active
+                </span>
+                <span id="verification-badge" class="verified-badge shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                  <svg class="w-3 h-3 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  Email Verified
+                </span>
+                <span id="id-approved-badge" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                  ID Not Submitted
+                </span>
+              </div>
             </div>
 
             <!-- Email row -->
@@ -315,14 +325,7 @@
               </svg>
               <span id="profile-address" class="truncate">Centro I, Orani, Bataan</span>
             </div>
-
-            <!-- Account Status Badge -->
-            <div class="mt-1">
-              <span id="id-approved-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                Account Not Submitted
-              </span>
-            </div>
+          </div>
           </div>
         </div>
 
@@ -337,6 +340,36 @@
             </svg>
             <p id="stat-animals-count" class="text-xl sm:text-2xl font-extrabold leading-none">02</p>
             <p class="text-[8px] sm:text-[9px] font-bold uppercase tracking-widest mt-0.5 opacity-80">Owned<br>Animals</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Profile Suspension Notice Banner (shown when suspended) ── -->
+      <div id="profile-suspension-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 shadow-sm text-amber-950">
+        <div class="flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-700 flex items-center justify-center flex-shrink-0 font-bold text-lg">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap mb-1">
+              <h3 class="font-extrabold text-amber-950 text-sm sm:text-base">Account Suspended</h3>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-200 text-amber-900 border border-amber-300">Stray Reporting Blocked</span>
+            </div>
+            <p class="text-xs text-amber-900 leading-relaxed">
+              Your imPAWnd account has been suspended by the administrator. You are currently unable to submit new stray animal reports.
+            </p>
+            <div class="mt-2.5 p-3 bg-amber-100/70 border border-amber-200 rounded-xl space-y-1 text-xs">
+              <div>
+                <span class="font-bold text-amber-950">Suspension Reason:</span>
+                <span id="profile-suspension-reason" class="text-amber-900 font-medium ml-1 italic">—</span>
+              </div>
+              <div class="text-[11px] text-amber-800 flex flex-wrap gap-4 pt-1 border-t border-amber-200/60">
+                <div><span class="font-semibold text-amber-950">Suspended Date:</span> <span id="profile-suspended-at">—</span></div>
+                <div><span class="font-semibold text-amber-950">Suspended By:</span> <span id="profile-suspended-by">Municipal Admin</span></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -538,6 +571,33 @@
               <div class="col-span-2">
                 <p class="text-xs text-slate-400 font-medium mb-0.5">Barangay</p>
                 <p class="text-sm font-semibold text-slate-800" id="modal-barangay">—</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="h-px bg-slate-100"></div>
+
+          <!-- Account Standing -->
+          <div>
+            <h4 class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-3">Account Standing</h4>
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <p class="text-xs text-slate-400 font-medium">Account Status</p>
+                <span id="modal-account-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Active
+                </span>
+              </div>
+
+              <div id="modal-suspension-info" class="hidden p-3.5 bg-amber-50 border border-amber-200 rounded-xl space-y-2 text-xs text-amber-900">
+                <div>
+                  <span class="font-bold text-amber-950 block mb-0.5">Suspension Reason</span>
+                  <p id="modal-suspension-reason" class="text-amber-800 italic font-medium leading-relaxed">—</p>
+                </div>
+                <div class="text-[11px] text-amber-800 pt-2 border-t border-amber-200/60 grid grid-cols-2 gap-2">
+                  <div><span class="text-slate-500 font-medium">Suspended On:</span> <span id="modal-suspended-at" class="font-semibold text-amber-900 ml-1">—</span></div>
+                  <div><span class="text-slate-500 font-medium">Issued By:</span> <span id="modal-suspended-by" class="font-semibold text-amber-900 ml-1">Admin</span></div>
+                </div>
               </div>
             </div>
           </div>
@@ -803,38 +863,68 @@
       const address = [data.barangay, 'Orani, Bataan'].filter(Boolean).join(', ');
       setText('profile-address', address);
 
-      // Verification badge
+      // Email Verification badge
       const badge = $('verification-badge');
       if (badge) {
-        if (data.is_verified) {
-          badge.className = 'verified-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200';
+        if (data.email_verified || data.is_verified) {
+          badge.className = 'verified-badge inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200';
           badge.innerHTML = `
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            <svg class="w-3 h-3 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
             </svg>
-            Verified`;
+            Email Verified`;
         } else {
-          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 border border-amber-200';
+          badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200';
           badge.innerHTML = `
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-            </svg>
-            Pending Verification`;
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+            Email Unverified`;
+        }
+      }
+
+      // Account Status Badge & Suspension Banner
+      const isSuspended = (data.account_status || '').toLowerCase() === 'suspended';
+      const accBadge = $('account-status-badge');
+      const suspBanner = $('profile-suspension-banner');
+
+      if (accBadge) {
+        if (isSuspended) {
+          accBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-300';
+          accBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Suspended';
+        } else {
+          accBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200';
+          accBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Active';
+        }
+      }
+
+      if (suspBanner) {
+        if (isSuspended) {
+          suspBanner.classList.remove('hidden');
+          setText('profile-suspension-reason', data.suspension_reason || 'Violation of community terms');
+          let dateStr = '—';
+          if (data.suspended_at) {
+            try {
+              dateStr = new Date(data.suspended_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            } catch (_) { dateStr = data.suspended_at; }
+          }
+          setText('profile-suspended-at', dateStr);
+          setText('profile-suspended-by', data.suspended_by_name || 'Municipal Admin');
+        } else {
+          suspBanner.classList.add('hidden');
         }
       }
 
       // ID Status Badge
       const idBadge = $('id-approved-badge');
       if (idBadge) {
-        const status = data.id_status;
+        const status = data.id_status || (data.id_verified ? 'verified' : 'pending');
         const statusMap = {
-          'verified': { cls: 'bg-blue-100 text-blue-700 border-blue-200',   dot: 'bg-blue-500',   label: 'Account Verified' },
-          'pending':  { cls: 'bg-amber-100 text-amber-700 border-amber-200', dot: 'bg-amber-500 animate-pulse', label: 'Account Pending' },
-          'rejected': { cls: 'bg-red-100 text-red-700 border-red-200',       dot: 'bg-red-500',    label: 'Account Rejected' },
+          'verified': { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'ID Verified', icon: '<svg class="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' },
+          'pending':  { cls: 'bg-amber-50 text-amber-700 border-amber-200', label: 'ID Pending Review', icon: '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>' },
+          'rejected': { cls: 'bg-red-50 text-red-700 border-red-200', label: 'ID Rejected', icon: '<svg class="w-3 h-3 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>' },
         };
-        const s = statusMap[status] || { cls: 'bg-slate-100 text-slate-500 border-slate-200', dot: 'bg-slate-400', label: 'Account Not Submitted' };
-        idBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-semibold border ${s.cls}`;
-        idBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${s.dot}"></span>${s.label}`;
+        const s = statusMap[status] || { cls: 'bg-slate-100 text-slate-500 border-slate-200', label: 'ID Not Submitted', icon: '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>' };
+        idBadge.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${s.cls}`;
+        idBadge.innerHTML = `${s.icon}${s.label}`;
       }
     }
 
@@ -854,6 +944,38 @@
       if (data.created_at) {
         const d = new Date(data.created_at);
         setText('modal-created-at', d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }));
+      }
+
+      // Modal Account Status & Suspension Info
+      const isSuspended = (data.account_status || '').toLowerCase() === 'suspended';
+      const mBadge = $('modal-account-status-badge');
+      const mSuspBox = $('modal-suspension-info');
+
+      if (mBadge) {
+        if (isSuspended) {
+          mBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 border border-amber-200';
+          mBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Suspended';
+        } else {
+          mBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200';
+          mBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Active';
+        }
+      }
+
+      if (mSuspBox) {
+        if (isSuspended) {
+          mSuspBox.classList.remove('hidden');
+          setText('modal-suspension-reason', data.suspension_reason || 'Violation of community terms');
+          let dateStr = '—';
+          if (data.suspended_at) {
+            try {
+              dateStr = new Date(data.suspended_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            } catch (_) { dateStr = data.suspended_at; }
+          }
+          setText('modal-suspended-at', dateStr);
+          setText('modal-suspended-by', data.suspended_by_name || 'Admin');
+        } else {
+          mSuspBox.classList.add('hidden');
+        }
       }
     }
 
@@ -1104,69 +1226,45 @@
     /* ─── Load Profile ───────────────────────────────── */
     async function loadProfile() {
       try {
-        // Try to use Supabase session if available
-        if (window.supabase) {
-          const { data: { user }, error: userError } = await window.supabase.auth.getUser();
-          if (userError || !user) {
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+          window.location.href = '../../login.html';
+          return;
+        }
+
+        const meRes = await fetch('/api/auth/me', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+
+        if (meRes.ok) {
+          const { user } = await meRes.json();
+          if (!user) {
             window.location.href = '../../login.html';
             return;
           }
-          currentUser = user;
 
-          const { data: profile, error: profileError } = await window.supabase
-            .from('users')
-            .select('*')
-            .eq('id', user.id)
-            .single();
-
-          if (!profileError && profile) {
-            // Also fetch ID verification status
-            let idStatus = null;
-            try {
-              const token = localStorage.getItem('access_token');
-              const statusRes = await fetch('/api/auth/status', {
-                headers: { 'Authorization': 'Bearer ' + token }
-              });
-              if (statusRes.ok) {
-                const statusData = await statusRes.json();
-                idStatus = statusData.verification?.verification_status || null;
-              }
-            } catch (_) { /* silently ignore */ }
-
-            populateProfile({ ...profile, id_status: idStatus });
-            await loadOwnedAnimals();
-          }
-        } else {
-          // Fetch profile using REST API token
-          const token = localStorage.getItem('access_token');
-          if (token) {
-            const meRes = await fetch('/api/auth/me', {
+          // Also fetch ID verification status
+          let idStatus = user.id_status || null;
+          try {
+            const statusRes = await fetch('/api/auth/status', {
               headers: { 'Authorization': 'Bearer ' + token }
             });
-            if (meRes.ok) {
-              const { user } = await meRes.json();
-              populateProfile(user);
-              await loadOwnedAnimals();
-              return;
+            if (statusRes.ok) {
+              const statusData = await statusRes.json();
+              idStatus = statusData.verification?.verification_status || idStatus;
             }
-          }
+          } catch (_) { /* ignore */ }
 
-          // Fallback demo mode when Supabase not available
-          const demoProfile = {
-            given_name: 'Juan',
-            middle_name: 'Santos',
-            last_name: 'Dela Cruz',
-            email: 'juan@gmail.com',
-            phone_number: '09123456789',
-            barangay: 'Centro I',
-            house_number: 'Blk 1 Lot 2',
-            street: 'Rizal Street',
-            sex: 'Male',
-            is_verified: true,
-            created_at: '2024-01-15T00:00:00Z'
-          };
-          populateProfile(demoProfile);
+          profileData = { ...user, id_status: idStatus };
+          currentUser = user;
+          populateProfile(profileData);
           await loadOwnedAnimals();
+          return;
+        }
+
+        if (meRes.status === 401) {
+          window.location.href = '../../login.html';
+          return;
         }
       } catch (err) {
         console.error('Profile load error:', err);
@@ -1210,23 +1308,32 @@
       };
 
       try {
-        if (window.supabase && currentUser) {
-          const { error } = await window.supabase
-            .from('users')
-            .update(updates)
-            .eq('id', currentUser.id);
+        const token = localStorage.getItem('access_token');
+        const res = await fetch('/api/auth/me', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify(updates)
+        });
 
-          if (error) throw error;
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || 'Failed to update profile.');
         }
 
+        const data = await res.json();
+        const updatedUser = data.user || updates;
+
         // Update local state
-        profileData = { ...profileData, ...updates };
+        profileData = { ...profileData, ...updatedUser };
         populateProfile(profileData);
         closeEditModal();
         showToast('Profile updated successfully!', 'success');
       } catch (err) {
         console.error('Save error:', err);
-        showToast('Failed to save profile. Please try again.', 'error');
+        showToast(err.message || 'Failed to save profile. Please try again.', 'error');
       } finally {
         btn.textContent = originalText;
         btn.disabled = false;

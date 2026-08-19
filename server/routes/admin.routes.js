@@ -11,7 +11,9 @@ const {
   deleteUser,
   getReports,
   verifyReport,
-  rejectReport
+  rejectReport,
+  suspendUser,
+  unsuspendUser,
 } = require('../controllers/adminController');
 
 const router = express.Router();
@@ -25,6 +27,12 @@ router.get('/stats', getStats);
 
 // GET /api/admin/users
 router.get('/users', getUsers);
+
+// POST /api/admin/users/:userId/suspend
+router.post('/users/:userId/suspend', suspendUser);
+
+// POST /api/admin/users/:userId/unsuspend
+router.post('/users/:userId/unsuspend', unsuspendUser);
 
 // GET /api/admin/verifications
 router.get('/verifications', getVerificationRequests);

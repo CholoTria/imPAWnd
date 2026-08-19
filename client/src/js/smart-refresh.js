@@ -15,6 +15,32 @@
   let supabaseClient = null;
   let isInitialized = false;
   let activeChannels = new Set();
+  let broadcastBus = null;
+
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      broadcastBus = new BroadcastChannel('impawnd_realtime_events');
+      broadcastBus.onmessage = (event) => {
+        if (event && event.data && event.data.channel) {
+          SmartRefresh._notifyLocal(event.data.channel, event.data.payload || {});
+        }
+      };
+    }
+  } catch (e) {
+    console.warn('[SmartRefresh] BroadcastChannel not supported:', e);
+  }
+
+  // LocalStorage storage event fallback for cross-tab sync
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'impawnd_realtime_event' && e.newValue) {
+      try {
+        const data = JSON.parse(e.newValue);
+        if (data && data.channel) {
+          SmartRefresh._notifyLocal(data.channel, data.payload || {});
+        }
+      } catch (_) {}
+    }
+  });
 
   /**
    * Fast, stable serialization for comparing datasets
@@ -88,7 +114,7 @@
     _initSupabaseRealtime() {
       if (!supabaseClient) return;
 
-      const tables = ['reports', 'incidents', 'animals', 'users', 'notifications', 'system_settings'];
+      const tables = ['reports', 'incidents', 'animals', 'users', 'verifications', 'user_suspensions', 'notifications', 'system_settings'];
       
       tables.forEach(table => {
         try {
@@ -147,9 +173,9 @@
     },
 
     /**
-     * Manually notify subscribers of a channel that data changed.
+     * Internal notify local subscribers without broadcasting loop
      */
-    notify(channel, payload = {}) {
+    _notifyLocal(channel, payload = {}) {
       const set = subscribers.get(channel);
       if (set && set.size > 0) {
         set.forEach(cb => {
@@ -163,15 +189,30 @@
     },
 
     /**
+     * Manually notify subscribers of a channel that data changed and broadcast to other tabs.
+     */
+    notify(channel, payload = {}) {
+      this._notifyLocal(channel, payload);
+
+      // Broadcast across tabs via BroadcastChannel
+      try {
+        if (broadcastBus) {
+          broadcastBus.postMessage({ channel, payload, timestamp: Date.now() });
+        }
+      } catch (_) {}
+
+      // Fallback broadcast via LocalStorage
+      try {
+        localStorage.setItem('impawnd_realtime_event', JSON.stringify({ channel, payload, timestamp: Date.now() }));
+      } catch (_) {}
+    },
+
+    /**
      * Notify all channels (e.g. on window focus or global sync)
      */
     notifyAll(payload = {}) {
       subscribers.forEach((set, ch) => {
-        set.forEach(cb => {
-          try {
-            cb(payload);
-          } catch (e) {}
-        });
+        this._notifyLocal(ch, payload);
       });
     },
 
