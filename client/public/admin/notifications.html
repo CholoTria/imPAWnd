@@ -600,7 +600,7 @@
           <!-- Notification Details -->
           <div class="flex-1 min-w-0 pr-6 space-y-1">
             <h3 class="text-xs sm:text-sm font-black text-slate-800 leading-tight">${item.title}</h3>
-            <p class="text-xs font-medium text-slate-600 leading-relaxed">${item.body}</p>
+            <p class="text-xs font-medium text-slate-600 leading-relaxed whitespace-pre-line break-words">${item.body}</p>
             <p class="text-[11px] font-semibold text-slate-400 pt-1">${formatRelativeTime(item.sent_at)}</p>
           </div>
 
@@ -813,7 +813,7 @@
               <!-- Notification Details -->
               <div class="flex-1 min-w-0 space-y-1">
                 <h3 class="text-xs sm:text-sm font-black text-slate-800 leading-tight">${item.title}</h3>
-                <p class="text-xs font-medium text-slate-600 leading-relaxed">${item.body}</p>
+                <p class="text-xs font-medium text-slate-600 leading-relaxed whitespace-pre-line break-words">${item.body}</p>
                 ${item.image_url ? `
                   <div class="relative group/sentimg mt-2 rounded-xl overflow-hidden border border-slate-200 max-w-sm cursor-pointer bg-slate-50" onclick="if (typeof openImageLightbox === 'function') openImageLightbox('${item.image_url}')">
                     <img src="${item.image_url}" class="max-h-48 w-auto object-contain transition-transform duration-300 group-hover/sentimg:scale-105">

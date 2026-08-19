@@ -461,24 +461,13 @@
 
               <div class="flex-1 min-w-0 pr-2">
                 <h3 class="font-extrabold text-sm text-slate-900 tracking-tight leading-snug">${item.title}</h3>
-                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.body || item.description || ''}</p>
+                <p class="text-xs font-medium text-slate-600 mt-1 leading-relaxed whitespace-pre-line break-words">${item.body || item.description || ''}</p>
               </div>
             </div>
 
-            <!-- Expanded Details Content (Caretaker Steps / Reminders / Poster Image) -->
+            <!-- Expanded Details Content (Caretaker Steps / Poster Image) -->
             <div class="pl-14 space-y-4">
               ${getCaretakerStepsHTML(item)}
-
-              ${(item.title.toLowerCase().includes('anti-rabies') || item.title.toLowerCase().includes('vaccination')) ? `
-                <div class="text-xs text-slate-700 space-y-1.5">
-                  <p class="font-bold text-slate-800">Reminders:</p>
-                  <ul class="list-disc list-inside space-y-1 pl-1 text-slate-600">
-                    <li>3 months old & above</li>
-                    <li>Wash your pet first before having it vaccinated</li>
-                    <li>Not pregnant/sick</li>
-                  </ul>
-                </div>
-              ` : ''}
 
               ${item.image_url ? `
                 <div class="relative group/notifimg rounded-2xl overflow-hidden border border-slate-200/90 max-w-lg shadow-sm bg-slate-50 cursor-pointer" onclick="if (typeof openImageLightbox === 'function') openImageLightbox('${item.image_url}')">
@@ -526,7 +515,7 @@
             <!-- Content Body -->
             <div class="flex-1 min-w-0 pr-6 space-y-1">
               <h3 class="font-bold text-xs lg:text-sm text-slate-900 tracking-tight leading-snug">${item.title}</h3>
-              <p class="text-xs text-slate-600 leading-relaxed font-normal">${item.body || item.description || ''}</p>
+              <p class="text-xs font-medium text-slate-600 leading-relaxed whitespace-pre-line break-words">${item.body || item.description || ''}</p>
               
               ${item.image_url ? `
                 <div class="mt-2.5 rounded-xl overflow-hidden border border-slate-200 max-w-sm shadow-2xs">

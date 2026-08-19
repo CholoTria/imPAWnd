@@ -326,16 +326,6 @@
 
     <!-- Filter Toolbar -->
     <div class="px-8 pt-6 flex flex-wrap items-center gap-4 text-sm font-semibold text-slate-700">
-      <!-- Status selector -->
-      <div class="relative">
-        <select id="filter-status" onchange="fetchIncidents()"
-          class="custom-select bg-white border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs transition-all">
-          <option value="">Status: All Incidents</option>
-          <option value="active">Status: Active Incidents</option>
-          <option value="resolved">Status: Resolved Incidents</option>
-        </select>
-      </div>
-
       <!-- Date range select -->
       <div class="relative">
         <select id="filter-date" onchange="fetchIncidents()"
@@ -358,9 +348,6 @@
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-bold text-blue-900 uppercase tracking-wider">Active Incident Feed</h2>
-          <button onclick="showAllActive()"
-            class="text-blue-600 hover:text-blue-800 transition-colors text-xs font-bold cursor-pointer">View
-            All</button>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm relative">
@@ -410,9 +397,14 @@
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-bold text-blue-900 uppercase tracking-wider">Completed Incident Feed</h2>
-          <button onclick="showAllResolved()"
-            class="text-blue-600 hover:text-blue-800 transition-colors text-xs font-bold cursor-pointer">View
-            All</button>
+          <div class="relative">
+            <select id="filter-status" onchange="fetchIncidents()"
+              class="custom-select bg-white border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs transition-all">
+              <option value="">Status: All Incident</option>
+              <option value="accomplished">Status: Resolved Incidents</option>
+              <option value="unsuccessful">Status: Unsuccessful Incidents</option>
+            </select>
+          </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm relative">
@@ -871,24 +863,21 @@
     }
 
     async function fetchIncidents() {
-      const statusFilter = document.getElementById('filter-status').value;
-      const dateRange = document.getElementById('filter-date').value;
+      const statusFilter = document.getElementById('filter-status')?.value || '';
+      const dateRange = document.getElementById('filter-date')?.value || '';
 
       try {
         let activeData = { incidents: [], total: 0 };
         let resolvedData = { incidents: [], total: 0 };
 
-        // Fetch active feed
-        if (!statusFilter || statusFilter === 'active') {
-          const activeRes = await fetch(`/api/incidents?status=active&dateRange=${dateRange}&page=${activePage}&limit=${limit}`, { headers: API_HEADERS });
-          activeData = await activeRes.json();
-        }
+        // Always fetch active feed
+        const activeRes = await fetch(`/api/incidents?status=active&dateRange=${dateRange}&page=${activePage}&limit=${limit}`, { headers: API_HEADERS });
+        activeData = await activeRes.json();
 
-        // Fetch resolved feed
-        if (!statusFilter || statusFilter === 'resolved') {
-          const resolvedRes = await fetch(`/api/incidents?status=resolved&dateRange=${dateRange}&page=${resolvedPage}&limit=${limit}`, { headers: API_HEADERS });
-          resolvedData = await resolvedRes.json();
-        }
+        // Fetch completed feed with selected status filter ('accomplished', 'unsuccessful', or default 'resolved' for all completed)
+        const completedStatusParam = statusFilter || 'resolved';
+        const resolvedRes = await fetch(`/api/incidents?status=${completedStatusParam}&dateRange=${dateRange}&page=${resolvedPage}&limit=${limit}`, { headers: API_HEADERS });
+        resolvedData = await resolvedRes.json();
 
         // Check if data actually changed
         if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('admin_incidents', { activeData, resolvedData })) {
@@ -1031,20 +1020,12 @@
     }
 
     function clearFilters() {
-      document.getElementById('filter-status').value = '';
-      document.getElementById('filter-date').value = 'last-7d';
+      const statusEl = document.getElementById('filter-status');
+      const dateEl = document.getElementById('filter-date');
+      if (statusEl) statusEl.value = '';
+      if (dateEl) dateEl.value = 'last-7d';
       activePage = 1;
       resolvedPage = 1;
-      fetchIncidents();
-    }
-
-    function showAllActive() {
-      document.getElementById('filter-status').value = 'active';
-      fetchIncidents();
-    }
-
-    function showAllResolved() {
-      document.getElementById('filter-status').value = 'resolved';
       fetchIncidents();
     }
 
