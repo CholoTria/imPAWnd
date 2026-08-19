@@ -59,8 +59,12 @@ test.describe('Caretaker Portal UI & Workflow Verification', () => {
     if (getData.animals && getData.animals.length > 0) {
       const targetAnimalId = getData.animals[0].id;
       
+      const payload = Buffer.from(JSON.stringify({ sub: '25fec768-90d1-4ab1-b5d4-9aa16f995f2a' })).toString('base64');
+      const testToken = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${payload}.dummy_signature`;
+
       // Call cancel impounding PATCH request
       const cancelRes = await request.patch(`http://localhost:3000/api/profiling/animals/${targetAnimalId}`, {
+        headers: { 'Authorization': `Bearer ${testToken}` },
         data: { cancel_impound: true }
       });
 
