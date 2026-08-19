@@ -252,6 +252,7 @@ async function createAnimal(req, res) {
 
     let animId = null;
     let finalPhotoUrl = photoUrl;
+    let animCreatedAt = nowIso;
 
     const formattedColor = primary_color ? capitalizeFirst(primary_color.trim()) : 'Unknown';
     const formattedCharacteristics = characteristics ? capitalizeFirst(characteristics.trim()) : '';
@@ -262,10 +263,10 @@ async function createAnimal(req, res) {
     if (existingAnim) {
       animId = existingAnim.animal_id || existingAnim.id;
       finalPhotoUrl = photoUrl || existingAnim.picture_of_animal;
+      animCreatedAt = existingAnim.created_at || nowIso;
 
       // Update existing master animal profile
       const updatePayload = {
-        status: targetStatus,
         type: formattedType,
         sex: formattedSex,
         breed: formattedBreed,
@@ -285,8 +286,7 @@ async function createAnimal(req, res) {
           breed: formattedBreed,
           primary_color: formattedColor,
           unique_characteristics: formattedCharacteristics,
-          picture_of_animal: photoUrl,
-          status: targetStatus
+          picture_of_animal: photoUrl
         })
         .select()
         .single();
@@ -297,6 +297,7 @@ async function createAnimal(req, res) {
       }
 
       animId = insertedAnim.animal_id || insertedAnim.id;
+      animCreatedAt = insertedAnim.created_at || nowIso;
     }
 
     // 2. Insert NEW active record into Transactional `impound_records` Table
@@ -337,13 +338,13 @@ async function createAnimal(req, res) {
       primary_color: primary_color || 'Unknown',
       sex: sex || 'Unknown',
       characteristics: characteristics || '',
-      photo_url: photoUrl,
+      photo_url: finalPhotoUrl || photoUrl,
       status: (status || 'Redeemable').toLowerCase(),
       barangay: bgy,
       barangay_caught: bgy,
       cage_no: cage_no || null,
       intake_date: nowIso,
-      created_at: insertedAnim.created_at || nowIso,
+      created_at: animCreatedAt,
       impound_records: []
     };
 
@@ -554,12 +555,6 @@ async function updateAnimalStatus(req, res) {
     const newCageNo = cage_no || latestRec?.cage_no || null;
     const newDogCatNo = dog_cat_no || tag_no || latestRec?.dog_cat_no || null;
     const currentIntakeDate = new Date().toISOString();
-
-    // Update animals table status column as well for DB consistency
-    await supabaseAdmin
-      .from('animals')
-      .update({ status: dbStatus })
-      .eq('animal_id', id);
 
     if (wasResolved && nowActive) {
       // Insert NEW impound_records row for re-impounded animal

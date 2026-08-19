@@ -112,6 +112,12 @@ async function submitReport(req, res) {
       }
     }
 
+    let formattedLastSeen = null;
+    if (last_seen) {
+      const d = new Date(last_seen);
+      formattedLastSeen = !isNaN(d.getTime()) ? d.toISOString() : last_seen;
+    }
+
     // Insert report record in the database
     const { data, error } = await supabaseAdmin
       .from('reports')
@@ -123,7 +129,7 @@ async function submitReport(req, res) {
         reason: finalReason,
         color: formattedColor,
         location_description: formattedLocationDesc,
-        last_seen: last_seen || null,
+        last_seen: formattedLastSeen || null,
         usual_time_seen: formattedUsualTime,
         barangay: finalBarangay,
         latitude: parsedLat,

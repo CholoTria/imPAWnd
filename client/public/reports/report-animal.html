@@ -1721,7 +1721,8 @@
         formData.append('primary_color', primaryColor);
         formData.append('reason', reason);
         formData.append('location_description', locationDesc);
-        formData.append('last_seen', lastSeen);
+        const lastSeenIso = lastSeen ? new Date(lastSeen).toISOString() : new Date().toISOString();
+        formData.append('last_seen', lastSeenIso);
         formData.append('usual_time_seen', usualTimeSeen);
         formData.append('barangay', barangay);
         formData.append('latitude', lat);
