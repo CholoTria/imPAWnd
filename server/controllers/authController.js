@@ -178,7 +178,7 @@ async function login(req, res) {
 
 /**
  * POST /api/auth/logout
- * Signs out the current session in Supabase Auth.
+ * Signs out the current session in Supabase Auth and removes presence.
  */
 async function logout(req, res) {
   try {
@@ -186,6 +186,18 @@ async function logout(req, res) {
     const token = authHeader.replace('Bearer ', '');
 
     if (token) {
+      try {
+        const parts = token.split('.');
+        if (parts.length === 3) {
+          const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf8'));
+          const userId = payload.sub || payload.user_id || payload.id;
+          if (userId) {
+            const { removeUserActivity } = require('../utils/presenceTracker');
+            removeUserActivity(userId);
+          }
+        }
+      } catch (_) {}
+
       // Set the session and sign out
       await supabase.auth.setSession({ access_token: token, refresh_token: '' });
       await supabase.auth.signOut();
@@ -195,6 +207,22 @@ async function logout(req, res) {
   } catch (err) {
     console.error('[logout] error:', err);
     return res.status(500).json({ error: 'Logout failed.' });
+  }
+}
+
+/**
+ * POST /api/auth/heartbeat
+ * Records user activity for real-time online/offline presence tracking.
+ */
+async function heartbeat(req, res) {
+  try {
+    if (req.user?.user_id) {
+      const { recordUserActivity } = require('../utils/presenceTracker');
+      recordUserActivity(req.user.user_id);
+    }
+    return res.json({ status: 'ok', online: true });
+  } catch (err) {
+    return res.json({ status: 'ok' });
   }
 }
 
@@ -649,4 +677,4 @@ async function resetPassword(req, res) {
   }
 }
 
-module.exports = { register, login, logout, getStatus, verifyEmail, resendVerification, getProfile, updateProfile, reapplyVerification, changePassword, forgotPassword, resetPassword };
+module.exports = { register, login, logout, heartbeat, getStatus, verifyEmail, resendVerification, getProfile, updateProfile, reapplyVerification, changePassword, forgotPassword, resetPassword };

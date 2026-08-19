@@ -1,5 +1,6 @@
 const { supabaseAdmin } = require('../config/supabaseAdmin');
 const { capitalizeFirst, formatCapitalizedReason } = require('../utils/textFormatter');
+const { isUserOnline } = require('../utils/presenceTracker');
 
 /**
  * Helper to fetch latest suspension details (reason, date, admin) for a user
@@ -97,8 +98,7 @@ async function getUsers(req, res) {
 
     let query = supabaseAdmin
       .from('users')
-      .select('*', { count: 'exact' })
-      .eq('id_verified', true); // Only show ID-verified accounts
+      .select('*', { count: 'exact' });
 
     // Filter by account_status if specified
     if (account_status) {
@@ -111,7 +111,11 @@ async function getUsers(req, res) {
 
     // Filter by role if specified
     if (role) {
-      query = query.eq('role', role);
+      if (role.toLowerCase() === 'staff') {
+        query = query.in('role', ['Admin', 'Caretaker', 'Dog Catcher']);
+      } else {
+        query = query.eq('role', role);
+      }
     }
 
     // Apply search filter if specified
@@ -131,29 +135,96 @@ async function getUsers(req, res) {
 
     if (error) throw error;
 
-    const usersWithSuspension = await Promise.all((data || []).map(async (u) => {
-      if (u.account_status === 'Suspended') {
+    const users = data || [];
+    const userIds = users.map(u => u.user_id);
+
+    // 1. Fetch latest verification records in ONE single batch query
+    let verifMap = {};
+    if (userIds.length > 0) {
+      const { data: verifs } = await supabaseAdmin
+        .from('verifications')
+        .select('*')
+        .in('user_id', userIds)
+        .order('submitted_at', { ascending: false });
+
+      (verifs || []).forEach(v => {
+        if (!verifMap[v.user_id]) {
+          verifMap[v.user_id] = v; // Keep latest
+        }
+      });
+    }
+
+    // 2. Fetch suspension details in parallel only for suspended users
+    const suspendedUsers = users.filter(u => u.account_status === 'Suspended');
+    let suspensionMap = {};
+    if (suspendedUsers.length > 0) {
+      await Promise.all(suspendedUsers.map(async (u) => {
         const details = await getSuspensionDetailsForUser(u.user_id);
+        suspensionMap[u.user_id] = details;
+      }));
+    }
+
+    // 3. Assemble results in memory (instant 0ms)
+    const usersWithDetails = users.map(u => {
+      let idStatus = u.id_verified ? 'Verified' : 'Unverified';
+      let rejectionReason = null;
+      let idType = null;
+      let idFront = null;
+      let idBack = null;
+
+      const verif = verifMap[u.user_id];
+      if (verif) {
+        if (verif.verification_status === 'verified') idStatus = 'Verified';
+        else if (verif.verification_status === 'rejected') {
+          idStatus = 'Rejected';
+          rejectionReason = verif.rejection_reason;
+        } else if (verif.verification_status === 'pending') {
+          idStatus = 'Pending';
+        }
+        idType = verif.id_type;
+        idFront = verif.id_picture_front_url;
+        idBack = verif.id_picture_back_url;
+      }
+
+      const isOnline = isUserOnline(u.user_id);
+
+      if (u.account_status === 'Suspended') {
+        const details = suspensionMap[u.user_id];
         return {
           ...u,
+          is_online: isOnline,
+          online_status: isOnline ? 'Online' : 'Offline',
+          id_status: idStatus,
+          rejection_reason: rejectionReason,
+          id_type: idType,
+          id_picture_front_url: idFront,
+          id_picture_back_url: idBack,
           suspension_reason: details?.suspension_reason || null,
           suspended_at: details?.suspended_at || null,
           suspended_by: details?.suspended_by || null,
           suspended_by_name: details?.suspended_by_name || null,
         };
       }
+
       return {
         ...u,
+        is_online: isOnline,
+        online_status: isOnline ? 'Online' : 'Offline',
+        id_status: idStatus,
+        rejection_reason: rejectionReason,
+        id_type: idType,
+        id_picture_front_url: idFront,
+        id_picture_back_url: idBack,
         account_status: u.account_status || 'Active',
         suspension_reason: null,
         suspended_at: null,
         suspended_by: null,
         suspended_by_name: null,
       };
-    }));
+    });
 
     return res.json({
-      users: usersWithSuspension,
+      users: usersWithDetails,
       total: count,
       page: parseInt(page),
       limit: parseInt(limit),
@@ -161,6 +232,39 @@ async function getUsers(req, res) {
   } catch (err) {
     console.error('[getUsers] error:', err);
     return res.status(500).json({ error: 'Failed to retrieve users.' });
+  }
+}
+
+/**
+ * GET /api/admin/tab-counts
+ * Ultra-fast count aggregator for user management tabs.
+ */
+async function getTabCounts(req, res) {
+  try {
+    const [
+      { count: activeCount },
+      { count: staffCount },
+      { count: residentCount },
+      { count: suspendedCount },
+      { count: verifCount }
+    ] = await Promise.all([
+      supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }).neq('account_status', 'Suspended'),
+      supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }).neq('account_status', 'Suspended').in('role', ['Admin', 'Caretaker', 'Dog Catcher']),
+      supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }).neq('account_status', 'Suspended').eq('role', 'Resident'),
+      supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }).eq('account_status', 'Suspended'),
+      supabaseAdmin.from('verifications').select('verification_id', { count: 'exact', head: true }).in('verification_status', ['pending', 'rejected', 'unverified'])
+    ]);
+
+    return res.json({
+      active: activeCount || 0,
+      staff: staffCount || 0,
+      residents: residentCount || 0,
+      suspended: suspendedCount || 0,
+      verifications: verifCount || 0
+    });
+  } catch (err) {
+    console.error('[getTabCounts] error:', err);
+    return res.status(500).json({ error: 'Failed to fetch tab counts.' });
   }
 }
 
@@ -179,8 +283,19 @@ async function getVerificationRequests(req, res) {
       .select(`
         *,
         user:users!verifications_user_id_fkey(*)
-      `, { count: 'exact' })
-      .eq('verification_status', status);
+      `, { count: 'exact' });
+
+    if (status && status !== 'all') {
+      if (status.includes(',')) {
+        const statuses = status.split(',').map(s => s.trim()).filter(Boolean);
+        query = query.in('verification_status', statuses);
+      } else {
+        query = query.eq('verification_status', status);
+      }
+    } else {
+      // Default / all: include pending, rejected, and unverified requests
+      query = query.in('verification_status', ['pending', 'rejected', 'unverified']);
+    }
 
     // Apply search filter if specified (searches user profile)
     if (search) {
@@ -239,8 +354,8 @@ async function resolveVerification(req, res) {
       return res.status(404).json({ error: 'Verification request not found.' });
     }
 
-    if (verification.verification_status !== 'pending' && verification.verification_status !== 'verified') {
-      return res.status(400).json({ error: `This request has already been ${verification.verification_status}.` });
+    if (verification.verification_status === 'verified' && action === 'approve') {
+      return res.status(400).json({ error: 'This request is already verified.' });
     }
 
     const status = action === 'approve' ? 'verified' : 'rejected';
@@ -259,15 +374,13 @@ async function resolveVerification(req, res) {
 
     if (updateVerifErr) throw updateVerifErr;
 
-    // 3. If approved, set id_verified on the users table
-    if (status === 'verified') {
-      const { error: updateUserErr } = await supabaseAdmin
-        .from('users')
-        .update({ id_verified: true })
-        .eq('user_id', verification.user_id);
+    // 3. Sync id_verified on the users table
+    const { error: updateUserErr } = await supabaseAdmin
+      .from('users')
+      .update({ id_verified: status === 'verified' })
+      .eq('user_id', verification.user_id);
 
-      if (updateUserErr) throw updateUserErr;
-    }
+    if (updateUserErr) throw updateUserErr;
 
     // 4. Trigger automatic notification to resident
     try {
@@ -329,24 +442,34 @@ async function rejectUserVerification(req, res) {
     if (fetchErr) throw fetchErr;
 
     if (!verification) {
-      return res.status(404).json({ error: 'No verification record found for this user.' });
+      // Create a verification record for this user marked as rejected
+      const { error: insertErr } = await supabaseAdmin
+        .from('verifications')
+        .insert({
+          user_id: userId,
+          verification_status: 'rejected',
+          rejection_reason: rejection_reason || 'Information mismatch',
+          submitted_at: new Date().toISOString(),
+          verified_at: new Date().toISOString(),
+          verified_by: adminId,
+          verification_method: 'in-person',
+          id_type: 'National ID'
+        });
+
+      if (insertErr) throw insertErr;
+    } else {
+      const { error: updateVerifErr } = await supabaseAdmin
+        .from('verifications')
+        .update({
+          verification_status: 'rejected',
+          rejection_reason: rejection_reason || 'Information mismatch',
+          verified_at: new Date().toISOString(),
+          verified_by: adminId,
+        })
+        .eq('verification_id', verification.verification_id);
+
+      if (updateVerifErr) throw updateVerifErr;
     }
-
-    if (verification.verification_status !== 'verified') {
-      return res.status(400).json({ error: 'Only verified users can be rejected from this action.' });
-    }
-
-    const { error: updateVerifErr } = await supabaseAdmin
-      .from('verifications')
-      .update({
-        verification_status: 'rejected',
-        rejection_reason: rejection_reason || 'Information mismatch',
-        verified_at: new Date().toISOString(),
-        verified_by: adminId,
-      })
-      .eq('verification_id', verification.verification_id);
-
-    if (updateVerifErr) throw updateVerifErr;
 
     // Also reset id_verified on the users table when rejecting
     const { error: updateUserErr } = await supabaseAdmin
@@ -529,13 +652,12 @@ async function getStats(req, res) {
   try {
     const { count: totalUsers, error: err1 } = await supabaseAdmin
       .from('users')
-      .select('user_id', { count: 'exact', head: true })
-      .eq('id_verified', true); // Only count ID-verified users
+      .select('user_id', { count: 'exact', head: true }); // Count all registered users regardless of ID status
 
     const { count: pendingVerifs, error: err2 } = await supabaseAdmin
       .from('verifications')
       .select('verification_id', { count: 'exact', head: true })
-      .eq('verification_status', 'pending');
+      .in('verification_status', ['pending', 'rejected', 'unverified']);
 
     const oneWeekAgo = new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
@@ -1024,6 +1146,7 @@ async function unsuspendUser(req, res) {
 
 module.exports = {
   getUsers,
+  getTabCounts,
   getVerificationRequests,
   resolveVerification,
   createUser,

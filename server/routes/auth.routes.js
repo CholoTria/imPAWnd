@@ -1,6 +1,6 @@
 const express = require('express');
 const multer = require('multer');
-const { register, login, logout, getStatus, verifyEmail, resendVerification, getProfile, updateProfile, reapplyVerification, changePassword, forgotPassword, resetPassword } = require('../controllers/authController');
+const { register, login, logout, heartbeat, getStatus, verifyEmail, resendVerification, getProfile, updateProfile, reapplyVerification, changePassword, forgotPassword, resetPassword } = require('../controllers/authController');
 const authMiddleware = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -33,6 +33,9 @@ router.post('/login', login);
 
 // POST /api/auth/logout
 router.post('/logout', logout);
+
+// POST /api/auth/heartbeat
+router.post('/heartbeat', authMiddleware, heartbeat);
 
 // GET /api/auth/status
 router.get('/status', authMiddleware, getStatus);

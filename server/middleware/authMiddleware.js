@@ -1,4 +1,5 @@
 const { supabase, supabaseAdmin } = require('../config/supabaseAdmin');
+const { recordUserActivity } = require('../utils/presenceTracker');
 
 /**
  * Middleware to authenticate requests using Supabase access token.
@@ -46,6 +47,9 @@ async function authMiddleware(req, res, next) {
       return res.status(401).json({ error: 'Invalid or expired session token. Please log in again.' });
     }
 
+    // Track active user activity in memory
+    recordUserActivity(userId);
+
     // 3. Fetch user profile from public "users" table
     const { data: profile, error: profileError } = await supabaseAdmin
       .from('users')
@@ -64,6 +68,7 @@ async function authMiddleware(req, res, next) {
 
       if (adminFallback) {
         req.user = adminFallback;
+        recordUserActivity(adminFallback.user_id);
         return next();
       }
 

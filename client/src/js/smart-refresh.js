@@ -79,18 +79,26 @@
       isInitialized = true;
 
       try {
-        // 1. Check if Supabase JS library is already loaded
-        const createSupabase = window.supabase?.createClient || (typeof createClient === 'function' ? createClient : null);
-        
         let config = { supabaseUrl: '', supabaseAnonKey: '' };
         try {
           const res = await fetch('/api/realtime/config');
           if (res.ok) {
             config = await res.json();
           }
-        } catch (e) {
-          // Fallback if server endpoint fails
+        } catch (e) {}
+
+        // Dynamically load Supabase JS if not present on page
+        if (!window.supabase && typeof createClient !== 'function' && config.supabaseUrl && config.supabaseAnonKey) {
+          await new Promise((resolve) => {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+            script.onload = () => resolve();
+            script.onerror = () => resolve();
+            document.head.appendChild(script);
+          });
         }
+
+        const createSupabase = window.supabase?.createClient || (typeof createClient === 'function' ? createClient : null);
 
         if (createSupabase && config.supabaseUrl && config.supabaseAnonKey) {
           supabaseClient = createSupabase(config.supabaseUrl, config.supabaseAnonKey);
@@ -100,9 +108,32 @@
         console.warn('[SmartRefresh] Supabase Realtime init warning (falling back to smart hash sync):', err);
       }
 
+      // Background Smart Sync (lightweight hash comparison every 3s when tab is active)
+      setInterval(() => {
+        if (!document.hidden && subscribers.size > 0) {
+          this.notifyAll({ source: 'smart_sync' });
+        }
+      }, 3000);
+
+      // Heartbeat ping for online/offline presence tracking (every 60s)
+      const _sendHeartbeat = () => {
+        try {
+          const token = localStorage.getItem('access_token');
+          if (token && !document.hidden) {
+            fetch('/api/auth/heartbeat', {
+              method: 'POST',
+              headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }
+            }).catch(() => {});
+          }
+        } catch (_) {}
+      };
+      _sendHeartbeat(); // Send immediately on load
+      setInterval(_sendHeartbeat, 60000); // Then every 60 seconds
+
       // Handle Tab Visibility (re-check on focus without blind reload)
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
+          _sendHeartbeat(); // Send heartbeat on tab focus
           this.notifyAll('visibility_resumed');
         }
       });

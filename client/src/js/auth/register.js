@@ -325,6 +325,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         showToast('success', 'Account Created!', 'Redirecting you to log in...');
+        if (window.SmartRefresh) {
+          window.SmartRefresh.notify('verifications', { action: 'register' });
+          window.SmartRefresh.notify('users', { action: 'register' });
+        }
         setTimeout(() => window.location.href = 'login.html', 1800);
 
       } catch (err) {

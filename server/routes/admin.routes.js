@@ -3,6 +3,7 @@ const authMiddleware = require('../middleware/authMiddleware');
 const roleMiddleware = require('../middleware/roleMiddleware');
 const {
   getUsers,
+  getTabCounts,
   getVerificationRequests,
   resolveVerification,
   createUser,
@@ -24,6 +25,9 @@ router.use(roleMiddleware('Admin'));
 
 // GET /api/admin/stats
 router.get('/stats', getStats);
+
+// GET /api/admin/tab-counts
+router.get('/tab-counts', getTabCounts);
 
 // GET /api/admin/users
 router.get('/users', getUsers);

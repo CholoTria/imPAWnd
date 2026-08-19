@@ -305,7 +305,7 @@
           </div>
         </div>
 
-        <!-- Verification Requests -->
+        <!-- Verifications -->
         <div onclick="switchAccountView('verification')" class="bg-white rounded-2xl px-6 py-5 border border-slate-200/70 shadow-sm flex items-center space-x-4 cursor-pointer hover:shadow-md transition-shadow">
           <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 flex-shrink-0">
             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -313,13 +313,13 @@
             </svg>
           </div>
           <div>
-            <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Verification Requests</p>
+            <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Verifications</p>
             <p class="text-3xl font-extrabold text-slate-900 stat-value" id="stat-verif">
               <span class="inline-block w-16 h-8 bg-slate-200 rounded-lg animate-pulse"></span>
             </p>
             <p class="text-xs text-amber-600 font-semibold mt-0.5 flex items-center space-x-1">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-400 pulse inline-block"></span>
-              <span>Awaiting review</span>
+              <span>Awaiting & Resolved</span>
             </p>
           </div>
         </div>
@@ -330,8 +330,18 @@
         <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl w-fit flex-wrap">
           <button id="tab-btn-active" onclick="switchAccountView('active')"
             class="px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white text-blue-600 shadow-xs border border-slate-200/50 flex items-center gap-2">
-            <span>Active Residents</span>
+            <span>All Users</span>
             <span id="badge-active-count" class="px-2 py-0.5 rounded-full text-[10px] bg-blue-50 text-blue-700 font-extrabold">—</span>
+          </button>
+          <button id="tab-btn-staff" onclick="switchAccountView('staff')"
+            class="px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 bg-transparent flex items-center gap-2">
+            <span>Staff & Officers</span>
+            <span id="badge-staff-count" class="px-2 py-0.5 rounded-full text-[10px] bg-indigo-50 text-indigo-700 font-extrabold">—</span>
+          </button>
+          <button id="tab-btn-residents" onclick="switchAccountView('residents')"
+            class="px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 bg-transparent flex items-center gap-2">
+            <span>Residents</span>
+            <span id="badge-residents-count" class="px-2 py-0.5 rounded-full text-[10px] bg-blue-50 text-blue-700 font-extrabold">—</span>
           </button>
           <button id="tab-btn-suspended" onclick="switchAccountView('suspended')"
             class="px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 bg-transparent flex items-center gap-2">
@@ -340,17 +350,17 @@
           </button>
           <button id="tab-btn-verification" onclick="switchAccountView('verification')"
             class="px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 bg-transparent flex items-center gap-2">
-            <span>Verification Requests</span>
+            <span>Verifications</span>
             <span id="badge-verification-count" class="px-2 py-0.5 rounded-full text-[10px] bg-amber-50 text-amber-700 font-extrabold">—</span>
           </button>
         </div>
       </div>
 
-      <!-- ── Registered Accounts Card (Active Residents & Suspended Accounts) ── -->
+      <!-- ── Registered Accounts Card ── -->
       <div id="card-registered-accounts" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm relative">
         <!-- Table Header Controls: Search & Role Filter -->
         <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 id="registered-accounts-title" class="text-base font-bold text-slate-900">Registered Accounts</h2>
+          <h2 id="registered-accounts-title" class="text-base font-bold text-slate-900">All Users</h2>
           <div class="flex items-center space-x-3">
             <!-- Search -->
             <div class="relative">
@@ -377,20 +387,20 @@
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <colgroup>
-              <col class="w-[28%]">
-              <col class="w-[14%]">
+              <col class="w-[24%]">
+              <col class="w-[15%]">
               <col class="w-[16%]">
-              <col class="w-[14%]">
-              <col class="w-[14%]">
-              <col class="w-[14%]">
+              <col class="w-[15%]">
+              <col class="w-[15%]">
+              <col class="w-[15%]">
             </colgroup>
             <thead>
               <tr class="bg-slate-50 border-b border-slate-100 sticky top-0">
                 <th class="text-left px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">User</th>
-                <th class="text-left px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Role</th>
-                <th class="text-left px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Account Status</th>
-                <th class="text-left px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">ID Status</th>
-                <th class="text-left px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Email Status</th>
+                <th class="text-center px-3 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Role</th>
+                <th class="text-center px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                <th class="text-center px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">ID Status</th>
+                <th class="text-center px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Email Status</th>
                 <th class="text-center px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Details</th>
               </tr>
             </thead>
@@ -411,7 +421,7 @@
       <div id="card-verification-requests" class="hidden bg-white rounded-2xl border border-slate-200/70 shadow-sm relative">
         <!-- Table Header -->
         <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 class="text-base font-bold text-slate-900">Verification Requests</h2>
+          <h2 class="text-base font-bold text-slate-900">Verifications</h2>
           <div class="flex items-center space-x-3">
             <div class="relative">
               <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -427,8 +437,8 @@
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <colgroup>
-              <col class="w-[30%]">
-              <col class="w-[16%]">
+              <col class="w-[28%]">
+              <col class="w-[18%]">
               <col class="w-[18%]">
               <col class="w-[18%]">
               <col class="w-[18%]">
@@ -436,9 +446,9 @@
             <thead>
               <tr class="bg-slate-50 border-b border-slate-100 sticky top-0">
                 <th class="text-left px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">User</th>
-                <th class="text-left px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Role</th>
-                <th class="text-left px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">ID Status</th>
-                <th class="text-left px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Email Status</th>
+                <th class="text-center px-3 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Role</th>
+                <th class="text-center px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">ID Status</th>
+                <th class="text-center px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Email Status</th>
                 <th class="text-center px-4 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Action</th>
               </tr>
             </thead>
@@ -1305,17 +1315,23 @@
       return `<span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full ${cls}">${role}</span>`;
     }
 
-    function accountStatusBadge(status) {
-      const isSuspended = (status || '').toLowerCase() === 'suspended';
+    function onlineStatusBadge(isOnline, accountStatus) {
+      const isSuspended = (accountStatus || '').toLowerCase() === 'suspended';
       if (isSuspended) {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">
+        return `<span class="inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">
           <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
           Suspended
         </span>`;
       }
-      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-        Active
+      if (isOnline) {
+        return `<span class="inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+          <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span>
+          Online
+        </span>`;
+      }
+      return `<span class="inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+        Offline
       </span>`;
     }
 
@@ -1324,15 +1340,21 @@
       let label = 'Pending';
       let dotClass = 'dot-pending';
 
-      if (lower === 'verified' || lower === 'active') {
+      if (lower === 'verified' || lower === 'approved' || lower === 'active') {
         label = 'Verified';
         dotClass = 'dot-active';
       } else if (lower === 'rejected') {
         label = 'Rejected';
         dotClass = 'dot-inactive';
+      } else if (lower === 'unverified') {
+        label = 'Unverified';
+        dotClass = 'dot-inactive';
+      } else if (lower === 'pending') {
+        label = 'Pending';
+        dotClass = 'dot-pending';
       }
 
-      return `<span class="inline-flex items-center space-x-1.5">
+      return `<span class="inline-flex items-center justify-center space-x-1.5">
         <span class="w-2 h-2 rounded-full ${dotClass}"></span>
         <span class="text-xs font-semibold text-slate-600">${label}</span>
       </span>`;
@@ -1341,7 +1363,7 @@
     function verifBadge(vstatus) {
       const lower = (vstatus || '').toLowerCase();
       const map = {
-        'unverified': 'badge-pending',
+        'unverified': 'badge-rejected',
         'pending':    'badge-pending',
         'verified':   'badge-verified',
         'approved':   'badge-verified',
@@ -1440,12 +1462,14 @@
       }
     }
 
-    // ─── View Switcher Controls (Active / Suspended / Verification) ─────────────────
-    let currentAccountView = 'active'; // 'active' | 'suspended' | 'verification'
+    // ─── View Switcher Controls (All Users / Staff / Residents / Suspended / Verification) ──
+    let currentAccountView = 'active'; // 'active' | 'staff' | 'residents' | 'suspended' | 'verification'
     let fetchVerifiedSeq = 0;
     let fetchRequestsSeq = 0;
     const accountViewCache = {
       active: null,
+      staff: null,
+      residents: null,
       suspended: null,
       verification: null
     };
@@ -1476,14 +1500,19 @@
       currentAccountView = view;
 
       const activeBtn = document.getElementById('tab-btn-active');
+      const resBtn = document.getElementById('tab-btn-residents');
+      const staffBtn = document.getElementById('tab-btn-staff');
       const suspBtn = document.getElementById('tab-btn-suspended');
       const verifBtn = document.getElementById('tab-btn-verification');
       const regCard = document.getElementById('card-registered-accounts');
       const verifCard = document.getElementById('card-verification-requests');
       const regTitle = document.getElementById('registered-accounts-title');
+      const roleContainer = document.getElementById('filter-role-verified-container');
 
       const inactiveCls = 'px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 text-slate-600 hover:text-slate-900 bg-transparent flex items-center gap-2';
       if (activeBtn) activeBtn.className = inactiveCls;
+      if (resBtn) resBtn.className = inactiveCls;
+      if (staffBtn) staffBtn.className = inactiveCls;
       if (suspBtn) suspBtn.className = inactiveCls;
       if (verifBtn) verifBtn.className = inactiveCls;
 
@@ -1491,12 +1520,10 @@
         if (activeBtn) activeBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white text-blue-600 shadow-xs border border-slate-200/50 flex items-center gap-2';
         if (regCard) regCard.classList.remove('hidden');
         if (verifCard) verifCard.classList.add('hidden');
-        if (regTitle) regTitle.textContent = 'Active Residents';
-        const roleContainer = document.getElementById('filter-role-verified-container');
+        if (regTitle) regTitle.textContent = 'All Users';
         if (roleContainer) roleContainer.classList.remove('hidden');
         verifiedPage = 1;
 
-        // Instant render from cache (0ms delay)
         const searchVal = document.getElementById('search-verified')?.value.trim() || '';
         const roleFilter = document.getElementById('filter-role-verified')?.value || '';
         if (accountViewCache.active && !searchVal && !roleFilter) {
@@ -1505,18 +1532,44 @@
           renderSkeletonRows(document.getElementById('verified-tbody'));
         }
         fetchVerifiedUsers();
+      } else if (view === 'staff') {
+        if (staffBtn) staffBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white text-indigo-600 shadow-xs border border-slate-200/50 flex items-center gap-2';
+        if (regCard) regCard.classList.remove('hidden');
+        if (verifCard) verifCard.classList.add('hidden');
+        if (regTitle) regTitle.textContent = 'Staff & Officers (Admin, Caretaker, Dog Catcher)';
+        if (roleContainer) roleContainer.classList.add('hidden');
+        verifiedPage = 1;
+
+        const searchVal = document.getElementById('search-verified')?.value.trim() || '';
+        if (accountViewCache.staff && !searchVal) {
+          renderVerifiedUsersTable(accountViewCache.staff.users, accountViewCache.staff.total, 'staff');
+        } else if (!accountViewCache.staff) {
+          renderSkeletonRows(document.getElementById('verified-tbody'));
+        }
+        fetchVerifiedUsers();
+      } else if (view === 'residents') {
+        if (resBtn) resBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white text-blue-600 shadow-xs border border-slate-200/50 flex items-center gap-2';
+        if (regCard) regCard.classList.remove('hidden');
+        if (verifCard) verifCard.classList.add('hidden');
+        if (regTitle) regTitle.textContent = 'Residents Directory';
+        if (roleContainer) roleContainer.classList.add('hidden');
+        verifiedPage = 1;
+
+        const searchVal = document.getElementById('search-verified')?.value.trim() || '';
+        if (accountViewCache.residents && !searchVal) {
+          renderVerifiedUsersTable(accountViewCache.residents.users, accountViewCache.residents.total, 'residents');
+        } else if (!accountViewCache.residents) {
+          renderSkeletonRows(document.getElementById('verified-tbody'));
+        }
+        fetchVerifiedUsers();
       } else if (view === 'suspended') {
         if (suspBtn) suspBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white text-amber-700 shadow-xs border border-slate-200/50 flex items-center gap-2';
         if (regCard) regCard.classList.remove('hidden');
         if (verifCard) verifCard.classList.add('hidden');
         if (regTitle) regTitle.textContent = 'Suspended Accounts';
-        const roleContainer = document.getElementById('filter-role-verified-container');
         if (roleContainer) roleContainer.classList.add('hidden');
-        const roleFilterEl = document.getElementById('filter-role-verified');
-        if (roleFilterEl) roleFilterEl.value = '';
         verifiedPage = 1;
 
-        // Instant render from cache (0ms delay)
         const searchVal = document.getElementById('search-verified')?.value.trim() || '';
         if (accountViewCache.suspended && !searchVal) {
           renderVerifiedUsersTable(accountViewCache.suspended.users, accountViewCache.suspended.total, 'suspended');
@@ -1525,7 +1578,7 @@
         }
         fetchVerifiedUsers();
       } else if (view === 'verification') {
-        if (verifBtn) verifBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white text-blue-600 shadow-xs border border-slate-200/50 flex items-center gap-2';
+        if (verifBtn) verifBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 bg-white text-amber-600 shadow-xs border border-slate-200/50 flex items-center gap-2';
         if (regCard) regCard.classList.add('hidden');
         if (verifCard) verifCard.classList.remove('hidden');
         requestsPage = 1;
@@ -1542,28 +1595,59 @@
 
     async function updateAccountTabCounts() {
       try {
-        const [resActive, resSusp, resVerif] = await Promise.all([
-          fetch('/api/admin/users?limit=1&account_status=Active', { headers: API_HEADERS }),
-          fetch('/api/admin/users?limit=1&account_status=Suspended', { headers: API_HEADERS }),
-          fetch('/api/admin/verifications?limit=1&status=pending', { headers: API_HEADERS })
-        ]);
-        if (resActive.ok) {
-          const d = await resActive.json();
-          const badge = document.getElementById('badge-active-count');
-          if (badge) badge.textContent = (d.total || 0).toLocaleString();
-        }
-        if (resSusp.ok) {
-          const d = await resSusp.json();
-          const badge = document.getElementById('badge-suspended-count');
-          if (badge) badge.textContent = (d.total || 0).toLocaleString();
-        }
-        if (resVerif.ok) {
-          const d = await resVerif.json();
-          const badge = document.getElementById('badge-verification-count');
-          if (badge) badge.textContent = (d.total || 0).toLocaleString();
+        const res = await fetch('/api/admin/tab-counts', { headers: API_HEADERS });
+        if (res.ok) {
+          const d = await res.json();
+          const bActive = document.getElementById('badge-active-count');
+          const bStaff = document.getElementById('badge-staff-count');
+          const bResidents = document.getElementById('badge-residents-count');
+          const bSusp = document.getElementById('badge-suspended-count');
+          const bVerif = document.getElementById('badge-verification-count');
+
+          if (bActive && d.active !== undefined) bActive.textContent = d.active.toLocaleString();
+          if (bStaff && d.staff !== undefined) bStaff.textContent = d.staff.toLocaleString();
+          if (bResidents && d.residents !== undefined) bResidents.textContent = d.residents.toLocaleString();
+          if (bSusp && d.suspended !== undefined) bSusp.textContent = d.suspended.toLocaleString();
+          if (bVerif && d.verifications !== undefined) bVerif.textContent = d.verifications.toLocaleString();
         }
       } catch (e) {
         console.warn('Failed to load account tab counts:', e);
+      }
+    }
+
+    async function preloadAllTabs() {
+      try {
+        updateAccountTabCounts();
+        const [resStaff, resResidents, resSusp, resVerif] = await Promise.allSettled([
+          fetch('/api/admin/users?page=1&limit=10&account_status=Active&role=staff', { headers: API_HEADERS }),
+          fetch('/api/admin/users?page=1&limit=10&account_status=Active&role=Resident', { headers: API_HEADERS }),
+          fetch('/api/admin/users?page=1&limit=10&account_status=Suspended', { headers: API_HEADERS }),
+          fetch('/api/admin/verifications?page=1&limit=10&status=pending,rejected,unverified', { headers: API_HEADERS })
+        ]);
+
+        if (resStaff.status === 'fulfilled' && resStaff.value.ok) {
+          const d = await resStaff.value.json();
+          accountViewCache.staff = { users: d.users || [], total: d.total || 0 };
+        }
+        if (resResidents.status === 'fulfilled' && resResidents.value.ok) {
+          const d = await resResidents.value.json();
+          accountViewCache.residents = { users: d.users || [], total: d.total || 0 };
+        }
+        if (resSusp.status === 'fulfilled' && resSusp.value.ok) {
+          const d = await resSusp.value.json();
+          accountViewCache.suspended = { users: d.users || [], total: d.total || 0 };
+        }
+        if (resVerif.status === 'fulfilled' && resVerif.value.ok) {
+          const d = await resVerif.value.json();
+          const reqs = d.requests || [];
+          accountViewCache.verification = {
+            slice: reqs,
+            total: d.total || 0,
+            pages: Math.ceil((d.total || 0) / 10)
+          };
+        }
+      } catch (e) {
+        // Silent
       }
     }
 
@@ -1577,53 +1661,52 @@
       const pages = Math.ceil(total / PAGE_SIZE);
 
       if (users.length === 0) {
+        let emptyTitle = 'No Active Users Found';
+        let emptyDesc = 'No active user accounts found matching your current filter or search criteria.';
+        let emptyBg = 'bg-blue-50 text-blue-600';
+
         if (expectedView === 'suspended') {
-          tbody.innerHTML = `
-            <tr>
-              <td colspan="6" class="px-6 py-12 text-center">
-                <div class="max-w-sm mx-auto flex flex-col items-center justify-center text-center space-y-2">
-                  <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-1">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                  </div>
-                  <h3 class="text-base font-extrabold text-slate-900">No Suspended Accounts</h3>
-                  <p class="text-xs text-slate-500 leading-relaxed font-medium">
-                    There are currently no suspended resident accounts. All registered users have full reporting privileges.
-                  </p>
-                </div>
-              </td>
-            </tr>
-          `;
-        } else {
-          tbody.innerHTML = `
-            <tr>
-              <td colspan="6" class="px-6 py-12 text-center">
-                <div class="max-w-sm mx-auto flex flex-col items-center justify-center text-center space-y-2">
-                  <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-1">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-                    </svg>
-                  </div>
-                  <h3 class="text-base font-extrabold text-slate-900">No Active Accounts Found</h3>
-                  <p class="text-xs text-slate-500 leading-relaxed font-medium">
-                    No active user accounts found matching your current filter or search criteria.
-                  </p>
-                </div>
-              </td>
-            </tr>
-          `;
+          emptyTitle = 'No Suspended Accounts';
+          emptyDesc = 'There are currently no suspended resident accounts. All registered users have full reporting privileges.';
+          emptyBg = 'bg-emerald-50 text-emerald-600';
+        } else if (expectedView === 'residents') {
+          emptyTitle = 'No Residents Found';
+          emptyDesc = 'No active resident accounts found matching your search criteria.';
+          emptyBg = 'bg-blue-50 text-blue-600';
+        } else if (expectedView === 'staff') {
+          emptyTitle = 'No Staff & Officers Found';
+          emptyDesc = 'No system administrators, pound caretakers, or dog catchers found.';
+          emptyBg = 'bg-indigo-50 text-indigo-600';
         }
-        showEl.textContent = `Showing 0 of 0 ${expectedView === 'suspended' ? 'suspended' : 'active'} accounts`;
+
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="px-6 py-12 text-center">
+              <div class="max-w-sm mx-auto flex flex-col items-center justify-center text-center space-y-2">
+                <div class="w-12 h-12 rounded-2xl ${emptyBg} flex items-center justify-center mb-1">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                  </svg>
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900">${emptyTitle}</h3>
+                <p class="text-xs text-slate-500 leading-relaxed font-medium">
+                  ${emptyDesc}
+                </p>
+              </div>
+            </td>
+          </tr>
+        `;
+        showEl.textContent = `Showing 0 of 0 ${expectedView} accounts`;
         pagEl.innerHTML = '';
         return;
       }
 
       tbody.innerHTML = users.map(u => {
         const fullName = `${u.given_name} ${u.last_name}`;
-        const idVerified = u.id_verified ? 'Verified' : 'Unverified';
+        const idStatus = u.id_status || (u.id_verified ? 'Verified' : 'Unverified');
         const emailVerified = u.email_verified ? 'Verified' : 'Unverified';
         const accountStatus = u.account_status || 'Active';
+        const isOnline = u.is_online || false;
 
         const uObj = {
           id: u.user_id,
@@ -1631,11 +1714,16 @@
           email: u.email,
           role: u.role,
           account_status: accountStatus,
+          is_online: isOnline,
           suspension_reason: u.suspension_reason || null,
           suspended_at: u.suspended_at || null,
           suspended_by: u.suspended_by || null,
           suspended_by_name: u.suspended_by_name || null,
-          status: idVerified,
+          status: idStatus,
+          rejection_reason: u.rejection_reason || null,
+          idtype: u.id_type || 'National ID',
+          imgFront: u.id_picture_front_url || PLACEHOLDER_ID_FRONT,
+          imgBack: u.id_picture_back_url || PLACEHOLDER_ID_BACK,
           given: u.given_name,
           middle: u.middle_name,
           last: u.last_name,
@@ -1644,7 +1732,7 @@
           house: u.house_number,
           street: u.street,
           barangay: u.barangay,
-          vstatus: idVerified,
+          vstatus: idStatus,
           vmethod: 'System Record',
           vby: 'Admin Panel'
         };
@@ -1663,10 +1751,10 @@
                 </div>
               </div>
             </td>
-            <td class="px-4 py-3.5">${roleBadge(u.role)}</td>
-            <td class="px-4 py-3.5">${accountStatusBadge(accountStatus)}</td>
-            <td class="px-4 py-3.5">${statusDot(idVerified)}</td>
-            <td class="px-4 py-3.5">${statusDot(emailVerified)}</td>
+            <td class="px-2 py-3.5 text-center">${roleBadge(u.role)}</td>
+            <td class="px-4 py-3.5 text-center">${onlineStatusBadge(isOnline, accountStatus)}</td>
+            <td class="px-4 py-3.5 text-center">${statusDot(idStatus)}</td>
+            <td class="px-4 py-3.5 text-center">${statusDot(emailVerified)}</td>
             <td class="px-4 py-3.5 text-center">
               <div class="flex items-center justify-center gap-1.5 flex-wrap">
                 <button onclick='openDetailsModal(${JSON.stringify(uObj)})'
@@ -1698,7 +1786,10 @@
       if (expectedView === 'verification') return;
 
       const searchVal  = document.getElementById('search-verified')?.value.trim() || '';
-      const roleFilter = expectedView === 'suspended' ? '' : (document.getElementById('filter-role-verified')?.value || '');
+      let roleFilter = document.getElementById('filter-role-verified')?.value || '';
+      if (expectedView === 'residents') roleFilter = 'Resident';
+      if (expectedView === 'staff') roleFilter = 'staff';
+      if (expectedView === 'suspended') roleFilter = '';
 
       try {
         const queryParams = new URLSearchParams({
@@ -1721,13 +1812,19 @@
         const total = data.total || 0;
 
         // Cache clean unfiltered view data
-        if (!searchVal && !roleFilter && verifiedPage === 1) {
+        if (!searchVal && (!roleFilter || expectedView === 'residents' || expectedView === 'staff') && verifiedPage === 1) {
           accountViewCache[expectedView] = { users, total };
         }
 
         // Update active tab badge immediately without extra network roundtrips
         if (expectedView === 'active') {
           const b = document.getElementById('badge-active-count');
+          if (b) b.textContent = total.toLocaleString();
+        } else if (expectedView === 'residents') {
+          const b = document.getElementById('badge-residents-count');
+          if (b) b.textContent = total.toLocaleString();
+        } else if (expectedView === 'staff') {
+          const b = document.getElementById('badge-staff-count');
           if (b) b.textContent = total.toLocaleString();
         } else if (expectedView === 'suspended') {
           const b = document.getElementById('badge-suspended-count');
@@ -1765,7 +1862,7 @@
                 </div>
                 <h3 class="text-base font-extrabold text-slate-900">No Verification Requests</h3>
                 <p class="text-xs text-slate-500 leading-relaxed font-medium">
-                  There are currently no pending verification requests. All submitted resident ID verifications have been processed.
+                  There are currently no pending, rejected, or unverified verification requests.
                 </p>
               </div>
             </td>
@@ -1785,6 +1882,7 @@
           email: u.email,
           role: u.role,
           vstatus: r.verification_status,
+          rejection_reason: r.rejection_reason || null,
           given: u.given_name,
           middle: u.middle_name,
           last: u.last_name,
@@ -1815,9 +1913,9 @@
                 </div>
               </div>
             </td>
-            <td class="px-4 py-3.5">${roleBadge(u.role)}</td>
-            <td class="px-4 py-3.5">${statusDot(reqIdVerified)}</td>
-            <td class="px-4 py-3.5">${statusDot(reqEmailVerified)}</td>
+            <td class="px-2 py-3.5 text-center">${roleBadge(u.role)}</td>
+            <td class="px-4 py-3.5 text-center">${statusDot(reqIdVerified)}</td>
+            <td class="px-4 py-3.5 text-center">${statusDot(reqEmailVerified)}</td>
             <td class="px-4 py-3.5 text-center">
               <div class="flex items-center justify-center">
                 <button onclick='openVerifModal(${JSON.stringify(rObj)})'
@@ -1844,51 +1942,36 @@
 
       try {
         const queryParams = new URLSearchParams({
-          page: 1,
-          limit: 100,
-          status: 'pending',
+          page: requestsPage,
+          limit: PAGE_SIZE,
+          status: 'pending,rejected,unverified',
           search: searchVal
         });
 
         const res = await fetch(`/api/admin/verifications?${queryParams}`, { headers: API_HEADERS });
         if (!res.ok) throw new Error('API failed');
 
-        const pendingData = await res.json();
-        let requests = pendingData.requests || [];
-
-        const rejectedQueryParams = new URLSearchParams({
-          page: 1,
-          limit: 100,
-          status: 'rejected',
-          search: searchVal
-        });
-
-        const rejectedRes = await fetch(`/api/admin/verifications?${rejectedQueryParams}`, { headers: API_HEADERS });
-        if (rejectedRes.ok) {
-          const rejectedData = await rejectedRes.json();
-          requests = requests.concat(rejectedData.requests || []);
-        }
+        const data = await res.json();
 
         // Guard against race conditions when switching tabs
         if (thisSeq !== fetchRequestsSeq || currentAccountView !== 'verification') return;
 
-        requests.sort((a, b) => new Date(b.submitted_at) - new Date(a.submitted_at));
-
-        const total = requests.length;
+        const requests = data.requests || [];
+        const total = data.total || 0;
         const pages = Math.ceil(total / PAGE_SIZE);
-        const start = (requestsPage - 1) * PAGE_SIZE;
-        const end = start + PAGE_SIZE;
-        const slice = requests.slice(start, end);
 
         // Cache clean unfiltered view data
         if (!searchVal && requestsPage === 1) {
-          accountViewCache.verification = { slice, total, pages };
+          accountViewCache.verification = { slice: requests, total, pages };
         }
 
         const b = document.getElementById('badge-verification-count');
         if (b) b.textContent = total.toLocaleString();
 
-        renderRequestsTable(slice, total, pages);
+        const pendingEl = document.getElementById('stat-pending-verifications');
+        if (pendingEl && !searchVal) pendingEl.textContent = total.toLocaleString();
+
+        renderRequestsTable(requests, total, pages);
       } catch (err) {
         console.error('Failed to load verification requests:', err);
         const tbody = document.getElementById('requests-tbody');
@@ -2002,13 +2085,13 @@
       const isResident = roleLower === 'resident' || roleLower === 'user' || !user.role;
       const isSystemRole = ['caretaker', 'pound caretaker', 'dog catcher', 'catcher', 'admin', 'administrator'].includes(roleLower);
 
-      if (lowerStatus === 'verified' || lowerStatus === 'approved') {
-        if (isSystemRole) {
-          btnReject.classList.add('hidden');
-        } else {
-          btnReject.classList.remove('hidden');
-        }
+      if (isResident) {
         btnDelete.classList.remove('hidden');
+        if (lowerStatus === 'verified' || lowerStatus === 'approved') {
+          btnReject.classList.remove('hidden');
+        } else {
+          btnReject.classList.add('hidden');
+        }
       } else {
         btnReject.classList.add('hidden');
         btnDelete.classList.add('hidden');
@@ -2099,20 +2182,30 @@
 
       const btnAccept = document.getElementById('btn-accept');
       const btnReject = document.getElementById('btn-reject');
+      const rejectionBlock = document.getElementById('rejection-reason-block');
+      const rejectionDisplay = document.getElementById('v-rejection-reason-display');
+      const rejectionText = document.getElementById('v-rejection-reason-text');
+
       if (lowerStatus === 'verified' || lowerStatus === 'approved') {
         btnAccept.classList.add('hidden');
         btnReject.classList.remove('hidden');
+        if (rejectionBlock) rejectionBlock.classList.remove('hidden');
+        if (rejectionDisplay) rejectionDisplay.classList.add('hidden');
       } else if (lowerStatus === 'rejected') {
+        // Already rejected — hide accept/reject action buttons until resident reapplies
         btnAccept.classList.add('hidden');
         btnReject.classList.add('hidden');
+        if (rejectionBlock) rejectionBlock.classList.add('hidden');
+        if (rejectionDisplay) {
+          rejectionDisplay.classList.remove('hidden');
+          if (rejectionText) rejectionText.textContent = user.rejection_reason || 'Information mismatch / Invalid document';
+        }
       } else {
+        // Pending or Unverified
         btnAccept.classList.remove('hidden');
         btnReject.classList.remove('hidden');
-      }
-
-      const rejectionBlock = document.getElementById('rejection-reason-block');
-      if (rejectionBlock) {
-        rejectionBlock.classList.toggle('hidden', lowerStatus === 'rejected');
+        if (rejectionBlock) rejectionBlock.classList.remove('hidden');
+        if (rejectionDisplay) rejectionDisplay.classList.add('hidden');
       }
 
       openModal('modal-verif');
@@ -2120,6 +2213,8 @@
 
     function clearAccountCache() {
       accountViewCache.active = null;
+      accountViewCache.residents = null;
+      accountViewCache.staff = null;
       accountViewCache.suspended = null;
       accountViewCache.verification = null;
     }
@@ -2472,7 +2567,7 @@
     // ─── Init ─────────────────────────────────────────────────────────────────────
     loadStats();
     fetchVerifiedUsers();
-    fetchVerificationRequests();
+    preloadAllTabs();
 
     // Wire search inputs — debounced on input
     (function() {
