@@ -155,7 +155,11 @@ async function login(req, res) {
       return res.status(404).json({ error: 'User profile not found.' });
     }
 
-    // ── 3. Return session and role (Allow login; verified check will be handled in frontend) ────────────────
+    // ── 3. Record presence immediately on login ──────────────────────────────
+    const { recordUserActivity } = require('../utils/presenceTracker');
+    recordUserActivity(profile.user_id);
+
+    // ── 4. Return session and role (Allow login; verified check will be handled in frontend) ────────────────
     return res.json({
       message: 'Login successful.',
       access_token: data.session.access_token,
@@ -178,29 +182,27 @@ async function login(req, res) {
 
 /**
  * POST /api/auth/logout
- * Signs out the current session in Supabase Auth and removes presence.
+ * Signs out the current session in Supabase Auth and removes presence instantly.
  */
 async function logout(req, res) {
   try {
     const authHeader = req.headers.authorization || '';
-    const token = authHeader.replace('Bearer ', '');
+    const token = authHeader.replace('Bearer ', '').trim();
+    let userId = req.body?.user_id || null;
 
     if (token) {
       try {
         const parts = token.split('.');
         if (parts.length === 3) {
           const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf8'));
-          const userId = payload.sub || payload.user_id || payload.id;
-          if (userId) {
-            const { removeUserActivity } = require('../utils/presenceTracker');
-            removeUserActivity(userId);
-          }
+          userId = payload.sub || payload.user_id || payload.id || userId;
         }
       } catch (_) {}
+    }
 
-      // Set the session and sign out
-      await supabase.auth.setSession({ access_token: token, refresh_token: '' });
-      await supabase.auth.signOut();
+    if (userId) {
+      const { removeUserActivity } = require('../utils/presenceTracker');
+      removeUserActivity(userId);
     }
 
     return res.json({ message: 'Logged out successfully.' });

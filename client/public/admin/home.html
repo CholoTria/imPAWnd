@@ -786,6 +786,8 @@
     });
 
     function handleLogout() {
+      // Stop heartbeat before logout to prevent presence re-recording race
+      if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
       try {
         fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } }).catch(() => {});
       } catch (e) {}

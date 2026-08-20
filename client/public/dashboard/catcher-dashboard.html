@@ -764,10 +764,15 @@
 
     // Logout handler
     document.getElementById('logout-btn').addEventListener('click', async () => {
+      // Stop heartbeat before logout to prevent presence re-recording race
+      if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
       try {
         await fetch('/api/auth/logout', { method: 'POST', headers: API_HEADERS });
       } catch(e) {}
+      // Broadcast user logout so manage-users admin tab updates instantly
+      if (window.SmartRefresh) window.SmartRefresh.notify('users', { action: 'logout' });
       localStorage.clear();
+      sessionStorage.clear();
       window.location.href = '../login.html';
     });
 

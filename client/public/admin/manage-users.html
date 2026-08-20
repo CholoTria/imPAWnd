@@ -2542,6 +2542,8 @@
 
     // ─── Logout Handler ───────────────────────────────────────────────────────────
     async function handleLogout() {
+      // Stop heartbeat before logout to prevent presence re-recording race
+      if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
       try {
         const res = await fetch('/api/auth/logout', {
           method: 'POST',
@@ -2712,7 +2714,7 @@
       if (window.SmartRefresh) {
         window.SmartRefresh.subscribe(['users', 'verifications', 'user_suspensions'], () => {
           refreshUsersData();
-        });
+        }, { debounceMs: 100 });
       }
     }
 

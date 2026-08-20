@@ -1342,15 +1342,18 @@
 
     /* ─── Sign Out ───────────────────────────────────── */
     async function handleSignOut() {
+      // Stop heartbeat before logout to prevent presence re-recording race
+      if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
       try {
-        if (window.supabase) {
-          await window.supabase.auth.signOut();
-        }
-        window.location.href = '../../login.html';
-      } catch (err) {
-        console.error('Sign out error:', err);
-        window.location.href = '../../login.html';
-      }
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('access_token') }
+        });
+      } catch (_) {}
+      // Notify other tabs (e.g. admin manage-users) to refresh user list immediately
+      if (window.SmartRefresh) window.SmartRefresh.notify('users', { action: 'logout' });
+      localStorage.clear();
+      window.location.href = '../../login.html';
     }
 
     /* ─── Init ───────────────────────────────────────── */

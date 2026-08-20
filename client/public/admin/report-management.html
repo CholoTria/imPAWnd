@@ -1559,6 +1559,8 @@
     // Logout
 
     async function handleLogout() {
+      // Stop heartbeat before logout to prevent presence re-recording race
+      if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
       try {
         await fetch('/api/auth/logout', { method: 'POST', headers: API_HEADERS });
       } catch (_) {}

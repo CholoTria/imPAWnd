@@ -116,6 +116,7 @@
       }, 3000);
 
       // Heartbeat ping for online/offline presence tracking (every 60s)
+      let _heartbeatIntervalId = null;
       const _sendHeartbeat = () => {
         try {
           const token = localStorage.getItem('access_token');
@@ -128,7 +129,11 @@
         } catch (_) {}
       };
       _sendHeartbeat(); // Send immediately on load
-      setInterval(_sendHeartbeat, 60000); // Then every 60 seconds
+      _heartbeatIntervalId = setInterval(_sendHeartbeat, 60000); // Then every 60 seconds
+
+      // Expose stop method so logout can kill heartbeat before removing presence
+      this._heartbeatIntervalId = _heartbeatIntervalId;
+      this._sendHeartbeat = _sendHeartbeat;
 
       // Handle Tab Visibility (re-check on focus without blind reload)
       document.addEventListener('visibilitychange', () => {
@@ -318,6 +323,16 @@
         return true;
       }
       return false;
+    },
+
+    /**
+     * Stop sending heartbeat pings (call before logout to prevent presence race)
+     */
+    stopHeartbeat() {
+      if (this._heartbeatIntervalId) {
+        clearInterval(this._heartbeatIntervalId);
+        this._heartbeatIntervalId = null;
+      }
     }
   };
 

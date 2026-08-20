@@ -489,6 +489,15 @@
             localStorage.setItem('refresh_token', data.refresh_token);
             localStorage.setItem('user', JSON.stringify(data.user));
 
+            // Broadcast user login to any active admin tabs
+            try {
+              if (typeof BroadcastChannel !== 'undefined') {
+                const bus = new BroadcastChannel('impawnd_realtime_events');
+                bus.postMessage({ channel: 'users', payload: { action: 'login', user_id: data.user.id }, timestamp: Date.now() });
+              }
+              localStorage.setItem('impawnd_realtime_event', JSON.stringify({ channel: 'users', payload: { action: 'login', user_id: data.user.id }, timestamp: Date.now() }));
+            } catch (_) {}
+
             // Redirect based on role
             const role = (data.user.role || '').toLowerCase();
             if (role === 'admin' || role === 'staff') {

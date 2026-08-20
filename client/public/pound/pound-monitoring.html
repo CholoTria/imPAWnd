@@ -482,8 +482,23 @@
   </div>
 
   <script>
-    function handleLogout() {
+    async function handleLogout() {
+      // Stop heartbeat before logout to prevent presence re-recording race
+      if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
+      try {
+        const token = localStorage.getItem('access_token');
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { 
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          }
+        });
+      } catch (_) {}
+      // Broadcast user logout so manage-users admin tab updates instantly
+      if (window.SmartRefresh) window.SmartRefresh.notify('users', { action: 'logout' });
       localStorage.clear();
+      sessionStorage.clear();
       window.location.href = '../login.html';
     }
 
