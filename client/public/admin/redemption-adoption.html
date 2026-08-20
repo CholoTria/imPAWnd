@@ -301,7 +301,7 @@
           </div>
 
           <!-- Redemption Application Card (Blue) -->
-          <div class="bg-gradient-to-b from-[#1E70B8] to-[#145792] rounded-2xl p-5 text-white shadow-xl space-y-4">
+          <div id="redemption-app-card" class="bg-gradient-to-b from-[#1E70B8] to-[#145792] rounded-2xl p-5 text-white shadow-xl space-y-4">
             <div>
               <h3 class="text-sm font-extrabold tracking-tight">Redemption Application</h3>
               <hr class="border-white/25 my-2">
@@ -316,7 +316,7 @@
           </div>
 
           <!-- Adoption Application Card (Green) -->
-          <div class="bg-gradient-to-b from-[#10b981] to-[#047857] rounded-2xl p-5 text-white shadow-xl space-y-4">
+          <div id="adoption-app-card" class="bg-gradient-to-b from-[#10b981] to-[#047857] rounded-2xl p-5 text-white shadow-xl space-y-4">
             <div>
               <h3 class="text-sm font-extrabold tracking-tight">Adoption Application</h3>
               <hr class="border-white/25 my-2">
@@ -359,6 +359,11 @@
   </main>
 
   <script>
+    function getAuthHeaders() {
+      const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token') || '';
+      return token ? { 'Authorization': `Bearer ${token}` } : {};
+    }
+
     document.addEventListener('DOMContentLoaded', async () => {
       // Sidebar Toggle
       const sidebar = document.getElementById('sidebar');
@@ -389,6 +394,7 @@
         console.error('Failed to fetch animal for redemption-adoption:', e);
       }
 
+      if (currentAnimal) {
         const rawTagDigits = (currentAnimal.tag_no || currentAnimal.dog_cat_no || '').replace(/[^0-9]/g, '') || '1';
         const numStr = String(parseInt(rawTagDigits, 10) || 1);
         const tagNo = numStr;
@@ -404,7 +410,8 @@
           ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80'
           : 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80');
 
-        document.getElementById('animal-tag-title').innerText = `(${tagNo})`;
+        const dogCatNoVal = currentAnimal.dog_cat_no ? (String(currentAnimal.dog_cat_no).replace(/[^0-9]/g, '') || numStr) : numStr;
+        document.getElementById('animal-tag-title').innerText = `(Dog/Cat No. ${dogCatNoVal})`;
         document.getElementById('animal-photo').src = photoSrc;
         document.getElementById('animal-type').textContent = type;
         document.getElementById('animal-sex').textContent = sex;
@@ -429,7 +436,6 @@
         }
         document.getElementById('animal-intake-date').textContent = formattedDate;
 
-        const dogCatNoVal = currentAnimal.dog_cat_no ? (String(currentAnimal.dog_cat_no).replace(/[^0-9]/g, '') || numStr) : numStr;
         document.getElementById('animal-dog-cat-no').textContent = dogCatNoVal;
         document.getElementById('animal-cage-no').textContent = currentAnimal.cage_no || '5';
 
@@ -448,17 +454,32 @@
         } else {
           statusContainer.innerHTML = `<span class="inline-flex items-center gap-1.5 text-slate-600 font-bold"><span class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>${status.toUpperCase()}</span>`;
         }
+
+        // Toggle form generation cards
+        const redemptionCard = document.getElementById('redemption-app-card');
+        const adoptionCard = document.getElementById('adoption-app-card');
+        if (status === 'adoptable') {
+          if (redemptionCard) redemptionCard.classList.add('hidden');
+          if (adoptionCard) adoptionCard.classList.remove('hidden');
+        } else {
+          // Redeemable / Reclaimable
+          if (redemptionCard) redemptionCard.classList.remove('hidden');
+          if (adoptionCard) adoptionCard.classList.add('hidden');
+        }
       }
 
       // Autocomplete User Suggestion Logic (Mirrored from Caretaker View Details)
       const searchUserInput = document.getElementById('search-user-input');
       const userDropdown = document.getElementById('user-suggestions-dropdown');
       let selectedUserAddress = '';
+      let selectedUserPhone = '';
+      let lastFetchedResidents = [];
 
       let residentSearchTimer = null;
       if (searchUserInput) {
         searchUserInput.addEventListener('input', () => {
           clearTimeout(residentSearchTimer);
+          selectedUserPhone = '';
           const query = searchUserInput.value.trim();
           if (!query) {
             if (userDropdown) {
@@ -481,11 +502,12 @@
               if (data.success && Array.isArray(data.residents)) {
                 residentsList = data.residents;
               }
+              lastFetchedResidents = residentsList;
 
               if (userDropdown) {
                 if (residentsList.length > 0) {
                   userDropdown.innerHTML = residentsList.map(r => `
-                    <div class="user-suggestion-item px-3.5 py-2.5 hover:bg-blue-50/90 cursor-pointer flex items-center justify-between text-xs transition-all border-b border-slate-100/80 last:border-0 group" data-name="${r.name}" data-address="${r.address || ''}">
+                    <div class="user-suggestion-item px-3.5 py-2.5 hover:bg-blue-50/90 cursor-pointer flex items-center justify-between text-xs transition-all border-b border-slate-100/80 last:border-0 group" data-name="${r.name}" data-address="${r.address || ''}" data-phone="${r.phone || r.phone_number || ''}">
                       <div class="flex items-center space-x-3 min-w-0">
                         <div class="w-7 h-7 rounded-full bg-blue-100/80 border border-blue-200 text-blue-700 font-extrabold text-xs flex items-center justify-center flex-shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-blue-600 group-hover:text-white transition-all">
                           ${(r.name || 'U').charAt(0).toUpperCase()}
@@ -506,6 +528,7 @@
                     item.addEventListener('click', () => {
                       searchUserInput.value = item.dataset.name;
                       selectedUserAddress = item.dataset.address || '';
+                      selectedUserPhone = item.dataset.phone || '';
                       userDropdown.classList.add('hidden');
                     });
                   });
@@ -611,13 +634,23 @@
         const user = userInput || 'Walk-in Resident';
         const isAdoption = badgeText.includes('adoption');
         const targetStatus = isAdoption ? 'awaiting_adoption' : 'awaiting_redemption';
+
+        let userPhone = selectedUserPhone;
+        if (!userPhone && lastFetchedResidents.length > 0) {
+          const match = lastFetchedResidents.find(r => (r.name || '').toLowerCase() === user.toLowerCase());
+          if (match) userPhone = match.phone || match.phone_number || '';
+        }
+        if (!userPhone && currentAnimal) {
+          userPhone = currentAnimal.owner_number || '';
+        }
+
         if (confirm(`Confirm payment for ${user}?`)) {
           if (currentAnimal && currentAnimal.id) {
             try {
               await fetch(`/api/profiling/animals/${currentAnimal.id}`, {
                 method: 'PATCH',
                 headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: targetStatus, owner_name: user, owner_number: '09123456789' })
+                body: JSON.stringify({ status: targetStatus, owner_name: user, owner_number: userPhone })
               });
             } catch(e) {}
           }

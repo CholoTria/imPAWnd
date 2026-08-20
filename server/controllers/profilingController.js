@@ -534,9 +534,15 @@ async function updateAnimalStatus(req, res) {
       if (['awaiting_adoption', 'adopted', 'deceased'].includes(prevStatus)) {
         return res.status(400).json({ error: `Cannot mark as redeemed when current status is ${prevStatus.replace('_', ' ')}.` });
       }
+      if (!proofUrl && !req.file && !req.body.proof_url && !req.body.proof) {
+        return res.status(400).json({ error: 'Attaching proof photo is required to mark an animal as redeemed.' });
+      }
     } else if (targetStatus === 'adopted') {
       if (['awaiting_redemption', 'redeemed', 'deceased'].includes(prevStatus)) {
         return res.status(400).json({ error: `Cannot mark as adopted when current status is ${prevStatus.replace('_', ' ')}.` });
+      }
+      if (!proofUrl && !req.file && !req.body.proof_url && !req.body.proof) {
+        return res.status(400).json({ error: 'Attaching proof photo is required to mark an animal as adopted.' });
       }
     } else if (targetStatus === 'awaiting_redemption') {
       if (['awaiting_adoption', 'adopted', 'redeemed', 'deceased'].includes(prevStatus)) {
@@ -588,6 +594,19 @@ async function updateAnimalStatus(req, res) {
         .update(updatePayload)
         .eq('impound_id', latestRec.impound_id);
       if (updErr) console.error('[updateAnimalStatus] Record update error:', updErr.message);
+
+      try {
+        await supabaseAdmin
+          .from('animals')
+          .update({
+            status: dbStatus,
+            owner_name: owner_name || latestRec.claimant_name || null,
+            owner_number: owner_number || latestRec.claimant_number || null
+          })
+          .eq('animal_id', id);
+      } catch (animUpdErr) {
+        console.warn('[updateAnimalStatus] animals table update notice:', animUpdErr.message);
+      }
     } else {
       // Create new impound record if none existed for this animal
       const updatePayload = {
@@ -607,6 +626,19 @@ async function updateAnimalStatus(req, res) {
         .from('impound_records')
         .insert(updatePayload);
       if (insNewErr) console.error('[updateAnimalStatus] New record insert error:', insNewErr.message);
+
+      try {
+        await supabaseAdmin
+          .from('animals')
+          .update({
+            status: dbStatus,
+            owner_name: owner_name || null,
+            owner_number: owner_number || null
+          })
+          .eq('animal_id', id);
+      } catch (animUpdErr) {
+        console.warn('[updateAnimalStatus] animals table update notice:', animUpdErr.message);
+      }
     }
 
     // Trigger automatic notification for Admins & Resident Claimant
@@ -839,70 +871,69 @@ async function getMyAnimals(req, res) {
           const animId = String(animal.animal_id || animal.id);
           const allRecs = recordsByAnimal[animId] || [];
 
-          // Find any impound record for this animal where claimant matches resident
-          const claimantRec = allRecs.slice().reverse().find(rec => {
-            return isNameOrPhoneMatch(rec.claimant_name, rec.claimant_number, rec.claimant_user_id, user);
+          // An animal belongs to the resident's "Owned Animals" ONLY if it has a COMPLETED redemption or adoption record
+          const completedClaimantRec = allRecs.slice().reverse().find(rec => {
+            const st = (rec.status || '').toLowerCase();
+            const isCompleted = (st === 'redeemed' || st === 'adopted');
+            return isCompleted && isNameOrPhoneMatch(rec.claimant_name, rec.claimant_number, rec.claimant_user_id, user);
           });
 
-          // Also check animal table direct owner fields
-          const directMatches = isNameOrPhoneMatch(animal.owner_name, animal.owner_number, animal.submitted_by, user);
+          // If the animal has never been completed (redeemed or adopted) by this resident, do not include it in Owned Animals
+          if (!completedClaimantRec) {
+            return;
+          }
 
-          if (claimantRec || directMatches) {
-            const latestRec = allRecs.length > 0 ? allRecs[allRecs.length - 1] : null;
+          const latestRec = allRecs.length > 0 ? allRecs[allRecs.length - 1] : null;
 
-            // If animal was adopted by SOMEONE ELSE, remove from current user's owned list
-            if (latestRec) {
-              const latestSt = (latestRec.status || '').toLowerCase();
-              if (latestSt === 'adopted') {
-                const isClaimedByMe = isNameOrPhoneMatch(latestRec.claimant_name, latestRec.claimant_number, latestRec.claimant_user_id, user);
-                if (!isClaimedByMe) {
-                  return; // Adopted by someone else -> remove from previous owner's list
-                }
+          // If the animal was adopted by someone else later, remove it from this resident's list
+          if (latestRec) {
+            const latestSt = (latestRec.status || '').toLowerCase();
+            if (latestSt === 'adopted') {
+              const isClaimedByMe = isNameOrPhoneMatch(latestRec.claimant_name, latestRec.claimant_number, latestRec.claimant_user_id, user);
+              if (!isClaimedByMe) {
+                return; // Adopted by someone else -> remove from previous owner's list
               }
             }
-
-            const activeRec = latestRec || claimantRec;
-            const rawStatus = (activeRec?.status || animal.status || 'redeemed').toLowerCase();
-
-            let effectiveStatus = rawStatus;
-            if (['redeemable', 'reclaimable', 'adoptable', 'awaiting_redemption', 'awaiting_adoption', 'impounded'].includes(rawStatus)) {
-              effectiveStatus = 'impounded';
-            }
-
-            const formattedTag = formatTagNo(animal.tag_no || activeRec?.dog_cat_no || animal.dog_cat_no, animId);
-
-            allAnimals.push({
-              id: animId,
-              animal_id: animId,
-              tag_no: formattedTag,
-              dog_cat_no: formattedTag,
-              animal_type: animal.type || animal.animal_type || 'Dog',
-              type: animal.type || animal.animal_type || 'Dog',
-              breed: animal.breed || 'Unknown',
-              primary_color: animal.primary_color || 'Unknown',
-              sex: animal.sex || 'Unknown',
-              characteristics: animal.unique_characteristics || animal.characteristics || '',
-              photo_url: animal.picture_of_animal || animal.photo_url || null,
-              status: effectiveStatus,
-              barangay: activeRec?.barangay_caught || animal.barangay || animal.barangay_caught || 'Centro I',
-              cage_no: activeRec?.cage_no || animal.cage_no || null,
-              intake_date: activeRec?.intake_at || animal.intake_date || animal.created_at,
-              resolved_at: activeRec?.resolved_at || animal.resolved_at || null,
-              proof_url: activeRec?.proof_of_adoption_redemption || animal.proof_url || null,
-              owner_name: activeRec?.claimant_name || animal.owner_name || (user.given_name + ' ' + (user.last_name || '')).trim(),
-              owner_number: activeRec?.claimant_number || animal.owner_number || user.phone_number || null,
-              submitted_by: activeRec?.submitted_by || animal.submitted_by || null,
-              created_at: animal.created_at
-            });
           }
+
+          const activeRec = latestRec || completedClaimantRec;
+          const rawStatus = (activeRec?.status || animal.status || 'redeemed').toLowerCase();
+
+          let effectiveStatus = rawStatus;
+          if (['redeemable', 'reclaimable', 'adoptable', 'impounded'].includes(rawStatus)) {
+            effectiveStatus = 'impounded';
+          }
+
+          const formattedTag = formatTagNo(animal.tag_no || activeRec?.dog_cat_no || animal.dog_cat_no, animId);
+
+          allAnimals.push({
+            id: animId,
+            animal_id: animId,
+            tag_no: formattedTag,
+            dog_cat_no: formattedTag,
+            animal_type: animal.type || animal.animal_type || 'Dog',
+            type: animal.type || animal.animal_type || 'Dog',
+            breed: animal.breed || 'Unknown',
+            primary_color: animal.primary_color || 'Unknown',
+            sex: animal.sex || 'Unknown',
+            characteristics: animal.unique_characteristics || animal.characteristics || '',
+            photo_url: animal.picture_of_animal || animal.photo_url || null,
+            status: effectiveStatus,
+            barangay: activeRec?.barangay_caught || animal.barangay || animal.barangay_caught || 'Centro I',
+            cage_no: activeRec?.cage_no || animal.cage_no || null,
+            intake_date: activeRec?.intake_at || animal.intake_date || animal.created_at,
+            resolved_at: activeRec?.resolved_at || animal.resolved_at || null,
+            proof_url: activeRec?.proof_of_adoption_redemption || animal.proof_url || null,
+            owner_name: activeRec?.claimant_name || animal.owner_name || (user.given_name + ' ' + (user.last_name || '')).trim(),
+            owner_number: activeRec?.claimant_number || animal.owner_number || user.phone_number || null,
+            submitted_by: activeRec?.submitted_by || animal.submitted_by || null,
+            created_at: animal.created_at
+          });
         });
       }
     } catch (e) {
       console.warn('[getMyAnimals] Supabase fetch warning:', e.message);
     }
-
-    const { list } = applyThreeDayStatusTransition(allAnimals);
-    allAnimals = list;
 
     return res.json({ success: true, animals: allAnimals });
   } catch (err) {

@@ -237,7 +237,7 @@
 
             <div class="relative flex-1 sm:flex-initial">
               <select id="filter-status" class="custom-select w-full bg-slate-50 hover:bg-slate-100/90 border border-slate-300 rounded-xl pl-3 pr-8 py-2.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs appearance-none">
-                <option value="all">Status: All Statuses</option>
+                <option value="all">Status: All</option>
                 <option value="redeemable">Redeemable</option>
                 <option value="redeemed">Redeemed</option>
                 <option value="adoptable">Adoptable</option>
@@ -488,7 +488,7 @@
        ANIMAL DETAILS MODAL
   ════════════════════════════════════════════════════════════════════════ -->
   <div id="details-modal-overlay" class="fixed inset-0 bg-black/60 z-50 hidden backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[92vh]">
+    <div class="bg-white rounded-3xl w-full max-w-sm sm:max-w-md overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[92vh]">
       <!-- Header: Back arrow + centered title -->
       <div class="px-5 pt-5 pb-3 flex items-center relative">
         <button id="close-details-modal-btn" type="button" class="text-[#0A2540] hover:text-blue-600 p-1 rounded-lg cursor-pointer absolute left-4 top-5 z-10">
@@ -677,10 +677,10 @@
        IMPOUND DETAILS SUB-MODAL (Image 2)
   ════════════════════════════════════════════════════════════════════════ -->
   <div id="impound-submodal-overlay" class="fixed inset-0 bg-black/60 z-[60] hidden backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-xs overflow-hidden shadow-2xl border border-slate-100 p-5 space-y-4">
-      <div class="flex items-center justify-between">
+    <div class="bg-white rounded-3xl w-full max-w-md sm:max-w-lg shadow-2xl border border-slate-100 p-6 space-y-4 relative">
+      <div class="flex items-center justify-between pb-1 border-b border-slate-100">
         <div class="flex items-center gap-2 text-[#0A2540] font-extrabold text-base">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
           <span>Impound Details</span>
@@ -692,17 +692,17 @@
         </button>
       </div>
 
-      <form id="impound-submodal-form" class="space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <form id="impound-submodal-form" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-[#0A2540] mb-1">Dog/Cat No.</label>
             <input type="text" id="submodal-tag-no" placeholder="01" required
-                   class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-blue-500">
+                   class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:border-blue-500">
           </div>
           <div>
             <label class="block text-xs font-bold text-[#0A2540] mb-1">Cage No.</label>
             <input type="text" id="submodal-cage-no" placeholder="01" required
-                   class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-blue-500">
+                   class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:border-blue-500">
           </div>
         </div>
 
@@ -711,7 +711,7 @@
             <label class="block text-xs font-bold text-[#0A2540] mb-1">Barangay Caught</label>
             <div class="relative">
               <select id="submodal-barangay" required
-                      class="custom-select w-full bg-slate-50 hover:bg-slate-100/80 border border-slate-200/90 rounded-xl pl-3 pr-8 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 shadow-2xs appearance-none cursor-pointer transition-all">
+                      class="custom-select w-full bg-slate-50 hover:bg-slate-100/80 border border-slate-200/90 rounded-xl pl-3 pr-8 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 shadow-2xs appearance-none cursor-pointer transition-all">
                 <option value="" disabled selected hidden>Select Barangay</option>
                 <option value="Apollo">Apollo</option>
                 <option value="Bagong Paraiso">Bagong Paraiso</option>
@@ -749,21 +749,22 @@
             <label class="block text-xs font-bold text-[#0A2540] mb-1">Status</label>
             <div class="relative">
               <select id="submodal-status" required
-                      class="custom-select w-full bg-slate-50 hover:bg-slate-100/80 border border-slate-200/90 rounded-xl pl-3 pr-8 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 shadow-2xs appearance-none cursor-pointer transition-all">
+                      class="custom-select w-full bg-slate-50 hover:bg-slate-100/80 border border-slate-200/90 rounded-xl pl-3 pr-8 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 shadow-2xs appearance-none cursor-pointer transition-all">
                 <option value="" disabled selected hidden>Select Status</option>
                 <option value="reclaimable">Redeemable</option>
                 <option value="adoptable">Adoptable</option>
-                <option value="awaiting_redemption">Awaiting Redemption</option>
-                <option value="awaiting_adoption">Awaiting Adoption</option>
               </select>
             </div>
           </div>
         </div>
 
-        <div class="pt-2 flex justify-end">
+        <div class="pt-2">
           <button type="submit"
-                  class="px-6 py-2 bg-[#1D70B8] hover:bg-[#155d9b] text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer">
-            Submit
+                  class="w-full py-2.5 bg-[#1D70B8] hover:bg-[#155d9b] active:scale-[0.99] text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Submit</span>
           </button>
         </div>
       </form>
@@ -774,7 +775,7 @@
        IMPOUND RECORDS MODAL (Image 3)
   ════════════════════════════════════════════════════════════════════════ -->
   <div id="records-modal-overlay" class="fixed inset-0 bg-black/60 z-[60] hidden backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[92vh]">
+    <div class="bg-white rounded-3xl w-full max-w-sm sm:max-w-md overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[92vh]">
       <!-- Header -->
       <div class="px-5 pt-5 pb-3 flex items-center relative">
         <button id="close-records-modal-btn" type="button" class="text-[#0A2540] hover:text-blue-600 p-1 rounded-lg cursor-pointer absolute left-4 top-5 z-10">
@@ -1023,20 +1024,33 @@
             if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('caretaker_animals', data.animals)) {
               return;
             }
-            if (window.SmartRefresh) {
-              window.SmartRefresh.preserveUIState(() => {
-                cardsContainer.innerHTML = '';
-                data.animals.forEach(animal => {
-                  renderAnimalCard(animal);
-                });
-                if (typeof filterCards === 'function') filterCards();
-              });
-            } else {
+
+            const renderAll = () => {
               cardsContainer.innerHTML = '';
+              if (!data.animals || data.animals.length === 0) {
+                cardsContainer.innerHTML = `
+                  <div id="empty-profiling-state" class="col-span-full py-16 flex flex-col items-center justify-center text-center p-8 bg-white rounded-3xl border border-slate-200/90 shadow-2xs">
+                    <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-4 shadow-2xs">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 fill-current" viewBox="0 0 24 24">
+                        <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5z"/>
+                      </svg>
+                    </div>
+                    <h4 class="font-black text-slate-800 text-lg sm:text-xl tracking-tight">No Animal Profiles Found</h4>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-md">There are currently no profiled animals recorded in the municipal pound.</p>
+                  </div>
+                `;
+                return;
+              }
               data.animals.forEach(animal => {
                 renderAnimalCard(animal);
               });
               if (typeof filterCards === 'function') filterCards();
+            };
+
+            if (window.SmartRefresh) {
+              window.SmartRefresh.preserveUIState(renderAll);
+            } else {
+              renderAll();
             }
           }
         } catch (err) {
@@ -1146,6 +1160,9 @@
             </button>
           </div>
         `;
+
+        const emptyState = document.getElementById('empty-profiling-state');
+        if (emptyState) emptyState.remove();
 
         cardsContainer.prepend(newCard);
         bindCardEvents(newCard);
@@ -1258,6 +1275,9 @@
         const selectedStatus = filterStatus.value.toLowerCase();
 
         const cards = document.querySelectorAll('.animal-card');
+        if (cards.length === 0) return;
+
+        let visibleCount = 0;
         cards.forEach(card => {
           const cardText = card.innerText.toLowerCase();
           const cardType = card.dataset.type || '';
@@ -1269,10 +1289,37 @@
 
           if (matchesQuery && matchesType && matchesStatus) {
             card.style.display = 'flex';
+            visibleCount++;
           } else {
             card.style.display = 'none';
           }
         });
+
+        let noMatchEl = document.getElementById('no-filter-matches');
+        if (visibleCount === 0) {
+          if (!noMatchEl) {
+            noMatchEl = document.createElement('div');
+            noMatchEl.id = 'no-filter-matches';
+            noMatchEl.className = 'col-span-full py-16 flex flex-col items-center justify-center text-center p-8 bg-white rounded-3xl border border-slate-200/90 shadow-2xs';
+            noMatchEl.innerHTML = `
+              <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-4 shadow-2xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <h4 class="font-black text-slate-800 text-base sm:text-lg tracking-tight">No Matching Animal Profiles Found</h4>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-sm">No animal profiles matched your search or filter criteria. Try adjusting or resetting your filters.</p>
+              <button type="button" onclick="document.getElementById('clear-filters-btn').click()" class="mt-4 text-blue-600 hover:text-blue-800 font-bold text-xs cursor-pointer inline-flex items-center gap-1">
+                <i class="fa-solid fa-rotate-right text-[10px]"></i> Reset Filters
+              </button>
+            `;
+            cardsContainer.appendChild(noMatchEl);
+          } else {
+            noMatchEl.style.display = 'flex';
+          }
+        } else if (noMatchEl) {
+          noMatchEl.remove();
+        }
       }
 
       searchInput.addEventListener('input', filterCards);
@@ -1463,15 +1510,22 @@
         const storedRecords = JSON.parse(currentCardContext.dataset.impoundRecords || '[]');
         let recordsToRender = [...storedRecords];
 
-        // Include current deceased record if animal status is deceased
-        if (currentStatus === 'deceased') {
-          recordsToRender.push({
-            id: `#IMPND ${storedRecords.length + 1}`,
-            status: 'DECEASED',
-            intakeDate: cardIntakeDate,
-            resolvedAt: cardResolvedAt,
-            isDeceased: true
-          });
+        if (recordsToRender.length === 0) {
+          recordsCardsContainer.innerHTML = `
+            <div class="h-full min-h-[260px] flex flex-col items-center justify-center text-center p-6 space-y-3">
+              <div class="w-14 h-14 bg-blue-50 text-[#0088FF] rounded-full flex items-center justify-center shadow-2xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <h4 class="font-extrabold text-slate-800 text-sm">No Impound History Yet</h4>
+                <p class="text-xs text-slate-500 mt-1 max-w-xs leading-relaxed">This animal currently has no previous impound records recorded in the system.</p>
+              </div>
+            </div>
+          `;
+          recordsModalOverlay.classList.remove('hidden');
+          return;
         }
 
         // Show latest impound record first

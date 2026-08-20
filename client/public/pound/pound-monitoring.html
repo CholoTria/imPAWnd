@@ -196,17 +196,17 @@
 
       <!-- Filter Row -->
       <div class="flex items-center gap-2 flex-wrap">
-        <div class="relative">
-          <select id="filter-type" class="custom-select bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs appearance-none cursor-pointer">
+        <div class="relative flex-1 sm:flex-initial min-w-[130px]">
+          <select id="filter-type" class="custom-select w-full bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs appearance-none cursor-pointer">
             <option value="all">Species: All</option>
             <option value="dog">Dog</option>
             <option value="cat">Cat</option>
           </select>
         </div>
 
-        <div class="relative">
-          <select id="filter-status" class="custom-select bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs appearance-none cursor-pointer">
-            <option value="all">Status: All Statuses</option>
+        <div class="relative flex-1 sm:flex-initial min-w-[140px]">
+          <select id="filter-status" class="custom-select w-full bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs appearance-none cursor-pointer">
+            <option value="all">Status: All</option>
             <option value="reclaimable">Redeemable</option>
             <option value="redeemed">Redeemed</option>
             <option value="adoptable">Adoptable</option>
@@ -354,7 +354,7 @@
         <div id="action-inputs-section">
           <!-- Proof of Adoption/Redemption Upload Box -->
           <div class="mb-3">
-            <p class="text-xs font-bold text-[#0A2540] mb-1">Proof of Adoption/Redemption</p>
+            <p class="text-xs font-bold text-[#0A2540] mb-1">Proof of Adoption/Redemption <span class="text-rose-500 font-extrabold">*</span></p>
             <div id="modal-proof-box" class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-4 text-center cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition-colors flex flex-col items-center justify-center gap-1">
               
               <!-- Default Upload Placeholder -->
@@ -416,6 +416,10 @@
               </div>
 
             </div>
+            <p id="modal-proof-warning" class="hidden text-[11px] font-bold text-rose-600 mt-1.5 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5 text-rose-600 inline shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              Attaching proof of redemption/adoption photo is required.
+            </p>
           </div>
 
           <!-- Owner -->
@@ -578,9 +582,24 @@
 
             const renderAll = () => {
               cardsContainer.innerHTML = '';
+              if (sortedActive.length === 0) {
+                cardsContainer.innerHTML = `
+                  <div id="empty-monitoring-state" class="py-16 flex flex-col items-center justify-center text-center p-8 bg-white rounded-3xl border border-slate-200/90 shadow-2xs">
+                    <div class="w-16 h-16 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mb-4 shadow-2xs">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                      </svg>
+                    </div>
+                    <h4 class="font-black text-slate-800 text-lg sm:text-xl tracking-tight">No Active Animals in Municipal Pound</h4>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-md">There are currently no active impounded animals occupying cages in the municipal pound.</p>
+                  </div>
+                `;
+                return;
+              }
               sortedActive.forEach((animal, index) => {
                 renderMonitoringCard(animal, index + 1);
               });
+              if (typeof filterCards === 'function') filterCards();
             };
 
             if (window.SmartRefresh) {
@@ -692,6 +711,8 @@
         card.dataset.animalId = animal.id || '';
         card.dataset.intakeDate = rawIntakeDate;
         card.dataset.barangay = barangay;
+        card.dataset.ownerName = animal.owner_name || '';
+        card.dataset.ownerNumber = animal.owner_number || '';
 
         card.innerHTML = `
           <div class="px-4 pt-4">
@@ -747,6 +768,9 @@
         const selectedStatus = filterStatus.value.toLowerCase();
 
         const cards = document.querySelectorAll('.animal-card');
+        if (cards.length === 0) return;
+
+        let visibleCount = 0;
         cards.forEach(card => {
           const cardText = card.innerText.toLowerCase();
           const cardType = card.dataset.type || '';
@@ -758,10 +782,37 @@
 
           if (matchesQuery && matchesType && matchesStatus) {
             card.style.display = '';
+            visibleCount++;
           } else {
             card.style.display = 'none';
           }
         });
+
+        let noMatchEl = document.getElementById('no-filter-matches');
+        if (visibleCount === 0) {
+          if (!noMatchEl) {
+            noMatchEl = document.createElement('div');
+            noMatchEl.id = 'no-filter-matches';
+            noMatchEl.className = 'py-16 flex flex-col items-center justify-center text-center p-8 bg-white rounded-3xl border border-slate-200/90 shadow-2xs';
+            noMatchEl.innerHTML = `
+              <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-4 shadow-2xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <h4 class="font-black text-slate-800 text-base sm:text-lg tracking-tight">No Matching Impounded Animals Found</h4>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-sm">No animals matched your search or filter criteria. Try adjusting or resetting your filters.</p>
+              <button type="button" onclick="document.getElementById('clear-filters-btn').click()" class="mt-4 text-blue-600 hover:text-blue-800 font-bold text-xs cursor-pointer inline-flex items-center gap-1">
+                <i class="fa-solid fa-rotate-right text-[10px]"></i> Reset Filters
+              </button>
+            `;
+            cardsContainer.appendChild(noMatchEl);
+          } else {
+            noMatchEl.style.display = '';
+          }
+        } else if (noMatchEl) {
+          noMatchEl.remove();
+        }
       }
 
       searchInput.addEventListener('input', filterCards);
@@ -809,6 +860,9 @@
         if (proofPreview) proofPreview.src = '#';
         if (proofPreviewContainer) proofPreviewContainer.classList.add('hidden');
         if (proofPlaceholder) proofPlaceholder.classList.remove('hidden');
+        const proofWarning = document.getElementById('modal-proof-warning');
+        if (proofWarning) proofWarning.classList.add('hidden');
+        if (proofBox) proofBox.classList.remove('border-rose-500', 'bg-rose-50/40');
       }
 
       function openProofZoomPreview() {
@@ -833,6 +887,10 @@
           if (proofInput) proofInput.value = '';
           return;
         }
+        const proofWarning = document.getElementById('modal-proof-warning');
+        if (proofWarning) proofWarning.classList.add('hidden');
+        if (proofBox) proofBox.classList.remove('border-rose-500', 'bg-rose-50/40');
+
         const reader = new FileReader();
         reader.onload = (e) => {
           uploadedProofUrl = e.target.result;
@@ -942,10 +1000,27 @@
         detailsModalOverlay.classList.add('hidden');
       });
 
-      // Validate owner fields using native browser tooltip (same as HTML5 required fields)
+      // Validate proof photo and owner fields
       function validateOwnerFields() {
         const ownerInput = document.getElementById('modal-owner-input');
         const ownerNumberInput = document.getElementById('modal-owner-number-input');
+        const proofInput = document.getElementById('modal-proof-input');
+        const proofWarning = document.getElementById('modal-proof-warning');
+        const proofBox = document.getElementById('modal-proof-box');
+
+        const hasProof = (proofInput && proofInput.files && proofInput.files.length > 0) || (uploadedProofUrl && uploadedProofUrl.length > 0 && uploadedProofUrl !== '#');
+
+        if (!hasProof) {
+          if (proofWarning) proofWarning.classList.remove('hidden');
+          if (proofBox) {
+            proofBox.classList.add('border-rose-500', 'bg-rose-50/40');
+            proofBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          return false;
+        } else {
+          if (proofWarning) proofWarning.classList.add('hidden');
+          if (proofBox) proofBox.classList.remove('border-rose-500', 'bg-rose-50/40');
+        }
 
         if (!ownerInput.value.trim()) {
           ownerInput.setCustomValidity('Please fill out this field.');
@@ -1179,10 +1254,10 @@
               if (actionInputsSection) actionInputsSection.style.display = '';
             }
 
-            // Reset proof upload & owner fields for each new card
+            // Reset proof upload & pre-fill owner fields from saved animal data
             resetProofUpload();
-            document.getElementById('modal-owner-input').value = '';
-            document.getElementById('modal-owner-number-input').value = '';
+            document.getElementById('modal-owner-input').value = card.dataset.ownerName || '';
+            document.getElementById('modal-owner-number-input').value = card.dataset.ownerNumber || '';
 
             detailsModalOverlay.classList.remove('hidden');
           });

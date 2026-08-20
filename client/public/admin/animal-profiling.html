@@ -344,14 +344,13 @@
             <option value="all" selected>Species: All</option>
             <option value="dog">Dog</option>
             <option value="cat">Cat</option>
-            <option value="other">Other</option>
           </select>
         </div>
 
         <!-- Dropdown Status -->
         <div class="relative">
           <select id="filter-status" class="custom-select bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs appearance-none cursor-pointer">
-            <option value="all" selected>Status: All Statuses</option>
+            <option value="all" selected>Status: All</option>
             <option value="redeemable">Redeemable</option>
             <option value="adoptable">Adoptable</option>
             <option value="redeemed">Redeemed</option>
@@ -391,7 +390,7 @@
         </button>
         <div class="w-full text-center">
           <h2 class="text-base font-extrabold text-[#0A2540] leading-tight">Animal Details</h2>
-          <p id="modal-tag-title" class="text-sm font-bold text-[#0A2540] leading-tight">(1)</p>
+          <p id="modal-tag-title" class="text-sm font-bold text-[#0A2540] leading-tight">(Dog/Cat No. 1)</p>
         </div>
       </div>
 
@@ -578,7 +577,7 @@
         </button>
         <div class="w-full text-center">
           <h2 class="text-base font-extrabold text-[#0A2540] leading-tight">Impound History</h2>
-          <p id="impound-records-tag-title" class="text-sm font-bold text-[#0A2540] leading-tight">1</p>
+          <p id="impound-records-tag-title" class="text-sm font-bold text-[#0A2540] leading-tight">(Dog/Cat No. 1)</p>
         </div>
       </div>
 
@@ -623,6 +622,7 @@
 
       let activeModalAnimal = null;
       let activeModalTagNo = '';
+      let activeModalDogCatNo = '';
 
       if (closeDetailsModalBtn) {
         closeDetailsModalBtn.addEventListener('click', () => {
@@ -656,53 +656,13 @@
         modalViewRecordsBtn.addEventListener('click', (e) => {
           e.preventDefault();
           if (impoundRecordsModalOverlay) {
-            const tagNum = (activeModalTagNo || '').replace(/[^0-9]/g, '') || '1';
-            document.getElementById('impound-records-tag-title').innerText = `(${tagNum})`;
+            const displayNo = activeModalDogCatNo || (activeModalTagNo || '').replace(/[^0-9]/g, '') || '1';
+            document.getElementById('impound-records-tag-title').innerText = `(Dog/Cat No. ${displayNo})`;
             const listContainer = document.getElementById('impound-records-list-container');
             if (listContainer) {
-              let recs = (activeModalAnimal && activeModalAnimal.impound_records && Array.isArray(activeModalAnimal.impound_records))
+              const recs = (activeModalAnimal && activeModalAnimal.impound_records && Array.isArray(activeModalAnimal.impound_records))
                 ? [...activeModalAnimal.impound_records]
                 : [];
-
-              const activeStatus = activeModalAnimal ? (activeModalAnimal.status || '').toLowerCase() : '';
-              if (activeStatus === 'deceased' && recs.length === 0) {
-                const createdAt = activeModalAnimal.created_at || activeModalAnimal.intake_date;
-                let formattedIntake = '-';
-                if (createdAt) {
-                  try {
-                    const d = new Date(createdAt);
-                    if (!isNaN(d.getTime())) {
-                      const yyyy = d.getFullYear();
-                      const mm = String(d.getMonth() + 1).padStart(2, '0');
-                      const dd = String(d.getDate()).padStart(2, '0');
-                      const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                      formattedIntake = `${yyyy}/${mm}/${dd} ${timeStr}`;
-                    }
-                  } catch(e) {}
-                }
-                const resolvedTime = activeModalAnimal.resolved_at || createdAt;
-                let formattedResolved = '-';
-                if (resolvedTime) {
-                  try {
-                    const d = new Date(resolvedTime);
-                    if (!isNaN(d.getTime())) {
-                      const yyyy = d.getFullYear();
-                      const mm = String(d.getMonth() + 1).padStart(2, '0');
-                      const dd = String(d.getDate()).padStart(2, '0');
-                      const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                      formattedResolved = `${yyyy}/${mm}/${dd} ${timeStr}`;
-                    }
-                  } catch(e) {}
-                }
-
-                recs.push({
-                  id: '#IMPND 1',
-                  status: 'DECEASED',
-                  intakeDate: formattedIntake,
-                  resolvedAt: formattedResolved,
-                  isDeceased: true
-                });
-              }
 
               if (recs && recs.length > 0) {
                 // Show latest impound record first
@@ -775,7 +735,19 @@
                   `;
                 }).join('');
               } else {
-                listContainer.innerHTML = '';
+                listContainer.innerHTML = `
+                  <div class="h-full min-h-[340px] flex flex-col items-center justify-center text-center p-6 space-y-3">
+                    <div class="w-14 h-14 bg-blue-50 text-[#0084FF] rounded-full flex items-center justify-center shadow-2xs">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h4 class="font-extrabold text-slate-800 text-sm">No Impound History Yet</h4>
+                      <p class="text-xs text-slate-500 mt-1 max-w-xs leading-relaxed">This animal currently has no previous impound records recorded in the system.</p>
+                    </div>
+                  </div>
+                `;
               }
             }
             impoundRecordsModalOverlay.classList.remove('hidden');
@@ -888,10 +860,11 @@
           btn.addEventListener('click', () => {
             activeModalAnimal = animal;
             activeModalTagNo = tagNo;
+            activeModalDogCatNo = dogCatNo;
 
             if (impoundRecordsModalOverlay) impoundRecordsModalOverlay.classList.add('hidden');
 
-            document.getElementById('modal-tag-title').innerText = `(${tagNo})`;
+            document.getElementById('modal-tag-title').innerText = `(Dog/Cat No. ${dogCatNo})`;
             document.getElementById('modal-animal-img').src = photoSrc;
             document.getElementById('modal-type').textContent = type;
             document.getElementById('modal-sex').textContent = sex;
@@ -1015,7 +988,7 @@
 
             const recordsBtn = document.getElementById('modal-view-records-btn');
             if (recordsBtn) {
-              const count = isDeceased ? Math.max(1, archivedRecords.length) : archivedRecords.length;
+              const count = archivedRecords.length;
               recordsBtn.textContent = `View Impound Records (${count})`;
             }
 
@@ -1056,22 +1029,34 @@
             return;
           }
 
-          if (window.SmartRefresh) {
-            window.SmartRefresh.preserveUIState(() => {
-              cardsContainer.innerHTML = '';
-              animals.forEach((animal, index) => {
-                renderAnimalCard(animal, index);
-              });
-              updateStatCounts(animals);
-              filterCards();
-            });
-          } else {
+          const renderAll = () => {
             cardsContainer.innerHTML = '';
+            if (animals.length === 0) {
+              cardsContainer.innerHTML = `
+                <div id="empty-profiling-state" class="col-span-full py-16 flex flex-col items-center justify-center text-center p-8 bg-white rounded-3xl border border-slate-200/90 shadow-2xs">
+                  <div class="w-16 h-16 bg-blue-50 text-[#1E70B8] rounded-full flex items-center justify-center mb-4 shadow-2xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 fill-current" viewBox="0 0 24 24">
+                      <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5z"/>
+                    </svg>
+                  </div>
+                  <h4 class="font-black text-slate-800 text-lg sm:text-xl tracking-tight">No Animal Profiles Found</h4>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-md">There are currently no profiled animals recorded in the municipal pound.</p>
+                </div>
+              `;
+              updateStatCounts(animals);
+              return;
+            }
             animals.forEach((animal, index) => {
               renderAnimalCard(animal, index);
             });
             updateStatCounts(animals);
             filterCards();
+          };
+
+          if (window.SmartRefresh) {
+            window.SmartRefresh.preserveUIState(renderAll);
+          } else {
+            renderAll();
           }
         } catch (err) {
           console.error('Failed to load animals:', err);
@@ -1109,6 +1094,9 @@
         const selectedStatus = filterStatus.value.toLowerCase();
 
         const cards = document.querySelectorAll('.animal-card');
+        if (cards.length === 0) return;
+
+        let visibleCount = 0;
         cards.forEach(card => {
           const breed = (card.dataset.breed || '').toLowerCase();
           const tag = (card.dataset.tag || '').toLowerCase();
@@ -1118,17 +1106,44 @@
 
           const matchesQuery = !query || breed.includes(query) || tag.includes(query) || text.includes(query);
           const matchesType = selectedType === 'all' || type === selectedType;
-            const matchesStatus = selectedStatus === 'all' || 
+          const matchesStatus = selectedStatus === 'all' || 
                                 status === selectedStatus || 
                                 (selectedStatus === 'reclaimable' && status === 'redeemable') ||
                                 (selectedStatus === 'redeemable' && status === 'reclaimable');
 
           if (matchesQuery && matchesType && matchesStatus) {
               card.classList.remove('hidden');
+              visibleCount++;
           } else {
             card.classList.add('hidden');
           }
         });
+
+        let noMatchEl = document.getElementById('no-filter-matches');
+        if (visibleCount === 0) {
+          if (!noMatchEl) {
+            noMatchEl = document.createElement('div');
+            noMatchEl.id = 'no-filter-matches';
+            noMatchEl.className = 'col-span-full py-16 flex flex-col items-center justify-center text-center p-8 bg-white rounded-3xl border border-slate-200/90 shadow-2xs';
+            noMatchEl.innerHTML = `
+              <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-4 shadow-2xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <h4 class="font-black text-slate-800 text-base sm:text-lg tracking-tight">No Matching Animal Profiles Found</h4>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-sm">No animal profiles matched your search or filter criteria. Try adjusting or resetting your filters.</p>
+              <button type="button" onclick="document.getElementById('clear-filters-btn').click()" class="mt-4 text-[#1E70B8] hover:text-[#155d9b] font-bold text-xs cursor-pointer inline-flex items-center gap-1">
+                <i class="fa-solid fa-rotate-right text-[10px]"></i> Reset Filters
+              </button>
+            `;
+            cardsContainer.appendChild(noMatchEl);
+          } else {
+            noMatchEl.classList.remove('hidden');
+          }
+        } else if (noMatchEl) {
+          noMatchEl.remove();
+        }
       }
 
       searchInput.addEventListener('input', filterCards);

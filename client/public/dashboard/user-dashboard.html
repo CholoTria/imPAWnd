@@ -377,8 +377,8 @@
               </span>
 
               <!-- Email Verification Status Badge / Button -->
-              <span id="verification-badge" class="verified-badge shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span id="verification-badge" class="verified-badge shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                 Email Verified
               </span>
               <button id="btn-verify-email" type="button"
@@ -1022,8 +1022,8 @@
 
       if (badge) {
         if (isEmailVerified) {
-          badge.className = 'verified-badge shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200';
-          badge.innerHTML = '<svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Email Verified';
+          badge.className = 'verified-badge shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.innerHTML = '<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Email Verified';
         } else {
           badge.className = 'verified-badge shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200';
           badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>Email Unverified';
@@ -1185,9 +1185,15 @@
         let statusText = 'Owned';
         let statusBadgeClass = 'bg-emerald-500 text-white';
         const rawSt = (pet.status || '').toLowerCase();
-        if (['impounded', 'redeemable', 'reclaimable', 'adoptable', 'awaiting_redemption', 'awaiting_adoption'].includes(rawSt)) {
+        if (['impounded', 'redeemable', 'reclaimable', 'adoptable'].includes(rawSt)) {
           statusText = 'Impounded';
           statusBadgeClass = 'bg-amber-500 text-white';
+        } else if (rawSt === 'awaiting_redemption') {
+          statusText = 'Awaiting Redemption';
+          statusBadgeClass = 'bg-blue-500 text-white';
+        } else if (rawSt === 'awaiting_adoption') {
+          statusText = 'Awaiting Adoption';
+          statusBadgeClass = 'bg-emerald-500 text-white';
         } else if (rawSt === 'adopted') {
           statusText = 'Adopted';
         }

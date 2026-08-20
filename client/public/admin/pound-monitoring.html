@@ -272,14 +272,13 @@
             <option value="all" selected>Species: All</option>
             <option value="dog">Dog</option>
             <option value="cat">Cat</option>
-            <option value="other">Other</option>
           </select>
         </div>
 
         <!-- Dropdown Status -->
         <div class="relative">
           <select id="filter-status" class="custom-select bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs appearance-none cursor-pointer">
-            <option value="all" selected>Status: All Statuses</option>
+            <option value="all" selected>Status: All</option>
             <option value="redeemable">Redeemable</option>
             <option value="adoptable">Adoptable</option>
             <option value="awaiting_redemption">Awaiting Redemption</option>
@@ -445,7 +444,7 @@
           </div>
 
           <!-- Redemption Application Card (Blue) -->
-          <div class="bg-gradient-to-b from-[#1E70B8] to-[#145792] rounded-2xl p-5 text-white shadow-xl space-y-4">
+          <div id="redemption-app-card" class="bg-gradient-to-b from-[#1E70B8] to-[#145792] rounded-2xl p-5 text-white shadow-xl space-y-4">
             <div>
               <h3 class="text-sm font-extrabold tracking-tight">Redemption Application</h3>
               <hr class="border-white/25 my-2">
@@ -460,7 +459,7 @@
           </div>
 
           <!-- Adoption Application Card (Green) -->
-          <div class="bg-gradient-to-b from-[#10b981] to-[#047857] rounded-2xl p-5 text-white shadow-xl space-y-4">
+          <div id="adoption-app-card" class="bg-gradient-to-b from-[#10b981] to-[#047857] rounded-2xl p-5 text-white shadow-xl space-y-4">
             <div>
               <h3 class="text-sm font-extrabold tracking-tight">Adoption Application</h3>
               <hr class="border-white/25 my-2">
@@ -588,7 +587,7 @@
         </button>
         <div class="w-full text-center">
           <h2 class="text-base font-extrabold text-[#0A2540] leading-tight">Animal Details</h2>
-          <p id="modal-tag-title" class="text-sm font-bold text-[#0A2540] leading-tight">(1)</p>
+          <p id="modal-tag-title" class="text-sm font-bold text-[#0A2540] leading-tight">(Dog/Cat No. 1)</p>
         </div>
       </div>
 
@@ -747,6 +746,11 @@
 
   <!-- JavaScript Implementation -->
   <script>
+    function getAuthHeaders() {
+      const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token') || '';
+      return token ? { 'Authorization': `Bearer ${token}` } : {};
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
 
       // Sidebar Toggle
@@ -883,7 +887,7 @@
         const viewBtns = card.querySelectorAll('.info-icon-btn, .view-details-btn');
         viewBtns.forEach(btn => {
           btn.addEventListener('click', () => {
-            document.getElementById('modal-tag-title').innerText = `(${tagNo})`;
+            document.getElementById('modal-tag-title').innerText = `(Dog/Cat No. ${dogCatNo})`;
             document.getElementById('modal-animal-img').src = photoSrc;
             document.getElementById('modal-type').textContent = type;
             document.getElementById('modal-sex').textContent = sex;
@@ -989,7 +993,12 @@
               ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80'
               : 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80');
 
-            document.getElementById('view-animal-tag-title').innerText = `(${tagNo})`;
+            const rawNum = (tagNo.match(/\d+/) || ['1'])[0];
+            const numStr = String(parseInt(rawNum, 10) || 1);
+            const viewDogCatDigits = currentSelectedAnimalObj.dog_cat_no ? String(currentSelectedAnimalObj.dog_cat_no).replace(/[^0-9]/g, '') : '';
+            const displayDogCatNo = viewDogCatDigits ? String(parseInt(viewDogCatDigits, 10)) : numStr;
+
+            document.getElementById('view-animal-tag-title').innerText = `(Dog/Cat No. ${displayDogCatNo})`;
             document.getElementById('view-animal-photo').src = photoSrc;
             document.getElementById('view-animal-type').textContent = type;
             document.getElementById('view-animal-sex').textContent = sex;
@@ -1014,10 +1023,7 @@
             }
             document.getElementById('view-animal-intake-date').textContent = formattedDate;
 
-            const rawNum = (tagNo.match(/\d+/) || ['1'])[0];
-            const numStr = String(parseInt(rawNum, 10) || 1);
-            const viewDogCatDigits = currentSelectedAnimalObj.dog_cat_no ? String(currentSelectedAnimalObj.dog_cat_no).replace(/[^0-9]/g, '') : '';
-            document.getElementById('view-animal-dog-cat-no').textContent = viewDogCatDigits ? String(parseInt(viewDogCatDigits, 10)) : numStr;
+            document.getElementById('view-animal-dog-cat-no').textContent = displayDogCatNo;
             const animalCageNo = (currentSelectedAnimalObj.cage_no && currentSelectedAnimalObj.cage_no !== '-' && currentSelectedAnimalObj.cage_no !== '1') ? currentSelectedAnimalObj.cage_no : numStr;
             document.getElementById('view-animal-cage-no').textContent = animalCageNo;
 
@@ -1044,6 +1050,18 @@
             } else {
               statusContainer.innerHTML = `<span class="inline-flex items-center gap-1.5 text-slate-600 font-bold"><span class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>${status.toUpperCase()}</span>`;
             }
+
+            // Toggle form generation cards: when redeemable remove adoption form, when adoptable remove redemption form
+            const redemptionCard = document.getElementById('redemption-app-card');
+            const adoptionCard = document.getElementById('adoption-app-card');
+            if (status === 'adoptable') {
+              if (redemptionCard) redemptionCard.classList.add('hidden');
+              if (adoptionCard) adoptionCard.classList.remove('hidden');
+            } else {
+              // Redeemable / Reclaimable
+              if (redemptionCard) redemptionCard.classList.remove('hidden');
+              if (adoptionCard) adoptionCard.classList.add('hidden');
+            }
           }
 
           document.getElementById('redemption-adoption-view').classList.remove('hidden');
@@ -1062,11 +1080,14 @@
       const searchUserInput = document.getElementById('search-user-input');
       const userDropdown = document.getElementById('user-suggestions-dropdown');
       let selectedUserAddress = '';
+      let selectedUserPhone = '';
+      let lastFetchedResidents = [];
 
       let residentSearchTimer = null;
       if (searchUserInput) {
         searchUserInput.addEventListener('input', () => {
           clearTimeout(residentSearchTimer);
+          selectedUserPhone = '';
           const query = searchUserInput.value.trim();
           // Hide inline warning when user starts typing
           const warning = document.getElementById('search-user-warning');
@@ -1092,11 +1113,12 @@
               if (data.success && Array.isArray(data.residents)) {
                 residentsList = data.residents;
               }
+              lastFetchedResidents = residentsList;
 
               if (userDropdown) {
                 if (residentsList.length > 0) {
                   userDropdown.innerHTML = residentsList.map(r => `
-                    <div class="user-suggestion-item px-3.5 py-2.5 hover:bg-blue-50/90 cursor-pointer flex items-center justify-between text-xs transition-all border-b border-slate-100/80 last:border-0 group" data-name="${r.name}" data-address="${r.address || ''}">
+                    <div class="user-suggestion-item px-3.5 py-2.5 hover:bg-blue-50/90 cursor-pointer flex items-center justify-between text-xs transition-all border-b border-slate-100/80 last:border-0 group" data-name="${r.name}" data-address="${r.address || ''}" data-phone="${r.phone || r.phone_number || ''}">
                       <div class="flex items-center space-x-3 min-w-0">
                         <div class="w-7 h-7 rounded-full bg-blue-100/80 border border-blue-200 text-blue-700 font-extrabold text-xs flex items-center justify-center flex-shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-blue-600 group-hover:text-white transition-all">
                           ${(r.name || 'U').charAt(0).toUpperCase()}
@@ -1117,6 +1139,7 @@
                     item.addEventListener('click', () => {
                       searchUserInput.value = item.dataset.name;
                       selectedUserAddress = item.dataset.address || '';
+                      selectedUserPhone = item.dataset.phone || '';
                       userDropdown.classList.add('hidden');
                     });
                   });
@@ -1320,9 +1343,15 @@
           statusEl.className = `text-xs font-extrabold ${isAdoption ? 'text-emerald-600' : 'text-blue-600'}`;
 
           // Store context for actual confirmation
+          if (!selectedUserPhone && lastFetchedResidents.length > 0) {
+            const match = lastFetchedResidents.find(r => (r.name || '').toLowerCase() === user.toLowerCase());
+            if (match) selectedUserPhone = match.phone || match.phone_number || '';
+          }
+
           confirmPayModal.dataset.newStatus = newStatus;
           confirmPayModal.dataset.label = label;
           confirmPayModal.dataset.user = user;
+          confirmPayModal.dataset.phone = selectedUserPhone || '';
 
           confirmPayModal.classList.remove('hidden');
         });
@@ -1342,23 +1371,17 @@
           const newStatus = confirmPayModal.dataset.newStatus;
           const label = confirmPayModal.dataset.label;
           const user = confirmPayModal.dataset.user;
+          const phone = confirmPayModal.dataset.phone || '';
 
-          confirmPayModal.classList.add('hidden');
+          // 1. Immediately close modal and switch views back to Pound Monitoring
+          if (confirmPayModal) confirmPayModal.classList.add('hidden');
+          const redemptionAdoptionView = document.getElementById('redemption-adoption-view');
+          const mainMonitoringView = document.getElementById('main-monitoring-view');
+          if (redemptionAdoptionView) redemptionAdoptionView.classList.add('hidden');
+          if (mainMonitoringView) mainMonitoringView.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
 
-          if (currentSelectedAnimalObj && currentSelectedAnimalObj.id) {
-            try {
-              const updateRes = await fetch(`/api/profiling/animals/${currentSelectedAnimalObj.id}`, {
-                method: 'PATCH',
-                headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: newStatus, owner_name: user })
-              });
-              if (!updateRes.ok) {
-                console.error('Status update failed:', await updateRes.text());
-              }
-            } catch(e) { console.error('Status update failed:', e); }
-          }
-
-          // Disable the Process button so it can no longer be clicked
+          // 2. Disable the Process button so it can no longer be clicked
           const processBtn = document.getElementById('process-redemption-adoption-btn');
           if (processBtn) {
             processBtn.disabled = true;
@@ -1367,8 +1390,43 @@
             processBtn.title = `Animal is already ${label}`;
           }
 
-          document.getElementById('redemption-adoption-view').classList.add('hidden');
-          document.getElementById('main-monitoring-view').classList.remove('hidden');
+          const targetAnimalId = currentSelectedAnimalObj ? (currentSelectedAnimalObj.id || currentSelectedAnimalObj.animal_id) : null;
+          if (targetAnimalId) {
+            try {
+              let apiUrl = `/api/profiling/animals/${targetAnimalId}`;
+              if (window.location.protocol === 'file:') {
+                apiUrl = `http://localhost:3000/api/profiling/animals/${targetAnimalId}`;
+              }
+              const updateRes = await fetch(apiUrl, {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  ...getAuthHeaders()
+                },
+                body: JSON.stringify({
+                  status: newStatus,
+                  owner_name: user,
+                  owner_number: phone,
+                  barangay_caught: currentSelectedAnimalObj.barangay_caught || currentSelectedAnimalObj.barangay,
+                  cage_no: currentSelectedAnimalObj.cage_no,
+                  dog_cat_no: currentSelectedAnimalObj.dog_cat_no || currentSelectedAnimalObj.tag_no
+                })
+              });
+              if (!updateRes.ok) {
+                const errText = await updateRes.text();
+                console.error('Status update failed:', errText);
+              } else {
+                currentSelectedAnimalObj.status = newStatus;
+                currentSelectedAnimalObj.owner_name = user;
+                currentSelectedAnimalObj.owner_number = phone;
+              }
+            } catch(e) { console.error('Status update failed:', e); }
+          }
+
+          if (window.SmartRefresh) {
+            window.SmartRefresh.clearCache('admin_pound_animals');
+          }
+
           await loadPoundMonitoring();
         });
       }
@@ -1397,35 +1455,48 @@
       }
 
       async function loadPoundMonitoring() {
-        const allAnimals = await fetchAnimalsData();
+        try {
+          const allAnimals = await fetchAnimalsData();
 
-        if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('admin_pound_animals', allAnimals)) {
-          return; // No data change, keep UI, state, filters, open details untouched
-        }
+          if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('admin_pound_animals', allAnimals)) {
+            return; // No data change, keep UI, state, filters, open details untouched
+          }
 
-        const activeAnimals = allAnimals.filter(a => {
-          const s = (a.status || '').toLowerCase();
-          return s === 'reclaimable' || s === 'redeemable' || s === 'adoptable'
-            || s === 'awaiting_redemption' || s === 'awaiting_adoption';
-        });
+          const activeAnimals = allAnimals.filter(a => {
+            const s = (a.status || '').toLowerCase();
+            return s === 'reclaimable' || s === 'redeemable' || s === 'adoptable'
+              || s === 'awaiting_redemption' || s === 'awaiting_adoption';
+          });
 
-        if (window.SmartRefresh) {
-          window.SmartRefresh.preserveUIState(() => {
+          const renderAll = () => {
             cardsContainer.innerHTML = '';
+            if (activeAnimals.length === 0) {
+              cardsContainer.innerHTML = `
+                <div id="empty-monitoring-state" class="col-span-full py-16 flex flex-col items-center justify-center text-center p-8 bg-white rounded-3xl border border-slate-200/90 shadow-2xs">
+                  <div class="w-16 h-16 bg-cyan-50 text-cyan-600 rounded-full flex items-center justify-center mb-4 shadow-2xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                  </div>
+                  <h4 class="font-black text-slate-800 text-lg sm:text-xl tracking-tight">No Active Animals in Municipal Pound</h4>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-md">There are currently no active impounded animals occupying cages in the municipal pound.</p>
+                </div>
+              `;
+              updateStatCounts(activeAnimals);
+              return;
+            }
             activeAnimals.forEach((animal, index) => {
               renderAnimalCard(animal, index);
             });
             updateStatCounts(activeAnimals);
             filterCards();
-          });
-        } else {
-          cardsContainer.innerHTML = '';
-          activeAnimals.forEach((animal, index) => {
-            renderAnimalCard(animal, index);
-          });
-          updateStatCounts(activeAnimals);
-          filterCards();
-        }
+          };
+
+          if (window.SmartRefresh) {
+            window.SmartRefresh.preserveUIState(renderAll);
+          } else {
+            renderAll();
+          }
         } catch (err) {
           console.error('Failed to load pound monitoring:', err);
           cardsContainer.innerHTML = '';
@@ -1454,6 +1525,9 @@
         const selectedStatus = filterStatus.value.toLowerCase();
 
         const cards = document.querySelectorAll('.animal-card');
+        if (cards.length === 0) return;
+
+        let visibleCount = 0;
         cards.forEach(card => {
           const breed = (card.dataset.breed || '').toLowerCase();
           const tag = (card.dataset.tag || '').toLowerCase();
@@ -1467,10 +1541,37 @@
 
           if (matchesQuery && matchesType && matchesStatus) {
             card.classList.remove('hidden');
+            visibleCount++;
           } else {
             card.classList.add('hidden');
           }
         });
+
+        let noMatchEl = document.getElementById('no-filter-matches');
+        if (visibleCount === 0) {
+          if (!noMatchEl) {
+            noMatchEl = document.createElement('div');
+            noMatchEl.id = 'no-filter-matches';
+            noMatchEl.className = 'col-span-full py-16 flex flex-col items-center justify-center text-center p-8 bg-white rounded-3xl border border-slate-200/90 shadow-2xs';
+            noMatchEl.innerHTML = `
+              <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-4 shadow-2xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <h4 class="font-black text-slate-800 text-base sm:text-lg tracking-tight">No Matching Impounded Animals Found</h4>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-sm">No animals matched your search or filter criteria. Try adjusting or resetting your filters.</p>
+              <button type="button" onclick="document.getElementById('clear-filters-btn').click()" class="mt-4 text-[#1E70B8] hover:text-[#155d9b] font-bold text-xs cursor-pointer inline-flex items-center gap-1">
+                <i class="fa-solid fa-rotate-right text-[10px]"></i> Reset Filters
+              </button>
+            `;
+            cardsContainer.appendChild(noMatchEl);
+          } else {
+            noMatchEl.classList.remove('hidden');
+          }
+        } else if (noMatchEl) {
+          noMatchEl.remove();
+        }
       }
 
       searchInput.addEventListener('input', filterCards);

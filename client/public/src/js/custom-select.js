@@ -90,22 +90,22 @@
     // Create Trigger Button
     const trigger = document.createElement('button');
     trigger.type = 'button';
-    trigger.className = 'custom-select-trigger w-full bg-white hover:bg-slate-50 border border-slate-200 hover:border-blue-400 rounded-xl px-3.5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-slate-800 flex items-center justify-between transition-all cursor-pointer shadow-2xs focus:outline-none focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-500/10';
+    trigger.className = 'custom-select-trigger w-full bg-white hover:bg-slate-50 border border-slate-200 hover:border-blue-400 rounded-xl px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 flex items-center justify-between transition-all cursor-pointer shadow-2xs focus:outline-none focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-500/10';
     
     const triggerContentWrap = document.createElement('div');
-    triggerContentWrap.className = 'flex items-center gap-2.5 min-w-0';
+    triggerContentWrap.className = 'flex items-center gap-1.5 min-w-0';
 
     const triggerIconSpan = document.createElement('span');
     triggerIconSpan.className = 'trigger-icon-wrap shrink-0';
 
     const labelSpan = document.createElement('span');
-    labelSpan.className = 'custom-select-label truncate font-semibold text-left';
+    labelSpan.className = 'custom-select-label whitespace-nowrap font-semibold text-left';
     
     triggerContentWrap.appendChild(triggerIconSpan);
     triggerContentWrap.appendChild(labelSpan);
 
     const chevronSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    chevronSvg.setAttribute('class', 'chevron-icon h-4 w-4 text-slate-400 shrink-0 ml-2 transition-transform duration-200');
+    chevronSvg.setAttribute('class', 'chevron-icon h-4 w-4 text-slate-400 shrink-0 ml-1 transition-transform duration-200');
     chevronSvg.setAttribute('fill', 'none');
     chevronSvg.setAttribute('viewBox', '0 0 24 24');
     chevronSvg.setAttribute('stroke', 'currentColor');
@@ -118,7 +118,7 @@
 
     // Create Opened Options Menu Card
     const menu = document.createElement('div');
-    menu.className = 'custom-select-menu hidden absolute left-0 w-full min-w-[220px] overflow-y-auto bg-white/98 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-2xl z-[9999] p-1.5 space-y-0.5 transform opacity-0 scale-95 transition-all duration-200';
+    menu.className = 'custom-select-menu hidden absolute left-0 w-max min-w-full max-w-[calc(100vw-1.5rem)] overflow-y-auto bg-white/98 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-2xl z-[9999] p-1.5 space-y-0.5 transform opacity-0 scale-95 transition-all duration-200';
     menu.style.maxHeight = '260px';
     menu.style.overscrollBehavior = 'contain';
     wrapper.appendChild(menu);
@@ -131,17 +131,17 @@
         if (opt.hidden || opt.disabled && !opt.value) return;
 
         const item = document.createElement('div');
-        item.className = 'custom-select-option px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-blue-50/90 hover:text-blue-700 transition-all duration-150 cursor-pointer flex items-center justify-between group';
+        item.className = 'custom-select-option px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-blue-50/90 hover:text-blue-700 transition-all duration-150 cursor-pointer flex items-center justify-between gap-3 group';
         item.dataset.value = opt.value;
 
         const leftWrap = document.createElement('div');
-        leftWrap.className = 'flex items-center gap-2.5 min-w-0';
+        leftWrap.className = 'flex items-center gap-2 shrink-0';
 
         const iconHtml = getOptionIcon(opt.textContent, opt.value);
         leftWrap.innerHTML = iconHtml;
 
         const textSpan = document.createElement('span');
-        textSpan.className = 'truncate font-medium text-slate-800 group-hover:text-blue-700 transition-colors';
+        textSpan.className = 'whitespace-nowrap font-medium text-slate-800 group-hover:text-blue-700 transition-colors';
         textSpan.textContent = opt.textContent;
         leftWrap.appendChild(textSpan);
 
@@ -191,6 +191,7 @@
     function positionMenu() {
       const triggerRect = trigger.getBoundingClientRect();
       const viewportHeight = window.innerHeight;
+      const viewportWidth = window.innerWidth;
       const spaceBelow = viewportHeight - triggerRect.bottom - 16;
       const spaceAbove = triggerRect.top - 16;
 
@@ -201,13 +202,21 @@
         menu.style.bottom = '100%';
         menu.style.marginTop = '0px';
         menu.style.marginBottom = '6px';
-        menu.style.maxHeight = Math.min(220, Math.max(120, spaceAbove)) + 'px';
+        menu.style.maxHeight = Math.min(240, Math.max(120, spaceAbove)) + 'px';
       } else {
         menu.style.bottom = 'auto';
         menu.style.top = '100%';
         menu.style.marginBottom = '0px';
         menu.style.marginTop = '6px';
-        menu.style.maxHeight = Math.min(220, Math.max(120, spaceBelow)) + 'px';
+        menu.style.maxHeight = Math.min(240, Math.max(120, spaceBelow)) + 'px';
+      }
+
+      // Check horizontal positioning
+      menu.style.left = '0px';
+      menu.style.right = 'auto';
+      if (triggerRect.left > viewportWidth / 2 || (triggerRect.left + 220) > viewportWidth) {
+        menu.style.left = 'auto';
+        menu.style.right = '0px';
       }
     }
 
