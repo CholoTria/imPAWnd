@@ -1833,8 +1833,8 @@
             localStorage.setItem('user', JSON.stringify(userData));
           }
 
-          // Check if Email or ID is unverified
-          if (!emailVerified || !idVerified) {
+          // Check if ID is unverified (email verification is NOT required to report)
+          if (!idVerified) {
             const unverifiedBanner = $('unverified-alert-banner');
             const titleEl = $('unverified-alert-title');
             const msgEl = $('unverified-alert-message');
@@ -1842,23 +1842,9 @@
             const mobileSubmitBtn = $('mobile-submit-btn');
             const formInputs = document.querySelectorAll('#report-form input, #report-form select, #report-form textarea, #select-image-btn, #change-photo-btn, #remove-photo-btn, #use-location-btn');
 
-            let bannerTitle = 'Account Verification Required';
-            let bannerMsg = 'You must have a verified email and an approved valid ID to submit stray animal reports.';
-            let btnReasonText = 'Verification Required';
-
-            if (!emailVerified && !idVerified) {
-              bannerTitle = 'Email & ID Verification Required';
-              bannerMsg = 'Please verify your email address and submit your valid ID for municipal verification before submitting stray animal reports.';
-              btnReasonText = 'Email & ID Verification Required';
-            } else if (!emailVerified) {
-              bannerTitle = 'Email Verification Required';
-              bannerMsg = 'Please verify your email address. An email verification link was sent to your inbox upon registration.';
-              btnReasonText = 'Email Verification Required';
-            } else if (!idVerified) {
-              bannerTitle = 'Valid ID Verification Required';
-              bannerMsg = 'Your valid ID verification is pending or unverified. An approved valid ID is required to submit stray animal reports.';
-              btnReasonText = 'ID Verification Required';
-            }
+            let bannerTitle = 'Valid ID Verification Required';
+            let bannerMsg = 'Your valid ID verification is pending or unverified. An approved valid ID is required to submit stray animal reports.';
+            let btnReasonText = 'ID Verification Required';
 
             if (titleEl) titleEl.textContent = bannerTitle;
             if (msgEl) msgEl.textContent = bannerMsg;

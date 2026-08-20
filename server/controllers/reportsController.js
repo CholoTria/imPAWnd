@@ -29,27 +29,14 @@ async function submitReport(req, res) {
       });
     }
 
-    // 0c. Check if resident email or ID is unverified
-    if (req.user && (!req.user.email_verified || !req.user.id_verified)) {
-      let unverifiedReason = 'Account Verification Required';
-      let message = 'You must have a verified email and an approved valid ID to submit stray animal reports.';
-      if (!req.user.email_verified && !req.user.id_verified) {
-        unverifiedReason = 'Email & ID Unverified';
-        message = 'Please verify your email address and submit your valid ID for verification before submitting stray animal reports.';
-      } else if (!req.user.email_verified) {
-        unverifiedReason = 'Email Unverified';
-        message = 'Please verify your email address before submitting stray animal reports.';
-      } else if (!req.user.id_verified) {
-        unverifiedReason = 'ID Verification Required';
-        message = 'Your valid ID verification is pending or unverified. An approved valid ID is required to submit stray animal reports.';
-      }
-
+    // 0c. Check if resident ID is unverified (email verification is NOT required)
+    if (req.user && !req.user.id_verified) {
       return res.status(403).json({
-        error: unverifiedReason,
-        message: message,
+        error: 'ID Verification Required',
+        message: 'Your valid ID verification is pending or unverified. An approved valid ID is required to submit stray animal reports.',
         isUnverified: true,
         email_verified: !!req.user.email_verified,
-        id_verified: !!req.user.id_verified
+        id_verified: false
       });
     }
 
