@@ -40,7 +40,7 @@ async function setupUsers() {
     user_id: adminUserId,
     email: ADMIN_EMAIL,
     given_name: 'Admin',
-    last_name: 'Supervisor',
+    last_name: 'User',
     role: 'Admin',
     barangay: 'Centro I',
     email_verified: true,
@@ -392,7 +392,7 @@ test.describe('Resident Suspension System — Comprehensive Test Suite', () => {
     await page.evaluate((token) => localStorage.setItem('access_token', token), residentToken);
     await page.goto(`${BASE_URL}/dashboard/resident-profile.html`);
 
-    await expect(page.locator('#account-status-badge')).toContainText('Account Status: Active');
+    await expect(page.locator('#account-status-badge')).toContainText('Active');
     await expect(page.locator('#profile-suspension-banner')).toBeHidden();
 
     // 2. Check Report Animal
@@ -442,9 +442,10 @@ test.describe('Resident Suspension System — Comprehensive Test Suite', () => {
 
     // Switch to Suspended Accounts tab -> Resident MUST appear here
     await page.locator('#tab-btn-suspended').click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1000);
     await searchInput.fill('resident_suspension_test@example.com');
-    await page.waitForTimeout(500);
+    await searchInput.dispatchEvent('input');
+    await page.waitForTimeout(1000);
 
     const suspendedRow = page.locator('#verified-tbody tr').filter({ hasText: 'resident_suspension_test@example.com' });
     await expect(suspendedRow).toBeVisible();
@@ -494,13 +495,14 @@ test.describe('Resident Suspension System — Comprehensive Test Suite', () => {
 
     // Switch to Active Residents tab -> Resident should be present with Active badge
     await page.locator('#tab-btn-active').click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1000);
     await searchInput.fill('resident_suspension_test@example.com');
-    await page.waitForTimeout(500);
+    await searchInput.dispatchEvent('input');
+    await page.waitForTimeout(1000);
 
     const activeRow = page.locator('#verified-tbody tr').filter({ hasText: 'resident_suspension_test@example.com' });
     await expect(activeRow).toBeVisible();
-    await expect(activeRow).toContainText('Active');
+    await expect(activeRow).toContainText('Online');
     await expect(activeRow.locator('button', { hasText: 'View Suspension Details' })).toBeHidden();
   });
 

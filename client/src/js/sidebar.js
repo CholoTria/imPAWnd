@@ -46,7 +46,8 @@
       userRole = (user.role || '').toLowerCase();
     } catch (_) {}
 
-    const isAdmin = userRole.includes('admin') || window.location.pathname.includes('/admin/');
+    const isCaretaker = userRole.includes('caretaker') || window.location.pathname.includes('/pound/');
+    const isAdmin = (userRole.includes('admin') || window.location.pathname.includes('/admin/')) && !isCaretaker;
     const endpoint = isAdmin ? '/api/notifications/admin' : '/api/notifications/resident';
 
     try {
@@ -72,30 +73,36 @@
           link.classList.add('relative');
         }
 
-        let badge = link.querySelector('.sidebar-notif-badge');
-        let dot = link.querySelector('.sidebar-notif-dot');
+        let container = link.querySelector('.sidebar-notif-container');
+        if (!container) {
+          container = document.createElement('div');
+          container.className = 'sidebar-notif-container ml-auto flex items-center gap-1.5 shrink-0 pointer-events-none';
+          link.appendChild(container);
+        }
+
+        let badge = container.querySelector('.sidebar-notif-badge');
+        let dot = container.querySelector('.sidebar-notif-dot');
+
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'sidebar-notif-badge px-2 py-0.5 text-[11px] font-black text-white bg-rose-600 rounded-full shadow-xs transition-all flex items-center justify-center min-w-[20px] shrink-0';
+          container.appendChild(badge);
+        }
+
+        if (!dot) {
+          dot = document.createElement('span');
+          dot.className = 'sidebar-notif-dot w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0 border border-white/40 shadow-xs';
+          container.appendChild(dot);
+        }
 
         if (unreadCount > 0) {
           const countText = unreadCount > 99 ? '99+' : String(unreadCount);
-
-          if (!badge) {
-            badge = document.createElement('span');
-            badge.className = 'sidebar-notif-badge ml-auto px-2 py-0.5 text-[11px] font-black text-white bg-rose-600 rounded-full shadow-xs transition-all flex items-center justify-center min-w-[20px] shrink-0';
-            link.appendChild(badge);
-          }
           badge.textContent = countText;
-          badge.style.display = '';
-
-          // Small red dot for collapsed sidebar mode
-          if (!dot) {
-            dot = document.createElement('span');
-            dot.className = 'sidebar-notif-dot w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse absolute top-2 right-2 border-2 border-slate-900';
-            link.appendChild(dot);
-          }
-          dot.style.display = '';
+          container.style.display = 'flex';
+          badge.style.display = 'inline-flex';
+          dot.style.display = 'inline-block';
         } else {
-          if (badge) badge.style.display = 'none';
-          if (dot) dot.style.display = 'none';
+          container.style.display = 'none';
         }
       });
     } catch (err) {
@@ -103,13 +110,33 @@
     }
   }
 
+  // Export globally for cross-script invocation
+  window.updateSidebarNotifBadge = updateSidebarNotifBadge;
+
   function initNotifBadgeSync() {
     initSidebar();
     updateSidebarNotifBadge();
-    setInterval(updateSidebarNotifBadge, 5000);
+
+    // Auto-poll every 3 seconds for instant background tab updates
+    setInterval(updateSidebarNotifBadge, 3000);
+
+    // Auto-update when tab gains focus or visibility
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) updateSidebarNotifBadge();
     });
+
+    // Auto-update on cross-tab storage changes
+    window.addEventListener('storage', (e) => {
+      if (!e.key || e.key === 'impawnd_notif_trigger' || e.key === 'access_token' || e.key === 'user') {
+        updateSidebarNotifBadge();
+      }
+    });
+
+    // Auto-update via SmartRefresh if active
+    if (window.SmartRefresh && typeof window.SmartRefresh.on === 'function') {
+      window.SmartRefresh.on('notifications', updateSidebarNotifBadge);
+      window.SmartRefresh.on('resident_notifications', updateSidebarNotifBadge);
+    }
   }
 
   if (document.readyState === 'loading') {

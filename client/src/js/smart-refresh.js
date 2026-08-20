@@ -68,6 +68,59 @@
       hash |= 0; // Convert to 32bit integer
     }
     return hash;
+  /**
+   * Fetch unread notifications count and update all navbar badges
+   */
+  async function updateNavNotificationBadges() {
+    try {
+      const badges = document.querySelectorAll('.nav-notif-badge, #nav-notif-badge');
+      if (!badges || badges.length === 0) return;
+
+      const token = localStorage.getItem('access_token');
+      const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
+
+      let userRole = '';
+      try {
+        const u = JSON.parse(localStorage.getItem('user') || '{}');
+        userRole = (u.role || '').toLowerCase();
+      } catch (_) {}
+
+      const endpoint = (userRole === 'admin' || userRole === 'administrator')
+        ? '/api/notifications/admin'
+        : '/api/notifications/resident';
+
+      const res = await fetch(endpoint, { headers });
+      if (!res.ok) {
+        if (res.status === 401) {
+          localStorage.clear();
+          window.location.href = '/login.html';
+        }
+        return;
+      }
+      const data = await res.json();
+
+      let unreadCount = 0;
+      if (data && data.unreadCounts) {
+        if (typeof data.unreadCounts.all === 'number') {
+          unreadCount = data.unreadCounts.all;
+        } else {
+          unreadCount = (data.unreadCounts.accounts || 0) + (data.unreadCounts.incidents || 0) + (data.unreadCounts.pound || 0);
+        }
+      } else if (Array.isArray(data?.notifications)) {
+        unreadCount = data.notifications.filter(n => n.unread).length;
+      }
+
+      badges.forEach(b => {
+        if (unreadCount > 0) {
+          b.textContent = unreadCount > 99 ? '99+' : unreadCount;
+          b.classList.remove('hidden');
+          b.style.display = 'inline-flex';
+        } else {
+          b.classList.add('hidden');
+          b.style.display = 'none';
+        }
+      });
+    } catch (_) {}
   }
 
   const SmartRefresh = {
@@ -115,6 +168,14 @@
         }
       }, 3000);
 
+      // Auto Sync Nav Notification Badges
+      updateNavNotificationBadges();
+      setInterval(() => {
+        if (!document.hidden) {
+          updateNavNotificationBadges();
+        }
+      }, 5000);
+
       // Heartbeat ping for online/offline presence tracking (every 60s)
       let _heartbeatIntervalId = null;
       const _sendHeartbeat = () => {
@@ -124,6 +185,11 @@
             fetch('/api/auth/heartbeat', {
               method: 'POST',
               headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }
+            }).then(res => {
+              if (res.status === 401) {
+                localStorage.clear();
+                window.location.href = '/login.html';
+              }
             }).catch(() => {});
           }
         } catch (_) {}
@@ -139,6 +205,7 @@
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
           _sendHeartbeat(); // Send heartbeat on tab focus
+          updateNavNotificationBadges();
           this.notifyAll('visibility_resumed');
         }
       });
@@ -333,6 +400,13 @@
         clearInterval(this._heartbeatIntervalId);
         this._heartbeatIntervalId = null;
       }
+    },
+
+    /**
+     * Manually trigger navbar notification badge update
+     */
+    updateNavNotificationBadges() {
+      return updateNavNotificationBadges();
     }
   };
 

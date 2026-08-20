@@ -164,6 +164,49 @@ async function getUsers(req, res) {
       }));
     }
 
+    // 2b. Fetch full suspension history for returned users in ONE batch query
+    let suspensionHistoryMap = {};
+    if (userIds.length > 0) {
+      try {
+        const { data: allSuspensions } = await supabaseAdmin
+          .from('user_suspensions')
+          .select('*')
+          .in('user_id', userIds)
+          .order('suspended_at', { ascending: false });
+
+        if (allSuspensions && allSuspensions.length > 0) {
+          const adminIds = [...new Set(allSuspensions.map(s => s.suspended_by).concat(allSuspensions.map(s => s.lifted_by)).filter(Boolean))];
+          let adminNamesMap = {};
+          if (adminIds.length > 0) {
+            const { data: admins } = await supabaseAdmin
+              .from('users')
+              .select('user_id, given_name, last_name')
+              .in('user_id', adminIds);
+            (admins || []).forEach(a => {
+              adminNamesMap[a.user_id] = `${a.given_name || ''} ${a.last_name || ''}`.trim() || 'Admin';
+            });
+          }
+
+          allSuspensions.forEach(s => {
+            if (!suspensionHistoryMap[s.user_id]) suspensionHistoryMap[s.user_id] = [];
+            suspensionHistoryMap[s.user_id].push({
+              id: s.suspension_id,
+              reason: s.reason || 'Violation of terms',
+              suspended_at: s.suspended_at,
+              suspended_by: s.suspended_by,
+              suspended_by_name: adminNamesMap[s.suspended_by] || 'Admin',
+              lifted_at: s.lifted_at,
+              lifted_by: s.lifted_by,
+              lifted_by_name: s.lifted_by ? (adminNamesMap[s.lifted_by] || 'Admin') : null,
+              status: s.lifted_at ? 'Lifted' : 'Active'
+            });
+          });
+        }
+      } catch (histErr) {
+        console.warn('[getUsers] suspension history batch fetch warning:', histErr.message);
+      }
+    }
+
     // 3. Assemble results in memory (instant 0ms)
     const usersWithDetails = users.map(u => {
       let idStatus = u.id_verified ? 'Verified' : 'Unverified';
@@ -187,6 +230,7 @@ async function getUsers(req, res) {
       }
 
       const isOnline = isUserOnline(u.user_id);
+      const userSuspHistory = suspensionHistoryMap[u.user_id] || [];
 
       if (u.account_status === 'Suspended') {
         const details = suspensionMap[u.user_id];
@@ -203,6 +247,7 @@ async function getUsers(req, res) {
           suspended_at: details?.suspended_at || null,
           suspended_by: details?.suspended_by || null,
           suspended_by_name: details?.suspended_by_name || null,
+          suspension_history: userSuspHistory,
         };
       }
 
@@ -220,6 +265,7 @@ async function getUsers(req, res) {
         suspended_at: null,
         suspended_by: null,
         suspended_by_name: null,
+        suspension_history: userSuspHistory,
       };
     });
 
@@ -246,13 +292,15 @@ async function getTabCounts(req, res) {
       { count: staffCount },
       { count: residentCount },
       { count: suspendedCount },
-      { count: verifCount }
+      { count: verifCount },
+      { count: rejectedCount }
     ] = await Promise.all([
       supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }).neq('account_status', 'Suspended'),
       supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }).neq('account_status', 'Suspended').in('role', ['Admin', 'Caretaker', 'Dog Catcher']),
       supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }).neq('account_status', 'Suspended').eq('role', 'Resident'),
       supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }).eq('account_status', 'Suspended'),
-      supabaseAdmin.from('verifications').select('verification_id', { count: 'exact', head: true }).in('verification_status', ['pending', 'rejected', 'unverified'])
+      supabaseAdmin.from('verifications').select('verification_id', { count: 'exact', head: true }).in('verification_status', ['pending', 'unverified']),
+      supabaseAdmin.from('verifications').select('verification_id', { count: 'exact', head: true }).eq('verification_status', 'rejected')
     ]);
 
     return res.json({
@@ -260,7 +308,8 @@ async function getTabCounts(req, res) {
       staff: staffCount || 0,
       residents: residentCount || 0,
       suspended: suspendedCount || 0,
-      verifications: verifCount || 0
+      verifications: verifCount || 0,
+      rejected: rejectedCount || 0
     });
   } catch (err) {
     console.error('[getTabCounts] error:', err);
@@ -293,8 +342,8 @@ async function getVerificationRequests(req, res) {
         query = query.eq('verification_status', status);
       }
     } else {
-      // Default / all: include pending, rejected, and unverified requests
-      query = query.in('verification_status', ['pending', 'rejected', 'unverified']);
+      // Default / all pending: include pending and unverified requests
+      query = query.in('verification_status', ['pending', 'unverified']);
     }
 
     // Apply search filter if specified (searches user profile)
@@ -477,12 +526,106 @@ async function rejectUserVerification(req, res) {
       .update({ id_verified: false })
       .eq('user_id', userId);
 
-    if (updateUserErr) throw updateUserErr;
+    // Send automated notification to the rejected user
+    try {
+      const { createNotificationHelper } = require('./notificationController');
+      await createNotificationHelper({
+        title: 'Account verification denied!',
+        body: 'An administrator has reviewed your account verification request, but it could not be approved at this time. Please review the reason for rejection and resubmit your application once the necessary details or documents are updated.',
+        type: 'Accounts',
+        sent_by: adminId,
+        recipientUserIds: [userId]
+      });
+    } catch (notifErr) {
+      console.warn('[rejectUserVerification] notification trigger warning:', notifErr.message);
+    }
 
     return res.json({ message: 'User verification has been rejected successfully.' });
   } catch (err) {
     console.error('[rejectUserVerification] error:', err);
     return res.status(500).json({ error: 'Failed to reject user verification.' });
+  }
+}
+
+/**
+ * POST /api/admin/verifications/user/:userId/verify
+ * Approves verification for a user and sets id_verified = true.
+ */
+async function verifyUserVerification(req, res) {
+  try {
+    const { userId } = req.params;
+    const adminId = req.user.user_id;
+
+    if (!userId) {
+      return res.status(400).json({ error: 'User ID is required.' });
+    }
+
+    const { data: verification, error: fetchErr } = await supabaseAdmin
+      .from('verifications')
+      .select('*')
+      .eq('user_id', userId)
+      .order('submitted_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (fetchErr) throw fetchErr;
+
+    if (!verification) {
+      // Create a verification record for this user marked as verified
+      const { error: insertErr } = await supabaseAdmin
+        .from('verifications')
+        .insert({
+          user_id: userId,
+          verification_status: 'verified',
+          rejection_reason: null,
+          submitted_at: new Date().toISOString(),
+          verified_at: new Date().toISOString(),
+          verified_by: adminId,
+          verification_method: 'admin-manual',
+          id_type: 'National ID'
+        });
+
+      if (insertErr) throw insertErr;
+    } else {
+      const { error: updateVerifErr } = await supabaseAdmin
+        .from('verifications')
+        .update({
+          verification_status: 'verified',
+          rejection_reason: null,
+          verified_at: new Date().toISOString(),
+          verified_by: adminId,
+        })
+        .eq('verification_id', verification.verification_id);
+
+      if (updateVerifErr) throw updateVerifErr;
+    }
+
+    // Set id_verified on the users table to true
+    const { error: updateUserErr } = await supabaseAdmin
+      .from('users')
+      .update({ id_verified: true })
+      .eq('user_id', userId);
+
+    if (updateUserErr) throw updateUserErr;
+
+    // Send notification
+    try {
+      const { createNotificationHelper } = require('./notificationController');
+      await createNotificationHelper({
+        title: 'Account verification approved!',
+        body: 'An administrator has reviewed and verified your account! You can now access all the features of the system.',
+        type: 'Accounts',
+        sent_by: adminId,
+        recipientUserIds: [userId]
+      });
+    } catch (notifErr) {
+      console.warn('[verifyUserVerification] notification trigger warning:', notifErr.message);
+    }
+
+    return res.json({ message: 'User account has been verified successfully.' });
+  } catch (err) {
+    console.error('[verifyUserVerification] error:', err);
+    return res.status(500).json({ error: 'Failed to verify user account.' });
   }
 }
 
@@ -615,18 +758,36 @@ async function deleteUser(req, res) {
       return res.status(404).json({ error: 'User not found.' });
     }
 
-    // Delete from Supabase Auth
-    const { error: authDeleteErr } = await supabaseAdmin.auth.admin.deleteUser(userId);
+    // 1. Unlink / clean up foreign key references across dependent tables
+    try {
+      await supabaseAdmin.from('notifications').delete().eq('sent_by', userId);
+    } catch (_) {}
+    try {
+      await supabaseAdmin.from('notification_recipients').delete().eq('user_id', userId);
+    } catch (_) {}
+    try {
+      await supabaseAdmin.from('verifications').delete().eq('user_id', userId);
+    } catch (_) {}
+    try {
+      await supabaseAdmin.from('user_suspensions').delete().eq('user_id', userId);
+    } catch (_) {}
+    try {
+      await supabaseAdmin.from('user_suspensions').update({ suspended_by: null }).eq('suspended_by', userId);
+      await supabaseAdmin.from('user_suspensions').update({ lifted_by: null }).eq('lifted_by', userId);
+    } catch (_) {}
+    try {
+      await supabaseAdmin.from('reports').update({ resident_id: null }).eq('resident_id', userId);
+      await supabaseAdmin.from('reports').update({ verified_by: null }).eq('verified_by', userId);
+    } catch (_) {}
 
-    if (authDeleteErr) {
-      // If user doesn't exist in auth, they may have been already deleted
-      if (!authDeleteErr.message?.toLowerCase().includes('not found') && 
-          !authDeleteErr.message?.toLowerCase().includes('user not found')) {
-        throw authDeleteErr;
-      }
+    // 2. Delete from Supabase Auth (safely caught if auth user missing or network error)
+    try {
+      await supabaseAdmin.auth.admin.deleteUser(userId);
+    } catch (authDeleteErr) {
+      console.warn('[deleteUser] warning deleting auth user:', authDeleteErr.message || authDeleteErr);
     }
 
-    // Delete from users table (verifications will cascade delete due to FK constraint)
+    // 3. Delete from users table
     const { error: profileDeleteErr } = await supabaseAdmin
       .from('users')
       .delete()
@@ -635,12 +796,12 @@ async function deleteUser(req, res) {
     if (profileDeleteErr) throw profileDeleteErr;
 
     return res.json({
-      message: `User ${user.given_name} ${user.last_name} has been deleted successfully.`,
+      message: `User ${user.given_name || ''} ${user.last_name || ''}`.trim() + ' has been deleted successfully.',
     });
 
   } catch (err) {
     console.error('[deleteUser] error:', err);
-    return res.status(500).json({ error: 'Failed to delete user account.' });
+    return res.status(500).json({ error: err.message || 'Failed to delete user account.' });
   }
 }
 
@@ -657,7 +818,7 @@ async function getStats(req, res) {
     const { count: pendingVerifs, error: err2 } = await supabaseAdmin
       .from('verifications')
       .select('verification_id', { count: 'exact', head: true })
-      .in('verification_status', ['pending', 'rejected', 'unverified']);
+      .in('verification_status', ['pending', 'unverified']);
 
     const oneWeekAgo = new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
@@ -1122,12 +1283,13 @@ async function unsuspendUser(req, res) {
     // 4. Send automated restoration notification
     try {
       const { createNotificationHelper } = require('./notificationController');
+      const targetUserId = user.user_id || userId;
       await createNotificationHelper({
         title: 'Account Restored',
         body: 'Your imPAWnd account has been restored. You can now submit stray animal reports again.',
         type: 'Accounts',
         sent_by: adminId,
-        recipientUserIds: [userId]
+        recipientUserIds: [targetUserId]
       });
     } catch (notifErr) {
       console.warn('[unsuspendUser] notification trigger warning:', notifErr.message);
@@ -1144,6 +1306,57 @@ async function unsuspendUser(req, res) {
   }
 }
 
+/**
+ * GET /api/admin/users/:userId/suspension-history
+ * Retrieve full suspension history list for a resident user.
+ */
+async function getUserSuspensionHistory(req, res) {
+  try {
+    const { userId } = req.params;
+    if (!userId) {
+      return res.status(400).json({ error: 'User ID is required.' });
+    }
+
+    const { data: records, error } = await supabaseAdmin
+      .from('user_suspensions')
+      .select('*')
+      .eq('user_id', userId)
+      .order('suspended_at', { ascending: false });
+
+    if (error) throw error;
+
+    const list = records || [];
+    const adminIds = [...new Set(list.map(s => s.suspended_by).concat(list.map(s => s.lifted_by)).filter(Boolean))];
+    let adminNamesMap = {};
+    if (adminIds.length > 0) {
+      const { data: admins } = await supabaseAdmin
+        .from('users')
+        .select('user_id, given_name, last_name')
+        .in('user_id', adminIds);
+      (admins || []).forEach(a => {
+        adminNamesMap[a.user_id] = `${a.given_name || ''} ${a.last_name || ''}`.trim() || 'Admin';
+      });
+    }
+
+    const history = list.map(s => ({
+      id: s.suspension_id,
+      reason: s.reason || 'Violation of terms',
+      suspended_at: s.suspended_at,
+      suspended_by: s.suspended_by,
+      suspended_by_name: adminNamesMap[s.suspended_by] || 'Admin',
+      lifted_at: s.lifted_at,
+      lifted_by: s.lifted_by,
+      lifted_by_name: s.lifted_by ? (adminNamesMap[s.lifted_by] || 'Admin') : null,
+      status: s.lifted_at ? 'Lifted' : 'Active'
+    }));
+
+    return res.json({ history });
+  } catch (err) {
+    console.error('[getUserSuspensionHistory] error:', err);
+    return res.status(500).json({ error: 'Failed to retrieve suspension history.' });
+  }
+}
+
 module.exports = {
   getUsers,
   getTabCounts,
@@ -1152,6 +1365,7 @@ module.exports = {
   createUser,
   getStats,
   rejectUserVerification,
+  verifyUserVerification,
   deleteUser,
   getReports,
   verifyReport,
@@ -1159,4 +1373,5 @@ module.exports = {
   suspendUser,
   unsuspendUser,
   getSuspensionDetailsForUser,
+  getUserSuspensionHistory,
 };

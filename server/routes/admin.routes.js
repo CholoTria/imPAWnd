@@ -9,12 +9,14 @@ const {
   createUser,
   getStats,
   rejectUserVerification,
+  verifyUserVerification,
   deleteUser,
   getReports,
   verifyReport,
   rejectReport,
   suspendUser,
   unsuspendUser,
+  getUserSuspensionHistory,
 } = require('../controllers/adminController');
 
 const router = express.Router();
@@ -32,6 +34,9 @@ router.get('/tab-counts', getTabCounts);
 // GET /api/admin/users
 router.get('/users', getUsers);
 
+// GET /api/admin/users/:userId/suspension-history
+router.get('/users/:userId/suspension-history', getUserSuspensionHistory);
+
 // POST /api/admin/users/:userId/suspend
 router.post('/users/:userId/suspend', suspendUser);
 
@@ -46,6 +51,9 @@ router.post('/verifications/:id/resolve', resolveVerification);
 
 // POST /api/admin/verifications/user/:userId/reject
 router.post('/verifications/user/:userId/reject', rejectUserVerification);
+
+// POST /api/admin/verifications/user/:userId/verify
+router.post('/verifications/user/:userId/verify', verifyUserVerification);
 
 // POST /api/admin/users/create
 router.post('/users/create', createUser);

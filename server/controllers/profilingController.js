@@ -795,7 +795,7 @@ async function updateAnimalStatus(req, res) {
           title: `${animTagLabel} is Awaiting Redemption`,
           body: `The redemption application for ${animTagLabel} with Dog/Cat No. ${dogCatLabel} and Cage No. ${cageLabel} is complete. The animal is now awaiting pickup by its owner. Please ensure that the animal is ready for release.`,
           type: 'Caretaker Notifs',
-          targetRoles: ['caretaker', 'pound caretaker', 'staff']
+          targetRoles: ['caretaker', 'pound caretaker']
         });
       } else if (targetStatus === 'awaiting_adoption' || targetStatus === 'awaiting adoption') {
         const cageLabel = newCageNo || '1';
@@ -804,7 +804,7 @@ async function updateAnimalStatus(req, res) {
           title: `${animTagLabel} is Awaiting Adoption`,
           body: `The adoption application for ${animTagLabel} with Dog/Cat No. ${dogCatLabel} and Cage No. ${cageLabel} is complete. The animal is now awaiting pickup by its foster parent. Please ensure that the animal is ready for release.`,
           type: 'Caretaker Notifs',
-          targetRoles: ['caretaker', 'pound caretaker', 'staff']
+          targetRoles: ['caretaker', 'pound caretaker']
         });
       } else if (targetStatus === 'reclaimable' || targetStatus === 'redeemable') {
         const displayTag = `(${String(parseInt(rawTagDigits, 10) || 1)})`;
@@ -981,30 +981,39 @@ async function getMyAnimals(req, res) {
           const animId = String(animal.animal_id || animal.id);
           const allRecs = recordsByAnimal[animId] || [];
 
-          // An animal belongs to the resident's "Owned Animals" ONLY if it has a COMPLETED redemption or adoption record
-          const completedClaimantRec = allRecs.slice().reverse().find(rec => {
+          // Find the LATEST completed redemption or adoption record for this animal
+          const latestCompletedRec = allRecs.slice().reverse().find(rec => {
             const st = (rec.status || '').toLowerCase();
-            const isCompleted = (st === 'redeemed' || st === 'adopted');
-            return isCompleted && isNameOrPhoneMatch(rec.claimant_name, rec.claimant_number, rec.claimant_user_id, user);
+            return (st === 'redeemed' || st === 'adopted');
           });
 
-          // If the animal has never been completed (redeemed or adopted) by this resident, do not include it in Owned Animals
-          if (!completedClaimantRec) {
-            return;
+          if (latestCompletedRec) {
+            // If there is a completed redemption or adoption, ownership belongs EXCLUSIVELY to the latest claimant!
+            const isCurrentOwner = isNameOrPhoneMatch(
+              latestCompletedRec.claimant_name,
+              latestCompletedRec.claimant_number,
+              latestCompletedRec.claimant_user_id,
+              user
+            );
+
+            if (!isCurrentOwner) {
+              return; // Transferred to a new owner -> remove from previous owner's Owned Animals!
+            }
+          } else {
+            // If no completed impound_record exists yet, check if animal itself belongs to this resident
+            const isAnimalOwner = isNameOrPhoneMatch(
+              animal.owner_name || animal.claimant_name,
+              animal.owner_phone || animal.claimant_number,
+              animal.owner_user_id || animal.user_id,
+              user
+            );
+
+            if (!isAnimalOwner) {
+              return;
+            }
           }
 
           const latestRec = allRecs.length > 0 ? allRecs[allRecs.length - 1] : null;
-
-          // If the animal was adopted by someone else later, remove it from this resident's list
-          if (latestRec) {
-            const latestSt = (latestRec.status || '').toLowerCase();
-            if (latestSt === 'adopted') {
-              const isClaimedByMe = isNameOrPhoneMatch(latestRec.claimant_name, latestRec.claimant_number, latestRec.claimant_user_id, user);
-              if (!isClaimedByMe) {
-                return; // Adopted by someone else -> remove from previous owner's list
-              }
-            }
-          }
 
           const activeRec = latestRec || completedClaimantRec;
           const rawStatus = (activeRec?.status || animal.status || 'redeemed').toLowerCase();

@@ -68,10 +68,14 @@ async function checkAndBroadcastPoundStatusChange(newStatus) {
       return;
     }
 
+    const previousStatus = lastKnownStatus;
+    // Optimistically update lastKnownStatus immediately to prevent race conditions during async calls
+    lastKnownStatus = newStatus;
+
     const { createNotificationHelper } = require('./notificationController');
 
     // Scenario 1: Manual Freeze / Close by Admin
-    if (newStatus.manualFreeze && !lastKnownStatus.manualFreeze) {
+    if (newStatus.manualFreeze && !previousStatus.manualFreeze) {
       await createNotificationHelper({
         title: 'Admin has CLOSED Reports Submission!',
         body: 'The administrator has closed the report submission. Please wait for further announcement for the Reports Submission\'s opening.',
@@ -79,7 +83,7 @@ async function checkAndBroadcastPoundStatusChange(newStatus) {
       });
     }
     // Scenario 2: Capacity Limit Threshold Reached (Auto-frozen)
-    else if (newStatus.autoFrozen && !lastKnownStatus.autoFrozen && !newStatus.manualFreeze) {
+    else if (newStatus.autoFrozen && !previousStatus.autoFrozen && !newStatus.manualFreeze) {
       await createNotificationHelper({
         title: 'Reports Submission CLOSED Because Pound Capacity is Reaching its Max!',
         body: 'The Reports submission has been closed since the pound capacity is near its maximum. For the meantime, please redeem your pet or adopt a new pet to help keep it down. Please wait for further announcement for the Reports Submission\'s opening.',
@@ -87,7 +91,7 @@ async function checkAndBroadcastPoundStatusChange(newStatus) {
       });
     }
     // Scenario 3: Reopened / Open
-    else if (lastKnownStatus.isFrozen && !newStatus.isFrozen) {
+    else if (previousStatus.isFrozen && !newStatus.isFrozen) {
       await createNotificationHelper({
         title: 'Reports Submission is now OPEN!',
         body: 'The Reports submission is now open. Please feel free to use our system.',
@@ -95,7 +99,6 @@ async function checkAndBroadcastPoundStatusChange(newStatus) {
       });
     }
 
-    lastKnownStatus = newStatus;
   } catch (err) {
     console.error('[checkAndBroadcastPoundStatusChange] Error:', err);
   }
@@ -185,7 +188,6 @@ async function updatePoundSettings(req, res) {
 
     saveSettings();
     const updatedStatus = await getPoundStatusHelper();
-    await checkAndBroadcastPoundStatusChange(updatedStatus);
 
     return res.json({
       success: true,

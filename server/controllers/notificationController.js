@@ -102,20 +102,18 @@ async function getAdminNotifications(req, res) {
       (recs || []).forEach(r => {
         if (r.read_at) {
           userReadIds.add(String(r.notification_id));
-          if (r.notifications) {
-            const ck = `${(r.notifications.title || '').trim().toLowerCase()}|${(r.notifications.body || '').trim().toLowerCase()}`;
-            userReadContent.add(ck);
-          }
         }
       });
     }
 
-    // Filter out custom notifications sent by admin from the system alert feed AND resident-specific notifications ("Your report...", "Congratulations...", freeze/open alerts)
+    // Filter out custom notifications sent by admin from the system alert feed AND resident-specific/caretaker notifications
     const systemAlerts = (notifs || []).filter(n => {
       if (!n) return false;
-      if (n.sent_by || n.type === 'Events' || n.type === 'My Updates') return false;
+      if (n.sent_by || n.type === 'Events' || n.type === 'My Updates' || n.type === 'Caretaker Notifs') return false;
       const titleLower = (n.title || '').toLowerCase();
       const bodyLower = (n.body || '').toLowerCase();
+      if (titleLower.includes('awaiting redemption') || bodyLower.includes('awaiting redemption')) return false;
+      if (titleLower.includes('awaiting adoption') || bodyLower.includes('awaiting adoption')) return false;
       if (titleLower.includes('has been impounded') || bodyLower.includes('has been impounded')) return false;
       if (titleLower.includes('impounding cancelled') || bodyLower.includes('impounding cancelled') || titleLower.includes('mistook') || bodyLower.includes('mistook')) return false;
       if (titleLower.includes('your report') || bodyLower.includes('your report')) return false;
@@ -126,21 +124,18 @@ async function getAdminNotifications(req, res) {
       return true;
     });
 
-    // Deduplicate notifications by ID and content
+    // Deduplicate notifications by ID only, allow multiple notifications with same content
     const seenIds = new Set();
-    const seenContent = new Set();
     const items = [];
 
     systemAlerts.forEach(n => {
       if (!n || !n.notification_id) return;
       const idKey = String(n.notification_id);
-      const contentKey = `${(n.title || '').trim().toLowerCase()}|${(n.body || '').trim().toLowerCase()}`;
 
-      if (seenIds.has(idKey) || seenContent.has(contentKey)) return;
+      if (seenIds.has(idKey)) return;
       seenIds.add(idKey);
-      seenContent.add(contentKey);
 
-      const isRead = userReadIds.has(idKey) || userReadContent.has(contentKey);
+      const isRead = userReadIds.has(idKey);
       const isUnread = !isRead;
       items.push({
         ...n,
@@ -363,27 +358,34 @@ async function getResidentNotifications(req, res) {
 
     const isCaretaker = (req.user?.role || '').toLowerCase().includes('caretaker');
 
-    // Deduplicate by notification_id and content key while resolving true read status
+    // Sort recipient rows by notification sent_at descending and deduplicate by notification_id
+    const sortedRecs = (recs || []).filter(r => r && r.notifications).sort((a, b) => {
+      const timeA = new Date(a.notifications.sent_at || 0).getTime();
+      const timeB = new Date(b.notifications.sent_at || 0).getTime();
+      return timeB - timeA;
+    });
+
+    // Filter out notifications that were sent before this user account was created.
+    // This prevents "ghost" notifications from appearing if Supabase reuses the UUID for a deleted account with the same email.
+    const userCreatedAt = new Date(req.user?.created_at || 0).getTime();
+    const validRecs = sortedRecs.filter(r => {
+      const sentAt = new Date(r.notifications.sent_at || 0).getTime();
+      return sentAt >= userCreatedAt;
+    });
+
     const groupedMap = new Map();
 
-    (recs || []).forEach(r => {
-      if (!r || !r.notifications) return;
+    validRecs.forEach(r => {
       const n = r.notifications;
-      const contentKey = `${(n.title || '').trim().toLowerCase()}|${(n.body || '').trim().toLowerCase()}`;
+      if (!n) return;
+      const key = String(n.notification_id);
 
-      if (!groupedMap.has(contentKey)) {
-        groupedMap.set(contentKey, {
+      if (!groupedMap.has(key)) {
+        groupedMap.set(key, {
           notification: n,
           read_at: r.read_at,
           allNotifIds: [n.notification_id]
         });
-      } else {
-        const existing = groupedMap.get(contentKey);
-        existing.allNotifIds.push(n.notification_id);
-        // If ANY instance is marked read, treat as read
-        if (r.read_at && !existing.read_at) {
-          existing.read_at = r.read_at;
-        }
       }
     });
 

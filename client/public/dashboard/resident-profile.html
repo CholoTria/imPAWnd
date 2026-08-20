@@ -22,6 +22,16 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
+    /* Hide native browser password reveal icons */
+    input[type="password"]::-ms-reveal,
+    input[type="password"]::-ms-clear,
+    input[type="password"]::-webkit-contacts-auto-fill-button,
+    input[type="password"]::-webkit-credentials-auto-fill-button {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
     /* Active sidebar link */
     .sidebar-link.active {
       background: rgba(255,255,255,0.18);
@@ -192,7 +202,7 @@
         </svg>
         <span class="sidebar-label">Notifications</span>
         <!-- Notification badge -->
-        <span id="notif-badge" class="sidebar-notif-badge ml-auto bg-red-500 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 leading-none hidden">3</span>
+        <span id="notif-badge" class="nav-notif-badge sidebar-notif-badge ml-auto bg-rose-500 text-white text-xs font-extrabold rounded-full px-2 py-0.5 leading-none hidden">0</span>
       </a>
 
       <!-- Profile (Active) -->
