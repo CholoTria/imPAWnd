@@ -796,6 +796,39 @@
     </div>
   </div>
 
+  <!-- ═══════════════════════════════════════════════════════════════════
+       CANCEL IMPOUNDING CONFIRMATION MODAL
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="cancel-impound-modal-overlay" class="fixed inset-0 bg-black/60 z-[70] hidden backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl border border-slate-100 p-6 flex flex-col items-center text-center space-y-4">
+      
+      <!-- Warning Icon Badge -->
+      <div class="w-14 h-14 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center shadow-xs">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+
+      <div>
+        <h3 class="text-base sm:text-lg font-black text-[#0A2540] tracking-tight">Cancel Impounding?</h3>
+        <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1.5 leading-relaxed">
+          Are you sure you want to cancel impounding and revert this animal to its previous status and data?
+        </p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-3 w-full pt-1">
+        <button id="cancel-impound-back-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-50 active:scale-95 transition-all cursor-pointer">
+          Go Back
+        </button>
+        <button id="confirm-cancel-impound-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5">
+          <span>Yes, Cancel</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
   <!-- JavaScript -->
   <script>
     async function handleLogout() {
@@ -1351,6 +1384,10 @@
       const modalRecordsCount = document.getElementById('modal-records-count');
       const modalCancelImpoundBtn = document.getElementById('modal-cancel-impound-btn');
 
+      const cancelImpoundModalOverlay = document.getElementById('cancel-impound-modal-overlay');
+      const cancelImpoundBackBtn = document.getElementById('cancel-impound-back-btn');
+      const confirmCancelImpoundBtn = document.getElementById('confirm-cancel-impound-btn');
+
       const impoundSubmodalOverlay = document.getElementById('impound-submodal-overlay');
       const closeImpoundSubmodalBtn = document.getElementById('close-impound-submodal-btn');
       const impoundSubmodalForm = document.getElementById('impound-submodal-form');
@@ -1598,16 +1635,33 @@
         recordsModalOverlay.classList.remove('hidden');
       });
 
-      // Handle Cancel Impounding click
-      modalCancelImpoundBtn.addEventListener('click', async () => {
+      // Handle Cancel Impounding click — opens custom modal overlay instead of browser confirm popup
+      modalCancelImpoundBtn.addEventListener('click', () => {
+        if (!currentCardContext) return;
+        const animalId = currentCardContext.dataset.animalId;
+        if (!animalId) return;
+        cancelImpoundModalOverlay.classList.remove('hidden');
+      });
+
+      // Close Cancel Impounding custom modal
+      cancelImpoundBackBtn.addEventListener('click', () => {
+        cancelImpoundModalOverlay.classList.add('hidden');
+      });
+
+      cancelImpoundModalOverlay.addEventListener('click', (e) => {
+        if (e.target === cancelImpoundModalOverlay) {
+          cancelImpoundModalOverlay.classList.add('hidden');
+        }
+      });
+
+      // Confirm Cancel Impounding action inside custom modal
+      confirmCancelImpoundBtn.addEventListener('click', async () => {
         if (!currentCardContext) return;
         const animalId = currentCardContext.dataset.animalId;
         if (!animalId) return;
 
-        if (!confirm('Are you sure you want to cancel impounding and revert this animal to its previous status and data?')) return;
-
-        modalCancelImpoundBtn.disabled = true;
-        modalCancelImpoundBtn.textContent = 'Canceling...';
+        confirmCancelImpoundBtn.disabled = true;
+        confirmCancelImpoundBtn.innerHTML = '<span>Canceling...</span>';
 
         try {
           const token = localStorage.getItem('access_token');
@@ -1640,17 +1694,18 @@
               currentCardContext.remove();
             }
 
+            cancelImpoundModalOverlay.classList.add('hidden');
             detailsModalOverlay.classList.add('hidden');
-            alert(data.message || 'Impounding cancelled successfully.');
           } else {
-            alert(data.error || 'Failed to cancel impounding.');
+            console.error(data.error || 'Failed to cancel impounding.');
+            cancelImpoundModalOverlay.classList.add('hidden');
           }
         } catch (err) {
           console.error('Failed to cancel impounding:', err);
-          alert('Network error while canceling impounding.');
+          cancelImpoundModalOverlay.classList.add('hidden');
         } finally {
-          modalCancelImpoundBtn.disabled = false;
-          modalCancelImpoundBtn.textContent = 'Cancel Impounding';
+          confirmCancelImpoundBtn.disabled = false;
+          confirmCancelImpoundBtn.innerHTML = '<span>Yes, Cancel</span>';
         }
       });
 

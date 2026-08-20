@@ -302,6 +302,67 @@ async function createAnimal(req, res) {
       impound_records: []
     };
 
+    // Trigger automatic notification for Resident Owner when an animal is impounded
+    try {
+      const { createNotificationHelper } = require('./notificationController');
+      const rawDigits = (saveDogCatNo || tagVal || String(animId)).replace(/[^0-9]/g, '') || '1';
+      const animTagNum = String(parseInt(rawDigits, 10) || 1);
+      const displayTag = `(${animTagNum})`;
+
+      const searchName = claimantName || req.body.owner_name || '';
+      const searchPhone = claimantPhone || req.body.owner_number || '';
+      const searchUserId = claimantUser ? claimantUser.user_id : (req.body.claimant_user_id || req.body.owner_user_id || null);
+
+      let targetResidentIds = [];
+      if (searchUserId) {
+        targetResidentIds.push(searchUserId);
+      }
+
+      if (searchName || searchPhone) {
+        const { data: matchedUsers } = await supabaseAdmin
+          .from('users')
+          .select('user_id, given_name, last_name, phone_number, role');
+        
+        const residents = (matchedUsers || []).filter(u => {
+          const r = (u.role || '').toLowerCase();
+          return !r.includes('admin') && !r.includes('caretaker');
+        });
+
+        residents.forEach(u => {
+          const fullName = `${u.given_name || ''} ${u.last_name || ''}`.toLowerCase().trim();
+          const phoneDigits = (u.phone_number || '').replace(/[^0-9]/g, '');
+          const searchPhoneDigits = (searchPhone || '').replace(/[^0-9]/g, '');
+
+          const nameMatched = searchName && (
+            fullName.includes(searchName.toLowerCase().trim()) ||
+            searchName.toLowerCase().trim().includes(fullName)
+          );
+          const phoneMatched = searchPhoneDigits && phoneDigits && (
+            phoneDigits.endsWith(searchPhoneDigits) || searchPhoneDigits.endsWith(phoneDigits)
+          );
+
+          if (nameMatched || phoneMatched) {
+            targetResidentIds.push(u.user_id);
+          }
+        });
+      }
+
+      targetResidentIds = [...new Set(targetResidentIds.filter(Boolean))];
+
+      // ONLY send notification if the resident owner has an account on the system
+      if (targetResidentIds.length > 0) {
+        await createNotificationHelper({
+          title: `${displayTag} Has Been Impounded!`,
+          body: `One of your pets, ${displayTag}, has been impounded! Please check the pound monitoring for the steps to redeem your animal. If this is not your pet, please give us a call immediately at 09123456789.`,
+          type: 'Pound Updates',
+          image_url: finalPhotoUrl || photoUrl || null,
+          recipientUserIds: targetResidentIds
+        });
+      }
+    } catch (notifErr) {
+      console.warn('[createAnimal] Notification trigger warning:', notifErr.message);
+    }
+
     return res.status(201).json({ success: true, animal: finalItem });
   } catch (err) {
     console.error('[createAnimal] error:', err);
@@ -376,11 +437,71 @@ async function updateAnimalStatus(req, res) {
         .order('intake_at', { ascending: false });
 
       if (recs && recs.length > 0) {
+        const targetRec = recs[0];
+        const searchName = targetRec.claimant_name || '';
+        const searchPhone = targetRec.claimant_number || '';
+        const searchUserId = targetRec.claimant_user_id || null;
+
+        let targetResidentIds = [];
+        if (searchUserId) {
+          targetResidentIds.push(searchUserId);
+        }
+
+        if (searchName || searchPhone) {
+          const { data: matchedUsers } = await supabaseAdmin
+            .from('users')
+            .select('user_id, given_name, last_name, phone_number, role');
+          
+          const residents = (matchedUsers || []).filter(u => {
+            const r = (u.role || '').toLowerCase();
+            return !r.includes('admin') && !r.includes('caretaker');
+          });
+
+          residents.forEach(u => {
+            const fullName = `${u.given_name || ''} ${u.last_name || ''}`.toLowerCase().trim();
+            const phoneDigits = (u.phone_number || '').replace(/[^0-9]/g, '');
+            const searchPhoneDigits = (searchPhone || '').replace(/[^0-9]/g, '');
+
+            const nameMatched = searchName && (
+              fullName.includes(searchName.toLowerCase().trim()) ||
+              searchName.toLowerCase().trim().includes(fullName)
+            );
+            const phoneMatched = searchPhoneDigits && phoneDigits && (
+              phoneDigits.endsWith(searchPhoneDigits) || searchPhoneDigits.endsWith(phoneDigits)
+            );
+
+            if (nameMatched || phoneMatched) {
+              targetResidentIds.push(u.user_id);
+            }
+          });
+        }
+
+        targetResidentIds = [...new Set(targetResidentIds.filter(Boolean))];
+
+        // Send automatic notification ONLY if resident owner account exists on system
+        if (targetResidentIds.length > 0) {
+          try {
+            const { createNotificationHelper } = require('./notificationController');
+            const rawDigits = (targetRec.dog_cat_no || id || '').replace(/[^0-9]/g, '') || '1';
+            const animTagNum = String(parseInt(rawDigits, 10) || 1);
+            const displayTag = `(${animTagNum})`;
+
+            await createNotificationHelper({
+              title: `${displayTag} Impounding Cancelled`,
+              body: `Sorry for the inconvenience! We mistook your pet, ${displayTag}, as an impounded animal. The impounding process has been cancelled and resolved.`,
+              type: 'Pound Updates',
+              recipientUserIds: targetResidentIds
+            });
+          } catch (notifErr) {
+            console.warn('[cancel_impound] Notification trigger warning:', notifErr.message);
+          }
+        }
+
         // Delete latest active impound record row
         const { error: delErr } = await supabaseAdmin
           .from('impound_records')
           .delete()
-          .eq('impound_id', recs[0].impound_id);
+          .eq('impound_id', targetRec.impound_id);
 
         if (delErr) {
           console.error('[cancel_impound] Delete error:', delErr);
@@ -603,14 +724,37 @@ async function updateAnimalStatus(req, res) {
 
       // Search for matching resident user if owner/claimant details exist
       const searchName = owner_name || latestRec?.claimant_name || '';
+      const searchPhone = owner_number || latestRec?.claimant_number || '';
       let targetResidentIds = [];
-      if (searchName) {
+      if (searchName || searchPhone) {
         const { data: matchedUsers } = await supabaseAdmin
           .from('users')
-          .select('user_id, given_name, last_name')
-          .or(`given_name.ilike.%${searchName}%,last_name.ilike.%${searchName}%`);
-        targetResidentIds = (matchedUsers || []).map(u => u.user_id);
+          .select('user_id, given_name, last_name, phone_number, role');
+        
+        const residents = (matchedUsers || []).filter(u => {
+          const r = (u.role || '').toLowerCase();
+          return !r.includes('admin') && !r.includes('caretaker');
+        });
+
+        residents.forEach(u => {
+          const fullName = `${u.given_name || ''} ${u.last_name || ''}`.toLowerCase().trim();
+          const phoneDigits = (u.phone_number || '').replace(/[^0-9]/g, '');
+          const searchPhoneDigits = (searchPhone || '').replace(/[^0-9]/g, '');
+
+          const nameMatched = searchName && (
+            fullName.includes(searchName.toLowerCase().trim()) ||
+            searchName.toLowerCase().trim().includes(fullName)
+          );
+          const phoneMatched = searchPhoneDigits && phoneDigits && (
+            phoneDigits.endsWith(searchPhoneDigits) || searchPhoneDigits.endsWith(phoneDigits)
+          );
+
+          if (nameMatched || phoneMatched) {
+            targetResidentIds.push(u.user_id);
+          }
+        });
       }
+      targetResidentIds = [...new Set(targetResidentIds.filter(Boolean))];
 
       if (targetStatus === 'redeemed') {
         // Admin notification
@@ -662,6 +806,18 @@ async function updateAnimalStatus(req, res) {
           type: 'Caretaker Notifs',
           targetRoles: ['caretaker', 'pound caretaker', 'staff']
         });
+      } else if (targetStatus === 'reclaimable' || targetStatus === 'redeemable') {
+        const displayTag = `(${String(parseInt(rawTagDigits, 10) || 1)})`;
+
+        // ONLY send notification if the resident owner has an account on the system
+        if (targetResidentIds.length > 0) {
+          await createNotificationHelper({
+            title: `${displayTag} Has Been Impounded!`,
+            body: `One of your pets, ${displayTag}, has been impounded! Please check the pound monitoring for the steps to redeem your animal. If this is not your pet, please give us a call immediately at 09123456789.`,
+            type: 'Pound Updates',
+            recipientUserIds: targetResidentIds
+          });
+        }
       }
     } catch (notifErr) {
       console.warn('[updateAnimalStatus] Notification trigger warning:', notifErr.message);
@@ -675,7 +831,7 @@ async function updateAnimalStatus(req, res) {
       .order('intake_at', { ascending: true });
 
     const recs = allRecs || [];
-    const historyRecs = recs.map((rec, idx) => ({
+    const historyRecs = recs.slice(0, -1).map((rec, idx) => ({
       id: `#IMPND ${idx + 1}`,
       status: (rec.status || 'REDEEMED').toUpperCase(),
       intakeDate: rec.intake_at ? new Date(rec.intake_at).toLocaleString() : '-',

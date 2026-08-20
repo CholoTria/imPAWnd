@@ -116,6 +116,8 @@ async function getAdminNotifications(req, res) {
       if (n.sent_by || n.type === 'Events' || n.type === 'My Updates') return false;
       const titleLower = (n.title || '').toLowerCase();
       const bodyLower = (n.body || '').toLowerCase();
+      if (titleLower.includes('has been impounded') || bodyLower.includes('has been impounded')) return false;
+      if (titleLower.includes('impounding cancelled') || bodyLower.includes('impounding cancelled') || titleLower.includes('mistook') || bodyLower.includes('mistook')) return false;
       if (titleLower.includes('your report') || bodyLower.includes('your report')) return false;
       if (titleLower.includes('congratulations') || bodyLower.includes('congratulations')) return false;
       if (titleLower.includes('closed reports submission') || bodyLower.includes('closed the report submission')) return false;
