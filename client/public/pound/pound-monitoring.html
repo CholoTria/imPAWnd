@@ -208,12 +208,10 @@
           <select id="filter-status" class="custom-select w-full bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs appearance-none cursor-pointer">
             <option value="all">Status: All</option>
             <option value="reclaimable">Redeemable</option>
-            <option value="redeemed">Redeemed</option>
-            <option value="adoptable">Adoptable</option>
-            <option value="adopted">Adopted</option>
-            <option value="deceased">Deceased</option>
             <option value="awaiting_redemption">Awaiting Redemption</option>
+            <option value="adoptable">Adoptable</option>
             <option value="awaiting_adoption">Awaiting Adoption</option>
+            <option value="deceased">Deceased</option>
           </select>
         </div>
 
@@ -282,6 +280,28 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm-6.93.89A8.96 8.96 0 003 12c0 4.97 4.03 9 9 9s9-4.03 9-9a8.96 8.96 0 00-2.07-3.11" />
               </svg>
               <span id="modal-sex" class="text-xs sm:text-sm text-slate-700 font-medium">Male</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dog/Cat No & Cage No -->
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div>
+            <p class="text-xs font-bold text-[#0A2540] mb-1">Dog/Cat No.</p>
+            <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10M7 12h10M7 17h10" />
+              </svg>
+              <span id="modal-dog-cat-no" class="text-xs sm:text-sm text-slate-700 font-medium">—</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-[#0A2540] mb-1">Cage No.</p>
+            <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+              <span id="modal-cage-no" class="text-xs sm:text-sm text-slate-700 font-medium">—</span>
             </div>
           </div>
         </div>
@@ -662,7 +682,7 @@
       }
 
       function renderMonitoringCard(animal, num) {
-        const tagNo = formatTagNo(animal.tag_no || animal.dog_cat_no, num);
+        const tagNo = formatTagNo(animal.dog_cat_no || animal.tag_no, num);
         const type = animal.animal_type || animal.type ? capitalizeFirst(animal.animal_type || animal.type) : 'Dog';
         const sex = animal.sex ? capitalizeFirst(animal.sex) : 'Unknown';
         const breed = animal.breed ? capitalizeFirst(animal.breed) : 'Unknown';
@@ -702,7 +722,7 @@
 
         const barangay = animal.barangay_caught || animal.barangay || 'Centro I';
 
-        const numStr = String(num).padStart(2, '0');
+        const cageNo = formatTagNo(animal.cage_no || animal.dog_cat_no, num);
         const card = document.createElement('article');
         card.className = 'animal-card bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs';
         card.dataset.tag = tagNo;
@@ -713,6 +733,7 @@
         card.dataset.barangay = barangay;
         card.dataset.ownerName = animal.owner_name || '';
         card.dataset.ownerNumber = animal.owner_number || '';
+        card.dataset.cageNo = cageNo;
 
         card.innerHTML = `
           <div class="px-4 pt-4">
@@ -725,7 +746,7 @@
               Dog/Cat Number <span class="bg-white text-blue-700 text-[10px] font-black rounded-full px-1.5 py-0.5 inline-flex items-center justify-center ml-0.5">${tagNo}</span>
             </span>
             <span class="inline-flex items-center gap-1 bg-blue-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
-              Cage No. <span class="bg-white text-blue-700 text-[10px] font-black rounded-full w-5 h-5 inline-flex items-center justify-center ml-0.5">${numStr}</span>
+              Cage No. <span class="bg-white text-blue-700 text-[10px] font-black rounded-full px-1.5 py-0.5 inline-flex items-center justify-center ml-0.5">${cageNo}</span>
             </span>
           </div>
           <div class="px-4 pt-3 pb-2 space-y-1">
@@ -778,7 +799,7 @@
 
           const matchesQuery = !query || cardText.includes(query);
           const matchesType = selectedType === 'all' || cardType === selectedType;
-          const matchesStatus = selectedStatus === 'all' || cardStatus === selectedStatus;
+          const matchesStatus = selectedStatus === 'all' || cardStatus === selectedStatus || (selectedStatus === 'reclaimable' && cardStatus === 'redeemable') || (selectedStatus === 'redeemable' && cardStatus === 'reclaimable');
 
           if (matchesQuery && matchesType && matchesStatus) {
             card.style.display = '';
@@ -1226,6 +1247,10 @@
             document.getElementById('modal-breed').textContent = breed;
             document.getElementById('modal-color').textContent = color;
             document.getElementById('modal-characteristics').textContent = characteristics;
+            const modalDogCatNoEl = document.getElementById('modal-dog-cat-no');
+            if (modalDogCatNoEl) modalDogCatNoEl.textContent = formattedTagDisplay;
+            const modalCageNoEl = document.getElementById('modal-cage-no');
+            if (modalCageNoEl) modalCageNoEl.textContent = card.dataset.cageNo || '-';
             const modalBarangayEl = document.getElementById('modal-barangay');
             if (modalBarangayEl) {
               modalBarangayEl.textContent = card.dataset.barangay || 'Centro I';

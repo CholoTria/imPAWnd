@@ -799,13 +799,28 @@
         return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
       }
 
+      function formatTagNo(rawTag, fallbackId = 1) {
+        if (!rawTag) {
+          const num = parseInt(String(fallbackId).replace(/[^0-9]/g, ''), 10) || 1;
+          return String(num).padStart(2, '0');
+        }
+        const str = String(rawTag).trim();
+        const digits = str.replace(/[^0-9]/g, '');
+        if (digits) {
+          const parsed = parseInt(digits, 10);
+          if (!isNaN(parsed)) {
+            return String(parsed).padStart(2, '0');
+          }
+        }
+        return str;
+      }
+
       function renderAnimalCard(animal, index) {
-        const rawNum = ((animal.tag_no || animal.dog_cat_no || '').replace(/[^0-9]/g, '') || String(index + 1));
-        const numStr = String(parseInt(rawNum, 10) || (index + 1));
-        const tagNo = numStr;
-        const dogCatNoDigits = animal.dog_cat_no ? String(animal.dog_cat_no).replace(/[^0-9]/g, '') : '';
-        const dogCatNo = dogCatNoDigits ? String(parseInt(dogCatNoDigits, 10)) : numStr;
-        const cageNo = (animal.cage_no && animal.cage_no !== '-' && animal.cage_no !== '1') ? animal.cage_no : numStr;
+        const rawDogCatNo = animal.dog_cat_no || animal.tag_no;
+        const dogCatNoDigits = rawDogCatNo ? String(rawDogCatNo).replace(/[^0-9]/g, '') : '';
+        const dogCatNo = dogCatNoDigits ? String(parseInt(dogCatNoDigits, 10)) : String(index + 1);
+        const tagNo = dogCatNo;
+        const cageNo = formatTagNo(animal.cage_no || dogCatNo, index + 1);
         const breed = animal.breed ? capitalizeFirst(animal.breed) : 'Unknown';
         const type = animal.animal_type || animal.type ? capitalizeFirst(animal.animal_type || animal.type) : 'Dog';
         const sex = animal.sex ? capitalizeFirst(animal.sex) : 'Unknown';
@@ -1024,7 +1039,7 @@
             document.getElementById('view-animal-intake-date').textContent = formattedDate;
 
             document.getElementById('view-animal-dog-cat-no').textContent = displayDogCatNo;
-            const animalCageNo = (currentSelectedAnimalObj.cage_no && currentSelectedAnimalObj.cage_no !== '-' && currentSelectedAnimalObj.cage_no !== '1') ? currentSelectedAnimalObj.cage_no : numStr;
+            const animalCageNo = formatTagNo(currentSelectedAnimalObj.cage_no, numStr);
             document.getElementById('view-animal-cage-no').textContent = animalCageNo;
 
             document.getElementById('search-user-input').value = '';

@@ -1195,7 +1195,11 @@
         try {
           const tagInput = document.getElementById('add-tag-no');
           const rawTag = tagInput ? tagInput.value.trim() : '';
+          const dogCatNo = rawTag ? (rawTag.replace(/[^0-9]/g, '') || rawTag) : '1';
           const tagNo = rawTag ? (rawTag.startsWith('#') ? rawTag : `#PAW - ${rawTag.padStart(4, '0')}`) : `#PAW - ${String(Date.now()).slice(-4)}`;
+          const cageInput = document.getElementById('add-cage-no');
+          const rawCage = cageInput ? cageInput.value.trim() : '';
+          const cageNoVal = rawCage || dogCatNo || '1';
           const type = capitalizeFirst(document.getElementById('add-type').value) || 'Dog';
           const sex = capitalizeFirst(document.getElementById('add-sex').value) || 'Unknown';
           const breed = capitalizeFirst(document.getElementById('add-breed').value.trim()) || 'Unknown Breed';
@@ -1206,6 +1210,8 @@
 
           const formData = new FormData();
           formData.append('tag_no', tagNo);
+          formData.append('dog_cat_no', dogCatNo);
+          formData.append('cage_no', cageNoVal);
           formData.append('animal_type', type);
           formData.append('sex', sex);
           formData.append('breed', breed);

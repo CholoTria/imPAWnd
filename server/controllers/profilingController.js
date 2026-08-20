@@ -140,13 +140,15 @@ async function getAnimals(req, res) {
         dog_cat_no: rec.dog_cat_no || '-'
       }));
 
-      const formattedTag = formatTagNo(animal.tag_no || activeRec?.dog_cat_no || animal.dog_cat_no, animId);
+      const rawDogCatNo = activeRec?.dog_cat_no || animal.dog_cat_no || animal.tag_no || animId;
+      const rawCageNo = activeRec?.cage_no || animal.cage_no || rawDogCatNo;
+      const formattedTag = formatTagNo(animal.tag_no || rawDogCatNo, animId);
 
       return {
         id: animId,
         animal_id: animId,
         tag_no: formattedTag,
-        dog_cat_no: formattedTag,
+        dog_cat_no: activeRec?.dog_cat_no || rawDogCatNo,
         animal_type: (animal.type || animal.animal_type) ? capitalizeFirst(animal.type || animal.animal_type) : 'Dog',
         type: (animal.type || animal.animal_type) ? capitalizeFirst(animal.type || animal.animal_type) : 'Dog',
         breed: animal.breed ? capitalizeFirst(animal.breed) : 'Unknown',
@@ -157,7 +159,7 @@ async function getAnimals(req, res) {
         status: (activeRec?.status || animal.status || 'redeemable').toLowerCase(),
         barangay: activeRec?.barangay_caught || animal.barangay || animal.barangay_caught || 'Centro I',
         barangay_caught: activeRec?.barangay_caught || animal.barangay_caught || animal.barangay || 'Centro I',
-        cage_no: activeRec?.cage_no || animal.cage_no || null,
+        cage_no: rawCageNo,
         intake_date: activeRec?.intake_at || animal.intake_date || animal.created_at,
         resolved_at: activeRec?.resolved_at || animal.resolved_at || null,
         proof_url: activeRec?.proof_of_adoption_redemption || animal.proof_url || null,
@@ -218,41 +220,10 @@ async function createAnimal(req, res) {
 
     const bgy = barangay_caught || barangay || 'Centro I';
     const tagVal = tag_no || dog_cat_no;
+    const saveDogCatNo = dog_cat_no || (tag_no ? String(tag_no).replace(/[^0-9]/g, '') : null) || tagVal || '1';
+    const saveCageNo = cage_no || saveDogCatNo;
     const nowIso = new Date().toISOString();
     const targetStatus = formatStatusForDb(status || 'Redeemable');
-
-    // Check if an existing animal with matching tag_no / dog_cat_no already exists in database
-    let existingAnim = null;
-    let existingRec = null;
-
-    if (tagVal) {
-      const cleanDigits = String(tagVal).replace(/[^0-9]/g, '');
-      const { data: matchedRecs } = await supabaseAdmin
-        .from('impound_records')
-        .select('*')
-        .order('intake_at', { ascending: false });
-
-      if (matchedRecs && matchedRecs.length > 0) {
-        const found = matchedRecs.find(r => {
-          if (!r.dog_cat_no) return false;
-          const rDigits = String(r.dog_cat_no).replace(/[^0-9]/g, '');
-          return rDigits === cleanDigits || String(r.dog_cat_no).trim() === String(tagVal).trim();
-        });
-        if (found) {
-          existingRec = found;
-          const { data: matchedAnim } = await supabaseAdmin
-            .from('animals')
-            .select('*')
-            .eq('animal_id', existingRec.animal_id)
-            .maybeSingle();
-          existingAnim = matchedAnim;
-        }
-      }
-    }
-
-    let animId = null;
-    let finalPhotoUrl = photoUrl;
-    let animCreatedAt = nowIso;
 
     const formattedColor = primary_color ? capitalizeFirst(primary_color.trim()) : 'Unknown';
     const formattedCharacteristics = characteristics ? capitalizeFirst(characteristics.trim()) : '';
@@ -260,45 +231,28 @@ async function createAnimal(req, res) {
     const formattedType = animal_type ? capitalizeFirst(animal_type.trim()) : 'Dog';
     const formattedSex = sex ? capitalizeFirst(sex.trim()) : 'Unknown';
 
-    if (existingAnim) {
-      animId = existingAnim.animal_id || existingAnim.id;
-      finalPhotoUrl = photoUrl || existingAnim.picture_of_animal;
-      animCreatedAt = existingAnim.created_at || nowIso;
-
-      // Update existing master animal profile
-      const updatePayload = {
+    // 1. Insert into Master `animals` Table
+    const { data: insertedAnim, error: animErr } = await supabaseAdmin
+      .from('animals')
+      .insert({
         type: formattedType,
         sex: formattedSex,
         breed: formattedBreed,
         primary_color: formattedColor,
-        unique_characteristics: formattedCharacteristics
-      };
-      if (photoUrl) updatePayload.picture_of_animal = photoUrl;
+        unique_characteristics: formattedCharacteristics,
+        picture_of_animal: photoUrl
+      })
+      .select()
+      .single();
 
-      await supabaseAdmin.from('animals').update(updatePayload).eq('animal_id', animId);
-    } else {
-      // 1. Insert into Master `animals` Table
-      const { data: insertedAnim, error: animErr } = await supabaseAdmin
-        .from('animals')
-        .insert({
-          type: formattedType,
-          sex: formattedSex,
-          breed: formattedBreed,
-          primary_color: formattedColor,
-          unique_characteristics: formattedCharacteristics,
-          picture_of_animal: photoUrl
-        })
-        .select()
-        .single();
-
-      if (animErr || !insertedAnim) {
-        console.error('[createAnimal] Supabase animals insert error:', animErr);
-        return res.status(500).json({ error: animErr ? animErr.message : 'Failed to insert animal profile into database.' });
-      }
-
-      animId = insertedAnim.animal_id || insertedAnim.id;
-      animCreatedAt = insertedAnim.created_at || nowIso;
+    if (animErr || !insertedAnim) {
+      console.error('[createAnimal] Supabase animals insert error:', animErr);
+      return res.status(500).json({ error: animErr ? animErr.message : 'Failed to insert animal profile into database.' });
     }
+
+    const animId = insertedAnim.animal_id || insertedAnim.id;
+    const animCreatedAt = insertedAnim.created_at || nowIso;
+    const finalPhotoUrl = photoUrl;
 
     // 2. Insert NEW active record into Transactional `impound_records` Table
     const claimantUser = req.user || null;
@@ -309,8 +263,8 @@ async function createAnimal(req, res) {
       .from('impound_records')
       .insert({
         animal_id: animId,
-        dog_cat_no: dog_cat_no || tagVal,
-        cage_no: cage_no || null,
+        dog_cat_no: saveDogCatNo,
+        cage_no: saveCageNo,
         barangay_caught: bgy,
         submitted_by: claimantUser ? claimantUser.user_id : 'Caretaker',
         claimant_user_id: claimantUser ? claimantUser.user_id : null,
@@ -330,8 +284,8 @@ async function createAnimal(req, res) {
     const finalItem = {
       id: String(animId),
       animal_id: String(animId),
-      tag_no: tagVal,
-      dog_cat_no: dog_cat_no || tagVal,
+      tag_no: formatTagNo(saveDogCatNo, animId),
+      dog_cat_no: saveDogCatNo,
       animal_type: animal_type || 'Dog',
       type: animal_type || 'Dog',
       breed: breed || 'Unknown',

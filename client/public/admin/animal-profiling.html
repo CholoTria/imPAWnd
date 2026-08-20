@@ -770,13 +770,29 @@
         return `<span class="inline-flex items-center gap-1.5 font-bold ${s.color}"><span class="w-2 h-2 rounded-full ${s.dot} inline-block"></span>${s.label}</span>`;
       }
 
+      function formatTagNo(rawTag, fallbackId = 1) {
+        if (!rawTag) {
+          const num = parseInt(String(fallbackId).replace(/[^0-9]/g, ''), 10) || 1;
+          return String(num).padStart(2, '0');
+        }
+        const str = String(rawTag).trim();
+        const digits = str.replace(/[^0-9]/g, '');
+        if (digits) {
+          const parsed = parseInt(digits, 10);
+          if (!isNaN(parsed)) {
+            return String(parsed).padStart(2, '0');
+          }
+        }
+        return str;
+      }
+
       function renderAnimalCard(animal, index) {
         const rawNum = ((animal.tag_no || animal.dog_cat_no || '').replace(/[^0-9]/g, '') || String(index + 1));
         const numStr = String(parseInt(rawNum, 10) || (index + 1));
         const tagNo = numStr;
         const dogCatNoDigits = animal.dog_cat_no ? String(animal.dog_cat_no).replace(/[^0-9]/g, '') : '';
         const dogCatNo = dogCatNoDigits ? String(parseInt(dogCatNoDigits, 10)) : numStr;
-        const cageNo = animal.cage_no || numStr;
+        const cageNo = formatTagNo(animal.cage_no, index + 1);
         const breed = animal.breed || 'Unknown';
         const type = animal.animal_type || 'Dog';
         const sex = animal.sex || 'Unknown';
