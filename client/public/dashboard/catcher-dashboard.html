@@ -1294,21 +1294,24 @@
       map = L.map('map', {
         center: ORANI_CENTER,
         zoom: 14,
-        minZoom: 11,
-        maxZoom: 20,
+        minZoom: 14,
+        maxZoom: 18,
         zoomControl: false
       });
+      map.setMinZoom(14);
 
       // Esri Satellite Hybrid View (High-Res 30cm Satellite + Street Overlay)
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        minZoom: 11,
-        maxZoom: 20,
+        minZoom: 14,
+        maxZoom: 18,
+        maxNativeZoom: 17,
         attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
       }).addTo(map);
 
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
-        minZoom: 11,
-        maxZoom: 20,
+        minZoom: 14,
+        maxZoom: 18,
+        maxNativeZoom: 16,
         interactive: false
       }).addTo(map);
 

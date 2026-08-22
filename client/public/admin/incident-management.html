@@ -788,11 +788,12 @@
           center: ORANI_CENTER,
           zoom: 12,
           minZoom: 10,
-          maxZoom: 19
+          maxZoom: 18
         });
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
+          maxZoom: 18,
+          maxNativeZoom: 18,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
       }
