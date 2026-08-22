@@ -17,12 +17,17 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="../../src/css/admin-shared.css">
   <style>
-    * {
-      font-family: 'Inter', sans-serif;
+    /* Disable default browser focus outline box on Leaflet map borders, paths, and interactive elements */
+    .leaflet-container path:focus,
+    .leaflet-container svg path:focus,
+    .leaflet-interactive:focus,
+    .leaflet-container *:focus {
+      outline: none !important;
+      box-shadow: none !important;
     }
-
-    html {
-      scroll-behavior: smooth;
+    .leaflet-div-icon {
+      background: transparent !important;
+      border: none !important;
     }
 
     /* Custom Scrollbar */
@@ -761,16 +766,58 @@
       return { fill: '#2563eb', bg: 'bg-blue-600', text: 'LOW', shadow: 'rgba(37, 99, 235, 0.4)' };    // Blue
     }
 
-    // Custom SVG Pin Marker Creator
-    function createSeverityMarkerIcon(severity) {
+    function isPointInRing(point, ring) {
+      const x = point[0], y = point[1];
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0], yi = ring[i][1];
+        const xj = ring[j][0], yj = ring[j][1];
+        const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function isPointInGeoJSONGeometry(lng, lat, geometry) {
+      if (!geometry) return false;
+      if (geometry.type === 'Polygon') {
+        return isPointInRing([lng, lat], geometry.coordinates[0]);
+      } else if (geometry.type === 'MultiPolygon') {
+        return geometry.coordinates.some(poly => isPointInRing([lng, lat], poly[0]));
+      }
+      return false;
+    }
+
+    function findBarangayFromGeoJSON(lat, lng) {
+      if (!oraniGeoJsonData || !oraniGeoJsonData.features) return null;
+      for (const feature of oraniGeoJsonData.features) {
+        if (isPointInGeoJSONGeometry(lng, lat, feature.geometry)) {
+          const rawName = feature.properties?.adm4_name || '';
+          return rawName;
+        }
+      }
+      return null;
+    }
+
+    // Custom SVG Pin Marker Creator with Barangay Badge
+    function createSeverityMarkerIcon(severity, barangayName = '') {
       const config = getSeverityColor(severity);
+      const labelText = barangayName || '';
+
+      const labelHtml = labelText ? `
+        <div style="position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #ffffff; border: 1.5px solid #3b82f6; border-radius: 9999px; padding: 2px 10px; font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.35); pointer-events: none; z-index: 9999;">
+          ${labelText}
+        </div>
+      ` : '';
+
       return L.divIcon({
         html: `
-          <div style="position:relative; width:36px; height:46px; filter: drop-shadow(0 4px 6px ${config.shadow}); cursor:pointer;">
+          <div style="position:relative; width:36px; height:46px; filter: drop-shadow(0 4px 6px ${config.shadow}); cursor:pointer; display:flex; justify-content:center; align-items:flex-end;">
+            ${labelHtml}
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" fill="${config.fill}" width="36" height="46">
               <path d="M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0zM192 272c44.183 0 80-35.817 80-80s-35.817-80-80-80-80 35.817-80 80 35.817 80 80 80z"/>
             </svg>
-            <div style="position:absolute; top:10px; left:10px; width:16px; height:16px; background:white; border-radius:50%; display:flex; align-items:center; justify-content:center;">
+            <div style="position:absolute; top:10px; left:50%; transform:translateX(-50%); width:16px; height:16px; background:white; border-radius:50%; display:flex; align-items:center; justify-content:center;">
               <div style="width:8px; height:8px; background:${config.fill}; border-radius:50%;"></div>
             </div>
           </div>
@@ -782,6 +829,86 @@
       });
     }
 
+    let outerDimMaskLayer = null;
+    let barangayGeoJsonLayer = null;
+    let oraniGeoJsonData = null;
+
+    async function loadBarangayBoundaries() {
+      try {
+        const res = await fetch('/orani_barangays.geojson').catch(() => fetch('../orani_barangays.geojson'));
+        if (!res.ok) return;
+        oraniGeoJsonData = await res.json();
+
+        // 1. Dim Area Outside Orani Barangays (Darker Mask)
+        if (outerDimMaskLayer) map.removeLayer(outerDimMaskLayer);
+
+        const outerRings = [];
+        if (oraniGeoJsonData && oraniGeoJsonData.features) {
+          oraniGeoJsonData.features.forEach(feature => {
+            const geom = feature.geometry;
+            if (!geom) return;
+            if (geom.type === 'Polygon') {
+              geom.coordinates.forEach(ring => {
+                outerRings.push(ring.map(coord => [coord[1], coord[0]]));
+              });
+            } else if (geom.type === 'MultiPolygon') {
+              geom.coordinates.forEach(poly => {
+                poly.forEach(ring => {
+                  outerRings.push(ring.map(coord => [coord[1], coord[0]]));
+                });
+              });
+            }
+          });
+        }
+
+        const WORLD_OUTER = [
+          [85, -180],
+          [85, 180],
+          [-85, 180],
+          [-85, -180]
+        ];
+
+        outerDimMaskLayer = L.polygon([WORLD_OUTER, ...outerRings], {
+          color: 'transparent',
+          fillColor: '#020617',
+          fillOpacity: 0.50,
+          interactive: false
+        }).addTo(map);
+
+        // 2. All 29 Barangay GIS Outlines (crisp thin blue borders)
+        if (barangayGeoJsonLayer) map.removeLayer(barangayGeoJsonLayer);
+        barangayGeoJsonLayer = L.geoJSON(oraniGeoJsonData, {
+          style: function (feature) {
+            return {
+              color: '#2563eb',
+              weight: 1.2,
+              opacity: 0.85,
+              fill: false,
+              fillOpacity: 0,
+              dashArray: '3, 4'
+            };
+          },
+          onEachFeature: function (feature, layer) {
+            const rawName = feature.properties?.adm4_name || '';
+            if (rawName) {
+              layer.bindTooltip(rawName, { permanent: false, direction: 'center', className: 'bgy-tooltip' });
+            }
+            layer.on('mouseover', function () {
+              layer.setStyle({ color: '#38bdf8', weight: 1.8, opacity: 1, fill: false });
+            });
+            layer.on('mouseout', function () {
+              barangayGeoJsonLayer.resetStyle(layer);
+            });
+          }
+        }).addTo(map);
+
+        if (barangayGeoJsonLayer && barangayGeoJsonLayer.bringToFront) barangayGeoJsonLayer.bringToFront();
+
+      } catch (err) {
+        console.warn('Could not load orani_barangays.geojson in incident-management:', err);
+      }
+    }
+
     function initMap(incidents) {
       if (!map) {
         map = L.map('incident-map', {
@@ -791,11 +918,22 @@
           maxZoom: 18
         });
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        // Esri Satellite Hybrid View (High-Res 30cm Satellite + Street Overlay)
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          minZoom: 10,
           maxZoom: 18,
-          maxNativeZoom: 18,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          maxNativeZoom: 17,
+          attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
         }).addTo(map);
+
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+          minZoom: 10,
+          maxZoom: 18,
+          maxNativeZoom: 16,
+          interactive: false
+        }).addTo(map);
+
+        loadBarangayBoundaries();
       }
 
       // Clear existing markers
@@ -824,7 +962,8 @@
           const rep = sorted[0];
           if (rep.latitude && rep.longitude) {
             const sev = inc.derived?.severity?.text || getSeverityFromType(rep.report_type);
-            const icon = createSeverityMarkerIcon(sev);
+            const bgyName = rep.barangay || inc.barangay || findBarangayFromGeoJSON(rep.latitude, rep.longitude) || '';
+            const icon = createSeverityMarkerIcon(sev, bgyName);
             const marker = L.marker([rep.latitude, rep.longitude], { icon }).addTo(map);
 
             const popupContent = `

@@ -39,7 +39,14 @@
       width: 100%;
     }
 
-    /* Leaflet DivIcon reset (prevents white square box & border behind custom pins/dot) */
+    /* Leaflet DivIcon & Focus Outline Reset */
+    .leaflet-container path:focus,
+    .leaflet-container svg path:focus,
+    .leaflet-interactive:focus,
+    .leaflet-container *:focus {
+      outline: none !important;
+      box-shadow: none !important;
+    }
     .leaflet-div-icon {
       background: transparent !important;
       border: none !important;

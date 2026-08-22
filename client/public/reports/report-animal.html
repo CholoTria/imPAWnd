@@ -46,7 +46,7 @@
       background: #eff6ff !important;
     }
 
-    /* Map Container */
+    /* Map Container & Focus Outline Reset */
     .map-wrapper-container {
       position: relative;
       overflow: hidden;
@@ -57,6 +57,17 @@
       width: 100%;
       min-height: 280px;
       z-index: 1;
+    }
+    .leaflet-container path:focus,
+    .leaflet-container svg path:focus,
+    .leaflet-interactive:focus,
+    .leaflet-container *:focus {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+    .leaflet-div-icon {
+      background: transparent !important;
+      border: none !important;
     }
     /* Pin Barangay Badge Tooltip */
     .pin-bgy-badge {
