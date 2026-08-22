@@ -408,6 +408,10 @@
                   <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                   ID Not Submitted
                 </span>
+                <a href="user-dashboard.html?action=reapply" id="btn-reapply"
+                  class="hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition-all">
+                  Reapply ID
+                </a>
               </div>
             </div>
 
@@ -684,7 +688,11 @@
                 <p class="text-xs text-slate-400 font-medium mb-0.5">Sex</p>
                 <p class="text-sm font-semibold text-slate-800" id="modal-sex">—</p>
               </div>
-              <div class="col-span-2">
+              <div>
+                <p class="text-xs text-slate-400 font-medium mb-0.5">Government ID Type</p>
+                <p class="text-sm font-semibold text-slate-800" id="modal-id-type">—</p>
+              </div>
+              <div>
                 <p class="text-xs text-slate-400 font-medium mb-0.5">Date Registered</p>
                 <p class="text-sm font-semibold text-slate-800" id="modal-created-at">—</p>
               </div>
@@ -825,6 +833,23 @@
                   <option value="Female">Female</option>
                 </select>
               </div>
+              <div class="space-y-1.5 sm:col-span-2">
+                <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Government ID Type <span
+                    class="text-rose-500">*</span></label>
+                <select id="edit-id-type" name="id_type" required
+                  class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-sm">
+                  <option value="" disabled>Select ID type...</option>
+                  <option value="National ID">National ID (PhilSys)</option>
+                  <option value="Passport ID">Passport ID</option>
+                  <option value="Driver's License">Driver's License</option>
+                  <option value="Postal ID">Postal ID</option>
+                  <option value="Senior Citizen ID">Senior Citizen ID</option>
+                  <option value="Voter's ID">Voter's ID</option>
+                  <option value="Barangay ID">Barangay ID</option>
+                  <option value="School ID">School ID</option>
+                  <option value="Philhealth ID">Philhealth ID</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -870,33 +895,34 @@
               <select id="edit-barangay" name="barangay" required
                 class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-sm">
                 <option value="" disabled>Select barangay...</option>
-                <option>Apollo</option>
-                <option>Bagong Paraiso</option>
-                <option>Balut</option>
-                <option>Bayan</option>
-                <option>Calero</option>
-                <option>Centro I</option>
-                <option>Centro II</option>
-                <option>Doña</option>
-                <option>Kabalutan</option>
-                <option>Kaparangan</option>
-                <option>Maria Fe</option>
-                <option>Masantol</option>
-                <option>Mulawin</option>
-                <option>Pag-asa</option>
-                <option>Palo Alto</option>
-                <option>Pantalan Bago</option>
-                <option>Pantalan Luma</option>
-                <option>Paraiso</option>
-                <option>Pukugo</option>
-                <option>Sibul</option>
-                <option>Silahis</option>
-                <option>Tagumpay</option>
-                <option>Tala</option>
-                <option>Talimundoc</option>
-                <option>Tenejero</option>
-                <option>Tugatog</option>
-                <option>Wawa</option>
+                <option value="Apollo">Apollo</option>
+                <option value="Bagong Paraiso">Bagong Paraiso</option>
+                <option value="Balut">Balut</option>
+                <option value="Bayan">Bayan (Poblacion)</option>
+                <option value="Calero">Calero</option>
+                <option value="Centro I">Centro I</option>
+                <option value="Centro II">Centro II</option>
+                <option value="Doña">Doña</option>
+                <option value="Kabalutan">Kabalutan</option>
+                <option value="Kaparangan">Kaparangan</option>
+                <option value="Maria Fe">Maria Fe</option>
+                <option value="Masantol">Masantol</option>
+                <option value="Mulawin">Mulawin</option>
+                <option value="Pag-asa">Pag-asa</option>
+                <option value="Paking-Carbonero">Paking-Carbonero</option>
+                <option value="Palihan">Palihan</option>
+                <option value="Pantalan Bago">Pantalan Bago</option>
+                <option value="Pantalan Luma">Pantalan Luma</option>
+                <option value="Parang Parang">Parang Parang</option>
+                <option value="Puksuan">Puksuan</option>
+                <option value="Sibul">Sibul</option>
+                <option value="Silahis">Silahis</option>
+                <option value="Tagumpay">Tagumpay</option>
+                <option value="Tala">Tala</option>
+                <option value="Talimundoc">Talimundoc</option>
+                <option value="Tenejero">Tenejero</option>
+                <option value="Tugatog">Tugatog</option>
+                <option value="Wawa">Wawa</option>
               </select>
             </div>
           </div>
@@ -1117,6 +1143,7 @@
 
           // ID Status Badge
           const idBadge = $('id-approved-badge');
+          const reapplyBtn = $('btn-reapply');
           if (idBadge) {
             const status = data.id_status || (data.id_verified ? 'verified' : 'pending');
             const statusMap = {
@@ -1127,6 +1154,10 @@
             const s = statusMap[status] || { cls: 'bg-slate-100 text-slate-500 border-slate-200', label: 'ID Not Submitted', icon: '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>' };
             idBadge.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${s.cls}`;
             idBadge.innerHTML = `${s.icon}${s.label}`;
+
+            if (reapplyBtn) {
+              reapplyBtn.classList.toggle('hidden', status !== 'rejected');
+            }
           }
         }
 
@@ -1137,6 +1168,7 @@
           setText('modal-last-name', data.last_name);
           setText('modal-middle-name', data.middle_name || 'N/A');
           setText('modal-sex', data.sex);
+          setText('modal-id-type', data.id_type || 'National ID');
           setText('modal-email', data.email);
           setText('modal-phone', data.phone_number);
           setText('modal-house', data.house_number);
@@ -1189,6 +1221,7 @@
           set('edit-last-name', data.last_name);
           set('edit-middle-name', data.middle_name);
           set('edit-sex', data.sex);
+          set('edit-id-type', data.id_type || 'National ID');
           set('edit-phone', data.phone_number);
           set('edit-email', data.email);
           set('edit-house', data.house_number);
@@ -1518,6 +1551,7 @@
             last_name: $('edit-last-name').value.trim(),
             middle_name: $('edit-middle-name').value.trim(),
             sex: $('edit-sex').value,
+            id_type: $('edit-id-type') ? $('edit-id-type').value : undefined,
             phone_number: $('edit-phone').value.trim(),
             email: $('edit-email').value.trim(),
             house_number: $('edit-house').value.trim(),
@@ -1544,11 +1578,22 @@
             const data = await res.json();
             const updatedUser = data.user || updates;
 
-            // Update local state
+            // Update local state and stored user
             profileData = { ...profileData, ...updatedUser };
+            try {
+              const existingUser = JSON.parse(localStorage.getItem('user') || '{}');
+              localStorage.setItem('user', JSON.stringify({ ...existingUser, ...updatedUser }));
+            } catch (_) {}
+
             populateProfile(profileData);
             closeEditModal();
             showToast('Profile updated successfully!', 'success');
+
+            // Notify real-time subscribers
+            if (window.SmartRefresh) {
+              window.SmartRefresh.notify('users', { action: 'update_profile' });
+              window.SmartRefresh.notify('verifications', { action: 'update_profile' });
+            }
           } catch (err) {
             console.error('Save error:', err);
             showToast(err.message || 'Failed to save profile. Please try again.', 'error');

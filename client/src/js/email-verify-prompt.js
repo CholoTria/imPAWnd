@@ -30,10 +30,7 @@
           </p>
         </div>
         <div class="space-y-3">
-          <button id="verify-modal-btn" class="w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 transition-all">
-            Okay
-          </button>
-          <button id="resend-modal-btn" class="w-full text-xs text-blue-600 hover:text-blue-800 font-bold hover:underline transition-all">
+          <button id="resend-modal-btn" class="w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 transition-all">
             Send Verification Email Again
           </button>
         </div>
@@ -45,7 +42,6 @@
       if (e.target === overlay) overlay.classList.add('hidden');
     });
     document.getElementById('email-verification-close')?.addEventListener('click', () => overlay.classList.add('hidden'));
-    document.getElementById('verify-modal-btn')?.addEventListener('click', handleVerifyModalOkay);
     document.getElementById('resend-modal-btn')?.addEventListener('click', handleResendVerification);
   }
 

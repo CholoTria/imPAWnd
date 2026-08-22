@@ -132,11 +132,13 @@
     /* Verification modal modes */
     #details-modal-box:not([data-mode="rejected"]) .id-type-dropdown-wrap,
     #details-modal-box:not([data-mode="rejected"]) .id-img-upload,
-    #details-modal-box:not([data-mode="rejected"]) .rejection-block { display: none !important; }
+    #details-modal-box:not([data-mode="rejected"]) .rejection-block,
+    #details-modal-box:not([data-mode="rejected"]) .reapply-field-edit { display: none !important; }
 
     #details-modal-box:not([data-mode="pending"]):not([data-mode="verified"]) .id-img-view { display: none !important; }
 
-    #details-modal-box[data-mode="rejected"] .id-type-readonly { display: none !important; }
+    #details-modal-box[data-mode="rejected"] .id-type-readonly,
+    #details-modal-box[data-mode="rejected"] .reapply-field-readonly { display: none !important; }
 
     #details-modal-box[data-mode="pending"] .id-type-readonly,
     #details-modal-box[data-mode="verified"] .id-type-readonly,
@@ -145,6 +147,7 @@
     #details-modal-box[data-mode="rejected"] .id-type-dropdown-wrap { display: block !important; }
     #details-modal-box[data-mode="rejected"] .id-img-upload { display: flex !important; }
     #details-modal-box[data-mode="rejected"] .rejection-block { display: block !important; }
+    #details-modal-box[data-mode="rejected"] .reapply-field-edit { display: block !important; }
     #details-modal-box[data-mode="rejected"] #modal-submit-reapply { display: inline-flex !important; }
 
     /* Hide submit button by default, show only in rejected mode */
@@ -550,8 +553,8 @@
           <!-- Row 1: Names -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label class="detail-label">First Name</label>
-              <div class="detail-field">
+              <label class="detail-label" for="reapply-given-name">First Name</label>
+              <div class="detail-field reapply-field-readonly">
                 <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                   stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round"
@@ -559,10 +562,14 @@
                 </svg>
                 <span id="modal-given-name">—</span>
               </div>
+              <div class="reapply-field-edit">
+                <input type="text" id="reapply-given-name" name="given_name" required
+                  class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-xs sm:text-sm text-slate-800">
+              </div>
             </div>
             <div>
-              <label class="detail-label">Middle Name</label>
-              <div class="detail-field">
+              <label class="detail-label" for="reapply-middle-name">Middle Name</label>
+              <div class="detail-field reapply-field-readonly">
                 <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                   stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round"
@@ -570,16 +577,24 @@
                 </svg>
                 <span id="modal-middle-name">—</span>
               </div>
+              <div class="reapply-field-edit">
+                <input type="text" id="reapply-middle-name" name="middle_name"
+                  class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-xs sm:text-sm text-slate-800">
+              </div>
             </div>
             <div>
-              <label class="detail-label">Last Name</label>
-              <div class="detail-field">
+              <label class="detail-label" for="reapply-last-name">Last Name</label>
+              <div class="detail-field reapply-field-readonly">
                 <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                   stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round"
                     d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
                 <span id="modal-last-name">—</span>
+              </div>
+              <div class="reapply-field-edit">
+                <input type="text" id="reapply-last-name" name="last_name" required
+                  class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-xs sm:text-sm text-slate-800">
               </div>
             </div>
           </div>
@@ -598,8 +613,8 @@
               </div>
             </div>
             <div>
-              <label class="detail-label">Phone Number</label>
-              <div class="detail-field">
+              <label class="detail-label" for="reapply-phone">Phone Number</label>
+              <div class="detail-field reapply-field-readonly">
                 <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                   stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round"
@@ -607,10 +622,14 @@
                 </svg>
                 <span id="modal-phone">—</span>
               </div>
+              <div class="reapply-field-edit">
+                <input type="tel" id="reapply-phone" name="phone_number" required maxlength="11" pattern="[0-9]{11}"
+                  class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-xs sm:text-sm text-slate-800">
+              </div>
             </div>
             <div>
-              <label class="detail-label">Sex</label>
-              <div class="detail-field">
+              <label class="detail-label" for="reapply-sex">Sex</label>
+              <div class="detail-field reapply-field-readonly">
                 <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                   stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round"
@@ -618,14 +637,21 @@
                 </svg>
                 <span id="modal-sex">—</span>
               </div>
+              <div class="reapply-field-edit">
+                <select id="reapply-sex" name="sex" required
+                  class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-xs sm:text-sm text-slate-800">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
             </div>
           </div>
 
           <!-- Row 3: Address -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label class="detail-label">House Number</label>
-              <div class="detail-field">
+              <label class="detail-label" for="reapply-house">House Number</label>
+              <div class="detail-field reapply-field-readonly">
                 <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                   stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round"
@@ -634,10 +660,14 @@
                 </svg>
                 <span id="modal-house">—</span>
               </div>
+              <div class="reapply-field-edit">
+                <input type="text" id="reapply-house" name="house_number" required
+                  class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-xs sm:text-sm text-slate-800">
+              </div>
             </div>
             <div>
-              <label class="detail-label">Street</label>
-              <div class="detail-field">
+              <label class="detail-label" for="reapply-street">Street</label>
+              <div class="detail-field reapply-field-readonly">
                 <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                   stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round"
@@ -646,10 +676,14 @@
                 </svg>
                 <span id="modal-street">—</span>
               </div>
+              <div class="reapply-field-edit">
+                <input type="text" id="reapply-street" name="street" required
+                  class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-xs sm:text-sm text-slate-800">
+              </div>
             </div>
             <div>
-              <label class="detail-label">Barangay</label>
-              <div class="detail-field">
+              <label class="detail-label" for="reapply-barangay">Barangay</label>
+              <div class="detail-field reapply-field-readonly">
                 <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                   stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round"
@@ -657,6 +691,40 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
                 <span id="modal-barangay">—</span>
+              </div>
+              <div class="reapply-field-edit">
+                <select id="reapply-barangay" name="barangay" required
+                  class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-xs sm:text-sm text-slate-800">
+                  <option value="" disabled>Select barangay...</option>
+                  <option value="Apollo">Apollo</option>
+                  <option value="Bagong Paraiso">Bagong Paraiso</option>
+                  <option value="Balut">Balut</option>
+                  <option value="Bayan">Bayan (Poblacion)</option>
+                  <option value="Calero">Calero</option>
+                  <option value="Centro I">Centro I</option>
+                  <option value="Centro II">Centro II</option>
+                  <option value="Doña">Doña</option>
+                  <option value="Kabalutan">Kabalutan</option>
+                  <option value="Kaparangan">Kaparangan</option>
+                  <option value="Maria Fe">Maria Fe</option>
+                  <option value="Masantol">Masantol</option>
+                  <option value="Mulawin">Mulawin</option>
+                  <option value="Pag-asa">Pag-asa</option>
+                  <option value="Paking-Carbonero">Paking-Carbonero</option>
+                  <option value="Palihan">Palihan</option>
+                  <option value="Pantalan Bago">Pantalan Bago</option>
+                  <option value="Pantalan Luma">Pantalan Luma</option>
+                  <option value="Parang Parang">Parang Parang</option>
+                  <option value="Puksuan">Puksuan</option>
+                  <option value="Sibul">Sibul</option>
+                  <option value="Silahis">Silahis</option>
+                  <option value="Tagumpay">Tagumpay</option>
+                  <option value="Tala">Tala</option>
+                  <option value="Talimundoc">Talimundoc</option>
+                  <option value="Tenejero">Tenejero</option>
+                  <option value="Tugatog">Tugatog</option>
+                  <option value="Wawa">Wawa</option>
+                </select>
               </div>
             </div>
           </div>
@@ -1643,11 +1711,22 @@
             setText('modal-street', data.street);
             setText('modal-barangay', data.barangay);
 
+            // Populate editable fields for reapplication mode
+            const setVal = (id, val) => { const el = $(id); if (el) el.value = val || ''; };
+            setVal('reapply-given-name', data.given_name);
+            setVal('reapply-middle-name', data.middle_name);
+            setVal('reapply-last-name', data.last_name);
+            setVal('reapply-phone', data.phone_number);
+            setVal('reapply-sex', data.sex || 'Male');
+            setVal('reapply-house', data.house_number);
+            setVal('reapply-street', data.street);
+            setVal('reapply-barangay', data.barangay);
+
             setText('modal-id-type-text', isPendingOrVerified ? (verif.id_type || '—') : '—');
 
             const idTypeSelect = $('modal-id-type');
             if (idTypeSelect && isRejected) {
-              idTypeSelect.selectedIndex = 0;
+              idTypeSelect.value = verif.id_type || data.id_type || '';
               idTypeSelect.dispatchEvent(new Event('change', { bubbles: true }));
             }
 
@@ -1734,9 +1813,22 @@
 
           async function submitReapplication() {
             const btn = $('modal-submit-reapply');
+            const givenName = $('reapply-given-name')?.value.trim();
+            const middleName = $('reapply-middle-name')?.value.trim();
+            const lastName = $('reapply-last-name')?.value.trim();
+            const sex = $('reapply-sex')?.value;
+            const phoneNumber = $('reapply-phone')?.value.trim();
+            const houseNumber = $('reapply-house')?.value.trim();
+            const street = $('reapply-street')?.value.trim();
+            const barangay = $('reapply-barangay')?.value;
             const idType = $('modal-id-type')?.value;
             const frontFile = $('modal-id-front')?.files?.[0];
             const backFile = $('modal-id-back')?.files?.[0];
+
+            if (!givenName || !lastName || !sex || !phoneNumber || !houseNumber || !street || !barangay) {
+              showToast('Please fill in all required personal information fields.', 'error');
+              return;
+            }
 
             if (!idType) {
               showToast('Please select a valid ID type.', 'error');
@@ -1754,6 +1846,14 @@
             try {
               const token = localStorage.getItem('access_token');
               const formData = new FormData();
+              formData.append('given_name', givenName);
+              formData.append('middle_name', middleName);
+              formData.append('last_name', lastName);
+              formData.append('sex', sex);
+              formData.append('phone_number', phoneNumber);
+              formData.append('house_number', houseNumber);
+              formData.append('street', street);
+              formData.append('barangay', barangay);
               formData.append('id_type', idType);
               formData.append('id_front', frontFile);
               formData.append('id_back', backFile);
@@ -1770,12 +1870,43 @@
               showToast(result.message || 'Verification resubmitted successfully.', 'success');
               closeDetailsModal();
 
-              profileData.id_status = 'pending';
+              profileData = {
+                ...profileData,
+                given_name: givenName,
+                middle_name: middleName,
+                last_name: lastName,
+                sex,
+                phone_number: phoneNumber,
+                house_number: houseNumber,
+                street,
+                barangay,
+                id_status: 'pending',
+                id_type: idType,
+              };
+
               if (profileData.verification) {
                 profileData.verification.verification_status = 'pending';
                 profileData.verification.id_type = idType;
                 profileData.verification.rejection_reason = null;
               }
+
+              try {
+                const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
+                localStorage.setItem('user', JSON.stringify({
+                  ...storedUser,
+                  name: `${givenName} ${lastName}`.trim(),
+                  given_name: givenName,
+                  last_name: lastName,
+                  middle_name: middleName,
+                  sex,
+                  phone_number: phoneNumber,
+                  house_number: houseNumber,
+                  street,
+                  barangay,
+                  id_type: idType,
+                }));
+              } catch (_) {}
+
               populateProfile(profileData);
 
               if (window.SmartRefresh) {
@@ -1860,6 +1991,10 @@
 
               if (profileData.is_verified && sessionStorage.getItem('awaiting_email_verification') === '1') {
                 if (typeof showEmailVerifiedSuccessModal === 'function') showEmailVerifiedSuccessModal();
+              }
+
+              if (window.location.search.includes('action=reapply')) {
+                openDetailsModal();
               }
             } catch (err) {
               console.error('Session load error:', err);

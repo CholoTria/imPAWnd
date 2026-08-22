@@ -118,8 +118,12 @@ async function register(req, res) {
     });
 
   } catch (err) {
-    console.error('[register] Unhandled error:', err);
-    return res.status(500).json({ error: err.message || 'An unexpected error occurred. Please try again.' });
+    console.error('[register] Unhandled error:', err, err?.cause ? `Cause: ${err.cause}` : '');
+    let errorMessage = err.message || 'An unexpected error occurred. Please try again.';
+    if (errorMessage.toLowerCase().includes('fetch failed')) {
+      errorMessage = 'Network connection to authentication/storage service failed or timed out. Please check your internet connection and try again.';
+    }
+    return res.status(500).json({ error: errorMessage });
   }
 }
 
@@ -329,6 +333,15 @@ async function getProfile(req, res) {
       suspensionDetails = await getSuspensionDetailsForUser(profile.user_id);
     }
 
+    // Fetch verification record for id_type and verification_status
+    const { data: verification } = await supabaseAdmin
+      .from('verifications')
+      .select('id_type, verification_status, id_picture_front_url, id_picture_back_url')
+      .eq('user_id', profile.user_id)
+      .order('submitted_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
     return res.json({
       user: {
         user_id: profile.user_id,
@@ -342,6 +355,8 @@ async function getProfile(req, res) {
         street: profile.street,
         barangay: profile.barangay,
         role: profile.role,
+        id_type: verification?.id_type || 'National ID',
+        id_status: verification?.verification_status || (profile.id_verified ? 'verified' : 'pending'),
         email_verified: profile.email_verified,
         id_verified: profile.id_verified,
         account_status: profile.account_status || 'Active',
@@ -360,7 +375,7 @@ async function getProfile(req, res) {
 
 /**
  * PATCH /api/auth/me
- * Updates the profile of the currently authenticated user.
+ * Updates the profile of the currently authenticated user in both users and verifications tables.
  */
 async function updateProfile(req, res) {
   try {
@@ -377,37 +392,88 @@ async function updateProfile(req, res) {
       }
     }
 
-    if (Object.keys(updates).length === 0) {
+    const newIdType = req.body.id_type ? String(req.body.id_type).trim() : null;
+
+    if (Object.keys(updates).length === 0 && !newIdType) {
       return res.status(400).json({ error: 'No valid fields to update.' });
     }
 
-    const { data, error } = await supabaseAdmin
-      .from('users')
-      .update(updates)
-      .eq('user_id', userId)
-      .select()
-      .single();
+    // 1. Update public.users table
+    let updatedUserData = req.user;
+    if (Object.keys(updates).length > 0) {
+      const { data, error } = await supabaseAdmin
+        .from('users')
+        .update(updates)
+        .eq('user_id', userId)
+        .select()
+        .single();
 
-    if (error) throw error;
+      if (error) throw error;
+      updatedUserData = data;
+    }
+
+    // 2. Sync email with Supabase Auth if email was changed
+    if (updates.email && updates.email !== req.user.email) {
+      try {
+        await supabaseAdmin.auth.admin.updateUserById(userId, {
+          email: updates.email
+        });
+      } catch (authErr) {
+        console.warn('[updateProfile] Syncing auth email warning:', authErr.message);
+      }
+    }
+
+    // 3. Update or sync verifications table
+    let finalIdType = newIdType;
+    if (newIdType) {
+      const { data: existingVerif } = await supabaseAdmin
+        .from('verifications')
+        .select('verification_id, id_type')
+        .eq('user_id', userId)
+        .order('submitted_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (existingVerif) {
+        const { error: verifErr } = await supabaseAdmin
+          .from('verifications')
+          .update({ id_type: newIdType })
+          .eq('verification_id', existingVerif.verification_id);
+        if (verifErr) console.warn('[updateProfile] Error updating verification id_type:', verifErr.message);
+      } else {
+        const { error: verifInsertErr } = await supabaseAdmin
+          .from('verifications')
+          .insert({
+            user_id: userId,
+            id_type: newIdType,
+            verification_status: updatedUserData.id_verified ? 'verified' : 'pending',
+            verification_method: 'self-upload',
+            submitted_at: new Date().toISOString()
+          });
+        if (verifInsertErr) console.warn('[updateProfile] Error creating verification record:', verifInsertErr.message);
+      }
+    }
 
     return res.json({
       message: 'Profile updated successfully.',
       user: {
-        user_id: data.user_id,
-        given_name: data.given_name,
-        last_name: data.last_name,
-        middle_name: data.middle_name,
-        sex: data.sex,
-        email: data.email,
-        phone_number: data.phone_number,
-        house_number: data.house_number,
-        street: data.street,
-        barangay: data.barangay,
-        role: data.role,
-        email_verified: data.email_verified,
-        id_verified: data.id_verified,
-        created_at: data.created_at,
-        updated_at: data.updated_at,
+        user_id: updatedUserData.user_id,
+        given_name: updatedUserData.given_name,
+        last_name: updatedUserData.last_name,
+        middle_name: updatedUserData.middle_name,
+        sex: updatedUserData.sex,
+        email: updatedUserData.email,
+        phone_number: updatedUserData.phone_number,
+        house_number: updatedUserData.house_number,
+        street: updatedUserData.street,
+        barangay: updatedUserData.barangay,
+        role: updatedUserData.role,
+        id_type: finalIdType || req.user.id_type || 'National ID',
+        email_verified: updatedUserData.email_verified,
+        id_verified: updatedUserData.id_verified,
+        account_status: updatedUserData.account_status || 'Active',
+        created_at: updatedUserData.created_at,
+        updated_at: updatedUserData.updated_at,
       },
     });
   } catch (err) {
@@ -418,12 +484,22 @@ async function updateProfile(req, res) {
 
 /**
  * POST /api/auth/reapply-verification
- * Allows a resident with a rejected verification to resubmit ID type and photos.
+ * Allows a resident with a rejected verification to resubmit updated personal info, ID type, and ID photos.
  */
 async function reapplyVerification(req, res) {
   try {
     const userId = req.user.user_id;
-    const { id_type } = req.body;
+    const {
+      given_name,
+      last_name,
+      middle_name,
+      sex,
+      phone_number,
+      house_number,
+      street,
+      barangay,
+      id_type
+    } = req.body;
 
     if (!id_type) {
       return res.status(400).json({ error: 'Government ID type is required.' });
@@ -447,6 +523,30 @@ async function reapplyVerification(req, res) {
       return res.status(400).json({ error: 'You can only reapply after your verification has been rejected.' });
     }
 
+    // 1. Update personal details in users table if provided
+    const userUpdates = {};
+    if (given_name) userUpdates.given_name = given_name.trim();
+    if (last_name) userUpdates.last_name = last_name.trim();
+    if (middle_name !== undefined) userUpdates.middle_name = middle_name ? middle_name.trim() : null;
+    if (sex) userUpdates.sex = sex.trim();
+    if (phone_number) userUpdates.phone_number = phone_number.trim();
+    if (house_number) userUpdates.house_number = house_number.trim();
+    if (street) userUpdates.street = street.trim();
+    if (barangay) userUpdates.barangay = barangay.trim();
+
+    if (Object.keys(userUpdates).length > 0) {
+      const { error: userUpdateErr } = await supabaseAdmin
+        .from('users')
+        .update(userUpdates)
+        .eq('user_id', userId);
+
+      if (userUpdateErr) {
+        console.error('[reapplyVerification] Error updating user details:', userUpdateErr);
+        throw userUpdateErr;
+      }
+    }
+
+    // 2. Upload new ID photos to Cloudinary
     let idFrontUrl, idBackUrl;
     try {
       [idFrontUrl, idBackUrl] = await Promise.all([
@@ -457,6 +557,7 @@ async function reapplyVerification(req, res) {
       return res.status(500).json({ error: 'Failed to upload ID photos. Please try again.' });
     }
 
+    // 3. Update verifications record
     const { error: updateErr } = await supabaseAdmin
       .from('verifications')
       .update({
@@ -476,10 +577,10 @@ async function reapplyVerification(req, res) {
     // Trigger automatic notification for Admins
     try {
       const { createNotificationHelper } = require('./notificationController');
-      const uName = [req.user.given_name, req.user.last_name].filter(Boolean).join(' ') || 'Resident';
+      const uName = [given_name || req.user.given_name, last_name || req.user.last_name].filter(Boolean).join(' ') || 'Resident';
       await createNotificationHelper({
         title: 'Account Reverification Request',
-        body: `User ${uName} has submitted a reverification request. Please review the application in the User Management module to update their status.`,
+        body: `User ${uName} has submitted a reverification request with updated information. Please review the application in the User Management module to update their status.`,
         type: 'Accounts',
         targetRoles: ['admin', 'administrator', 'system_admin']
       });
@@ -487,7 +588,7 @@ async function reapplyVerification(req, res) {
       console.warn('[reapplyVerification] Notification trigger warning:', notifErr.message);
     }
 
-    return res.json({ message: 'Verification resubmitted successfully. Please wait for admin review.' });
+    return res.json({ message: 'Verification resubmitted successfully with updated details. Please wait for admin review.' });
   } catch (err) {
     console.error('[reapplyVerification] error:', err);
     return res.status(500).json({ error: err.message || 'Failed to resubmit verification.' });
