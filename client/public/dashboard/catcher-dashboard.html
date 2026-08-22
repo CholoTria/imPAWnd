@@ -1219,115 +1219,75 @@
       }
     }
 
-    // Orani Boundary Polygon Coordinates (tracing official municipal border)
-    const ORANI_POLYGON = [
-      [14.77837, 120.38192],
-      [14.75849, 120.39248],
-      [14.75745, 120.40258],
-      [14.74894, 120.38837],
-      [14.74674, 120.38781],
-      [14.74441, 120.38869],
-      [14.74285, 120.39071],
-      [14.74228, 120.39269],
-      [14.74317, 120.39829],
-      [14.73519, 120.40274],
-      [14.73487, 120.41429],
-      [14.73680, 120.41386],
-      [14.73718, 120.41454],
-      [14.73601, 120.41586],
-      [14.73781, 120.41579],
-      [14.73913, 120.41666],
-      [14.74058, 120.41844],
-      [14.74009, 120.41931],
-      [14.74109, 120.42076],
-      [14.74185, 120.42016],
-      [14.74262, 120.42055],
-      [14.74313, 120.42206],
-      [14.74483, 120.42379],
-      [14.74464, 120.42483],
-      [14.75026, 120.42959],
-      [14.74968, 120.43404],
-      [14.75037, 120.43576],
-      [14.75247, 120.43677],
-      [14.75231, 120.43953],
-      [14.75332, 120.44065],
-      [14.75320, 120.44276],
-      [14.75395, 120.44460],
-      [14.75565, 120.44621],
-      [14.75724, 120.44616],
-      [14.75885, 120.44841],
-      [14.75840, 120.45015],
-      [14.76078, 120.45142],
-      [14.76192, 120.45345],
-      [14.76431, 120.45433],
-      [14.76418, 120.45587],
-      [14.76525, 120.45743],
-      [14.76537, 120.45889],
-      [14.76822, 120.46055],
-      [14.76774, 120.46116],
-      [14.76838, 120.46328],
-      [14.76788, 120.46616],
-      [14.76879, 120.46923],
-      [14.77015, 120.46977],
-      [14.77067, 120.47198],
-      [14.77188, 120.47325],
-      [14.77406, 120.47506],
-      [14.77502, 120.47514],
-      [14.77461, 120.47653],
-      [14.77579, 120.47710],
-      [14.77665, 120.47883],
-      [14.78045, 120.48070],
-      [14.78148, 120.48006],
-      [14.78208, 120.48331],
-      [14.78453, 120.48459],
-      [14.78444, 120.48549],
-      [14.78657, 120.48996],
-      [14.78554, 120.49856],
-      [14.78680, 120.50258],
-      [14.78866, 120.50492],
-      [14.78973, 120.50850],
-      [14.78903, 120.51258],
-      [14.78956, 120.51442],
-      [14.78854, 120.51646],
-      [14.78936, 120.51850],
-      [14.78957, 120.52282],
-      [14.78896, 120.52437],
-      [14.78952, 120.52528],
-      [14.78310, 120.53617],
-      [14.79270, 120.57701],
-      [14.79822, 120.57244],
-      [14.79997, 120.55352],
-      [14.79588, 120.55345],
-      [14.79301, 120.55482],
-      [14.79320, 120.55621],
-      [14.78995, 120.55709],
-      [14.78833, 120.55720],
-      [14.78848, 120.55588],
-      [14.79115, 120.55355],
-      [14.79215, 120.55350],
-      [14.80389, 120.54289],
-      [14.81095, 120.54341],
-      [14.81414, 120.54481],
-      [14.81479, 120.54197],
-      [14.81406, 120.53908],
-      [14.81557, 120.53613],
-      [14.81369, 120.53318],
-      [14.81614, 120.52959],
-      [14.81628, 120.52743],
-      [14.81880, 120.52614],
-      [14.82126, 120.52244],
-      [14.82282, 120.52172],
-      [14.82344, 120.51976],
-      [14.81356, 120.49939],
-      [14.81217, 120.48093],
-      [14.80423, 120.43439],
-      [14.80269, 120.42106],
-      [14.79954, 120.41653],
-      [14.79958, 120.41505],
-      [14.79858, 120.41299],
-      [14.79230, 120.40493],
-      [14.77837, 120.38192]
-    ];
+
+
+    let oraniGeoJsonData = null;
+    let outerDimMaskLayer = null;
+    let outerRedBoundaryLayer = null;
+    let barangayGeoJsonLayer = null;
+
+    async function loadBarangayBoundaries() {
+      try {
+        const res = await fetch('/orani_barangays.geojson').catch(() => fetch('../orani_barangays.geojson'));
+        if (!res.ok) return;
+        oraniGeoJsonData = await res.json();
+
+        // 1. Inverted Outer Dim Mask (Dims everything outside Orani's 29 GIS Barangays)
+        if (outerDimMaskLayer) map.removeLayer(outerDimMaskLayer);
+
+        const outerRings = [];
+        if (oraniGeoJsonData && oraniGeoJsonData.features) {
+          oraniGeoJsonData.features.forEach(feature => {
+            const geom = feature.geometry;
+            if (!geom) return;
+            if (geom.type === 'Polygon') {
+              geom.coordinates.forEach(ring => {
+                outerRings.push(ring.map(coord => [coord[1], coord[0]]));
+              });
+            } else if (geom.type === 'MultiPolygon') {
+              geom.coordinates.forEach(poly => {
+                poly.forEach(ring => {
+                  outerRings.push(ring.map(coord => [coord[1], coord[0]]));
+                });
+              });
+            }
+          });
+        }
+
+        const WORLD_OUTER = [
+          [85, -180],
+          [85, 180],
+          [-85, 180],
+          [-85, -180]
+        ];
+
+        outerDimMaskLayer = L.polygon([WORLD_OUTER, ...outerRings], {
+          color: 'transparent',
+          fillColor: '#020617',
+          fillOpacity: 0.55,
+          interactive: false
+        }).addTo(map);
+
+        // 2. All 29 Barangay Outlines (Crisp Sky-Blue Outlines to Highlight All Barangays)
+        if (barangayGeoJsonLayer) map.removeLayer(barangayGeoJsonLayer);
+        barangayGeoJsonLayer = L.geoJSON(oraniGeoJsonData, {
+          style: function (feature) {
+            return {
+              color: '#38bdf8',
+              weight: 1.2,
+              opacity: 0.85,
+              fill: false,
+              dashArray: '3, 4'
+            };
+          }
+        }).addTo(map);
+
+        if (barangayGeoJsonLayer && barangayGeoJsonLayer.bringToFront) barangayGeoJsonLayer.bringToFront();
+
+      } catch (err) {
+        console.warn('Could not load orani_barangays.geojson in catcher-dashboard:', err);
+      }
+    }
 
     // Initialize Map
     function initMap() {
@@ -1339,42 +1299,20 @@
         zoomControl: false
       });
 
-      // Satellite Hybrid View (Full Screen Tiles - no grey background)
-      L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+      // Esri Satellite Hybrid View (High-Res 30cm Satellite + Street Overlay)
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         minZoom: 11,
         maxZoom: 20,
-        attribution: '&copy; Google Maps Satellite'
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
       }).addTo(map);
 
-      // Dark Mask Outside Orani Perimeter (Dims area outside municipality)
-      const WORLD_OUTER = [
-        [85, -180],
-        [85, 180],
-        [-85, 180],
-        [-85, -180]
-      ];
-      L.polygon([WORLD_OUTER, ORANI_POLYGON], {
-        color: 'transparent',
-        fillColor: '#000000',
-        fillOpacity: 0.55,
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+        minZoom: 11,
+        maxZoom: 20,
         interactive: false
       }).addTo(map);
 
-      // Red-and-White Dashed Boundary Outline around Orani, Bataan
-      L.polygon(ORANI_POLYGON, {
-        color: '#dc2626',
-        weight: 5,
-        fill: false,
-        interactive: false
-      }).addTo(map);
-
-      L.polygon(ORANI_POLYGON, {
-        color: '#ffffff',
-        weight: 5,
-        dashArray: '8, 8',
-        fill: false,
-        interactive: false
-      }).addTo(map);
+      loadBarangayBoundaries();
 
       markersGroup = L.layerGroup().addTo(map);
 
