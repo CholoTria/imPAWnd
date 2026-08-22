@@ -467,7 +467,7 @@
       try {
         let apiUrl = `/api/profiling/residents?q=${encodeURIComponent(fullName)}`;
         if (window.location.protocol === 'file:') {
-          apiUrl = `http://localhost:3000/api/profiling/residents?q=${encodeURIComponent(fullName)}`;
+          apiUrl = `/api/profiling/residents?q=${encodeURIComponent(fullName)}`;
         }
         const res = await fetch(apiUrl);
         const data = await res.json();
@@ -545,7 +545,12 @@
       video.classList.remove('hidden');
       document.getElementById('webcamPreview').classList.add('hidden');
     } catch (err) {
-      alert('Could not access webcam. Please check browser permissions, or use "Upload File" instead.');
+      const isInsecure = location.protocol !== 'https:' && location.hostname !== 'localhost';
+      if (isInsecure) {
+        alert('Webcam is not available on non-secure connections (http). Access the page via https:// or localhost, or use "Upload File" instead.');
+      } else {
+        alert('Could not access webcam. Please check browser permissions, or use "Upload File" instead.');
+      }
       switchTab('upload');
     }
   }

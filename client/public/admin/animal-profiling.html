@@ -1021,7 +1021,7 @@
       async function fetchAnimalsData() {
         let apiUrl = '/api/profiling/animals';
         if (window.location.protocol === 'file:') {
-          apiUrl = 'http://localhost:3000/api/profiling/animals';
+          apiUrl = '/api/profiling/animals';
         }
         try {
           const res = await fetch(apiUrl);
@@ -1031,7 +1031,7 @@
           }
         } catch (e) {
           try {
-            const res = await fetch('http://localhost:3000/api/profiling/animals');
+            const res = await fetch('/api/profiling/animals');
             const data = await res.json();
             if (data.success && Array.isArray(data.animals)) {
               return data.animals;

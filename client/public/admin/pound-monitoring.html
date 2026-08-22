@@ -1122,7 +1122,7 @@
             try {
               let apiUrl = `/api/profiling/residents?q=${encodeURIComponent(query)}`;
               if (window.location.protocol === 'file:') {
-                apiUrl = `http://localhost:3000/api/profiling/residents?q=${encodeURIComponent(query)}`;
+                apiUrl = `/api/profiling/residents?q=${encodeURIComponent(query)}`;
               }
               const res = await fetch(apiUrl);
               const data = await res.json();
@@ -1413,7 +1413,7 @@
             try {
               let apiUrl = `/api/profiling/animals/${targetAnimalId}`;
               if (window.location.protocol === 'file:') {
-                apiUrl = `http://localhost:3000/api/profiling/animals/${targetAnimalId}`;
+                apiUrl = `/api/profiling/animals/${targetAnimalId}`;
               }
               const updateRes = await fetch(apiUrl, {
                 method: 'PATCH',
@@ -1452,7 +1452,7 @@
       async function fetchAnimalsData() {
         let apiUrl = '/api/profiling/animals';
         if (window.location.protocol === 'file:') {
-          apiUrl = 'http://localhost:3000/api/profiling/animals';
+          apiUrl = '/api/profiling/animals';
         }
         try {
           const res = await fetch(apiUrl);
@@ -1462,7 +1462,7 @@
           }
         } catch (e) {
           try {
-            const res = await fetch('http://localhost:3000/api/profiling/animals');
+            const res = await fetch('/api/profiling/animals');
             const data = await res.json();
             if (data.success && Array.isArray(data.animals)) {
               return data.animals;

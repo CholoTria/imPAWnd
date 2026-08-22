@@ -493,7 +493,7 @@
             try {
               let apiUrl = `/api/profiling/residents?q=${encodeURIComponent(query)}`;
               if (window.location.protocol === 'file:') {
-                apiUrl = `http://localhost:3000/api/profiling/residents?q=${encodeURIComponent(query)}`;
+                apiUrl = `/api/profiling/residents?q=${encodeURIComponent(query)}`;
               }
               const res = await fetch(apiUrl);
               const data = await res.json();
