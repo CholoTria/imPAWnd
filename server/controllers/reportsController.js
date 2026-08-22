@@ -97,6 +97,8 @@ async function submitReport(req, res) {
       } else if (/^bayan(\s*\(poblacion\))?$/i.test(finalBarangay)) {
         finalBarangay = 'Bayan';
       }
+    } else {
+      return res.status(400).json({ error: 'A valid Barangay location inside Orani is required to submit a stray animal report.' });
     }
 
     let formattedLastSeen = null;

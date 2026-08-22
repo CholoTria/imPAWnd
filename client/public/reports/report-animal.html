@@ -46,46 +46,33 @@
       background: #eff6ff !important;
     }
 
-    /* Map pin & Container Stacking Isolation */
+    /* Map Container */
     .map-wrapper-container {
       position: relative;
       overflow: hidden;
-      isolation: isolate;
-      z-index: 1;
-      contain: paint;
-      -webkit-mask-image: -webkit-radial-gradient(white, black);
       border-radius: 1rem;
     }
     #report-map {
       height: 100%;
       width: 100%;
-      position: absolute;
-      inset: 0;
+      min-height: 280px;
       z-index: 1;
     }
-    #report-map .leaflet-control-container {
-      z-index: 10 !important;
+    /* Pin Barangay Badge Tooltip */
+    .pin-bgy-badge {
+      background: #1e293b !important;
+      color: #ffffff !important;
+      border: 1.5px solid #3b82f6 !important;
+      border-radius: 9999px !important;
+      padding: 3px 10px !important;
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+      pointer-events: none !important;
+      white-space: nowrap !important;
     }
-    #report-map .leaflet-pane {
-      z-index: 1 !important;
-    }
-    #report-map .leaflet-tile-pane {
-      z-index: 2 !important;
-    }
-    #report-map .leaflet-overlay-pane {
-      z-index: 3 !important;
-    }
-    #report-map .leaflet-shadow-pane {
-      z-index: 4 !important;
-    }
-    #report-map .leaflet-marker-pane {
-      z-index: 5 !important;
-    }
-    #report-map .leaflet-tooltip-pane {
-      z-index: 6 !important;
-    }
-    #report-map .leaflet-popup-pane {
-      z-index: 7 !important;
+    .pin-bgy-badge::before {
+      border-top-color: #1e293b !important;
     }
 
     /* Custom form styles */
@@ -1101,14 +1088,14 @@
     }
 
     // ── LEAFLET MAP (Bird's Eye View of Orani, Bataan, Philippines) ────────
-    const ORANI_CENTER = [14.7960, 120.4850];
+    const ORANI_CENTER = [14.8000, 120.5200];
     const ORANI_SW = L.latLng(14.7000, 120.3200);
     const ORANI_NE = L.latLng(14.9000, 120.6500);
     const ORANI_BOUNDS = L.latLngBounds(ORANI_SW, ORANI_NE);
 
     const map = L.map('report-map', {
       center: ORANI_CENTER,
-      zoom: 12,
+      zoom: 14,
       minZoom: 10,
       maxZoom: 19,
       maxBounds: ORANI_BOUNDS,
@@ -1227,11 +1214,15 @@
       [14.80423, 120.43439],
       [14.80269, 120.42106],
       [14.79954, 120.41653],
-      [14.79958, 120.41505],
-      [14.79858, 120.41299],
-      [14.79230, 120.40493],
-      [14.77837, 120.38192]
+      [14.79958, 120.41505]
     ];
+
+    setTimeout(() => {
+      if (window.map) {
+        window.map.invalidateSize();
+        if (typeof updateCenterPin === 'function') updateCenterPin();
+      }
+    }, 50);
 
     function isPointInPolygon(lat, lng, polygon) {
       let x = lng, y = lat;
@@ -1245,68 +1236,55 @@
       return inside;
     }
 
-    // OpenStreetMap Tile Layer (Tile loading enabled at all zooms)
+    // OpenStreetMap Tile Layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       minZoom: 10,
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
-    const WORLD_OUTER = [
-      [85, -180],
-      [85, 180],
-      [-85, 180],
-      [-85, -180]
-    ];
-    L.polygon([WORLD_OUTER, ORANI_POLYGON], {
-      color: 'transparent',
-      fillColor: '#000000',
-      fillOpacity: 0.18,
-      interactive: false
-    }).addTo(map);
+    let outerRedBoundaryLayer = null;
 
-    L.polygon(ORANI_POLYGON, {
-      color: '#dc2626',
-      weight: 4,
-      fillColor: '#2563eb',
-      fillOpacity: 0.05,
-      interactive: false
-    }).addTo(map);
+    function getPinIcon(bgyName, isRestricted = false) {
+      const labelText = isRestricted ? 'Restricted Area' : (bgyName || '');
+      const badgeBg = isRestricted ? '#7f1d1d' : '#0f172a';
+      const badgeBorder = isRestricted ? '#ef4444' : '#3b82f6';
+      const pinColor = isRestricted ? '#ef4444' : '#1d4ed8';
 
-    L.polygon(ORANI_POLYGON, {
-      color: '#ffffff',
-      weight: 4,
-      dashArray: '6, 6',
-      fill: false,
-      interactive: false
-    }).addTo(map);
+      const labelHtml = labelText ? `
+        <div style="position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%); background: ${badgeBg}; color: #ffffff; border: 1.5px solid ${badgeBorder}; border-radius: 9999px; padding: 2px 10px; font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.35); pointer-events: none; z-index: 9999;">
+          ${labelText}
+        </div>
+      ` : '';
 
-    // Initial View of Orani (Zoomed in slightly closer)
-    map.fitBounds(L.latLngBounds(ORANI_POLYGON), { padding: [-35, -35] });
-
-    const pinIcon = L.divIcon({
-      html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 32" fill="#1d4ed8" width="32" height="40" style="filter: drop-shadow(0px 3px 6px rgba(0,0,0,0.35));">
-               <path d="M12 0C5.37 0 0 5.37 0 12c0 9 12 20 12 20s12-11 12-20c0-6.63-5.37-12-12-12zm0 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/>
-             </svg>`,
-      iconSize: [32, 40],
-      iconAnchor: [16, 40],
-      className: ''
-    });
+      return L.divIcon({
+        html: `<div style="position: relative; width: 32px; height: 40px; display: flex; justify-content: center; align-items: flex-end;">
+                 ${labelHtml}
+                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 32" fill="${pinColor}" width="32" height="40" style="filter: drop-shadow(0px 3px 6px rgba(0,0,0,0.35));">
+                   <path d="M12 0C5.37 0 0 5.37 0 12c0 9 12 20 12 20s12-11 12-20c0-6.63-5.37-12-12-12zm0 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/>
+                 </svg>
+               </div>`,
+        iconSize: [32, 40],
+        iconAnchor: [16, 40],
+        className: ''
+      });
+    }
 
     let marker = null;
     let pinned = false;
 
-    function clampMarker(latlng) {
-      if (isPointInPolygon(latlng.lat, latlng.lng, ORANI_POLYGON)) {
-        return latlng;
+    function updateMarkerTooltip(bgyName) {
+      if (!marker) return;
+      const isRestricted = !bgyName || !isPointInOrani(marker.getLatLng().lat, marker.getLatLng().lng);
+      marker.setIcon(getPinIcon(bgyName, isRestricted));
+    }
+
+    function isPointInOrani(lat, lng) {
+      if (typeof findBarangayFromGeoJSON === 'function') {
+        const bgy = findBarangayFromGeoJSON(lat, lng);
+        if (bgy) return true;
       }
-      const cLat = Math.max(ORANI_SW.lat, Math.min(ORANI_NE.lat, latlng.lat));
-      const cLng = Math.max(ORANI_SW.lng, Math.min(ORANI_NE.lng, latlng.lng));
-      const clamped = L.latLng(cLat, cLng);
-      if (isPointInPolygon(clamped.lat, clamped.lng, ORANI_POLYGON)) {
-        return clamped;
-      }
-      return L.latLng(ORANI_CENTER[0], ORANI_CENTER[1]);
+      return false;
     }
 
     function updateLatLngInputs(lat, lng) {
@@ -1314,41 +1292,60 @@
       if ($('longitude')) $('longitude').value = lng.toFixed(6);
     }
 
-    function placeMarker(latlng) {
-      const clamped = clampMarker(latlng);
+    function updateCenterPin() {
+      const center = map.getCenter();
+      const bgyName = (typeof findBarangayFromGeoJSON === 'function' ? findBarangayFromGeoJSON(center.lat, center.lng) : null) || '';
+      const isAllowed = isPointInOrani(center.lat, center.lng);
+
       if (!marker) {
-        marker = L.marker(clamped, { icon: pinIcon, draggable: true }).addTo(map);
-
-        marker.on('drag', () => {
-          const pos = marker.getLatLng();
-          const cl = clampMarker(pos);
-          if (cl.lat !== pos.lat || cl.lng !== pos.lng) {
-            marker.setLatLng(cl);
-          }
-        });
-
-        marker.on('dragend', () => {
-          const pos = marker.getLatLng();
-          const cl = clampMarker(pos);
-          marker.setLatLng(cl);
-          updateLatLngInputs(cl.lat, cl.lng);
-          reverseGeocode(cl.lat, cl.lng);
-          markPinned();
-        });
+        marker = L.marker(center, { icon: getPinIcon(bgyName, !isAllowed), interactive: false }).addTo(map);
       } else {
-        marker.setLatLng(clamped);
+        marker.setLatLng(center);
+        marker.setIcon(getPinIcon(bgyName, !isAllowed));
       }
-      updateLatLngInputs(clamped.lat, clamped.lng);
+
+      updateLatLngInputs(center.lat, center.lng);
+
+      if (isAllowed && bgyName) {
+        const submitVal = (/^bayan(\s*\(poblacion\))?$/i.test(bgyName)) ? 'Bayan' : bgyName;
+        if ($('barangay')) $('barangay').value = submitVal;
+        const textEl = $('barangay-badge-text');
+        if (textEl) {
+          textEl.textContent = bgyName;
+          textEl.className = 'truncate font-black text-slate-900';
+        }
+        if (typeof highlightBarangayPolygon === 'function') highlightBarangayPolygon(bgyName);
+      } else {
+        if ($('barangay')) $('barangay').value = '';
+        const textEl = $('barangay-badge-text');
+        if (textEl) {
+          textEl.textContent = 'Restricted (Outside Orani)';
+          textEl.className = 'truncate font-black text-rose-600';
+        }
+        if (typeof highlightBarangayPolygon === 'function') highlightBarangayPolygon(null);
+      }
       markPinned();
     }
 
+    function placeMarker(latlng) {
+      if (latlng) map.panTo(latlng);
+      updateCenterPin();
+    }
+
+    map.on('move', updateCenterPin);
+    map.on('zoom', updateCenterPin);
+    map.on('moveend', () => {
+      updateCenterPin();
+      const center = map.getCenter();
+      reverseGeocode(center.lat, center.lng);
+    });
+
     map.on('click', (e) => {
-      if (!isPointInPolygon(e.latlng.lat, e.latlng.lng, ORANI_POLYGON)) {
+      if (!isPointInOrani(e.latlng.lat, e.latlng.lng)) {
         showToast('warning', 'Restricted Area', 'Please select a location inside Orani, Bataan.');
         return;
       }
-      placeMarker(e.latlng);
-      reverseGeocode(e.latlng.lat, e.latlng.lng);
+      map.panTo(e.latlng);
     });
 
     function markPinned() {
@@ -1542,6 +1539,204 @@
       renderBarangayOptions(q);
     }
 
+    /* ─── GeoJSON Barangay Boundaries & Point-in-Polygon Engine ─── */
+    let oraniGeoJsonData = null;
+    let barangayGeoJsonLayer = null;
+    let barangayLayersMap = {};
+    let activeHighlightedLayer = null;
+
+    function isPointInRing(point, ring) {
+      const x = point[0], y = point[1];
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0], yi = ring[i][1];
+        const xj = ring[j][0], yj = ring[j][1];
+        const intersect = ((yi > y) !== (yj > y)) &&
+          (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function isPointInGeoJSONGeometry(lng, lat, geometry) {
+      if (!geometry) return false;
+      if (geometry.type === 'Polygon') {
+        return isPointInRing([lng, lat], geometry.coordinates[0]);
+      } else if (geometry.type === 'MultiPolygon') {
+        return geometry.coordinates.some(poly => isPointInRing([lng, lat], poly[0]));
+      }
+      return false;
+    }
+
+    function normalizeGeoJsonBarangayName(adm4Name) {
+      if (!adm4Name) return '';
+      let clean = adm4Name.replace(/\s*\([^)]*\)/g, '').trim();
+      if (clean.toLowerCase() === 'dona' || clean.toLowerCase() === 'doña') return 'Doña';
+      const found = barangayList.find(b => {
+        const bClean = b.replace(/\s*\([^)]*\)/g, '').trim();
+        return bClean.toLowerCase() === clean.toLowerCase() ||
+               bClean.toLowerCase().replace('ñ', 'n') === clean.toLowerCase();
+      });
+      return found || clean;
+    }
+
+    function findBarangayFromGeoJSON(lat, lng) {
+      if (!oraniGeoJsonData || !oraniGeoJsonData.features) return null;
+      for (const feature of oraniGeoJsonData.features) {
+        if (isPointInGeoJSONGeometry(lng, lat, feature.geometry)) {
+          const rawName = feature.properties?.adm4_name || '';
+          return normalizeGeoJsonBarangayName(rawName);
+        }
+      }
+      return null;
+    }
+
+    function highlightBarangayPolygon(name) {
+      if (!barangayGeoJsonLayer) return;
+
+      if (activeHighlightedLayer) {
+        barangayGeoJsonLayer.resetStyle(activeHighlightedLayer);
+        activeHighlightedLayer = null;
+      }
+
+      if (!name) return;
+      const cleanName = normalizeGeoJsonBarangayName(name);
+      const layer = barangayLayersMap[cleanName] || barangayLayersMap[cleanName.toLowerCase()] || barangayLayersMap[name.toLowerCase()];
+
+      if (layer) {
+        activeHighlightedLayer = layer;
+        layer.setStyle({
+          color: '#1d4ed8',
+          weight: 2.2,
+          opacity: 1,
+          fill: false,
+          fillOpacity: 0,
+          dashArray: null
+        });
+        if (layer.bringToFront) layer.bringToFront();
+      }
+    }
+
+    let outerDimMaskLayer = null;
+
+    async function loadBarangayBoundaries() {
+      try {
+        const res = await fetch('/orani_barangays.geojson').catch(() => fetch('../orani_barangays.geojson'));
+        if (!res.ok) return;
+        oraniGeoJsonData = await res.json();
+
+        // ─── 1. Dim Area Outside Orani Barangays (Darker Mask) ───
+        if (outerDimMaskLayer) map.removeLayer(outerDimMaskLayer);
+
+        const outerRings = [];
+        if (oraniGeoJsonData && oraniGeoJsonData.features) {
+          oraniGeoJsonData.features.forEach(feature => {
+            const geom = feature.geometry;
+            if (!geom) return;
+            if (geom.type === 'Polygon') {
+              geom.coordinates.forEach(ring => {
+                outerRings.push(ring.map(coord => [coord[1], coord[0]]));
+              });
+            } else if (geom.type === 'MultiPolygon') {
+              geom.coordinates.forEach(poly => {
+                poly.forEach(ring => {
+                  outerRings.push(ring.map(coord => [coord[1], coord[0]]));
+                });
+              });
+            }
+          });
+        }
+
+        const WORLD_OUTER = [
+          [85, -180],
+          [85, 180],
+          [-85, 180],
+          [-85, -180]
+        ];
+
+        outerDimMaskLayer = L.polygon([WORLD_OUTER, ...outerRings], {
+          color: 'transparent',
+          fillColor: '#020617',
+          fillOpacity: 0.50,
+          interactive: false
+        }).addTo(map);
+
+        // ─── 2. All 29 Barangay GIS Outlines (crisp thin blue borders) ───
+        if (barangayGeoJsonLayer) map.removeLayer(barangayGeoJsonLayer);
+        barangayGeoJsonLayer = L.geoJSON(oraniGeoJsonData, {
+          style: function (feature) {
+            return {
+              color: '#2563eb',
+              weight: 1.2,
+              opacity: 0.85,
+              fill: false,
+              fillOpacity: 0,
+              dashArray: '3, 4'
+            };
+          },
+          onEachFeature: function (feature, layer) {
+            const rawName = feature.properties?.adm4_name || '';
+            const normName = normalizeGeoJsonBarangayName(rawName);
+
+            if (normName) {
+              barangayLayersMap[normName] = layer;
+              barangayLayersMap[normName.toLowerCase()] = layer;
+              if (feature.properties?.adm4_name) {
+                barangayLayersMap[feature.properties.adm4_name.toLowerCase()] = layer;
+              }
+            }
+
+            layer.on('mouseover', function () {
+              if (activeHighlightedLayer !== layer) {
+                layer.setStyle({ color: '#38bdf8', weight: 1.8, opacity: 1, fill: false, fillOpacity: 0 });
+              }
+            });
+
+            layer.on('mouseout', function () {
+              if (activeHighlightedLayer !== layer) {
+                barangayGeoJsonLayer.resetStyle(layer);
+              }
+            });
+
+            layer.on('click', function (e) {
+              L.DomEvent.stopPropagation(e);
+              if (normName) {
+                selectBarangay(normName);
+                if (e.latlng) {
+                  placeMarker(e.latlng);
+                }
+              }
+            });
+          }
+        }).addTo(map);
+
+        // ─── 3. Outer Red Boundary Encapsulating Whole Orani Polygons ───
+        if (outerRedBoundaryLayer) map.removeLayer(outerRedBoundaryLayer);
+        outerRedBoundaryLayer = L.geoJSON(oraniGeoJsonData, {
+          style: {
+            color: '#dc2626',
+            weight: 3.0,
+            opacity: 1,
+            fill: false,
+            interactive: false
+          }
+        }).addTo(map);
+
+        if (barangayGeoJsonLayer && barangayGeoJsonLayer.bringToFront) barangayGeoJsonLayer.bringToFront();
+        if (outerRedBoundaryLayer && outerRedBoundaryLayer.bringToFront) outerRedBoundaryLayer.bringToFront();
+
+        // Auto-place pin in center of container on initial load
+        updateCenterPin();
+        const center = map.getCenter();
+        reverseGeocode(center.lat, center.lng);
+
+      } catch (err) {
+        console.warn('Could not load orani_barangays.geojson:', err);
+      }
+    }
+
+    loadBarangayBoundaries();
+
     function updateBarangayUI(name) {
       const submitVal = (name && /^bayan(\s*\(poblacion\))?$/i.test(name)) ? 'Bayan' : name;
       if ($('barangay')) $('barangay').value = submitVal;
@@ -1555,6 +1750,8 @@
           textEl.className = 'truncate font-extrabold text-slate-400';
         }
       }
+      highlightBarangayPolygon(name);
+      updateMarkerTooltip(name);
       renderBarangayOptions();
     }
 
@@ -1562,10 +1759,16 @@
       updateBarangayUI(name);
       closeBarangayDropdown();
 
-      // Instantly center Leaflet Map on selected Barangay center
-      if (name && barangayCoordinates[name]) {
+      const cleanName = normalizeGeoJsonBarangayName(name);
+      const layer = barangayLayersMap[cleanName] || barangayLayersMap[cleanName.toLowerCase()] || barangayLayersMap[name.toLowerCase()];
+
+      if (layer && layer.getBounds) {
+        const center = layer.getBounds().getCenter();
+        map.panTo(center);
+        placeMarker(center);
+      } else if (name && barangayCoordinates[name]) {
         const latlng = barangayCoordinates[name];
-        map.setView(latlng, 16);
+        map.panTo(latlng);
         placeMarker(L.latLng(latlng[0], latlng[1]));
       }
     }
@@ -1607,17 +1810,23 @@
     }
 
     async function reverseGeocode(lat, lng) {
-      // 1. Check zone / closest centroid point first
+      // 1. Exact GeoJSON boundary check (Highest Priority)
+      const geoBgy = findBarangayFromGeoJSON(lat, lng);
+      if (geoBgy) {
+        updateBarangayUI(geoBgy);
+        return;
+      }
+
+      // 2. Check zone / closest centroid point fallback
       const resolvedBarangay = findClosestBarangay(lat, lng);
       if (resolvedBarangay) {
         updateBarangayUI(resolvedBarangay);
       }
 
-      // If zone-matched to a specific outer barangay (like Puksuan), keep it accurate
       const isZoneMatch = barangayZones.some(z => lat >= z.minLat && lat <= z.maxLat && lng >= z.minLng && lng <= z.maxLng);
       if (isZoneMatch) return;
 
-      // 2. For dense Poblacion/coastal barangays, query OpenStreetMap Nominatim API
+      // 3. For dense Poblacion/coastal barangays fallback to OpenStreetMap Nominatim API
       try {
         const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`;
         const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
@@ -1762,6 +1971,13 @@
 
       if (!barangay || !barangay.trim()) {
         showToast('warning', 'Barangay Required', 'Please select a Barangay in Orani before submitting.');
+        return;
+      }
+
+      const latVal = parseFloat(lat);
+      const lngVal = parseFloat(lng);
+      if (isNaN(latVal) || isNaN(lngVal) || !isPointInOrani(latVal, lngVal)) {
+        showToast('error', 'Restricted Location', 'Stray animal reports can only be submitted for locations inside Orani barangays. Please drag or pan the map inside Orani.', 6000);
         return;
       }
 
