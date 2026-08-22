@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (role === 'resident') {
           window.location.href = '/dashboard/user-dashboard.html';
         } else if (role === 'admin' || role === 'staff') {
-          window.location.href = '/admin/manage-users.html';
+          window.location.href = '/admin/report-management.html';
         } else if (role === 'dog catcher') {
           window.location.href = '/dashboard/catcher-dashboard.html';
         } else if (role === 'pound caretaker' || role === 'caretaker' || role === 'pound_caretaker' || role === 'poundcaretaker') {
