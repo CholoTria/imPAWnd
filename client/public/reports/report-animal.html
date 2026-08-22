@@ -840,7 +840,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div id="barangay-dropdown-container" class="relative w-full">
                   <label class="input-label" for="barangay">
-                    <i class="fa-solid fa-building-flag text-blue-600"></i> SELECT BARANGAY CAUGHT <span
+                    <i class="fa-solid fa-building-flag text-blue-600"></i> SELECT BARANGAY <span
                       class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200/80 ml-1.5 inline-block normal-case">Required</span>
                   </label>
 
@@ -1570,7 +1570,24 @@
       }
     }
 
+    const barangayZones = [
+      { name: 'Tala', minLat: 14.700, maxLat: 14.780, minLng: 120.350, maxLng: 120.445 },
+      { name: 'Pag-asa', minLat: 14.750, maxLat: 14.785, minLng: 120.445, maxLng: 120.455 },
+      { name: 'Sibul', minLat: 14.785, maxLat: 14.800, minLng: 120.445, maxLng: 120.470 },
+      { name: 'Doña', minLat: 14.795, maxLat: 14.820, minLng: 120.470, maxLng: 120.495 },
+      { name: 'Puksuan', minLat: 14.801, maxLat: 14.815, minLng: 120.495, maxLng: 120.518 },
+      { name: 'Tenejero', minLat: 14.788, maxLat: 14.801, minLng: 120.495, maxLng: 120.515 },
+      { name: 'Talimundoc', minLat: 14.794, maxLat: 14.802, minLng: 120.515, maxLng: 120.522 },
+      { name: 'Tagumpay', minLat: 14.808, maxLat: 14.825, minLng: 120.518, maxLng: 120.530 },
+      { name: 'Tugatog', minLat: 14.800, maxLat: 14.808, minLng: 120.522, maxLng: 120.528 }
+    ];
+
     function findClosestBarangay(lat, lng) {
+      for (const zone of barangayZones) {
+        if (lat >= zone.minLat && lat <= zone.maxLat && lng >= zone.minLng && lng <= zone.maxLng) {
+          return zone.name;
+        }
+      }
       let minDistance = Infinity;
       let closestName = '';
 
@@ -1589,10 +1606,46 @@
       return closestName;
     }
 
-    function reverseGeocode(lat, lng) {
-      const closest = findClosestBarangay(lat, lng);
-      if (closest) {
-        updateBarangayUI(closest);
+    async function reverseGeocode(lat, lng) {
+      // 1. Check zone / closest centroid point first
+      const resolvedBarangay = findClosestBarangay(lat, lng);
+      if (resolvedBarangay) {
+        updateBarangayUI(resolvedBarangay);
+      }
+
+      // If zone-matched to a specific outer barangay (like Puksuan), keep it accurate
+      const isZoneMatch = barangayZones.some(z => lat >= z.minLat && lat <= z.maxLat && lng >= z.minLng && lng <= z.maxLng);
+      if (isZoneMatch) return;
+
+      // 2. For dense Poblacion/coastal barangays, query OpenStreetMap Nominatim API
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`;
+        const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.address) return;
+
+        const addr = data.address;
+        const candidates = [
+          addr.suburb,
+          addr.village,
+          addr.quarter,
+          addr.neighbourhood,
+          addr.hamlet,
+          addr.city_district
+        ].filter(Boolean).map(s => s.trim().toLowerCase());
+
+        const matched = barangayList.find(b => {
+          const bLower = b.toLowerCase();
+          const cleanB = bLower.replace(' (poblacion)', '').trim();
+          return candidates.some(c => c === bLower || c === cleanB || c.includes(cleanB) || cleanB.includes(c));
+        });
+
+        if (matched) {
+          updateBarangayUI(matched);
+        }
+      } catch (err) {
+        console.warn('Reverse geocode lookup error:', err);
       }
     }
 
@@ -1794,6 +1847,11 @@
         if ($('barangay-badge-text')) {
           $('barangay-badge-text').textContent = '';
           $('barangay-badge-text').className = 'truncate font-extrabold text-slate-400';
+        }
+
+        if (window.SmartRefresh) {
+          window.SmartRefresh.notify('reports', { action: 'create' });
+          window.SmartRefresh.notify('incidents', { action: 'create' });
         }
 
         document.querySelectorAll('.animal-type-opt-btn .check-icon, .report-type-opt-btn .check-icon').forEach(icon => icon.classList.add('opacity-0'));

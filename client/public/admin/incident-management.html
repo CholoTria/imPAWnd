@@ -263,7 +263,8 @@
           </svg>
           <span>Notifications</span>
         </div>
-        <span class="nav-notif-badge hidden px-2 py-0.5 text-xs font-extrabold rounded-full bg-rose-500 text-white shadow-xs">0</span>
+        <span
+          class="nav-notif-badge hidden px-2 py-0.5 text-xs font-extrabold rounded-full bg-rose-500 text-white shadow-xs">0</span>
       </a>
 
       <p class="px-3 pt-5 pb-2 text-[10px] font-bold text-blue-300/70 uppercase tracking-widest">System</p>
@@ -398,7 +399,8 @@
 
             <!-- Clear Filters -->
             <button type="button" onclick="clearFilters()"
-              class="text-xs text-blue-600 hover:text-blue-800 transition-colors font-bold cursor-pointer">Clear Filters</button>
+              class="text-xs text-blue-600 hover:text-blue-800 transition-colors font-bold cursor-pointer">Clear
+              Filters</button>
           </div>
         </div>
 
@@ -494,7 +496,8 @@
         <!-- Selected Report Context -->
         <div>
           <h3 class="text-sm font-extrabold text-blue-900">Report ID: <span id="modal-report-id">-</span> Reported By:
-            <span id="modal-reporter-name">-</span></h3>
+            <span id="modal-reporter-name">-</span>
+          </h3>
         </div>
 
         <!-- Animal Media -->
@@ -697,6 +700,7 @@
 
   <!-- Leaflet JS & Scripts -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="../../src/js/smart-refresh.js"></script>
   <script>
     const token = localStorage.getItem('access_token');
     if (!token) {
@@ -782,7 +786,7 @@
       if (!map) {
         map = L.map('incident-map', {
           center: ORANI_CENTER,
-          zoom: 14,
+          zoom: 12,
           minZoom: 10,
           maxZoom: 19
         });
@@ -1225,6 +1229,13 @@
       });
     }
 
+    // Auto-refresh interval (every 3s)
+    setInterval(() => {
+      if (!document.hidden) {
+        fetchIncidents();
+      }
+    }, 3000);
+
     // Set user metadata
     try {
       const userObj = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
@@ -1237,8 +1248,8 @@
     } catch (_) { }
 
   </script>
-  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/admin-dropdown.js"></script>
   <script src="../../src/js/sidebar.js"></script>
 </body>
+
 </html>

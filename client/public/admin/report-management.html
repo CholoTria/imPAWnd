@@ -804,6 +804,7 @@
   <!-- ═══════════════════════════════════════════════════════════════════
        SCRIPTS
   ════════════════════════════════════════════════════════════════════════ -->
+  <script src="../../src/js/smart-refresh.js"></script>
   <script>
     const token = localStorage.getItem('access_token');
     if (!token) {
@@ -1721,11 +1722,19 @@
     fetchReports();
 
     if (window.SmartRefresh) {
-      window.SmartRefresh.subscribe(['reports', 'settings'], () => {
+      window.SmartRefresh.subscribe(['reports', 'settings', 'incidents'], () => {
         fetchReports();
         loadAdminFreezeSettings();
       });
     }
+
+    // Auto-refresh data every 3 seconds to auto-render new incoming reports
+    setInterval(() => {
+      if (!document.hidden) {
+        fetchReports();
+        loadAdminFreezeSettings();
+      }
+    }, 3000);
 
     // Load admin user metadata
     try {
@@ -1739,7 +1748,6 @@
     } catch (_) {}
 
   </script>
-  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/admin-dropdown.js"></script>
   <script src="../../src/js/sidebar.js"></script>
 </body>
