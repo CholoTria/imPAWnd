@@ -127,6 +127,26 @@ async function register(req, res) {
   }
 }
 
+// Rate limiter state for login attempts: email -> { attempts: number, lockUntil: number, lastAttempt: number }
+const loginAttemptTracker = new Map();
+
+function getLockoutDurationSeconds(attempts) {
+  if (attempts === 5) return 30;           // 5th try: 30 seconds
+  if (attempts === 6) return 60;           // 6th try: 1 minute
+  if (attempts === 7) return 180;          // 7th try: 3 minutes
+  if (attempts === 8) return 300;          // 8th try: 5 minutes
+  if (attempts >= 9) return 600;          // 9th+ try: 10 minutes (maximum)
+  return 0;
+}
+
+function formatLockoutTime(seconds) {
+  if (seconds < 60) return `${seconds} second${seconds === 1 ? '' : 's'}`;
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  if (secs === 0) return `${mins} minute${mins === 1 ? '' : 's'}`;
+  return `${mins} minute${mins === 1 ? '' : 's'} ${secs} second${secs === 1 ? '' : 's'}`;
+}
+
 /**
  * POST /api/auth/login
  * Signs in a user with email and password via Supabase Auth.
@@ -140,15 +160,86 @@ async function login(req, res) {
       return res.status(400).json({ error: 'Email and password are required.' });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+    const now = Date.now();
+
+    // Clean up tracker entry if older than 24h
+    let tracker = loginAttemptTracker.get(normalizedEmail);
+    if (tracker && (now - tracker.lastAttempt > 86400000)) {
+      loginAttemptTracker.delete(normalizedEmail);
+      tracker = null;
+    }
+
+    if (!tracker) {
+      tracker = { attempts: 0, lockUntil: 0, lastAttempt: now };
+    }
+
+    // Check active lockout
+    if (tracker.lockUntil && now < tracker.lockUntil) {
+      const remainingSec = Math.ceil((tracker.lockUntil - now) / 1000);
+      return res.status(429).json({
+        error: `Too many failed attempts. Account temporarily locked for ${formatLockoutTime(remainingSec)}.`,
+        lockoutSeconds: remainingSec,
+        attempts: tracker.attempts,
+        code: 'TOO_MANY_ATTEMPTS'
+      });
+    }
+
     // ── 1. Sign in with Supabase Auth ─────────────────────────────────────────
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
 
     if (error) {
-      if (error.message === 'Invalid login credentials') {
-        return res.status(401).json({ error: 'Invalid email or password.' });
+      tracker.attempts += 1;
+      tracker.lastAttempt = now;
+
+      // Check if user exists in database to specify whether email is wrong or password is wrong
+      const { data: userExists } = await supabaseAdmin
+        .from('users')
+        .select('user_id')
+        .eq('email', normalizedEmail)
+        .maybeSingle();
+
+      const isEmailNotFound = !userExists;
+      const specificError = isEmailNotFound
+        ? 'No account is associated with this email address.'
+        : 'Incorrect password. Please try again.';
+      const reasonCode = isEmailNotFound ? 'EMAIL_NOT_FOUND' : 'INVALID_PASSWORD';
+
+      const lockSec = getLockoutDurationSeconds(tracker.attempts);
+      if (lockSec > 0) {
+        tracker.lockUntil = now + (lockSec * 1000);
+        loginAttemptTracker.set(normalizedEmail, tracker);
+        return res.status(429).json({
+          error: specificError,
+          lockoutMessage: `Too many failed login attempts. Account temporarily locked for ${formatLockoutTime(lockSec)}.`,
+          lockoutSeconds: lockSec,
+          attempts: tracker.attempts,
+          code: 'TOO_MANY_ATTEMPTS',
+          reasonCode: reasonCode
+        });
       }
-      throw error;
+
+      loginAttemptTracker.set(normalizedEmail, tracker);
+
+      if (isEmailNotFound) {
+        return res.status(404).json({
+          error: specificError,
+          attempts: tracker.attempts,
+          remainingAttempts: Math.max(0, 5 - tracker.attempts),
+          code: reasonCode
+        });
+      }
+
+      return res.status(401).json({
+        error: specificError,
+        attempts: tracker.attempts,
+        remainingAttempts: Math.max(0, 5 - tracker.attempts),
+        code: reasonCode
+      });
     }
+
+    // Reset tracker on successful login
+    loginAttemptTracker.delete(normalizedEmail);
 
     // ── 2. Fetch user profile from users table ─────────────────────────────────
     const { data: profile, error: profileError } = await supabaseAdmin
@@ -782,4 +873,19 @@ async function resetPassword(req, res) {
   }
 }
 
-module.exports = { register, login, logout, heartbeat, getStatus, verifyEmail, resendVerification, getProfile, updateProfile, reapplyVerification, changePassword, forgotPassword, resetPassword };
+/**
+ * POST /api/auth/reset-rate-limit
+ * Helper endpoint for testing to clear rate limits and lockout.
+ */
+async function resetRateLimit(req, res) {
+  const { email } = req.body || {};
+  if (email && typeof email === 'string') {
+    const norm = email.trim().toLowerCase();
+    loginAttemptTracker.delete(norm);
+    return res.json({ message: `Rate limit reset for ${norm}.` });
+  }
+  loginAttemptTracker.clear();
+  return res.json({ message: 'All login rate limits cleared.' });
+}
+
+module.exports = { register, login, logout, heartbeat, getStatus, verifyEmail, resendVerification, getProfile, updateProfile, reapplyVerification, changePassword, forgotPassword, resetPassword, resetRateLimit };

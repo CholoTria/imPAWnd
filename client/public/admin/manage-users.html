@@ -3704,6 +3704,16 @@
           refreshUsersData();
         }, { debounceMs: 100 });
       }
+
+      // Auto-refresh polling every 3 seconds for new user registrations / verifications
+      setInterval(() => {
+        const isModalOpen = Boolean(document.querySelector('#modal-details:not(.hidden), #modal-create:not(.hidden), #modal-reject:not(.hidden), #modal-suspend:not(.hidden)'));
+        const isInteracting = window.SmartRefresh && typeof window.SmartRefresh.isUserInteracting === 'function' ? window.SmartRefresh.isUserInteracting() : false;
+
+        if (!document.hidden && !isModalOpen && !isInteracting) {
+          refreshUsersData();
+        }
+      }, 3000);
     }
 
     if (document.readyState === 'loading') {
