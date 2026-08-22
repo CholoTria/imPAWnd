@@ -33,6 +33,8 @@ async function searchResidents(req, res) {
 
         const addr = fullAddrParts.join(', ');
         return {
+          id: u.user_id,
+          user_id: u.user_id,
           name: fullName,
           phone: u.phone_number || u.email || '',
           email: u.email || '',
@@ -165,6 +167,8 @@ async function getAnimals(req, res) {
         proof_url: activeRec?.proof_of_adoption_redemption || animal.proof_url || null,
         owner_name: activeRec?.claimant_name || animal.owner_name || null,
         owner_number: activeRec?.claimant_number || animal.owner_number || null,
+        claimant_user_id: activeRec?.claimant_user_id || animal.claimant_user_id || animal.owner_user_id || null,
+        owner_user_id: activeRec?.claimant_user_id || animal.claimant_user_id || animal.owner_user_id || null,
         submitted_by: activeRec?.submitted_by || null,
         impound_records: historyRecs,
         created_at: animal.created_at
@@ -256,9 +260,11 @@ async function createAnimal(req, res) {
 
     // 2. Insert NEW active record into Transactional `impound_records` Table
     const submittingUserId = req.user ? req.user.user_id : 'Caretaker';
-    const explicitClaimantName = req.body.claimant_name || req.body.owner_name || null;
-    const explicitClaimantPhone = req.body.claimant_number || req.body.owner_number || null;
-    const explicitClaimantUserId = req.body.claimant_user_id || req.body.owner_user_id || null;
+    const isResidentSubmitter = req.user && (req.user.role || '').toLowerCase() === 'resident';
+    const residentFullName = req.user ? [req.user.given_name, req.user.middle_name, req.user.last_name].filter(Boolean).join(' ') : null;
+    const explicitClaimantName = req.body.claimant_name || req.body.owner_name || (isResidentSubmitter ? residentFullName : null);
+    const explicitClaimantPhone = req.body.claimant_number || req.body.owner_number || (isResidentSubmitter ? (req.user.phone_number || null) : null);
+    const explicitClaimantUserId = req.body.claimant_user_id || req.body.owner_user_id || (isResidentSubmitter ? req.user.user_id : null);
 
     const { data: insertedRecord, error: recErr } = await supabaseAdmin
       .from('impound_records')
@@ -416,7 +422,30 @@ async function updateAnimalStatus(req, res) {
 
     const { id } = req.params;
 
-    const { status, owner_name, owner_number, cancel_impound, barangay, barangay_caught, cage_no, tag_no, dog_cat_no } = req.body;
+    const { 
+      status, 
+      owner_name, 
+      owner_number, 
+      claimant_name, 
+      claimant_number, 
+      owner_user_id, 
+      claimant_user_id, 
+      cancel_impound, 
+      barangay, 
+      barangay_caught, 
+      cage_no, 
+      tag_no, 
+      dog_cat_no 
+    } = req.body;
+
+    const hasExplicitClaimantUserId = (claimant_user_id !== undefined || owner_user_id !== undefined);
+    const resolvedClaimantUserId = hasExplicitClaimantUserId ? (claimant_user_id || owner_user_id || null) : undefined;
+
+    const hasExplicitClaimantName = (claimant_name !== undefined || owner_name !== undefined);
+    const resolvedClaimantName = hasExplicitClaimantName ? (claimant_name || owner_name || null) : undefined;
+
+    const hasExplicitClaimantNumber = (claimant_number !== undefined || owner_number !== undefined);
+    const resolvedClaimantNumber = hasExplicitClaimantNumber ? (claimant_number || owner_number || null) : undefined;
 
     // Fetch existing animal record from Supabase
     const { data: existingAnimal, error: fetchErr } = await supabaseAdmin
@@ -607,30 +636,30 @@ async function updateAnimalStatus(req, res) {
 
     // Enforce Backend Status Transition Rules
     if (targetStatus === 'redeemed') {
-      if (['awaiting_adoption', 'adopted', 'deceased'].includes(prevStatus)) {
+      if (['adopted', 'deceased'].includes(prevStatus)) {
         return res.status(400).json({ error: `Cannot mark as redeemed when current status is ${prevStatus.replace('_', ' ')}.` });
       }
       if (!proofUrl && !req.file && !req.body.proof_url && !req.body.proof) {
         return res.status(400).json({ error: 'Attaching proof photo is required to mark an animal as redeemed.' });
       }
     } else if (targetStatus === 'adopted') {
-      if (['awaiting_redemption', 'redeemed', 'deceased'].includes(prevStatus)) {
+      if (['redeemed', 'deceased'].includes(prevStatus)) {
         return res.status(400).json({ error: `Cannot mark as adopted when current status is ${prevStatus.replace('_', ' ')}.` });
       }
       if (!proofUrl && !req.file && !req.body.proof_url && !req.body.proof) {
         return res.status(400).json({ error: 'Attaching proof photo is required to mark an animal as adopted.' });
       }
     } else if (targetStatus === 'awaiting_redemption') {
-      if (['awaiting_adoption', 'adopted', 'redeemed', 'deceased'].includes(prevStatus)) {
+      if (['adopted', 'redeemed', 'deceased'].includes(prevStatus)) {
         return res.status(400).json({ error: `Cannot set awaiting redemption when current status is ${prevStatus.replace('_', ' ')}.` });
       }
     } else if (targetStatus === 'awaiting_adoption') {
-      if (['awaiting_redemption', 'adopted', 'redeemed', 'deceased'].includes(prevStatus)) {
+      if (['adopted', 'redeemed', 'deceased'].includes(prevStatus)) {
         return res.status(400).json({ error: `Cannot set awaiting adoption when current status is ${prevStatus.replace('_', ' ')}.` });
       }
     }
 
-    const wasResolved = ['redeemed', 'adopted', 'deceased', 'awaiting_redemption', 'awaiting_adoption'].includes(prevStatus);
+    const wasResolved = ['redeemed', 'adopted', 'deceased'].includes(prevStatus);
     const nowActive = ['reclaimable', 'redeemable', 'adoptable'].includes(targetStatus);
 
     const newBarangay = barangay || barangay_caught || latestRec?.barangay_caught || 'Centro I';
@@ -657,8 +686,9 @@ async function updateAnimalStatus(req, res) {
       const updatePayload = {
         status: dbStatus,
         resolved_at: resolvedAtTimestamp,
-        claimant_name: owner_name || latestRec.claimant_name || null,
-        claimant_number: owner_number || latestRec.claimant_number || null,
+        claimant_name: resolvedClaimantName !== undefined ? resolvedClaimantName : (latestRec.claimant_name || null),
+        claimant_number: resolvedClaimantNumber !== undefined ? resolvedClaimantNumber : (latestRec.claimant_number || null),
+        claimant_user_id: resolvedClaimantUserId !== undefined ? resolvedClaimantUserId : (latestRec.claimant_user_id || null),
         barangay_caught: newBarangay,
         cage_no: newCageNo,
         dog_cat_no: newDogCatNo
@@ -672,13 +702,17 @@ async function updateAnimalStatus(req, res) {
       if (updErr) console.error('[updateAnimalStatus] Record update error:', updErr.message);
 
       try {
+        const animUpdatePayload = {
+          status: dbStatus,
+          owner_name: resolvedClaimantName !== undefined ? resolvedClaimantName : (latestRec.claimant_name || null),
+          owner_number: resolvedClaimantNumber !== undefined ? resolvedClaimantNumber : (latestRec.claimant_number || null)
+        };
+        if (resolvedClaimantUserId !== undefined) {
+          animUpdatePayload.owner_user_id = resolvedClaimantUserId;
+        }
         await supabaseAdmin
           .from('animals')
-          .update({
-            status: dbStatus,
-            owner_name: owner_name || latestRec.claimant_name || null,
-            owner_number: owner_number || latestRec.claimant_number || null
-          })
+          .update(animUpdatePayload)
           .eq('animal_id', id);
       } catch (animUpdErr) {
         console.warn('[updateAnimalStatus] animals table update notice:', animUpdErr.message);
@@ -689,8 +723,9 @@ async function updateAnimalStatus(req, res) {
         animal_id: id,
         status: dbStatus,
         resolved_at: resolvedAtTimestamp,
-        claimant_name: owner_name || null,
-        claimant_number: owner_number || null,
+        claimant_name: resolvedClaimantName !== undefined ? resolvedClaimantName : null,
+        claimant_number: resolvedClaimantNumber !== undefined ? resolvedClaimantNumber : null,
+        claimant_user_id: resolvedClaimantUserId !== undefined ? resolvedClaimantUserId : null,
         barangay_caught: newBarangay,
         cage_no: newCageNo,
         dog_cat_no: newDogCatNo,
@@ -704,13 +739,17 @@ async function updateAnimalStatus(req, res) {
       if (insNewErr) console.error('[updateAnimalStatus] New record insert error:', insNewErr.message);
 
       try {
+        const animUpdatePayload = {
+          status: dbStatus,
+          owner_name: resolvedClaimantName !== undefined ? resolvedClaimantName : null,
+          owner_number: resolvedClaimantNumber !== undefined ? resolvedClaimantNumber : null
+        };
+        if (resolvedClaimantUserId !== undefined) {
+          animUpdatePayload.owner_user_id = resolvedClaimantUserId;
+        }
         await supabaseAdmin
           .from('animals')
-          .update({
-            status: dbStatus,
-            owner_name: owner_name || null,
-            owner_number: owner_number || null
-          })
+          .update(animUpdatePayload)
           .eq('animal_id', id);
       } catch (animUpdErr) {
         console.warn('[updateAnimalStatus] animals table update notice:', animUpdErr.message);
@@ -724,10 +763,16 @@ async function updateAnimalStatus(req, res) {
       const animTagLabel = `(${String(parseInt(rawTagDigits, 10) || 1)})`;
 
       // Search for matching resident user if owner/claimant details exist
-      const searchName = owner_name || latestRec?.claimant_name || '';
-      const searchPhone = owner_number || latestRec?.claimant_number || '';
+      const searchName = resolvedClaimantName !== undefined ? resolvedClaimantName : (latestRec?.claimant_name || '');
+      const searchPhone = resolvedClaimantNumber !== undefined ? resolvedClaimantNumber : (latestRec?.claimant_number || '');
+      const activeClaimantId = resolvedClaimantUserId !== undefined ? resolvedClaimantUserId : (latestRec?.claimant_user_id || null);
+      
       let targetResidentIds = [];
-      if (searchName || searchPhone) {
+      if (activeClaimantId) {
+        targetResidentIds.push(activeClaimantId);
+      }
+
+      if (targetResidentIds.length === 0 && (searchName || searchPhone)) {
         const { data: matchedUsers } = await supabaseAdmin
           .from('users')
           .select('user_id, given_name, last_name, phone_number, role');
@@ -893,30 +938,34 @@ async function updateAnimalStatus(req, res) {
 function isNameOrPhoneMatch(claimantName, claimantPhone, claimantUserId, user) {
   if (!user) return false;
 
-  // 1. User ID / Email match
+  // 1. Explicit User ID / Email match
   const cUser = (claimantUserId || '').trim().toLowerCase();
   const uId = (user.user_id || user.id || '').trim().toLowerCase();
   const uEmail = (user.email || '').trim().toLowerCase();
 
-  if (cUser && (cUser === uId || cUser === uEmail)) return true;
+  if (cUser) {
+    // If claimantUserId is explicitly set on the animal or impound record,
+    // ownership is STRICTLY bound to this user ID / email.
+    // Do NOT fall through to loose name fuzzy matching!
+    return (cUser === uId || cUser === uEmail);
+  }
 
-  // 2. Phone number match (clean digits, compare last 7+ digits)
+  // 2. Phone number match (clean digits, compare last 10+ digits or exact match)
   const cPhoneClean = (claimantPhone || '').replace(/\D/g, '');
   const uPhoneClean = (user.phone_number || '').replace(/\D/g, '');
 
   if (cPhoneClean.length >= 7 && uPhoneClean.length >= 7) {
-    if (cPhoneClean.endsWith(uPhoneClean.slice(-7)) || uPhoneClean.endsWith(cPhoneClean.slice(-7))) {
+    if (cPhoneClean === uPhoneClean || cPhoneClean.endsWith(uPhoneClean.slice(-10)) || uPhoneClean.endsWith(cPhoneClean.slice(-10))) {
       return true;
     }
   }
 
-  // 3. Robust Fuzzy Name Matching
+  // 3. Strict Exact Full Name Matching (ONLY for walk-in records without user_id)
   if (!claimantName) return false;
 
   const cleanStr = (str) => (str || '')
     .toLowerCase()
     .replace(/[^\w\s]/g, '') // remove dots, commas, dashes
-    .replace(/\b[a-z]\b/g, '') // remove single letter middle initials
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -926,31 +975,8 @@ function isNameOrPhoneMatch(claimantName, claimantPhone, claimantUserId, user) {
 
   if (!cNorm) return false;
 
-  // Direct normalized equality check
+  // Strict exact full-name equality (no loose substring / partial token matches)
   if (cNorm === uFullName || cNorm === uShortName) return true;
-
-  // Partial substring check
-  if (cNorm.includes(uShortName) || uShortName.includes(cNorm)) return true;
-
-  // Token-based matching
-  const cTokens = cNorm.split(' ').filter(w => w.length > 1);
-  const uTokens = uShortName.split(' ').filter(w => w.length > 1);
-
-  if (cTokens.length > 0 && uTokens.length > 0) {
-    const givenToken = cleanStr(user.given_name).split(' ').filter(w => w.length > 1)[0];
-    const lastToken = cleanStr(user.last_name).split(' ').filter(w => w.length > 1).pop();
-
-    if (givenToken && lastToken) {
-      const hasGiven = cTokens.some(t => t.includes(givenToken) || givenToken.includes(t));
-      const hasLast = cTokens.some(t => t.includes(lastToken) || lastToken.includes(t));
-      if (hasGiven && hasLast) return true;
-    }
-
-    const matchingTokens = uTokens.filter(uTok => cTokens.some(cTok => cTok.includes(uTok) || uTok.includes(cTok)));
-    if (matchingTokens.length >= 2 || (matchingTokens.length === uTokens.length && uTokens.length > 0)) {
-      return true;
-    }
-  }
 
   return false;
 }

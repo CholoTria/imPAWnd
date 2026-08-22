@@ -1073,10 +1073,20 @@
             const redemptionCard = document.getElementById('redemption-app-card');
             const adoptionCard = document.getElementById('adoption-app-card');
             if (status === 'adoptable') {
+              if (paymentBadgeReset) {
+                paymentBadgeReset.textContent = 'ADOPTION FORM';
+                paymentBadgeReset.className = 'w-full bg-[#10b981] text-white font-extrabold text-xs py-3.5 px-4 rounded-xl text-center uppercase tracking-widest shadow-md';
+                paymentBadgeReset.classList.remove('hidden');
+              }
               if (redemptionCard) redemptionCard.classList.add('hidden');
               if (adoptionCard) adoptionCard.classList.remove('hidden');
             } else {
               // Redeemable / Reclaimable
+              if (paymentBadgeReset) {
+                paymentBadgeReset.textContent = 'REDEMPTION FORM';
+                paymentBadgeReset.className = 'w-full bg-[#1E70B8] text-white font-extrabold text-xs py-3.5 px-4 rounded-xl text-center uppercase tracking-widest shadow-md';
+                paymentBadgeReset.classList.remove('hidden');
+              }
               if (redemptionCard) redemptionCard.classList.remove('hidden');
               if (adoptionCard) adoptionCard.classList.add('hidden');
             }
@@ -1099,6 +1109,7 @@
       const userDropdown = document.getElementById('user-suggestions-dropdown');
       let selectedUserAddress = '';
       let selectedUserPhone = '';
+      let selectedUserId = '';
       let lastFetchedResidents = [];
 
       let residentSearchTimer = null;
@@ -1106,6 +1117,7 @@
         searchUserInput.addEventListener('input', () => {
           clearTimeout(residentSearchTimer);
           selectedUserPhone = '';
+          selectedUserId = '';
           const query = searchUserInput.value.trim();
           // Hide inline warning when user starts typing
           const warning = document.getElementById('search-user-warning');
@@ -1136,7 +1148,7 @@
               if (userDropdown) {
                 if (residentsList.length > 0) {
                   userDropdown.innerHTML = residentsList.map(r => `
-                    <div class="user-suggestion-item px-3.5 py-2.5 hover:bg-blue-50/90 cursor-pointer flex items-center justify-between text-xs transition-all border-b border-slate-100/80 last:border-0 group" data-name="${r.name}" data-address="${r.address || ''}" data-phone="${r.phone || r.phone_number || ''}">
+                    <div class="user-suggestion-item px-3.5 py-2.5 hover:bg-blue-50/90 cursor-pointer flex items-center justify-between text-xs transition-all border-b border-slate-100/80 last:border-0 group" data-name="${r.name}" data-address="${r.address || ''}" data-phone="${r.phone || r.phone_number || ''}" data-id="${r.id || r.user_id || ''}">
                       <div class="flex items-center space-x-3 min-w-0">
                         <div class="w-7 h-7 rounded-full bg-blue-100/80 border border-blue-200 text-blue-700 font-extrabold text-xs flex items-center justify-center flex-shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-blue-600 group-hover:text-white transition-all">
                           ${(r.name || 'U').charAt(0).toUpperCase()}
@@ -1158,6 +1170,7 @@
                       searchUserInput.value = item.dataset.name;
                       selectedUserAddress = item.dataset.address || '';
                       selectedUserPhone = item.dataset.phone || '';
+                      selectedUserId = item.dataset.id || '';
                       userDropdown.classList.add('hidden');
                     });
                   });
@@ -1340,13 +1353,19 @@
           const badge = document.getElementById('payment-type-badge');
           const badgeText = (badge ? badge.textContent : '').trim().toLowerCase();
           const genWarning = document.getElementById('generate-form-warning');
+          
+          const isCurrentAdoptable = (currentSelectedAnimalObj && (currentSelectedAnimalObj.status || '').toLowerCase() === 'adoptable');
+          const isAdoption = badgeText ? badgeText.includes('adoption') : isCurrentAdoptable;
+
           if (!badgeText || badgeText === '') {
-            if (genWarning) genWarning.classList.remove('hidden');
-            return;
+            if (badge) {
+              badge.textContent = isAdoption ? 'ADOPTION FORM' : 'REDEMPTION FORM';
+              badge.className = `w-full ${isAdoption ? 'bg-[#10b981]' : 'bg-[#1E70B8]'} text-white font-extrabold text-xs py-3.5 px-4 rounded-xl text-center uppercase tracking-widest shadow-md`;
+              badge.classList.remove('hidden');
+            }
           }
           if (genWarning) genWarning.classList.add('hidden');
 
-          const isAdoption = badgeText.includes('adoption');
           const newStatus = isAdoption ? 'awaiting_adoption' : 'awaiting_redemption';
           const label = isAdoption ? 'Awaiting Adoption' : 'Awaiting Redemption';
           const formTypeLabel = isAdoption ? 'Adoption Form' : 'Redemption Form';
@@ -1361,15 +1380,19 @@
           statusEl.className = `text-xs font-extrabold ${isAdoption ? 'text-emerald-600' : 'text-blue-600'}`;
 
           // Store context for actual confirmation
-          if (!selectedUserPhone && lastFetchedResidents.length > 0) {
+          if (!selectedUserId && lastFetchedResidents.length > 0) {
             const match = lastFetchedResidents.find(r => (r.name || '').toLowerCase() === user.toLowerCase());
-            if (match) selectedUserPhone = match.phone || match.phone_number || '';
+            if (match) {
+              selectedUserId = match.id || match.user_id || '';
+              if (!selectedUserPhone) selectedUserPhone = match.phone || match.phone_number || '';
+            }
           }
 
           confirmPayModal.dataset.newStatus = newStatus;
           confirmPayModal.dataset.label = label;
           confirmPayModal.dataset.user = user;
           confirmPayModal.dataset.phone = selectedUserPhone || '';
+          confirmPayModal.dataset.userId = selectedUserId || '';
 
           confirmPayModal.classList.remove('hidden');
         });
@@ -1390,6 +1413,7 @@
           const label = confirmPayModal.dataset.label;
           const user = confirmPayModal.dataset.user;
           const phone = confirmPayModal.dataset.phone || '';
+          const claimantUserId = confirmPayModal.dataset.userId || null;
 
           // 1. Immediately close modal and switch views back to Pound Monitoring
           if (confirmPayModal) confirmPayModal.classList.add('hidden');
@@ -1425,6 +1449,10 @@
                   status: newStatus,
                   owner_name: user,
                   owner_number: phone,
+                  claimant_name: user,
+                  claimant_number: phone,
+                  claimant_user_id: claimantUserId,
+                  owner_user_id: claimantUserId,
                   barangay_caught: currentSelectedAnimalObj.barangay_caught || currentSelectedAnimalObj.barangay,
                   cage_no: currentSelectedAnimalObj.cage_no,
                   dog_cat_no: currentSelectedAnimalObj.dog_cat_no || currentSelectedAnimalObj.tag_no
@@ -1437,6 +1465,9 @@
                 currentSelectedAnimalObj.status = newStatus;
                 currentSelectedAnimalObj.owner_name = user;
                 currentSelectedAnimalObj.owner_number = phone;
+                currentSelectedAnimalObj.claimant_name = user;
+                currentSelectedAnimalObj.claimant_number = phone;
+                currentSelectedAnimalObj.claimant_user_id = claimantUserId;
               }
             } catch(e) { console.error('Status update failed:', e); }
           }

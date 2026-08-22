@@ -473,6 +473,7 @@
       const userDropdown = document.getElementById('user-suggestions-dropdown');
       let selectedUserAddress = '';
       let selectedUserPhone = '';
+      let selectedUserId = '';
       let lastFetchedResidents = [];
 
       let residentSearchTimer = null;
@@ -480,6 +481,7 @@
         searchUserInput.addEventListener('input', () => {
           clearTimeout(residentSearchTimer);
           selectedUserPhone = '';
+          selectedUserId = '';
           const query = searchUserInput.value.trim();
           if (!query) {
             if (userDropdown) {
@@ -507,7 +509,7 @@
               if (userDropdown) {
                 if (residentsList.length > 0) {
                   userDropdown.innerHTML = residentsList.map(r => `
-                    <div class="user-suggestion-item px-3.5 py-2.5 hover:bg-blue-50/90 cursor-pointer flex items-center justify-between text-xs transition-all border-b border-slate-100/80 last:border-0 group" data-name="${r.name}" data-address="${r.address || ''}" data-phone="${r.phone || r.phone_number || ''}">
+                    <div class="user-suggestion-item px-3.5 py-2.5 hover:bg-blue-50/90 cursor-pointer flex items-center justify-between text-xs transition-all border-b border-slate-100/80 last:border-0 group" data-name="${r.name}" data-address="${r.address || ''}" data-phone="${r.phone || r.phone_number || ''}" data-id="${r.id || r.user_id || ''}">
                       <div class="flex items-center space-x-3 min-w-0">
                         <div class="w-7 h-7 rounded-full bg-blue-100/80 border border-blue-200 text-blue-700 font-extrabold text-xs flex items-center justify-center flex-shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-blue-600 group-hover:text-white transition-all">
                           ${(r.name || 'U').charAt(0).toUpperCase()}
@@ -529,6 +531,7 @@
                       searchUserInput.value = item.dataset.name;
                       selectedUserAddress = item.dataset.address || '';
                       selectedUserPhone = item.dataset.phone || '';
+                      selectedUserId = item.dataset.id || '';
                       userDropdown.classList.add('hidden');
                     });
                   });
@@ -636,9 +639,12 @@
         const targetStatus = isAdoption ? 'awaiting_adoption' : 'awaiting_redemption';
 
         let userPhone = selectedUserPhone;
-        if (!userPhone && lastFetchedResidents.length > 0) {
+        if (!selectedUserId && lastFetchedResidents.length > 0) {
           const match = lastFetchedResidents.find(r => (r.name || '').toLowerCase() === user.toLowerCase());
-          if (match) userPhone = match.phone || match.phone_number || '';
+          if (match) {
+            selectedUserId = match.id || match.user_id || '';
+            if (!userPhone) userPhone = match.phone || match.phone_number || '';
+          }
         }
         if (!userPhone && currentAnimal) {
           userPhone = currentAnimal.owner_number || '';
@@ -650,7 +656,15 @@
               await fetch(`/api/profiling/animals/${currentAnimal.id}`, {
                 method: 'PATCH',
                 headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: targetStatus, owner_name: user, owner_number: userPhone })
+                body: JSON.stringify({
+                  status: targetStatus,
+                  owner_name: user,
+                  owner_number: userPhone,
+                  claimant_name: user,
+                  claimant_number: userPhone,
+                  claimant_user_id: selectedUserId || null,
+                  owner_user_id: selectedUserId || null
+                })
               });
             } catch(e) {}
           }
