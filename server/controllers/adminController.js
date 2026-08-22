@@ -709,11 +709,12 @@ async function createUser(req, res) {
       street,
       barangay,
       role,
+      id_type,
     } = req.body;
 
     // Validate fields
-    if (!given_name || !last_name || !sex || !email || !password || !role) {
-      return res.status(400).json({ error: 'First name, last name, sex, email, password, and role are required.' });
+    if (!given_name || !last_name || !sex || !email || !password || !role || !id_type || !id_type.trim()) {
+      return res.status(400).json({ error: 'First name, last name, sex, email, password, role, and valid ID are required.' });
     }
 
     // 1. Create in Supabase auth
@@ -763,7 +764,7 @@ async function createUser(req, res) {
       .from('verifications')
       .insert({
         user_id: userId,
-        id_type: 'National ID', // default or custom
+        id_type: id_type.trim(),
         verification_status: 'verified',
         verification_method: 'in-person', // admin added
         verified_at: new Date().toISOString(),
