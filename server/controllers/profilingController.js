@@ -378,19 +378,30 @@ async function createAnimal(req, res) {
 }
 
 /**
- * Helper to format animal tag numbers into standard #PAW - XXXX format.
+ * Helper to format animal tag numbers using UUID prefix before first dash (e.g., #PAW-20f022b3).
  */
-function formatTagNo(rawTag, fallbackId = 1) {
-  if (!rawTag) {
-    const num = String(fallbackId).replace(/[^0-9]/g, '') || '1';
-    return `#PAW - ${num.padStart(4, '0')}`;
+function formatTagNo(rawTag, fallbackId = '') {
+  const idStr = String(fallbackId || rawTag || '').trim();
+  if (idStr && idStr.includes('-')) {
+    const prefix = idStr.split('-')[0].trim();
+    if (prefix && prefix.toLowerCase() !== '#paw' && prefix.toLowerCase() !== 'paw') {
+      return `#PAW-${prefix}`;
+    }
   }
-  const str = String(rawTag).trim();
-  const digits = str.replace(/[^0-9]/g, '');
-  if (digits) {
-    return `#PAW - ${digits.padStart(4, '0')}`;
+  if (rawTag) {
+    const rawStr = String(rawTag).trim();
+    if (rawStr.includes('-')) {
+      const parts = rawStr.split('-');
+      if (parts[0].trim().toLowerCase() === '#paw' || parts[0].trim().toLowerCase() === 'paw') {
+        const afterPaw = parts.slice(1).join('-').trim();
+        const sub = afterPaw.includes('-') ? afterPaw.split('-')[0].trim() : afterPaw;
+        return `#PAW-${sub}`;
+      }
+      return `#PAW-${parts[0].trim()}`;
+    }
+    return rawStr.startsWith('#') ? rawStr : `#PAW-${rawStr}`;
   }
-  return str;
+  return idStr ? `#PAW-${idStr}` : '#PAW-Unknown';
 }
 
 /**

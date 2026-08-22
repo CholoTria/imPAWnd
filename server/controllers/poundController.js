@@ -41,16 +41,28 @@ loadSettings();
 
 async function getPoundPopulation() {
   try {
-    const { data: recordsData, error } = await supabaseAdmin.from('impound_records').select('*');
+    const { data: recordsData, error } = await supabaseAdmin
+      .from('impound_records')
+      .select('*')
+      .order('intake_at', { ascending: false });
+      
     if (error || !recordsData) return 0;
 
-    // Filter active animals currently in pound
-    const activeRecords = recordsData.filter(rec => {
-      const st = (rec.status || 'impounded').toLowerCase();
-      return !['redeemed', 'adopted', 'euthanized', 'claimed'].includes(st);
+    // Group by animal_id to get only the latest active record per animal
+    const latestRecsByAnimal = {};
+    recordsData.forEach(rec => {
+      const aId = String(rec.animal_id);
+      if (!latestRecsByAnimal[aId]) {
+        latestRecsByAnimal[aId] = rec;
+      }
     });
 
-    return activeRecords.length;
+    const activeAnimals = Object.values(latestRecsByAnimal).filter(rec => {
+      const st = (rec.status || 'impounded').toLowerCase().trim();
+      return !['redeemed', 'adopted', 'deceased', 'euthanized', 'claimed'].includes(st);
+    });
+
+    return activeAnimals.length;
   } catch (e) {
     console.warn('[getPoundPopulation] Warning:', e.message);
     return 0;

@@ -1275,8 +1275,17 @@
         }
       });
 
+      function getAnimalIdPrefix(animal) {
+        const rawId = String(animal?.id || animal?.animal_id || '').trim();
+        if (rawId && rawId.includes('-')) {
+          return rawId.split('-')[0].trim();
+        }
+        return rawId || '0000';
+      }
+
       function renderAnimalCard(animal) {
-        const tagNo = animal.tag_no || '#PAW - 0000';
+        const idPrefix = getAnimalIdPrefix(animal);
+        const tagNo = `#PAW-${idPrefix}`;
         const type = animal.animal_type || animal.type ? capitalizeFirst(animal.animal_type || animal.type) : 'Dog';
         const sex = animal.sex ? capitalizeFirst(animal.sex) : 'Unknown';
         const breed = animal.breed ? capitalizeFirst(animal.breed) : 'Unknown';

@@ -789,12 +789,20 @@
         return str;
       }
 
+      function getAnimalIdPrefix(animal, index) {
+        const rawId = String(animal?.id || animal?.animal_id || '').trim();
+        if (rawId && rawId.includes('-')) {
+          return rawId.split('-')[0].trim();
+        }
+        return rawId || String(index + 1);
+      }
+
       function renderAnimalCard(animal, index) {
-        const rawNum = ((animal.tag_no || animal.dog_cat_no || '').replace(/[^0-9]/g, '') || String(index + 1));
-        const numStr = String(parseInt(rawNum, 10) || (index + 1));
-        const tagNo = numStr;
-        const dogCatNoDigits = animal.dog_cat_no ? String(animal.dog_cat_no).replace(/[^0-9]/g, '') : '';
-        const dogCatNo = dogCatNoDigits ? String(parseInt(dogCatNoDigits, 10)) : numStr;
+        const prefixId = getAnimalIdPrefix(animal, index);
+        const rawDogCatNo = animal.dog_cat_no || animal.tag_no;
+        const dogCatNoDigits = rawDogCatNo ? String(rawDogCatNo).replace(/[^0-9]/g, '') : '';
+        const dogCatNo = dogCatNoDigits ? String(parseInt(dogCatNoDigits, 10)) : String(rawDogCatNo || (index + 1));
+        const tagNo = dogCatNo;
         const cageNo = formatTagNo(animal.cage_no, index + 1);
         const breed = animal.breed || 'Unknown';
         const type = animal.animal_type || 'Dog';
@@ -883,7 +891,7 @@
 
             if (impoundRecordsModalOverlay) impoundRecordsModalOverlay.classList.add('hidden');
 
-            document.getElementById('modal-tag-title').innerText = `(Dog/Cat No. ${dogCatNo})`;
+            document.getElementById('modal-tag-title').innerText = `(${tagNo})`;
             document.getElementById('modal-animal-img').src = photoSrc;
             document.getElementById('modal-type').textContent = type;
             document.getElementById('modal-sex').textContent = sex;

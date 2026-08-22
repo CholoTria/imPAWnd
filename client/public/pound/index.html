@@ -893,6 +893,14 @@
       }
     }
 
+    function getAnimalIdPrefix(animal, idx) {
+      const rawId = String(animal?.id || animal?.animal_id || '').trim();
+      if (rawId && rawId.includes('-')) {
+        return rawId.split('-')[0].trim();
+      }
+      return rawId || String(idx + 1);
+    }
+
     /* ─── Fetch Dogs from Backend ─── */
     async function loadDogsFromBackend() {
       try {
@@ -927,24 +935,32 @@
             ['redeemable', 'reclaimable', 'adoptable', 'awaiting_redemption', 'awaiting_adoption', 'impounded'].includes(a.status)
           );
 
-          dogs = activeAnimals.map((a, idx) => ({
-            id: a.id || idx + 1,
-            tag: formatTagNo(a.tag_no || a.dog_cat_no, idx + 1),
-            breed: a.breed ? capitalizeFirst(a.breed) : 'Unknown Breed',
-            name: a.name || '-',
-            type: a.animal_type || a.type ? capitalizeFirst(a.animal_type || a.type) : 'Dog',
-            sex: a.sex ? capitalizeFirst(a.sex) : 'Unknown',
-            color: a.primary_color ? capitalizeFirst(a.primary_color) : 'Unknown',
-            location: a.barangay_caught || a.barangay || 'Orani Pound',
-            cageNo: a.cage_no || '1',
-            date: formatDateDisplay(a.intake_date || a.created_at),
-            intakeTimestamp: (a.intake_date || a.created_at) ? new Date(a.intake_date || a.created_at).getTime() : Date.now(),
-            createdAt: a.created_at ? formatDateDisplay(a.created_at) : '-',
-            status: a.status,
-            characteristics: a.characteristics ? capitalizeFirst(a.characteristics) : 'No specific physical characteristics noted.',
-            image: a.photo_url || (a.animal_type === 'Cat' ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80'),
-            owner: a.owner_name || '-'
-          }));
+          dogs = activeAnimals.map((a, idx) => {
+            const rawDogCat = a.dog_cat_no || a.tag_no;
+            const dogCatDigits = rawDogCat ? String(rawDogCat).replace(/[^0-9]/g, '') : '';
+            const dogCatNo = dogCatDigits ? String(parseInt(dogCatDigits, 10)) : String(rawDogCat || (idx + 1));
+            const prefixId = getAnimalIdPrefix(a, idx);
+
+            return {
+              id: a.id || idx + 1,
+              tag: dogCatNo,
+              prefixId: prefixId,
+              breed: a.breed ? capitalizeFirst(a.breed) : 'Unknown Breed',
+              name: a.name || '-',
+              type: a.animal_type || a.type ? capitalizeFirst(a.animal_type || a.type) : 'Dog',
+              sex: a.sex ? capitalizeFirst(a.sex) : 'Unknown',
+              color: a.primary_color ? capitalizeFirst(a.primary_color) : 'Unknown',
+              location: a.barangay_caught || a.barangay || 'Orani Pound',
+              cageNo: a.cage_no || '1',
+              date: formatDateDisplay(a.intake_date || a.created_at),
+              intakeTimestamp: (a.intake_date || a.created_at) ? new Date(a.intake_date || a.created_at).getTime() : Date.now(),
+              createdAt: a.created_at ? formatDateDisplay(a.created_at) : '-',
+              status: a.status,
+              characteristics: a.characteristics ? capitalizeFirst(a.characteristics) : 'No specific physical characteristics noted.',
+              image: a.photo_url || (a.animal_type === 'Cat' ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80'),
+              owner: a.owner_name || '-'
+            };
+          });
 
           // Calculate counters
           const redeemableCount = dogs.filter(d => d.status === 'redeemable' || d.status === 'reclaimable').length;
@@ -1272,7 +1288,7 @@
       if (!dog) return;
 
       selectedDogId = id;
-      if ($('modal-header-tag')) $('modal-header-tag').textContent = `Dog/Cat No. ${dog.tag}`;
+      if ($('modal-header-tag')) $('modal-header-tag').textContent = `(#PAW-${dog.prefixId || dog.tag})`;
 
       if ($('modal-animal-id')) $('modal-animal-id').textContent = dog.tag;
       if ($('modal-cage-no')) $('modal-cage-no').textContent = dog.location || '-';

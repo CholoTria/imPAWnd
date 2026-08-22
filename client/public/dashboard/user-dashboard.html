@@ -1374,6 +1374,30 @@
             img.className = 'max-h-full max-w-full object-contain p-3 cursor-pointer hover:scale-105 transition-transform';
           }
 
+          function formatTagNo(rawTag, fallbackId = '') {
+            const idStr = String(fallbackId || rawTag || '').trim();
+            if (idStr && idStr.includes('-')) {
+              const prefix = idStr.split('-')[0].trim();
+              if (prefix && prefix.toLowerCase() !== '#paw' && prefix.toLowerCase() !== 'paw') {
+                return `#PAW-${prefix}`;
+              }
+            }
+            if (rawTag) {
+              const rawStr = String(rawTag).trim();
+              if (rawStr.includes('-')) {
+                const parts = rawStr.split('-');
+                if (parts[0].trim().toLowerCase() === '#paw' || parts[0].trim().toLowerCase() === 'paw') {
+                  const afterPaw = parts.slice(1).join('-').trim();
+                  const sub = afterPaw.includes('-') ? afterPaw.split('-')[0].trim() : afterPaw;
+                  return `#PAW-${sub}`;
+                }
+                return `#PAW-${parts[0].trim()}`;
+              }
+              return rawStr.startsWith('#') ? rawStr : `#PAW-${rawStr}`;
+            }
+            return idStr ? `#PAW-${idStr}` : '#PAW-Unknown';
+          }
+
           function renderOwnedAnimalsGrid(animals) {
             const grid = $('pets-grid');
             if (!grid) return;
@@ -1399,9 +1423,7 @@
                 ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&q=80'
                 : 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&q=80';
               const imgSrc = pet.photo_url || pet.picture_of_animal || defaultImg;
-              const rawTagVal = pet.dog_cat_no || pet.tag_no || String(pet.id || 1);
-              const tagDigits = String(rawTagVal).replace(/[^0-9]/g, '');
-              const tagNo = tagDigits ? String(parseInt(tagDigits, 10) || 1) : String(rawTagVal);
+              const tagNo = formatTagNo(pet.tag_no || pet.dog_cat_no, pet.id);
 
 
 

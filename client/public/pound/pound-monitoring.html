@@ -705,8 +705,20 @@
         return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
       }
 
+      function getAnimalIdPrefix(animal, num) {
+        const rawId = String(animal?.id || animal?.animal_id || '').trim();
+        if (rawId && rawId.includes('-')) {
+          return rawId.split('-')[0].trim();
+        }
+        return rawId || String(num);
+      }
+
       function renderMonitoringCard(animal, num) {
-        const tagNo = formatTagNo(animal.dog_cat_no || animal.tag_no, num);
+        const prefixId = getAnimalIdPrefix(animal, num);
+        const rawDogCatNo = animal.dog_cat_no || animal.tag_no;
+        const dogCatNoDigits = rawDogCatNo ? String(rawDogCatNo).replace(/[^0-9]/g, '') : '';
+        const dogCatNo = dogCatNoDigits ? String(parseInt(dogCatNoDigits, 10)) : String(rawDogCatNo || num);
+        const tagNo = dogCatNo;
         const type = animal.animal_type || animal.type ? capitalizeFirst(animal.animal_type || animal.type) : 'Dog';
         const sex = animal.sex ? capitalizeFirst(animal.sex) : 'Unknown';
         const breed = animal.breed ? capitalizeFirst(animal.breed) : 'Unknown';
@@ -750,6 +762,7 @@
         const card = document.createElement('article');
         card.className = 'animal-card bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs';
         card.dataset.tag = tagNo;
+        card.dataset.prefixId = prefixId;
         card.dataset.type = type.toLowerCase();
         card.dataset.status = status.toLowerCase();
         card.dataset.animalId = animal.id || '';
@@ -1261,8 +1274,8 @@
             const breed = breedEl ? breedEl.textContent.trim() : '-';
 
             // Populate modal fields
-            const formattedTagDisplay = formatTagNo(tag);
-            document.getElementById('modal-tag-title').innerText = `(${formattedTagDisplay})`;
+            const prefixId = card.dataset.prefixId || getAnimalIdPrefix(null, tag);
+            document.getElementById('modal-tag-title').innerText = `(#PAW-${prefixId})`;
             document.getElementById('modal-animal-img').src = imgSrc;
             const modalImgBg = document.getElementById('modal-animal-img-bg');
             if (modalImgBg) modalImgBg.src = imgSrc;
@@ -1272,7 +1285,7 @@
             document.getElementById('modal-color').textContent = color;
             document.getElementById('modal-characteristics').textContent = characteristics;
             const modalDogCatNoEl = document.getElementById('modal-dog-cat-no');
-            if (modalDogCatNoEl) modalDogCatNoEl.textContent = formattedTagDisplay;
+            if (modalDogCatNoEl) modalDogCatNoEl.textContent = tag;
             const modalCageNoEl = document.getElementById('modal-cage-no');
             if (modalCageNoEl) modalCageNoEl.textContent = card.dataset.cageNo || '-';
             const modalBarangayEl = document.getElementById('modal-barangay');
