@@ -712,29 +712,38 @@ async function createUser(req, res) {
       id_type,
     } = req.body;
 
-    // Validate fields
+    // Validate required fields
     if (!given_name || !last_name || !sex || !email || !password || !role || !id_type || !id_type.trim()) {
       return res.status(400).json({ error: 'First name, last name, sex, email, password, role, and valid ID are required.' });
     }
 
+    if (password.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters long.' });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
     // 1. Create in Supabase auth
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
-      email,
+      email: normalizedEmail,
       password,
       email_confirm: true,
     });
 
     if (authError) {
-      if (authError.message.toLowerCase().includes('already registered') ||
-        authError.message.toLowerCase().includes('already exists')) {
+      console.error('[createUser] authError:', authError);
+      const msg = authError.message || '';
+      if (msg.toLowerCase().includes('already registered') ||
+        msg.toLowerCase().includes('already exists') ||
+        msg.toLowerCase().includes('email address has already been registered')) {
         return res.status(409).json({ error: 'An account with this email already exists.' });
       }
-      throw authError;
+      return res.status(400).json({ error: msg || 'Failed to create user in authentication service.' });
     }
 
     const userId = authData.user.id;
 
-    // 2. Create profile
+    // 2. Create profile in users table
     const { error: profileError } = await supabaseAdmin
       .from('users')
       .insert({
@@ -743,7 +752,7 @@ async function createUser(req, res) {
         last_name,
         middle_name: middle_name || null,
         sex,
-        email,
+        email: normalizedEmail,
         phone_number: phone_number || null,
         house_number: house_number || null,
         street: street || null,
@@ -754,12 +763,14 @@ async function createUser(req, res) {
       });
 
     if (profileError) {
-      // rollback
-      await supabaseAdmin.auth.admin.deleteUser(userId);
-      throw profileError;
+      console.error('[createUser] profileError:', profileError);
+      // Rollback: delete auth user if profile insertion failed
+      await supabaseAdmin.auth.admin.deleteUser(userId).catch(() => {});
+      return res.status(400).json({ error: profileError.message || 'Failed to save user profile.' });
     }
 
     // 3. Create a verification record for record-keeping
+    const adminUserId = req.user?.user_id || req.user?.id || null;
     const { error: verificationError } = await supabaseAdmin
       .from('verifications')
       .insert({
@@ -768,11 +779,11 @@ async function createUser(req, res) {
         verification_status: 'verified',
         verification_method: 'in-person', // admin added
         verified_at: new Date().toISOString(),
-        verified_by: req.user.user_id,
+        verified_by: adminUserId,
       });
 
     if (verificationError) {
-      console.warn('Failed to insert verification log for admin-created user:', verificationError);
+      console.warn('[createUser] verification log warning:', verificationError.message || verificationError);
     }
 
     return res.status(201).json({
@@ -780,14 +791,14 @@ async function createUser(req, res) {
       user: {
         id: userId,
         name: `${given_name} ${last_name}`,
-        email,
+        email: normalizedEmail,
         role,
       }
     });
 
   } catch (err) {
-    console.error('[createUser] error:', err);
-    return res.status(500).json({ error: 'Failed to create user account.' });
+    console.error('[createUser] unhandled error:', err);
+    return res.status(500).json({ error: err.message || 'Failed to create user account.' });
   }
 }
 

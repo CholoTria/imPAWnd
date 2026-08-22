@@ -741,6 +741,7 @@
                     d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                 </svg>
                 <input name="phone_number" type="tel" placeholder="+63 9123456789" value="+63 " maxlength="14" required
+                  pattern="^\+63\s?9\d{9}$" title="Phone number must start with +63 9 followed by 9 digits (10 digits total after +63)"
                   class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all">
               </div>
             </div>
@@ -804,6 +805,7 @@
                 <option value="Tagumpay">Tagumpay</option>
                 <option value="Tala">Tala</option>
                 <option value="Talimundoc">Talimundoc</option>
+                <option value="Tapulao">Tapulao</option>
                 <option value="Tenejero">Tenejero</option>
                 <option value="Tugatog">Tugatog</option>
                 <option value="Wawa">Wawa</option>
@@ -828,10 +830,10 @@
               <select name="role" required
                 class="custom-select w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-500 transition-all font-semibold text-slate-700 shadow-2xs">
                 <option value="">Select role</option>
-                <option value="Admin">Admin</option>
                 <option value="Resident">Resident</option>
                 <option value="Dog Catcher">Dog Catcher</option>
                 <option value="Caretaker">Caretaker</option>
+                <option value="Admin">Admin</option>
               </select>
             </div>
             <div>
@@ -3477,6 +3479,14 @@
         showToast('error', 'Please fill in all required fields including Valid ID.');
         return;
       }
+
+      const phoneDigits = (data.phone_number || '').replace(/\D/g, '');
+      const valid10Digits = (phoneDigits.startsWith('63') && phoneDigits.length === 12) || (phoneDigits.startsWith('09') && phoneDigits.length === 11);
+      if (!valid10Digits) {
+        showToast('error', 'Phone number must contain exactly 10 digits after +63 (e.g., +63 9123456789).');
+        return;
+      }
+
       if (data.password.length < 8) {
         showToast('error', 'Password must be at least 8 characters.');
         return;

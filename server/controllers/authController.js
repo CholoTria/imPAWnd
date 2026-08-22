@@ -702,8 +702,8 @@ async function changePassword(req, res) {
       return res.status(400).json({ error: 'New password must be different from current password.' });
     }
 
-    if (current_password.length > 23) {
-      return res.status(400).json({ error: 'Current password cannot exceed 23 characters.' });
+    if (current_password.length > 40) {
+      return res.status(400).json({ error: 'Current password cannot exceed 40 characters.' });
     }
 
     if (new_password.length < 8) {

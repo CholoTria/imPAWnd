@@ -1036,7 +1036,7 @@
             <label class="text-[10px] font-bold text-slate-500 uppercase">Current Password <span
                 class="text-rose-500">*</span></label>
             <div class="relative">
-              <input type="password" id="current-password" name="current_password" required maxlength="23"
+              <input type="password" id="current-password" name="current_password" required maxlength="40"
                 class="w-full pl-4 pr-11 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 outline-none text-sm transition-all">
               <button type="button" onclick="togglePasswordVisibility('current-password', this)"
                 aria-label="Toggle current password visibility"
@@ -2081,8 +2081,8 @@
               $('current-password')?.focus();
               return;
             }
-            if (currentPassword.length > 23) {
-              showToast('Current password cannot exceed 23 characters.', 'error');
+            if (currentPassword.length > 40) {
+              showToast('Current password cannot exceed 40 characters.', 'error');
               return;
             }
             if (!newPassword) {
