@@ -2,6 +2,40 @@ const { supabaseAdmin } = require('../config/supabaseAdmin');
 const { capitalizeFirst, formatCapitalizedReason } = require('../utils/textFormatter');
 const { isUserOnline } = require('../utils/presenceTracker');
 
+function formatUserFullName(user) {
+  if (!user) return null;
+  return [user.given_name, user.middle_name, user.last_name].filter(Boolean).join(' ') || null;
+}
+
+function pickBestVerificationRecord(records) {
+  if (!records || records.length === 0) return null;
+
+  const sorted = [...records].sort((a, b) => {
+    const ta = new Date(a.verified_at || a.submitted_at || a.created_at || 0).getTime();
+    const tb = new Date(b.verified_at || b.submitted_at || b.created_at || 0).getTime();
+    return tb - ta;
+  });
+
+  return sorted.find(v => v.verification_status === 'verified')
+    || sorted.find(v => v.verification_method)
+    || sorted[0];
+}
+
+function buildVerificationMap(verifs) {
+  const byUser = {};
+  (verifs || []).forEach(v => {
+    const key = String(v.user_id);
+    if (!byUser[key]) byUser[key] = [];
+    byUser[key].push(v);
+  });
+
+  const map = {};
+  Object.entries(byUser).forEach(([userId, records]) => {
+    map[userId] = pickBestVerificationRecord(records);
+  });
+  return map;
+}
+
 /**
  * Helper to fetch latest suspension details (reason, date, admin) for a user
  */
@@ -98,7 +132,7 @@ async function getUsers(req, res) {
 
     let query = supabaseAdmin
       .from('users')
-      .select('*', { count: 'exact' });
+      .select('*, verifications:verifications!verifications_user_id_fkey(*)', { count: 'exact' });
 
     // Filter by account_status if specified
     if (account_status) {
@@ -136,21 +170,24 @@ async function getUsers(req, res) {
     if (error) throw error;
 
     const users = data || [];
-    const userIds = users.map(u => u.user_id);
+    const userIds = users.map(u => u.user_id).filter(Boolean);
 
-    // 1. Fetch latest verification records in ONE single batch query
-    let verifMap = {};
-    if (userIds.length > 0) {
-      const { data: verifs } = await supabaseAdmin
-        .from('verifications')
-        .select('*')
-        .in('user_id', userIds)
-        .order('submitted_at', { ascending: false });
+    // Collect all verifier IDs directly from each user's joined verifications
+    const verifierIds = [];
+    users.forEach(u => {
+      const v = pickBestVerificationRecord(u.verifications);
+      if (v?.verified_by) verifierIds.push(v.verified_by);
+    });
+    const uniqueVerifierIds = [...new Set(verifierIds.filter(Boolean))];
 
-      (verifs || []).forEach(v => {
-        if (!verifMap[v.user_id]) {
-          verifMap[v.user_id] = v; // Keep latest
-        }
+    let verifierNamesMap = {};
+    if (uniqueVerifierIds.length > 0) {
+      const { data: verifiers } = await supabaseAdmin
+        .from('users')
+        .select('user_id, given_name, middle_name, last_name')
+        .in('user_id', uniqueVerifierIds);
+      (verifiers || []).forEach(a => {
+        verifierNamesMap[String(a.user_id)] = formatUserFullName(a);
       });
     }
 
@@ -215,7 +252,9 @@ async function getUsers(req, res) {
       let idFront = null;
       let idBack = null;
 
-      const verif = verifMap[u.user_id];
+      const verif = pickBestVerificationRecord(u.verifications);
+      let verificationMethod = null;
+      let verifiedByName = null;
       if (verif) {
         if (verif.verification_status === 'verified') idStatus = 'Verified';
         else if (verif.verification_status === 'rejected') {
@@ -227,6 +266,8 @@ async function getUsers(req, res) {
         idType = verif.id_type;
         idFront = verif.id_picture_front_url;
         idBack = verif.id_picture_back_url;
+        verificationMethod = verif.verification_method || null;
+        verifiedByName = verif.verified_by ? (verifierNamesMap[String(verif.verified_by)] || verifierNamesMap[verif.verified_by] || null) : null;
       }
 
       const isOnline = isUserOnline(u.user_id);
@@ -243,6 +284,8 @@ async function getUsers(req, res) {
           id_type: idType,
           id_picture_front_url: idFront,
           id_picture_back_url: idBack,
+          verification_method: verificationMethod,
+          verified_by_name: verifiedByName,
           suspension_reason: details?.suspension_reason || null,
           suspended_at: details?.suspended_at || null,
           suspended_by: details?.suspended_by || null,
@@ -260,6 +303,8 @@ async function getUsers(req, res) {
         id_type: idType,
         id_picture_front_url: idFront,
         id_picture_back_url: idBack,
+        verification_method: verificationMethod,
+        verified_by_name: verifiedByName,
         account_status: u.account_status || 'Active',
         suspension_reason: null,
         suspended_at: null,
@@ -366,8 +411,25 @@ async function getVerificationRequests(req, res) {
 
     if (error) throw error;
 
+    const verifierIds = [...new Set((data || []).map(r => r.verified_by).filter(Boolean))];
+    let verifierNamesMap = {};
+    if (verifierIds.length > 0) {
+      const { data: verifiers } = await supabaseAdmin
+        .from('users')
+        .select('user_id, given_name, middle_name, last_name')
+        .in('user_id', verifierIds);
+      (verifiers || []).forEach(a => {
+        verifierNamesMap[a.user_id] = formatUserFullName(a);
+      });
+    }
+
+    const requests = (data || []).map(r => ({
+      ...r,
+      verified_by_name: r.verified_by ? (verifierNamesMap[r.verified_by] || null) : null,
+    }));
+
     return res.json({
-      requests: data,
+      requests,
       total: count,
       page: parseInt(page),
       limit: parseInt(limit),

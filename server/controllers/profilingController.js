@@ -255,9 +255,10 @@ async function createAnimal(req, res) {
     const finalPhotoUrl = photoUrl;
 
     // 2. Insert NEW active record into Transactional `impound_records` Table
-    const claimantUser = req.user || null;
-    const claimantName = claimantUser ? ([claimantUser.given_name, claimantUser.last_name].filter(Boolean).join(' ') || claimantUser.email) : null;
-    const claimantPhone = claimantUser ? (claimantUser.phone_number || null) : null;
+    const submittingUserId = req.user ? req.user.user_id : 'Caretaker';
+    const explicitClaimantName = req.body.claimant_name || req.body.owner_name || null;
+    const explicitClaimantPhone = req.body.claimant_number || req.body.owner_number || null;
+    const explicitClaimantUserId = req.body.claimant_user_id || req.body.owner_user_id || null;
 
     const { data: insertedRecord, error: recErr } = await supabaseAdmin
       .from('impound_records')
@@ -266,10 +267,10 @@ async function createAnimal(req, res) {
         dog_cat_no: saveDogCatNo,
         cage_no: saveCageNo,
         barangay_caught: bgy,
-        submitted_by: claimantUser ? claimantUser.user_id : 'Caretaker',
-        claimant_user_id: claimantUser ? claimantUser.user_id : null,
-        claimant_name: claimantName,
-        claimant_number: claimantPhone,
+        submitted_by: submittingUserId,
+        claimant_user_id: explicitClaimantUserId,
+        claimant_name: explicitClaimantName,
+        claimant_number: explicitClaimantPhone,
         status: targetStatus,
         intake_at: nowIso
       })
@@ -309,9 +310,9 @@ async function createAnimal(req, res) {
       const animTagNum = String(parseInt(rawDigits, 10) || 1);
       const displayTag = `(${animTagNum})`;
 
-      const searchName = claimantName || req.body.owner_name || '';
-      const searchPhone = claimantPhone || req.body.owner_number || '';
-      const searchUserId = claimantUser ? claimantUser.user_id : (req.body.claimant_user_id || req.body.owner_user_id || null);
+      const searchName = explicitClaimantName || '';
+      const searchPhone = explicitClaimantPhone || '';
+      const searchUserId = explicitClaimantUserId || null;
 
       let targetResidentIds = [];
       if (searchUserId) {

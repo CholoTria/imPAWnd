@@ -1916,8 +1916,10 @@
           street: u.street,
           barangay: u.barangay,
           vstatus: idStatus,
-          vmethod: 'System Record',
-          vby: 'Admin Panel',
+          vmethod: u.verification_method || null,
+          vby: u.verified_by_name || null,
+          verification_method: u.verification_method || null,
+          verified_by_name: u.verified_by_name || null,
           suspension_history: u.suspension_history || []
         };
       });
@@ -2082,8 +2084,8 @@
           house: u.house_number,
           street: u.street,
           barangay: u.barangay,
-          vmethod: r.verification_method || 'System Record',
-          vby: 'Admin Panel',
+          vmethod: r.verification_method || null,
+          vby: r.verified_by_name || null,
           idtype: r.id_type || 'National ID',
           imgFront: r.id_picture_front_url || 'https://via.placeholder.com/400x250?text=No+ID+Image',
           imgBack: r.id_picture_back_url || 'https://via.placeholder.com/400x250?text=No+ID+Image',
@@ -2313,6 +2315,7 @@
 
     function openDetailsModal(user) {
       if (!user) return;
+      console.log('[openDetailsModal User Details]:', user);
       currentDetailsRow = user;
       const labelMap = {
         'unverified': 'Unverified',
@@ -2340,8 +2343,8 @@
       setTxt('d-barangay', user.barangay);
       setTxt('d-role', user.role);
       setTxt('d-vstatus', formattedStatus);
-      setTxt('d-vmethod', user.vmethod);
-      setTxt('d-vby', user.vby);
+      setTxt('d-vmethod', user.vmethod || user.verification_method || '—');
+      setTxt('d-vby', user.vby || user.verified_by_name || '—');
 
       const vsBadge = document.getElementById('d-vstatus');
       if (vsBadge) {
@@ -2639,8 +2642,8 @@
       document.getElementById('v-street').textContent   = user.street   || '—';
       document.getElementById('v-barangay').textContent = user.barangay || '—';
       document.getElementById('v-role').textContent     = user.role     || '—';
-      document.getElementById('v-idtype').textContent   = user.idtype   || 'National ID';
-      document.getElementById('v-vmethod').textContent  = user.vmethod  || '—';
+      document.getElementById('v-idtype').textContent   = user.idtype   || user.id_type || 'National ID';
+      document.getElementById('v-vmethod').textContent  = user.vmethod  || user.verification_method || '—';
 
       const vsBadge = document.getElementById('v-vstatus');
       vsBadge.textContent = formattedStatus;

@@ -107,8 +107,10 @@ async function register(req, res) {
       throw verificationError;
     }
 
-    // ── 6. Send Verification Request Email ─────────────────────────────────────
-    await sendWelcomePendingEmail(email, given_name);
+    // ── 6. Send welcome email in the background (do not block the HTTP response) ─
+    sendWelcomePendingEmail(email, given_name).catch((mailErr) => {
+      console.error('[register] Welcome email failed (account was still created):', mailErr.message);
+    });
 
     // ── 7. Respond with success ────────────────────────────────────────────────
     return res.status(201).json({

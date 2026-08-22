@@ -136,9 +136,19 @@ app.get('/{*path}', (req, res) => {
 });
 
 // ─── Start Server ─────────────────────────────────────────────────────────────
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`\n🐾 imPAWnd server running at http://localhost:${PORT}`);
   console.log(`   Health check: http://localhost:${PORT}/api/health`);
   console.log(`   Schema endpoint: http://localhost:${PORT}/api/dev/schema`);
   console.log(`   Users endpoint: http://localhost:${PORT}/api/dev/users\n`);
 });
+
+// Graceful shutdown to release port on Windows / nodemon restarts
+function handleShutdown(signal) {
+  server.close(() => {
+    process.exit(0);
+  });
+}
+
+process.on('SIGINT', () => handleShutdown('SIGINT'));
+process.on('SIGTERM', () => handleShutdown('SIGTERM'));
