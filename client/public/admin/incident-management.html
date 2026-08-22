@@ -458,10 +458,10 @@
   <!-- ═══════════════════════════════════════════════════════════════════
        INCIDENT DETAILS MODAL
   ════════════════════════════════════════════════════════════════════════ -->
-  <div id="details-modal"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div
-      class="bg-white rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col relative border border-slate-200/50">
+  <div id="details-modal" onclick="if(event.target === this) closeModal()"
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer">
+    <div onclick="event.stopPropagation()"
+      class="bg-white rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col relative border border-slate-200/50 cursor-default">
 
       <!-- Close -->
       <button onclick="closeModal()"
@@ -676,16 +676,11 @@
           </div>
         </div>
 
-        <!-- Status update control -->
-        <div class="border-t border-slate-200/60 pt-5 space-y-3">
+        <!-- Status Display (Read-Only) -->
+        <div class="border-t border-slate-200/60 pt-5 space-y-2">
           <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Status</p>
-          <div class="relative w-full max-w-xs">
-            <select id="modal-status-selector" onchange="updateIncidentStatusCall()"
-              class="custom-select w-full bg-white border border-slate-200 rounded-xl pl-3.5 pr-10 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs transition-all">
-              <option value="in-progress">In Progress</option>
-              <option value="accomplished">Resolved</option>
-              <option value="unsuccessful">Unsuccessful</option>
-            </select>
+          <div id="modal-status-display">
+            <!-- Populated dynamically -->
           </div>
         </div>
 
@@ -1219,8 +1214,18 @@
           selector.appendChild(option);
         });
 
-        // Setup status dropdown selection
-        document.getElementById('modal-status-selector').value = selectedIncident.status;
+        // Populate read-only status display badge
+        const statusVal = (selectedIncident.status || '').toLowerCase();
+        let statusBadgeHtml = '';
+        if (statusVal === 'in-progress' || statusVal === 'active') {
+          statusBadgeHtml = `<span class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200/60 shadow-2xs"><span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span><span>In Progress</span></span>`;
+        } else if (statusVal === 'accomplished' || statusVal === 'resolved') {
+          statusBadgeHtml = `<span class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200/60 shadow-2xs"><span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Resolved</span></span>`;
+        } else {
+          statusBadgeHtml = `<span class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-50 text-amber-700 border border-amber-200/60 shadow-2xs"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Unsuccessful</span></span>`;
+        }
+        const statusContainer = document.getElementById('modal-status-display');
+        if (statusContainer) statusContainer.innerHTML = statusBadgeHtml;
 
         // Render the first report details
         onReportChanged();
