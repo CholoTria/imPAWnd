@@ -663,7 +663,7 @@ async function createUser(req, res) {
 
     if (authError) {
       if (authError.message.toLowerCase().includes('already registered') ||
-          authError.message.toLowerCase().includes('already exists')) {
+        authError.message.toLowerCase().includes('already exists')) {
         return res.status(409).json({ error: 'An account with this email already exists.' });
       }
       throw authError;
@@ -761,24 +761,25 @@ async function deleteUser(req, res) {
     // 1. Unlink / clean up foreign key references across dependent tables
     try {
       await supabaseAdmin.from('notifications').delete().eq('sent_by', userId);
-    } catch (_) {}
+    } catch (_) { }
     try {
       await supabaseAdmin.from('notification_recipients').delete().eq('user_id', userId);
-    } catch (_) {}
+    } catch (_) { }
     try {
       await supabaseAdmin.from('verifications').delete().eq('user_id', userId);
-    } catch (_) {}
+    } catch (_) { }
     try {
       await supabaseAdmin.from('user_suspensions').delete().eq('user_id', userId);
-    } catch (_) {}
+    } catch (_) { }
     try {
       await supabaseAdmin.from('user_suspensions').update({ suspended_by: null }).eq('suspended_by', userId);
       await supabaseAdmin.from('user_suspensions').update({ lifted_by: null }).eq('lifted_by', userId);
-    } catch (_) {}
+    } catch (_) { }
     try {
       await supabaseAdmin.from('reports').update({ resident_id: null }).eq('resident_id', userId);
       await supabaseAdmin.from('reports').update({ verified_by: null }).eq('verified_by', userId);
-    } catch (_) {}
+      await supabaseAdmin.from('reports').update({ user_id: null }).eq('user_id', userId);
+    } catch (_) { }
 
     // 2. Delete from Supabase Auth (safely caught if auth user missing or network error)
     try {
