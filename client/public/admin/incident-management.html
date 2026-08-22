@@ -318,23 +318,6 @@
       <div id="incident-map" class="rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden"></div>
     </div>
 
-    <!-- Filter Toolbar -->
-    <div class="px-8 pt-6 flex flex-wrap items-center gap-4 text-sm font-semibold text-slate-700">
-      <!-- Date range select -->
-      <div class="relative">
-        <select id="filter-date" onchange="fetchIncidents()"
-          class="custom-select bg-white border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs transition-all">
-          <option value="">Date Range: All Time</option>
-          <option value="last-24h">Last 24 Hours</option>
-          <option value="last-7d" selected>Last 7 Days</option>
-          <option value="last-30d">Last 30 Days</option>
-        </select>
-      </div>
-
-      <button onclick="clearFilters()"
-        class="text-blue-600 hover:text-blue-800 transition-colors font-bold cursor-pointer">Clear Filters</button>
-    </div>
-
     <!-- Feeds Container -->
     <div class="px-8 py-6 space-y-8">
 
@@ -389,15 +372,33 @@
 
       <!-- Resolved Incident Feed -->
       <div class="space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-4">
           <h2 class="text-base font-bold text-blue-900 uppercase tracking-wider">Completed Incident Feed</h2>
-          <div class="relative">
-            <select id="filter-status" onchange="fetchIncidents()"
-              class="custom-select bg-white border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs transition-all">
-              <option value="">Status: All Incident</option>
-              <option value="accomplished">Status: Resolved Incidents</option>
-              <option value="unsuccessful">Status: Unsuccessful Incidents</option>
-            </select>
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Status filter -->
+            <div class="relative">
+              <select id="filter-status" onchange="onCompletedFilterChange()"
+                class="custom-select bg-white border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs transition-all">
+                <option value="">All Status</option>
+                <option value="accomplished">Resolved</option>
+                <option value="unsuccessful">Unsuccessful</option>
+              </select>
+            </div>
+
+            <!-- Date range select -->
+            <div class="relative">
+              <select id="filter-date" onchange="onCompletedFilterChange()"
+                class="custom-select bg-white border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs transition-all">
+                <option value="">All Time</option>
+                <option value="last-24h">Last 24 Hours</option>
+                <option value="last-7d" selected>Last 7 Days</option>
+                <option value="last-30d">Last 30 Days</option>
+              </select>
+            </div>
+
+            <!-- Clear Filters -->
+            <button type="button" onclick="clearFilters()"
+              class="text-xs text-blue-600 hover:text-blue-800 transition-colors font-bold cursor-pointer">Clear Filters</button>
           </div>
         </div>
 
@@ -736,9 +737,6 @@
     let map = null;
 
     const ORANI_CENTER = [14.7950, 120.5200];
-    const ORANI_SW = L.latLng(14.7350, 120.4300);
-    const ORANI_NE = L.latLng(14.8350, 120.5700);
-    const ORANI_BOUNDS = L.latLngBounds(ORANI_SW, ORANI_NE);
 
     // Helper to calculate severity level from report type
     function getSeverityFromType(reportType) {
@@ -785,22 +783,13 @@
         map = L.map('incident-map', {
           center: ORANI_CENTER,
           zoom: 14,
-          minZoom: 13,
-          maxZoom: 19,
-          maxBounds: ORANI_BOUNDS,
-          maxBoundsViscosity: 1.0
-        });
-
-        // Hard pan lock inside Orani Bataan bounds on drag
-        map.on('drag', () => {
-          map.panInsideBounds(ORANI_BOUNDS, { animate: false });
+          minZoom: 10,
+          maxZoom: 19
         });
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          minZoom: 13,
           maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-          bounds: ORANI_BOUNDS
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
       }
 
@@ -811,8 +800,14 @@
         }
       });
 
+      // Filter strictly to in-progress incidents only
+      const inProgressIncidents = (incidents || []).filter(inc => {
+        const s = (inc.status || '').toLowerCase();
+        return s === 'in-progress' || s === 'active';
+      });
+
       // Add markers
-      incidents.forEach(inc => {
+      inProgressIncidents.forEach(inc => {
         const reports = inc.reports || [];
         if (reports.length > 0) {
           const sorted = [...reports].sort((a, b) => {
@@ -827,12 +822,6 @@
             const icon = createSeverityMarkerIcon(sev);
             const marker = L.marker([rep.latitude, rep.longitude], { icon }).addTo(map);
 
-            const statusLabel = inc.status === 'in-progress' ? 'IN PROGRESS' :
-              inc.status === 'accomplished' ? 'RESOLVED' : 'UNSUCCESSFUL';
-
-            const badgeClass = inc.status === 'in-progress' ? 'bg-blue-100 text-blue-700' :
-              inc.status === 'accomplished' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700';
-
             const popupContent = `
               <div class="p-1 text-center">
                 <p class="font-black text-slate-800 text-xs">Incident #${String(inc.incident_id).slice(0, 8).toUpperCase()}</p>
@@ -840,7 +829,7 @@
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase text-white" style="background-color:${getSeverityColor(sev).fill}">${sev}</span>
                 </div>
                 <p class="text-slate-600 text-[11px] mt-1">${rep.location_description || ''}</p>
-                <span class="inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-bold ${badgeClass}">${statusLabel}</span>
+                <span class="inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700">IN PROGRESS</span>
               </div>
             `;
             marker.bindPopup(popupContent);
@@ -856,7 +845,15 @@
       return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
     }
 
-    async function fetchIncidents() {
+    function onCompletedFilterChange() {
+      resolvedPage = 1;
+      if (window.SmartRefresh) {
+        window.SmartRefresh.invalidateCache('admin_incidents');
+      }
+      fetchIncidents(true);
+    }
+
+    async function fetchIncidents(force = false) {
       const statusFilter = document.getElementById('filter-status')?.value || '';
       const dateRange = document.getElementById('filter-date')?.value || '';
 
@@ -864,17 +861,22 @@
         let activeData = { incidents: [], total: 0 };
         let resolvedData = { incidents: [], total: 0 };
 
-        // Always fetch active feed
-        const activeRes = await fetch(`/api/incidents?status=active&dateRange=${dateRange}&page=${activePage}&limit=${limit}`, { headers: API_HEADERS });
+        // Active feed is always unconstrained by completed filters (table pagination only)
+        const activeRes = await fetch(`/api/incidents?status=active&page=${activePage}&limit=${limit}`, { headers: API_HEADERS });
         activeData = await activeRes.json();
 
-        // Fetch completed feed with selected status filter ('accomplished', 'unsuccessful', or default 'resolved' for all completed)
+        // Completed feed is filtered by selected status and date range
         const completedStatusParam = statusFilter || 'resolved';
         const resolvedRes = await fetch(`/api/incidents?status=${completedStatusParam}&dateRange=${dateRange}&page=${resolvedPage}&limit=${limit}`, { headers: API_HEADERS });
         resolvedData = await resolvedRes.json();
 
-        // Check if data actually changed
-        if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('admin_incidents', { activeData, resolvedData })) {
+        // Map pins: all in-progress incidents (unaffected by completed filters)
+        const mapRes = await fetch(`/api/incidents?status=active&page=1&limit=100`, { headers: API_HEADERS });
+        const mapData = await mapRes.json();
+        const mapIncidents = mapData.incidents || activeData.incidents || [];
+
+        // Check if data actually changed (skip check if forced by user filter action)
+        if (!force && window.SmartRefresh && !window.SmartRefresh.hasDataChanged('admin_incidents', { activeData, resolvedData, mapData })) {
           return; // Data unchanged, keep maps, tables, pagination, and open modals intact
         }
 
@@ -885,14 +887,12 @@
           window.SmartRefresh.preserveUIState(() => {
             renderActiveFeed(activeData.total || 0);
             renderResolvedFeed(resolvedData.total || 0);
-            const allIncidents = [...activeIncidents, ...resolvedIncidents];
-            initMap(allIncidents);
+            initMap(mapIncidents);
           });
         } else {
           renderActiveFeed(activeData.total || 0);
           renderResolvedFeed(resolvedData.total || 0);
-          const allIncidents = [...activeIncidents, ...resolvedIncidents];
-          initMap(allIncidents);
+          initMap(mapIncidents);
         }
 
       } catch (err) {
@@ -1016,11 +1016,28 @@
     function clearFilters() {
       const statusEl = document.getElementById('filter-status');
       const dateEl = document.getElementById('filter-date');
-      if (statusEl) statusEl.value = '';
-      if (dateEl) dateEl.value = 'last-7d';
-      activePage = 1;
       resolvedPage = 1;
-      fetchIncidents();
+      if (window.SmartRefresh) {
+        window.SmartRefresh.invalidateCache('admin_incidents');
+      }
+
+      if (statusEl) {
+        statusEl.value = '';
+        statusEl.selectedIndex = 0;
+        statusEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (dateEl) {
+        dateEl.value = 'last-7d';
+        for (let i = 0; i < dateEl.options.length; i++) {
+          if (dateEl.options[i].value === 'last-7d') {
+            dateEl.selectedIndex = i;
+            break;
+          }
+        }
+        dateEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      fetchIncidents(true);
     }
 
     // Incident details modal

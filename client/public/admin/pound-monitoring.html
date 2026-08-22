@@ -1045,7 +1045,7 @@
             document.getElementById('view-animal-intake-date').textContent = formattedDate;
 
             document.getElementById('view-animal-dog-cat-no').textContent = displayDogCatNo;
-            const animalCageNo = formatTagNo(currentSelectedAnimalObj.cage_no, numStr);
+            const animalCageNo = formatTagNo(currentSelectedAnimalObj.cage_no || displayDogCatNo, displayDogCatNo);
             document.getElementById('view-animal-cage-no').textContent = animalCageNo;
 
             document.getElementById('search-user-input').value = '';

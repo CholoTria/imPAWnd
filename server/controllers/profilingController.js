@@ -312,9 +312,9 @@ async function createAnimal(req, res) {
     // Trigger automatic notification for Resident Owner when an animal is impounded
     try {
       const { createNotificationHelper } = require('./notificationController');
-      const rawDigits = (saveDogCatNo || tagVal || String(animId)).replace(/[^0-9]/g, '') || '1';
-      const animTagNum = String(parseInt(rawDigits, 10) || 1);
-      const displayTag = `(${animTagNum})`;
+      const rawId = String(animId || '').trim();
+      const prefixId = rawId.includes('-') ? rawId.split('-')[0].trim() : (rawId || '1');
+      const displayTag = `(#PAW-${prefixId})`;
 
       const searchName = explicitClaimantName || '';
       const searchPhone = explicitClaimantPhone || '';
@@ -523,9 +523,9 @@ async function updateAnimalStatus(req, res) {
         if (targetResidentIds.length > 0) {
           try {
             const { createNotificationHelper } = require('./notificationController');
-            const rawDigits = (targetRec.dog_cat_no || id || '').replace(/[^0-9]/g, '') || '1';
-            const animTagNum = String(parseInt(rawDigits, 10) || 1);
-            const displayTag = `(${animTagNum})`;
+            const rawId = String(id || '').trim();
+            const prefixId = rawId.includes('-') ? rawId.split('-')[0].trim() : (rawId || '1');
+            const displayTag = `(#PAW-${prefixId})`;
 
             await createNotificationHelper({
               title: `${displayTag} Impounding Cancelled`,
@@ -770,8 +770,17 @@ async function updateAnimalStatus(req, res) {
     // Trigger automatic notification for Admins & Resident Claimant
     try {
       const { createNotificationHelper } = require('./notificationController');
-      const rawTagDigits = (newDogCatNo || id || '').replace(/[^0-9]/g, '') || '1';
-      const animTagLabel = `(${String(parseInt(rawTagDigits, 10) || 1)})`;
+      const rawId = String(id || '').trim();
+      const prefixId = rawId.includes('-') ? rawId.split('-')[0].trim() : (rawId || '1');
+      const animTagLabel = `(#PAW-${prefixId})`;
+
+      const rawDogCatNo = newDogCatNo || latestRec?.dog_cat_no || '1';
+      const dogCatDigits = String(rawDogCatNo).replace(/[^0-9]/g, '');
+      const dogCatLabel = dogCatDigits ? String(parseInt(dogCatDigits, 10)) : String(rawDogCatNo);
+
+      const rawCageNo = newCageNo || latestRec?.cage_no || '1';
+      const cageDigits = String(rawCageNo).replace(/[^0-9]/g, '');
+      const cageLabel = cageDigits ? String(parseInt(cageDigits, 10)).padStart(2, '0') : String(rawCageNo);
 
       // Search for matching resident user if owner/claimant details exist
       const searchName = resolvedClaimantName !== undefined ? resolvedClaimantName : (latestRec?.claimant_name || '');
@@ -825,7 +834,7 @@ async function updateAnimalStatus(req, res) {
         // Resident notification
         await createNotificationHelper({
           title: `${animTagLabel} Redemption Complete`,
-          body: `Congratulations! You have now successfully redeemed your pet at the pound facility after completing the necessary requirements at the MAO office.`,
+          body: `Congratulations! You have now successfully redeemed your pet ${animTagLabel} at the pound facility after completing the necessary requirements at the MAO office.`,
           type: 'Pound Updates',
           recipientUserIds: targetResidentIds.length > 0 ? targetResidentIds : null
         });
@@ -846,8 +855,6 @@ async function updateAnimalStatus(req, res) {
           recipientUserIds: targetResidentIds.length > 0 ? targetResidentIds : null
         });
       } else if (targetStatus === 'awaiting_redemption' || targetStatus === 'awaiting redemption') {
-        const cageLabel = newCageNo || '1';
-        const dogCatLabel = rawTagDigits || '1';
         await createNotificationHelper({
           title: `${animTagLabel} is Awaiting Redemption`,
           body: `The redemption application for ${animTagLabel} with Dog/Cat No. ${dogCatLabel} and Cage No. ${cageLabel} is complete. The animal is now awaiting pickup by its owner. Please ensure that the animal is ready for release.`,
@@ -855,8 +862,6 @@ async function updateAnimalStatus(req, res) {
           targetRoles: ['caretaker', 'pound caretaker']
         });
       } else if (targetStatus === 'awaiting_adoption' || targetStatus === 'awaiting adoption') {
-        const cageLabel = newCageNo || '1';
-        const dogCatLabel = rawTagDigits || '1';
         await createNotificationHelper({
           title: `${animTagLabel} is Awaiting Adoption`,
           body: `The adoption application for ${animTagLabel} with Dog/Cat No. ${dogCatLabel} and Cage No. ${cageLabel} is complete. The animal is now awaiting pickup by its foster parent. Please ensure that the animal is ready for release.`,
@@ -864,13 +869,11 @@ async function updateAnimalStatus(req, res) {
           targetRoles: ['caretaker', 'pound caretaker']
         });
       } else if (targetStatus === 'reclaimable' || targetStatus === 'redeemable') {
-        const displayTag = `(${String(parseInt(rawTagDigits, 10) || 1)})`;
-
         // ONLY send notification if the resident owner has an account on the system
         if (targetResidentIds.length > 0) {
           await createNotificationHelper({
-            title: `${displayTag} Has Been Impounded!`,
-            body: `One of your pets, ${displayTag}, has been impounded! Please check the pound monitoring for the steps to redeem your animal. If this is not your pet, please give us a call immediately at 09123456789.`,
+            title: `${animTagLabel} Has Been Impounded!`,
+            body: `One of your pets, ${animTagLabel}, has been impounded! Please check the pound monitoring for the steps to redeem your animal. If this is not your pet, please give us a call immediately at 09123456789.`,
             type: 'Pound Updates',
             recipientUserIds: targetResidentIds
           });
