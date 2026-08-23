@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/src/css/sidebar.css">
   <!-- Link compiled Tailwind CSS -->
   <link rel="stylesheet" href="/src/css/output.css">
-  <style type="text/tailwindcss">
+  <style>
     @theme {
       --font-sans: 'Inter', system-ui, sans-serif;
     }
@@ -154,8 +154,8 @@
     #modal-submit-reapply { display: none; }
 
     /* Reapply button visibility */
-    #btn-reapply { display: none; }
-    #btn-reapply.is-visible { display: inline-flex; }
+    #btn-reapply { display: none !important; }
+    #btn-reapply.is-visible { display: inline-flex !important; }
 
     /* Email verify button / badge */
     #verification-badge { display: inline-flex; }
@@ -451,7 +451,7 @@
                 ID Not Submitted
               </span>
               <button id="btn-reapply" type="button"
-                class="px-3.5 py-1 bg-blue-900 hover:bg-blue-950 text-white text-xs font-bold rounded-full shadow-xs transition-all inline-flex items-center shrink-0 cursor-pointer">
+                class="hidden px-3.5 py-1 bg-blue-900 hover:bg-blue-950 text-white text-xs font-bold rounded-full shadow-xs transition-all items-center shrink-0 cursor-pointer">
                 Reapply ID
               </button>
             </div>
@@ -1362,7 +1362,13 @@
               idBadge.innerHTML = `${s.icon}${s.label}`;
             }
             if (reapplyBtn) {
-              reapplyBtn.classList.toggle('is-visible', accountStatus === 'rejected');
+              const isVerified = (data.id_verified === true || data.is_verified === true || accountStatus === 'verified' || accountStatus === 'approved');
+              const isRejected = (accountStatus === 'rejected' || data.id_status === 'rejected' || data.verification?.verification_status === 'rejected');
+              if (isVerified || !isRejected) {
+                reapplyBtn.classList.remove('is-visible');
+              } else {
+                reapplyBtn.classList.add('is-visible');
+              }
             }
 
             // Update stats placeholders
