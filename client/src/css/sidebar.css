@@ -134,7 +134,8 @@
     left: 0;
     height: 100dvh !important; /* Dynamic Viewport Height to account for mobile browser UI */
     z-index: 1005 !important;
-    width: 14rem !important; /* Decreased to 224px drawer width */
+    width: 18rem !important; /* 288px (~75% of mobile screen width) */
+    max-width: 75vw !important;
     transform: translateX(-100%) !important;
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex !important;
@@ -147,9 +148,10 @@
     box-shadow: 10px 0 30px rgba(0, 0, 0, 0.2);
   }
 
-  /* Force the mobile sliding drawer to always render in full width on mobile viewports */
+  /* Force the mobile sliding drawer to always render in 75% width on mobile viewports */
   #app-sidebar.sidebar-collapsed, #sidebar.sidebar-collapsed {
-    width: 14rem !important;
+    width: 18rem !important;
+    max-width: 75vw !important;
   }
 
   /* Hide the desktop collapse chevron toggle arrow on mobile viewports */
