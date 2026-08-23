@@ -184,19 +184,16 @@
     </div>
 
     <!-- User Profile Footer -->
-    <div class="flex items-center gap-3 pt-4 border-t border-white/20">
+    <a href="caretaker-profile.html" class="flex items-center gap-3 pt-4 border-t border-white/20 hover:opacity-90 transition-opacity cursor-pointer">
       <div
-        class="w-11 h-11 rounded-full bg-amber-200 border-2 border-white/60 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-amber-700 mt-1" viewBox="0 0 20 20"
-          fill="currentColor">
-          <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
-        </svg>
+        class="user-display-initials w-10 h-10 rounded-full bg-amber-200 text-amber-950 border-2 border-white/60 flex items-center justify-center font-extrabold text-sm overflow-hidden shrink-0 shadow-xs">
+        AJ
       </div>
       <div class="min-w-0 flex-1">
         <p class="user-display-name font-bold text-sm text-white truncate">Loading...</p>
         <p class="user-display-role text-xs text-blue-100/90 truncate">Pound Caretaker</p>
       </div>
-    </div>
+    </a>
   </aside>
 
   <!-- Caretaker Mobile Drawer & Overlay -->
@@ -280,19 +277,16 @@
       </nav>
     </div>
 
-    <div class="flex items-center gap-3 pt-4 border-t border-white/20">
+    <a href="caretaker-profile.html" class="flex items-center gap-3 pt-4 border-t border-white/20 hover:opacity-90 transition-opacity cursor-pointer">
       <div
-        class="w-11 h-11 rounded-full bg-amber-200 border-2 border-white/60 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-amber-700 mt-1" viewBox="0 0 20 20"
-          fill="currentColor">
-          <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
-        </svg>
+        class="user-display-initials w-10 h-10 rounded-full bg-amber-200 text-amber-950 border-2 border-white/60 flex items-center justify-center font-extrabold text-sm overflow-hidden shrink-0 shadow-xs">
+        AJ
       </div>
       <div class="min-w-0 flex-1">
         <p class="user-display-name font-bold text-sm text-white truncate">Loading...</p>
         <p class="user-display-role text-xs text-blue-100/90 truncate">Pound Caretaker</p>
       </div>
-    </div>
+    </a>
   </aside>
 
   <!-- ═══════════════════════════════════════════════════════════════════
@@ -300,7 +294,7 @@
   ════════════════════════════════════════════════════════════════════════ -->
   <!-- Resident Mobile Top Bar -->
   <header id="resident-mobile-header"
-    class="md:hidden bg-blue-700 text-white px-4 py-3 flex items-center justify-between shadow-md z-40 flex-shrink-0">
+    class="md:hidden bg-[#1e40af] text-white px-4 py-3 flex items-center justify-between shadow-md z-40 flex-shrink-0">
     <div class="flex items-center space-x-3">
       <button id="mobile-sidebar-toggle" type="button" class="p-1 rounded-lg hover:bg-white/10 transition-colors">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -312,10 +306,6 @@
         <img src="../../src/assets/logo.jpg" alt="imPAWnd Logo" class="w-full h-full object-contain" />
       </div>
       <span class="text-lg font-black tracking-tight">imPAWnd</span>
-    </div>
-    <div class="w-8 h-8 rounded-full bg-blue-300 flex items-center justify-center text-blue-900 font-bold text-xs"
-      id="mobile-user-avatar">
-      ?
     </div>
   </header>
 
@@ -436,19 +426,17 @@
 
     <!-- User Profile Card -->
     <div class="px-3 pb-5 sidebar-user-wrap">
-      <div class="border-t border-white/10 pt-4">
-        <div class="sidebar-user-card flex items-center space-x-2 bg-white/10 rounded-xl px-2 py-2">
-          <div
-            class="w-10 h-10 rounded-full bg-blue-300 flex-shrink-0 overflow-hidden flex items-center justify-center text-blue-900 font-bold text-sm"
-            id="user-avatar-initials">
-            ?
-          </div>
-          <div class="sidebar-user-info min-w-0 flex-1">
-            <p class="text-white font-semibold text-sm truncate" id="sidebar-user-name">Loading...</p>
-            <p class="text-blue-200 text-xs truncate" id="sidebar-user-role">Resident</p>
-          </div>
+      <a href="user-dashboard.html" class="sidebar-user-card flex items-center gap-3 pt-4 border-t border-white/10 hover:opacity-90 transition-opacity cursor-pointer">
+        <div
+          class="w-10 h-10 rounded-full bg-blue-300 flex-shrink-0 overflow-hidden flex items-center justify-center text-blue-900 font-bold text-sm"
+          id="user-avatar-initials">
+          ?
         </div>
-      </div>
+        <div class="sidebar-user-info min-w-0 flex-1">
+          <p class="text-white font-bold text-sm truncate" id="sidebar-user-name">Loading...</p>
+          <p class="text-blue-100/90 text-xs truncate" id="sidebar-user-role">Resident</p>
+        </div>
+      </a>
     </div>
   </aside>
 
@@ -1052,8 +1040,20 @@
 
           const names = document.querySelectorAll('.user-display-name');
           const roles = document.querySelectorAll('.user-display-role');
+          const initialsEls = document.querySelectorAll('.user-display-initials');
+          const firstName = localUser.first_name || localUser.given_name || localUser.name || '';
+          const lastName = localUser.last_name || '';
+          let initials = 'AJ';
+          if (firstName && lastName) {
+            initials = `${firstName[0]}${lastName[0]}`.toUpperCase();
+          } else if (fullName) {
+            const parts = fullName.split(' ').filter(Boolean);
+            if (parts.length >= 2) initials = `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+            else if (parts.length === 1) initials = parts[0][0].toUpperCase();
+          }
           names.forEach(el => el.textContent = fullName || 'Alex Johnson');
           roles.forEach(el => el.textContent = localUser.role || 'Pound Caretaker');
+          initialsEls.forEach(el => el.textContent = initials);
         } else {
           isCaretakerRole = false;
           document.documentElement.classList.add('role-resident');
