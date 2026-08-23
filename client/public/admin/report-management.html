@@ -1687,7 +1687,7 @@
       const paginatedData = filteredPendingReports.slice(startIndex, endIndex);
 
       paginatedData.forEach(r => {
-        const repNum = r.report_id ? `#REP-${String(r.report_id).slice(0, 5).toUpperCase()}` : 'N/A';
+        const repNum = r.report_id ? `#REP-${String(r.report_id).slice(0, 8).toUpperCase()}` : 'N/A';
         const severity = getSeverity(r.report_type);
         const picUrl = r.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=640';
         const statusBadge = `<span class="inline-flex items-center space-x-1.5"><span class="w-1.5 h-1.5 rounded-full dot-pending"></span><span class="text-xs text-slate-500 font-medium">Pending</span></span>`;
@@ -1752,7 +1752,7 @@
       const paginatedData = filteredVerifiedReports.slice(startIndex, endIndex);
 
       paginatedData.forEach(r => {
-        const repNum = r.report_id ? `#REP-${String(r.report_id).slice(0, 5).toUpperCase()}` : 'N/A';
+        const repNum = r.report_id ? `#REP-${String(r.report_id).slice(0, 8).toUpperCase()}` : 'N/A';
         const severity = getSeverity(r.report_type);
         const picUrl = r.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=640';
 
@@ -1863,7 +1863,7 @@
       document.getElementById('page-subtitle').textContent = 'Review stray animal case files and confirm action.';
 
       // Populate elements
-      const shortId = `#REP-${String(currentReport.report_id).slice(0, 5).toUpperCase()}`;
+      const shortId = `#REP-${String(currentReport.report_id).slice(0, 8).toUpperCase()}`;
       document.getElementById('detail-rep-id').textContent = shortId;
 
       const reporterName = currentReport.user ? `${currentReport.user.given_name} ${currentReport.user.last_name}` : 'Resident';

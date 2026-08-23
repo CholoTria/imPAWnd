@@ -840,7 +840,7 @@
     function formatReportNumber(reportId) {
       if (!reportId) return 'N/A';
       const clean = String(reportId).replace(/-/g, '').toUpperCase();
-      return `#REP-${clean.slice(0, 5)}`;
+      return `#REP-${clean.slice(0, 8)}`;
     }
 
     // Severity Calculation Helper
