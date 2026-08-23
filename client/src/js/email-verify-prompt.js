@@ -77,21 +77,7 @@
   }
 
   async function checkEmailVerification() {
-    try {
-      const res = await fetch('/api/auth/status', {
-        headers: { 'Authorization': 'Bearer ' + getToken() }
-      });
-      if (!res.ok) throw new Error();
-      const data = await res.json();
-      const modal = document.getElementById(MODAL_ID);
-      if (data.email_verified === false) {
-        modal.classList.remove('hidden');
-      } else {
-        modal.classList.add('hidden');
-      }
-    } catch (err) {
-      console.error('Failed to verify email status:', err);
-    }
+    return; // Email verification requirements removed
   }
 
   async function handleVerifyModalOkay() {

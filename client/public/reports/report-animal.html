@@ -390,7 +390,7 @@
   <div class="flex-1 overflow-y-auto bg-slate-50">
 
     <!-- Scrollable form area -->
-    <main class="p-3.5 sm:p-5 lg:p-6 space-y-2.5 sm:space-y-3 max-w-7xl w-full mx-auto pb-16">
+    <main class="p-3.5 sm:p-5 lg:p-6 space-y-2.5 sm:space-y-3 max-w-7xl w-full mx-auto pb-32 sm:pb-16">
 
       <!-- ── Suspension Alert Banner ── -->
       <div id="suspension-alert-banner"
@@ -1936,16 +1936,6 @@
         return;
       }
 
-      if (!userData.email_verified && !userData.id_verified) {
-        showToast('error', 'Verification Required', 'You must verify your email and have an approved valid ID to submit stray animal reports.', 6000);
-        return;
-      }
-
-      if (!userData.email_verified) {
-        showToast('error', 'Email Verification Required', 'Please verify your email address before submitting stray animal reports.', 6000);
-        return;
-      }
-
       if (!userData.id_verified) {
         showToast('error', 'ID Verification Required', 'Your valid ID verification is pending or unverified. You cannot submit reports until approved.', 6000);
         return;
@@ -2257,7 +2247,6 @@
   </script>
 
   <script src="../../src/js/email-verified-modal.js"></script>
-  <script src="../../src/js/email-verify-prompt.js"></script>
   <script src="../../src/js/sidebar.js"></script>
 </body>
 

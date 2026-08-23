@@ -83,6 +83,7 @@ async function register(req, res) {
         street,
         barangay,
         role: 'Resident',
+        email_verified: false,
       });
 
     if (profileError) {
