@@ -243,12 +243,30 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    // Also listen for dedicated camera input changes in this zone
+    const cameraInput = zone.querySelector('input[id$="_camera"]');
+    if (cameraInput) {
+      cameraInput.addEventListener('change', (e) => {
+        const files = e.target.files;
+        if (files && files.length > 0) {
+          try {
+            const dt = new DataTransfer();
+            dt.items.add(files[0]);
+            fileInput.files = dt.files;
+          } catch (_) {}
+          updateFileNameDisplay(files[0].name, fileNameSpan);
+          showIdPreview(zone, files[0]);
+        }
+      });
+    }
+
     // Handle remove button click
     const removeBtn = zone.querySelector('.remove-id-btn');
     if (removeBtn) {
       removeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         fileInput.value = '';
+        if (cameraInput) cameraInput.value = '';
         clearIdPreview(zone, fileNameSpan);
       });
     }

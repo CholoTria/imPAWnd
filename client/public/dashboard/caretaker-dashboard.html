@@ -404,6 +404,7 @@
             </div>
 
             <input type="file" id="photo-input" accept="image/*" class="hidden">
+            <input type="file" id="photo-input-camera" accept="image/*" capture="environment" class="hidden">
 
             <!-- Photo Preview Container with Remove & Zoom Buttons -->
             <div id="photo-preview-container"
@@ -1183,22 +1184,30 @@
 
       const selectGalleryBtn = document.getElementById('select-gallery-btn');
       const takeCameraBtn = document.getElementById('take-camera-btn');
+      const photoInputCamera = document.getElementById('photo-input-camera');
 
       if (selectGalleryBtn) {
         selectGalleryBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (photoInput) {
-            photoInput.removeAttribute('capture');
-            photoInput.click();
-          }
+          if (photoInput) photoInput.click();
         });
       }
       if (takeCameraBtn) {
         takeCameraBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (photoInput) {
-            photoInput.setAttribute('capture', 'environment');
-            photoInput.click();
+          if (photoInputCamera) photoInputCamera.click();
+        });
+      }
+      if (photoInputCamera) {
+        photoInputCamera.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) {
+            try {
+              const dt = new DataTransfer();
+              dt.items.add(file);
+              if (photoInput) photoInput.files = dt.files;
+            } catch (_) {}
+            handlePhotoFile(file);
           }
         });
       }
@@ -1206,10 +1215,7 @@
       if (dropzone) {
         dropzone.addEventListener('click', (e) => {
           if (e.target.closest('#remove-photo-btn') || e.target.closest('#photo-preview-zoom-trigger') || e.target.closest('#zoom-photo-btn') || e.target.closest('#replace-photo-btn') || e.target.closest('button')) return;
-          if (photoInput) {
-            photoInput.removeAttribute('capture');
-            photoInput.click();
-          }
+          if (photoInput) photoInput.click();
         });
 
         ['dragenter', 'dragover'].forEach(evtName => {

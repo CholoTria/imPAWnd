@@ -522,6 +522,7 @@
             </div>
 
             <input type="file" id="photo-input" accept="image/*" class="hidden" />
+            <input type="file" id="photo-input-camera" accept="image/*" capture="environment" class="hidden" />
 
             <!-- Initial Empty Dropzone State -->
             <div id="drop-zone"
@@ -1055,18 +1056,31 @@
     const previewImage = $('photo-preview');
     let selectedFile = null;
 
+    const photoInputCamera = $('photo-input-camera');
+
     if (selectGalleryBtn) {
       selectGalleryBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        photoInput.removeAttribute('capture');
-        photoInput.click();
+        if (photoInput) photoInput.click();
       });
     }
     if (takeCameraBtn) {
       takeCameraBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        photoInput.setAttribute('capture', 'environment');
-        photoInput.click();
+        if (photoInputCamera) photoInputCamera.click();
+      });
+    }
+    if (photoInputCamera) {
+      photoInputCamera.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          try {
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            if (photoInput) photoInput.files = dt.files;
+          } catch (_) {}
+          handleSelectedPhoto(file);
+        }
       });
     }
     if (changePhotoBtn) {
