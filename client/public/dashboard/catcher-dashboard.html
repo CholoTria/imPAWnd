@@ -1170,40 +1170,6 @@
       }
     }
 
-    // DevTools console helper to test location changes manually: window.setCatcherLocation(lat, lng)
-    window.setCatcherLocation = function(lat, lng) {
-      const nLat = parseFloat(lat);
-      const nLng = parseFloat(lng);
-      if (!isNaN(nLat) && !isNaN(nLng)) {
-        handleLocationUpdate(nLat, nLng, true);
-      }
-    };
-
-    // Quick Barangay Relocation dictionary for instant testing in Orani, Bataan
-    const ORANI_BARANGAYS = {
-      'Balut': { lat: 14.8063, lng: 120.5299 },
-      'Tugatog': { lat: 14.7950, lng: 120.5200 },
-      'Mulawin': { lat: 14.7985, lng: 120.5120 },
-      'Pantalan Bago': { lat: 14.8010, lng: 120.5360 },
-      'Calero': { lat: 14.8050, lng: 120.5340 },
-      'Pag-asa': { lat: 14.8020, lng: 120.5240 },
-      'Centro I': { lat: 14.8000, lng: 120.5280 },
-      'Wawa': { lat: 14.8080, lng: 120.5400 },
-      'Kabalutan': { lat: 14.8150, lng: 120.5350 },
-      'Tapulao': { lat: 14.8180, lng: 120.5200 },
-      'Doña': { lat: 14.7920, lng: 120.5100 }
-    };
-
-    window.setCatcherBarangay = function(name) {
-      const b = ORANI_BARANGAYS[name];
-      if (b) {
-        handleLocationUpdate(b.lat, b.lng, true);
-        showToast(`📍 Relocated to Barangay ${name}`);
-      } else {
-        console.warn(`Available barangays: ${Object.keys(ORANI_BARANGAYS).join(', ')}`);
-      }
-    };
-
     // Watch Dog Catcher GPS Location Real-time with DevTools Sensor support
     function initGPSWatch() {
       updateCatcherMarker();
@@ -1349,13 +1315,6 @@
 
       // Start live device GPS tracking for Dog Catcher
       initGPSWatch();
-
-      // Map click handler: click anywhere on the map to relocate dog catcher for instant simulation/testing
-      map.on('click', (e) => {
-        if (e && e.latlng) {
-          handleLocationUpdate(e.latlng.lat, e.latlng.lng, false);
-        }
-      });
     }
 
     // OSRM Routing Helper from Dog Catcher Live Location
