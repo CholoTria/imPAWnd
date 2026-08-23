@@ -64,7 +64,7 @@
       background: white;
       border-top-left-radius: 24px;
       border-top-right-radius: 24px;
-      box-shadow: 0 -10px 25px -5px rgba(0, 0, 0, 0.1), 0 -8px 10px -6px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 -10px 25px -5px rgba(0, 0, 0, 0.15), 0 -8px 10px -6px rgba(0, 0, 0, 0.1);
       z-index: 40;
       transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
       height: 85vh;
@@ -72,11 +72,12 @@
       display: flex;
       flex-direction: column;
       will-change: transform;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Expanded / Collapsed state for mobile bottom sheet */
+    /* Expanded / Collapsed state for mobile bottom sheet (elevated for Brave/Safari bottom bars) */
     .sheet-collapsed {
-      transform: translateY(calc(100% - 90px));
+      transform: translateY(calc(100% - (125px + env(safe-area-inset-bottom, 0px))));
     }
     .sheet-collapsed #sheet-list-container,
     .sheet-collapsed #sheet-detail-container {
@@ -987,6 +988,20 @@
     let dismissedRerouteIds = new Set();
     let promptedRerouteIds = new Set();
 
+    // Helper to get the MOST RECENT report for any incident (ensures multi-report incidents use latest location & details)
+    function getPrimaryReport(inc) {
+      if (!inc || !inc.reports || !Array.isArray(inc.reports) || inc.reports.length === 0) return null;
+      const sorted = [...inc.reports].sort((a, b) => {
+        const timeA = new Date(a.submitted_at || a.created_at || a.verified_at || 0).getTime();
+        const timeB = new Date(b.submitted_at || b.created_at || b.verified_at || 0).getTime();
+        if (timeA !== timeB) return timeB - timeA;
+        const idA = typeof a.report_id === 'number' ? a.report_id : parseInt(String(a.report_id || 0), 10) || 0;
+        const idB = typeof b.report_id === 'number' ? b.report_id : parseInt(String(b.report_id || 0), 10) || 0;
+        return idB - idA;
+      });
+      return sorted[0];
+    }
+
     // Helper to keep active navigation score and severity synced in real time
     function syncActiveNavigationScore() {
       if (!activeNavigation) return;
@@ -1198,39 +1213,37 @@
         navigator.permissions.query({ name: 'geolocation' }).then(permissionStatus => {
           if (permissionStatus.state === 'denied') {
             console.warn('[GPS Watch] Geolocation permission is blocked in Brave/Chrome settings.');
-            showToast('⚠️ Location access is blocked in Brave. Allow Location in site settings, or click on the map to set location.');
+            showToast('⚠️ Location access is blocked in Brave. Allow Location in site settings.');
           }
-          permissionStatus.onchange = () => {
-            if (permissionStatus.state === 'granted') {
-              showToast('✅ Geolocation permission granted.');
-            }
-          };
         }).catch(() => {});
       }
 
       if ('geolocation' in navigator) {
         const geoOptions = { enableHighAccuracy: true, maximumAge: 0, timeout: 8000 };
 
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (pos && pos.coords) {
+              handleLocationUpdate(pos.coords.latitude, pos.coords.longitude, true);
+            }
+          },
+          (err) => {
+            console.warn('[GPS Initial] Error acquiring position:', err.message);
+          },
+          geoOptions
+        );
+
         navigator.geolocation.watchPosition(
           (pos) => {
-            handleLocationUpdate(pos.coords.latitude, pos.coords.longitude, true);
+            if (pos && pos.coords) {
+              handleLocationUpdate(pos.coords.latitude, pos.coords.longitude, false);
+            }
           },
           (err) => {
             console.warn('[GPS Watch] GPS unavailable or denied:', err.message);
           },
           geoOptions
         );
-
-        // Fast periodic poll (800ms) to immediately pick up Brave / Chrome DevTools Sensors location overrides
-        setInterval(() => {
-          navigator.geolocation.getCurrentPosition(
-            (pos) => {
-              handleLocationUpdate(pos.coords.latitude, pos.coords.longitude, true);
-            },
-            () => {},
-            geoOptions
-          );
-        }, 800);
       }
     }
 
@@ -1334,6 +1347,9 @@
 
       markersGroup = L.layerGroup().addTo(map);
 
+      // Start live device GPS tracking for Dog Catcher
+      initGPSWatch();
+
       // Map click handler: click anywhere on the map to relocate dog catcher for instant simulation/testing
       map.on('click', (e) => {
         if (e && e.latlng) {
@@ -1393,7 +1409,7 @@
       // Step 1: Ensure every incident has a distance (keep verified road distance if available, check session cache, else compute direct Haversine baseline)
       let maxDist = 0;
       activeIncidents.forEach(inc => {
-        const primaryRep = inc.reports && inc.reports[0];
+        const primaryRep = getPrimaryReport(inc);
         if (inc._distKm === undefined || inc._distKm === null) {
           if (primaryRep && primaryRep.latitude && primaryRep.longitude) {
             const cachedDist = getCachedRoadDistance(catcherLocation.lat, catcherLocation.lng, primaryRep.latitude, primaryRep.longitude);
@@ -1442,7 +1458,7 @@
 
       // Step 3: Asynchronously fetch road distances only for incidents needing road accuracy
       const needsRoadDistances = activeIncidents.some(inc => {
-        const rep = inc.reports?.[0];
+        const rep = getPrimaryReport(inc);
         return rep?.latitude && rep?.longitude && !inc._isRoadDist;
       });
 
@@ -1459,7 +1475,7 @@
       if (isFetchingRoadDistances) return;
       
       const validIncidents = activeIncidents.filter(inc => {
-        const rep = inc.reports && inc.reports[0];
+        const rep = getPrimaryReport(inc);
         return rep && rep.latitude && rep.longitude;
       });
 
@@ -1474,7 +1490,7 @@
         const coordsString = [
           `${catcherLocation.lng},${catcherLocation.lat}`,
           ...validIncidents.map(inc => {
-            const rep = inc.reports[0];
+            const rep = getPrimaryReport(inc);
             return `${rep.longitude},${rep.latitude}`;
           })
         ].join(';');
@@ -1652,7 +1668,7 @@
     // Navigation Controls
     function startNavigation(inc) {
       if (!inc) return;
-      const primaryRep = inc.reports && inc.reports[0];
+      const primaryRep = getPrimaryReport(inc);
       if (!primaryRep || !primaryRep.latitude || !primaryRep.longitude) {
         showToast('No GPS location coordinates for this incident.');
         return;
@@ -1777,7 +1793,7 @@
 
     function promptRerouteModal(newInc) {
       pendingRerouteIncident = newInc;
-      const primaryRep = newInc.reports && newInc.reports[0];
+      const primaryRep = getPrimaryReport(newInc);
       const barangay = primaryRep?.barangay || 'Unknown Barangay';
       const sev = getIncidentSeverityText(newInc);
       const score = newInc._priorityScore || 0;
@@ -1924,7 +1940,7 @@
       if (activeIncidents.length === 0) return;
 
       activeIncidents.forEach(inc => {
-        const primaryReport = inc.reports && inc.reports[0];
+        const primaryReport = getPrimaryReport(inc);
         if (primaryReport && primaryReport.latitude && primaryReport.longitude) {
           const sev = getIncidentSeverityText(inc);
           const bgyName = primaryReport.barangay || inc.barangay || findBarangayFromGeoJSON(primaryReport.latitude, primaryReport.longitude) || '';
