@@ -524,7 +524,7 @@
             <div class="flex flex-wrap items-center gap-3">
               <!-- Report Type Select -->
               <div class="relative">
-                <select id="filter-pending-type" onchange="applyPendingFiltering()"
+                <select id="filter-pending-type" onchange="onPendingFilterChange()"
                   class="custom-select pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 cursor-pointer transition-all shadow-2xs">
                   <option value="">All Types</option>
                   <option value="Loitering">Loitering</option>
@@ -537,7 +537,7 @@
 
               <!-- Barangay Select -->
               <div class="relative">
-                <select id="filter-pending-barangay" onchange="applyPendingFiltering()"
+                <select id="filter-pending-barangay" onchange="onPendingFilterChange()"
                   class="custom-select pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 cursor-pointer transition-all shadow-2xs">
                   <option value="">All Barangays</option>
                   <option value="Apollo">Apollo</option>
@@ -630,7 +630,7 @@
             <div class="flex flex-wrap items-center gap-3">
               <!-- Status Select -->
               <div class="relative">
-                <select id="filter-verified-status" onchange="applyVerifiedFiltering()"
+                <select id="filter-verified-status" onchange="onVerifiedFilterChange()"
                   class="custom-select pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 cursor-pointer transition-all shadow-2xs">
                   <option value="">All Status</option>
                   <option value="verified">Verified</option>
@@ -640,7 +640,7 @@
 
               <!-- Report Type Select -->
               <div class="relative">
-                <select id="filter-verified-type" onchange="applyVerifiedFiltering()"
+                <select id="filter-verified-type" onchange="onVerifiedFilterChange()"
                   class="custom-select pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 cursor-pointer transition-all shadow-2xs">
                   <option value="">All Types</option>
                   <option value="Loitering">Loitering</option>
@@ -653,7 +653,7 @@
 
               <!-- Barangay Select -->
               <div class="relative">
-                <select id="filter-verified-barangay" onchange="applyVerifiedFiltering()"
+                <select id="filter-verified-barangay" onchange="onVerifiedFilterChange()"
                   class="custom-select pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 cursor-pointer transition-all shadow-2xs">
                   <option value="">All Barangays</option>
                   <option value="Apollo">Apollo</option>
@@ -1560,7 +1560,15 @@
       return r.includes(f);
     }
 
-    function applyPendingFiltering() {
+    function onPendingFilterChange() {
+      applyPendingFiltering(true);
+    }
+
+    function onVerifiedFilterChange() {
+      applyVerifiedFiltering(true);
+    }
+
+    function applyPendingFiltering(resetPage = false) {
       const pendingType = document.getElementById('filter-pending-type')?.value || '';
       const pendingBarangay = document.getElementById('filter-pending-barangay')?.value || '';
 
@@ -1575,11 +1583,13 @@
         return true;
       });
 
-      currentPendingPage = 1;
+      if (resetPage) {
+        currentPendingPage = 1;
+      }
       renderPendingReportsTable();
     }
 
-    function applyVerifiedFiltering() {
+    function applyVerifiedFiltering(resetPage = false) {
       const verifiedStatus = (document.getElementById('filter-verified-status')?.value || '').toLowerCase().trim();
       const verifiedType = document.getElementById('filter-verified-type')?.value || '';
       const verifiedBarangay = document.getElementById('filter-verified-barangay')?.value || '';
@@ -1602,14 +1612,16 @@
         return true;
       });
 
-      currentVerifiedPage = 1;
+      if (resetPage) {
+        currentVerifiedPage = 1;
+      }
       renderVerifiedReportsTable();
     }
 
-    function applyLocalFiltering() {
+    function applyLocalFiltering(resetPage = false) {
       updateStatsSummary();
-      applyPendingFiltering();
-      applyVerifiedFiltering();
+      applyPendingFiltering(resetPage);
+      applyVerifiedFiltering(resetPage);
     }
 
     function clearPendingFilters() {
@@ -1623,6 +1635,7 @@
         elBgy.selectedIndex = 0;
         elBgy.dispatchEvent(new Event('change', { bubbles: true }));
       }
+      applyPendingFiltering(true);
     }
 
     function clearVerifiedFilters() {
@@ -1641,6 +1654,7 @@
         elBgy.selectedIndex = 0;
         elBgy.dispatchEvent(new Event('change', { bubbles: true }));
       }
+      applyVerifiedFiltering(true);
     }
 
     // Render Pending Reports table
@@ -2086,13 +2100,15 @@
 
     // Filter and search handlers
     function handleFilterChange() {
-      currentPage = 1;
-      applyLocalFiltering();
+      currentPendingPage = 1;
+      currentVerifiedPage = 1;
+      applyLocalFiltering(true);
     }
 
     function handleSearch() {
-      currentPage = 1;
-      applyLocalFiltering();
+      currentPendingPage = 1;
+      currentVerifiedPage = 1;
+      applyLocalFiltering(true);
     }
 
     // ─── Image Zoom Lightbox ──────────────────────────────────────────────────────

@@ -265,7 +265,7 @@
 
       <div class="space-y-1.5">
         <span class="inline-block px-3 py-1 bg-red-50 text-red-700 border border-red-200 font-black text-[10px] uppercase rounded-full tracking-wider">🚨 URGENT REROUTE ALERT</span>
-        <h3 class="text-xl font-black text-slate-900" id="reroute-modal-title">Higher Severity Sighting Reported!</h3>
+        <h3 class="text-xl font-black text-slate-900" id="reroute-modal-title">Higher Priority Sighting Reported!</h3>
         <p class="text-xs text-slate-600 font-medium leading-relaxed">
           A higher priority incident <span class="font-bold text-red-600" id="reroute-new-incident">#INC--</span> was reported in <span class="font-bold text-slate-900" id="reroute-new-barangay">--</span>.
         </p>
@@ -285,7 +285,7 @@
       <div class="flex flex-col gap-2 pt-1">
         <button id="accept-reroute-btn" type="button" class="w-full py-3.5 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-red-500/25 transition-all cursor-pointer flex items-center justify-center gap-2">
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 22l10-4 10 4L12 2z"/></svg>
-          <span>Reroute to Higher Severity</span>
+          <span>Reroute to Higher Priority</span>
         </button>
         <button id="decline-reroute-btn" type="button" class="w-full py-3 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer">
           Stay on Current Route
@@ -1846,16 +1846,58 @@
       return                       { fill: '#2563eb', bg: 'bg-blue-600', text: 'LOW', shadow: 'rgba(37, 99, 235, 0.4)' };    // Blue
     }
 
-    // Custom SVG Pin Marker Creator
-    function createSeverityMarkerIcon(severity) {
+    function isPointInRing(point, ring) {
+      const x = point[0], y = point[1];
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0], yi = ring[i][1];
+        const xj = ring[j][0], yj = ring[j][1];
+        const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function isPointInGeoJSONGeometry(lng, lat, geometry) {
+      if (!geometry) return false;
+      if (geometry.type === 'Polygon') {
+        return isPointInRing([lng, lat], geometry.coordinates[0]);
+      } else if (geometry.type === 'MultiPolygon') {
+        return geometry.coordinates.some(poly => isPointInRing([lng, lat], poly[0]));
+      }
+      return false;
+    }
+
+    function findBarangayFromGeoJSON(lat, lng) {
+      if (!oraniGeoJsonData || !oraniGeoJsonData.features) return null;
+      for (const feature of oraniGeoJsonData.features) {
+        if (isPointInGeoJSONGeometry(lng, lat, feature.geometry)) {
+          const rawName = feature.properties?.adm4_name || '';
+          return rawName;
+        }
+      }
+      return null;
+    }
+
+    // Custom SVG Pin Marker Creator with Barangay Badge
+    function createSeverityMarkerIcon(severity, barangayName = '') {
       const config = getSeverityColor(severity);
+      const labelText = barangayName || '';
+
+      const labelHtml = labelText ? `
+        <div style="position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #ffffff; border: 1.5px solid #3b82f6; border-radius: 9999px; padding: 2px 10px; font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.35); pointer-events: none; z-index: 9999;">
+          ${labelText}
+        </div>
+      ` : '';
+
       return L.divIcon({
         html: `
-          <div style="position:relative; width:36px; height:46px; filter: drop-shadow(0 4px 6px ${config.shadow}); cursor:pointer;">
+          <div style="position:relative; width:36px; height:46px; filter: drop-shadow(0 4px 6px ${config.shadow}); cursor:pointer; display:flex; justify-content:center; align-items:flex-end;">
+            ${labelHtml}
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" fill="${config.fill}" width="36" height="46">
               <path d="M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0zM192 272c44.183 0 80-35.817 80-80s-35.817-80-80-80-80 35.817-80 80 35.817 80 80 80z"/>
             </svg>
-            <div style="position:absolute; top:10px; left:10px; width:16px; height:16px; background:white; border-radius:50%; display:flex; align-items:center; justify-content:center;">
+            <div style="position:absolute; top:10px; left:50%; transform:translateX(-50%); width:16px; height:16px; background:white; border-radius:50%; display:flex; align-items:center; justify-content:center;">
               <div style="width:8px; height:8px; background:${config.fill}; border-radius:50%;"></div>
             </div>
           </div>
@@ -1877,8 +1919,9 @@
         const primaryReport = inc.reports && inc.reports[0];
         if (primaryReport && primaryReport.latitude && primaryReport.longitude) {
           const sev = getIncidentSeverityText(inc);
+          const bgyName = primaryReport.barangay || inc.barangay || findBarangayFromGeoJSON(primaryReport.latitude, primaryReport.longitude) || '';
           const marker = L.marker([primaryReport.latitude, primaryReport.longitude], {
-            icon: createSeverityMarkerIcon(sev)
+            icon: createSeverityMarkerIcon(sev, bgyName)
           });
 
           const distText = formatDistance(inc._distKm);
