@@ -829,7 +829,7 @@
                 </div>
                 <div>
                   <p class="text-xs text-slate-400 font-bold uppercase">Last Seen Location / Description</p>
-                  <p class="font-semibold text-slate-700" id="detail-location-desc">Near plaza</p>
+                  <p class="font-semibold text-slate-700 break-words whitespace-pre-line max-h-36 overflow-y-auto pr-1" id="detail-location-desc">Near plaza</p>
                 </div>
 
               </div>
@@ -929,10 +929,10 @@
   <!-- ═══════════════════════════════════════════════════════════════════
        INCIDENT DETAILS MODAL (FOR LINKING)
   ════════════════════════════════════════════════════════════════════════ -->
-  <div id="incident-details-modal"
-    class="hidden fixed inset-0 z-[60] overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div
-      class="bg-white rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col relative border border-slate-200/50">
+  <div id="incident-details-modal" onclick="if(event.target === this) closeIncidentModal()"
+    class="hidden fixed inset-0 z-[60] overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer">
+    <div onclick="event.stopPropagation()"
+      class="bg-white rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col relative border border-slate-200/50 cursor-default">
 
       <!-- Close -->
       <button onclick="closeIncidentModal()"
@@ -947,9 +947,15 @@
 
         <!-- Header -->
         <div class="flex items-start space-x-3.5 pr-8">
+          <div class="p-2.5 bg-blue-50 text-blue-900 rounded-2xl flex-shrink-0">
+            <svg class="w-6.5 h-6.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
           <div class="flex-1 min-w-0">
-            <h2 class="text-xl font-extrabold text-blue-900 leading-snug">Incident Details (<span
-                id="inc-modal-header-id">-</span>)</h2>
+            <h2 class="text-lg sm:text-xl font-extrabold text-blue-900 leading-snug">Incident ID: <span
+                id="inc-modal-header-id" class="text-blue-950">-</span></h2>
 
             <!-- Report Selector Dropdown -->
             <div class="mt-3 relative w-full">
@@ -960,165 +966,188 @@
           </div>
         </div>
 
+        <hr class="border-slate-100">
+
         <!-- Selected Report Context -->
         <div>
-          <h3 class="text-sm font-extrabold text-blue-900">Report ID: <span id="inc-modal-report-id">-</span> Reported
-            By: <span id="inc-modal-reporter-name">-</span></h3>
+          <h3 class="text-base sm:text-lg font-extrabold text-blue-900">
+            Report ID: <span id="inc-modal-report-id" class="text-blue-950">-</span>
+            <span class="mx-2 text-slate-300">|</span>
+            Reported By: <span id="inc-modal-reporter-name" class="text-blue-950">-</span>
+          </h3>
         </div>
 
         <!-- Animal Media -->
         <div class="space-y-2">
-          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Media</p>
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Media</p>
           <div
             class="w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/60 shadow-inner flex items-center justify-center">
             <img id="inc-modal-img" class="w-full h-auto max-h-96 object-contain" src="" alt="Animal picture">
           </div>
         </div>
 
-        <!-- Details Grid -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+        <!-- Details Grid (2x2 layout to prevent text overflow) -->
+        <div class="grid grid-cols-2 gap-4">
           <!-- Animal Type -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
-            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1.5">Animal Type</p>
-            <div class="flex items-center space-x-2">
-              <div class="text-slate-400 text-sm">🐾</div>
-              <p id="inc-modal-animal-type" class="text-xs font-medium text-slate-800">-</p>
+          <div
+            class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 flex items-center space-x-3 shadow-sm">
+            <div class="p-2.5 bg-blue-100/60 text-blue-950 rounded-xl text-lg">🐾</div>
+            <div>
+              <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Animal Type</p>
+              <p id="inc-modal-animal-type" class="text-sm sm:text-base font-extrabold text-slate-900">-</p>
             </div>
           </div>
           <!-- Number of Animal -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
-            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1.5">Number of Animal/s</p>
-            <div class="flex items-center space-x-2">
-              <div class="text-slate-400 text-sm">🐾</div>
-              <p id="inc-modal-number" class="text-xs font-medium text-slate-800">-</p>
+          <div
+            class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 flex items-center space-x-3 shadow-sm">
+            <div class="p-2.5 bg-blue-100/60 text-blue-950 rounded-xl text-lg">🐾</div>
+            <div>
+              <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">No. of Animal/s</p>
+              <p id="inc-modal-number" class="text-sm sm:text-base font-extrabold text-slate-900">-</p>
             </div>
           </div>
           <!-- Type of Report -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
-            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1.5">Type of Report</p>
-            <div class="flex items-center space-x-2">
-              <div class="text-slate-400 text-sm">🐾</div>
-              <p id="inc-modal-report-type" class="text-xs font-medium text-slate-800 truncate max-w-[100px]">-</p>
+          <div
+            class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 flex items-center space-x-3 shadow-sm">
+            <div class="p-2.5 bg-blue-100/60 text-blue-950 rounded-xl text-lg">🐾</div>
+            <div>
+              <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Type of Report</p>
+              <p id="inc-modal-report-type" class="text-sm sm:text-base font-extrabold text-slate-900">-</p>
             </div>
           </div>
           <!-- Color of Animal -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
-            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1.5">Color of Animal</p>
-            <div class="flex items-center space-x-2">
-              <div class="text-slate-400 text-sm">🐾</div>
-              <p id="inc-modal-color" class="text-xs font-medium text-slate-800">-</p>
+          <div
+            class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 flex items-center space-x-3 shadow-sm">
+            <div class="p-2.5 bg-blue-100/60 text-blue-950 rounded-xl text-lg">🐾</div>
+            <div>
+              <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Color</p>
+              <p id="inc-modal-color" class="text-sm sm:text-base font-extrabold text-slate-900">-</p>
             </div>
           </div>
         </div>
 
         <!-- Reason -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <p class="text-[10px] font-extrabold text-blue-900 uppercase tracking-widest mb-2">Reason</p>
-          <div class="flex items-start space-x-2">
-            <div class="text-slate-400 mt-0.5 text-xs">✏️</div>
-            <p id="inc-modal-reason" class="text-slate-700 text-sm">-</p>
+        <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-5 shadow-sm">
+          <div class="flex items-center space-x-2 mb-2 text-blue-900 border-b border-slate-100 pb-2">
+            <svg class="w-4.5 h-4.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path
+                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+            <h4 class="text-xs sm:text-sm font-extrabold uppercase tracking-widest">Reason</h4>
           </div>
+          <p id="inc-modal-reason" class="italic text-slate-800 text-sm sm:text-base font-medium">-</p>
         </div>
 
         <!-- Location details -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <!-- Barangay and Last Seen -->
           <div class="space-y-3">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start space-x-3">
-              <div class="text-slate-400 mt-0.5 text-xs flex-shrink-0">📍</div>
+            <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 shadow-sm flex items-start space-x-3">
+              <div class="text-blue-900 mt-0.5 flex-shrink-0">
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
               <div>
-                <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Barangay</p>
-                <p id="inc-modal-barangay" class="text-xs font-medium text-slate-800">-</p>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Barangay</p>
+                <p id="inc-modal-barangay" class="text-sm sm:text-base font-bold text-slate-900">-</p>
               </div>
             </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start space-x-3">
-              <div class="text-slate-400 mt-0.5 text-xs flex-shrink-0">📍</div>
+            <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 shadow-sm flex items-start space-x-3">
+              <div class="text-blue-900 mt-0.5 flex-shrink-0">
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
               <div>
-                <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Location Description
-                </p>
-                <p id="inc-modal-location" class="text-xs font-medium text-slate-800">-</p>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Last Seen</p>
+                <p id="inc-modal-last-seen" class="text-sm sm:text-base font-bold text-slate-900">-</p>
               </div>
             </div>
           </div>
           <!-- Location Description and Usual Time Seen -->
           <div class="space-y-3">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start space-x-3">
-              <div class="text-slate-400 mt-0.5 text-xs flex-shrink-0">🕒</div>
-              <div>
-                <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Last Seen</p>
-                <p id="inc-modal-last-seen" class="text-xs font-medium text-slate-800">-</p>
+            <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 shadow-sm flex items-start space-x-3">
+              <div class="text-blue-900 mt-0.5 flex-shrink-0">
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Location Description</p>
+                <p id="inc-modal-location" class="text-sm sm:text-base font-bold text-slate-900 break-words whitespace-pre-line max-h-36 overflow-y-auto pr-1 text-wrap">-</p>
               </div>
             </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start space-x-3">
-              <div class="text-slate-400 mt-0.5 text-xs flex-shrink-0">🕒</div>
+            <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 shadow-sm flex items-start space-x-3">
+              <div class="text-blue-900 mt-0.5 flex-shrink-0">
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
               <div>
-                <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Usual Time Seen</p>
-                <p id="inc-modal-usual-time" class="text-xs font-medium text-slate-800">-</p>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Usual Time Seen</p>
+                <p id="inc-modal-usual-time" class="text-sm sm:text-base font-bold text-slate-900">-</p>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Case Metadata Grid -->
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
-            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Report ID</p>
-            <div class="flex items-center space-x-2 text-xs">
-              <div class="text-slate-400">🚨</div>
-              <p id="inc-meta-report-id" class="font-medium text-slate-700">-</p>
+        <div class="bg-slate-50 rounded-2xl border border-slate-200/70 p-5 shadow-sm space-y-4">
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-widest border-b border-slate-200/50 pb-2">
+            Metadata</p>
+          <div class="grid grid-cols-2 gap-y-4 gap-x-6">
+            <div class="flex items-center space-x-2.5">
+              <div class="text-base text-slate-400">🕒</div>
+              <div>
+                <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Submitted At</p>
+                <p id="inc-meta-submitted" class="font-extrabold text-sm text-slate-800">-</p>
+              </div>
             </div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
-            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Submitted At</p>
-            <div class="flex items-center space-x-2 text-xs">
-              <div class="text-slate-400">🕒</div>
-              <p id="inc-meta-submitted" class="font-medium text-slate-700">-</p>
+            <div class="flex items-center space-x-2.5">
+              <div class="text-base text-slate-400">🕒</div>
+              <div>
+                <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Verified At</p>
+                <p id="inc-meta-verified" class="font-extrabold text-sm text-slate-800">-</p>
+              </div>
             </div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
-            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Verified At</p>
-            <div class="flex items-center space-x-2 text-xs">
-              <div class="text-slate-400">🕒</div>
-              <p id="inc-meta-verified" class="font-medium text-slate-700">-</p>
+            <div class="flex items-center space-x-2.5">
+              <div class="text-base text-slate-400">🕒</div>
+              <div>
+                <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Resolved At</p>
+                <p id="inc-meta-resolved" class="font-extrabold text-sm text-slate-800">-</p>
+              </div>
             </div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
-            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Incident ID</p>
-            <div class="flex items-center space-x-2 text-xs">
-              <div class="text-slate-400">🚨</div>
-              <p id="inc-meta-incident-id" class="font-medium text-slate-700">-</p>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
-            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Resolved At</p>
-            <div class="flex items-center space-x-2 text-xs">
-              <div class="text-slate-400">🕒</div>
-              <p id="inc-meta-resolved" class="font-medium text-slate-700">-</p>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
-            <p class="text-[9px] font-extrabold text-blue-900 uppercase tracking-wider mb-1">Verified By</p>
-            <div class="flex items-center space-x-2 text-xs">
-              <div class="text-slate-400">👤</div>
-              <p id="inc-meta-verified-by" class="font-medium text-slate-700">-</p>
+            <div class="flex items-center space-x-2.5">
+              <div class="text-base text-slate-400">👤</div>
+              <div>
+                <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Verified By</p>
+                <p id="inc-meta-verified-by" class="font-extrabold text-sm text-slate-800">-</p>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Status update control / Link -->
-        <div class="pt-2 flex items-end justify-between">
-          <div class="space-y-2">
-            <p class="text-[10px] font-extrabold text-blue-900 uppercase tracking-widest">Status</p>
+        <!-- Status & Link Button area -->
+        <div class="pt-3 border-t border-slate-200/60 flex items-center justify-between">
+          <div class="space-y-1.5">
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Status</p>
             <div
-              class="flex items-center space-x-2 px-4 py-2.5 border border-slate-200 rounded-xl bg-white shadow-sm w-48">
-              <div id="inc-status-dot" class="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
-              <span id="inc-status-text" class="text-sm font-medium text-blue-500">In Progress</span>
+              class="flex items-center space-x-2 px-3.5 py-1.5 border border-slate-200/70 rounded-full bg-white shadow-2xs w-auto inline-flex">
+              <div id="inc-status-dot" class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></div>
+              <span id="inc-status-text" class="text-xs font-extrabold text-blue-700">In Progress</span>
             </div>
           </div>
 
           <button id="inc-modal-link-btn" onclick="executeLink()"
-            class="px-10 py-2.5 bg-[#f59e0b] hover:bg-[#d97706] text-white text-sm font-bold rounded-2xl shadow-sm transition-colors cursor-pointer">
-            Link
+            class="px-8 py-3 bg-[#f59e0b] hover:bg-[#d97706] text-white text-xs sm:text-sm font-extrabold rounded-2xl shadow-md transition-all cursor-pointer">
+            Link Report
           </button>
         </div>
 
@@ -1127,8 +1156,220 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════════════
-       TOAST ALERTS
+       INCIDENT DETAILS MODAL (FOR VERIFIED & PROCESSED REPORTS)
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="details-modal" onclick="if(event.target === this) closeModal()"
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer">
+    <div onclick="event.stopPropagation()"
+      class="bg-white rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col relative border border-slate-200/50 cursor-default">
 
+      <!-- Close -->
+      <button onclick="closeModal()"
+        class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 transition-colors p-1.5 rounded-xl hover:bg-slate-100 z-10 cursor-pointer">
+        <svg class="w-5.5 h-5.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Modal Body -->
+      <div class="p-6 md:p-8 space-y-6">
+
+        <!-- Header -->
+        <div class="flex items-center space-x-3.5 pr-8">
+          <div class="p-2.5 bg-blue-50 text-blue-900 rounded-2xl flex-shrink-0">
+            <svg class="w-6.5 h-6.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h2 class="text-lg sm:text-xl font-extrabold text-blue-900 leading-snug">Incident ID: <span
+                id="modal-incident-id-header" class="text-blue-950">-</span></h2>
+          </div>
+        </div>
+
+        <hr class="border-slate-100">
+
+        <!-- Selected Report Context -->
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-blue-900">
+            Report ID: <span id="modal-report-id" class="text-blue-950">-</span>
+            <span class="mx-2 text-slate-300">|</span>
+            Reported By: <span id="modal-reporter-name" class="text-blue-950">-</span>
+          </h3>
+        </div>
+
+        <!-- Animal Media -->
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Media</p>
+          <div
+            class="w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/60 shadow-inner flex items-center justify-center">
+            <img id="modal-report-img" class="w-full h-auto max-h-96 object-contain" src="" alt="Animal picture">
+          </div>
+        </div>
+
+        <!-- Details Grid (2x2 layout to prevent text overflow) -->
+        <div class="grid grid-cols-2 gap-4">
+          <!-- Animal Type -->
+          <div
+            class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 flex items-center space-x-3 shadow-sm">
+            <div class="p-2.5 bg-blue-100/60 text-blue-950 rounded-xl text-lg">🐾</div>
+            <div>
+              <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Animal Type</p>
+              <p id="modal-animal-type" class="text-sm sm:text-base font-extrabold text-slate-900">-</p>
+            </div>
+          </div>
+          <!-- Number of Animal -->
+          <div
+            class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 flex items-center space-x-3 shadow-sm">
+            <div class="p-2.5 bg-blue-100/60 text-blue-950 rounded-xl text-lg">🐾</div>
+            <div>
+              <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">No. of Animal/s</p>
+              <p id="modal-number-animals" class="text-sm sm:text-base font-extrabold text-slate-900">-</p>
+            </div>
+          </div>
+          <!-- Type of Report -->
+          <div
+            class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 flex items-center space-x-3 shadow-sm">
+            <div class="p-2.5 bg-blue-100/60 text-blue-950 rounded-xl text-lg">🐾</div>
+            <div>
+              <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Type of Report</p>
+              <p id="modal-report-type" class="text-sm sm:text-base font-extrabold text-slate-900">-</p>
+            </div>
+          </div>
+          <!-- Color of Animal -->
+          <div
+            class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 flex items-center space-x-3 shadow-sm">
+            <div class="p-2.5 bg-blue-100/60 text-blue-950 rounded-xl text-lg">🐾</div>
+            <div>
+              <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Color</p>
+              <p id="modal-animal-color" class="text-sm sm:text-base font-extrabold text-slate-900">-</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reason -->
+        <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-5 shadow-sm">
+          <div class="flex items-center space-x-2 mb-2 text-blue-900 border-b border-slate-100 pb-2">
+            <svg class="w-4.5 h-4.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path
+                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+            <h4 class="text-xs sm:text-sm font-extrabold uppercase tracking-widest">Reason</h4>
+          </div>
+          <p id="modal-reason-text" class="italic text-slate-800 text-sm sm:text-base font-medium">-</p>
+        </div>
+
+        <!-- Location details -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Barangay and Last Seen -->
+          <div class="space-y-3">
+            <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 shadow-sm flex items-start space-x-3">
+              <div class="text-blue-900 mt-0.5 flex-shrink-0">
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Barangay</p>
+                <p id="modal-barangay" class="text-sm sm:text-base font-bold text-slate-900">-</p>
+              </div>
+            </div>
+            <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 shadow-sm flex items-start space-x-3">
+              <div class="text-blue-900 mt-0.5 flex-shrink-0">
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Last Seen</p>
+                <p id="modal-last-seen" class="text-sm sm:text-base font-bold text-slate-900">-</p>
+              </div>
+            </div>
+          </div>
+          <!-- Location Description and Usual Time Seen -->
+          <div class="space-y-3">
+            <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 shadow-sm flex items-start space-x-3">
+              <div class="text-blue-900 mt-0.5 flex-shrink-0">
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Location Description</p>
+                <p id="modal-location-desc" class="text-sm sm:text-base font-bold text-slate-900 break-words whitespace-pre-line max-h-36 overflow-y-auto pr-1 text-wrap">-</p>
+              </div>
+            </div>
+            <div class="bg-slate-50/80 rounded-2xl border border-slate-200/50 p-4 shadow-sm flex items-start space-x-3">
+              <div class="text-blue-900 mt-0.5 flex-shrink-0">
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Usual Time Seen</p>
+                <p id="modal-usual-time" class="text-sm sm:text-base font-bold text-slate-900">-</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Case Metadata Grid -->
+        <div class="bg-slate-50 rounded-2xl border border-slate-200/70 p-5 shadow-sm space-y-4">
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-widest border-b border-slate-200/50 pb-2">
+            Metadata</p>
+          <div class="grid grid-cols-2 gap-y-4 gap-x-6">
+            <div class="flex items-center space-x-2.5">
+              <div class="text-base text-slate-400">🕒</div>
+              <div>
+                <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Submitted At</p>
+                <p id="meta-submitted-at" class="font-extrabold text-sm text-slate-800">-</p>
+              </div>
+            </div>
+            <div class="flex items-center space-x-2.5">
+              <div class="text-base text-slate-400">🕒</div>
+              <div>
+                <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Verified At</p>
+                <p id="meta-verified-at" class="font-extrabold text-sm text-slate-800">-</p>
+              </div>
+            </div>
+            <div class="flex items-center space-x-2.5">
+              <div class="text-base text-slate-400">🕒</div>
+              <div>
+                <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Resolved At</p>
+                <p id="meta-resolved-at" class="font-extrabold text-sm text-slate-800">-</p>
+              </div>
+            </div>
+            <div class="flex items-center space-x-2.5">
+              <div class="text-base text-slate-400">👤</div>
+              <div>
+                <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Verified By</p>
+                <p id="meta-verified-by" class="font-extrabold text-sm text-slate-800">-</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Display (Read-Only) -->
+        <div class="border-t border-slate-200/60 pt-5 space-y-2">
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Status</p>
+          <div id="modal-status-display">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       TOAST ALERTS
   ════════════════════════════════════════════════════════════════════════ -->
   <div id="toast"
     class="hidden fixed bottom-6 right-6 z-[70] flex items-center space-x-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold text-white max-w-sm transition-all duration-300">
@@ -1526,7 +1767,7 @@
           <td class="px-6 py-4">${statusBadge}</td>
           <td class="px-6 py-4 font-semibold text-blue-900">${formatDateTable(r.submitted_at)}</td>
           <td class="px-6 py-4 text-center">
-            <button onclick="openReportDetails('${r.report_id}')"
+            <button onclick="openVerifiedReportModal('${r.report_id}')"
               class="px-5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold rounded-xl transition-all duration-200 cursor-pointer shadow-sm">
               Details
             </button>
@@ -1658,23 +1899,32 @@
       window.scrollTo(0, 0);
     }
 
-    // Populate duplicate crossref list
-    function populateCrossRefTable(mainReport) {
+    // Populate duplicate crossref list (only in-progress incidents, without resolved_at)
+    async function populateCrossRefTable(mainReport) {
       const grid = document.getElementById('crossref-grid');
       const emptyDiv = document.getElementById('crossref-empty');
       grid.innerHTML = '';
 
-      // Find other reports (exclude current) and ensure they are existing incidents
-      const seenIncidents = new Set();
-      const otherReports = reports.filter(r => {
-        if (r.report_id === mainReport.report_id) return false;
-        if (!r.incident_id) return false; // Only show existing incidents
-        if (seenIncidents.has(r.incident_id)) return false; // Deduplicate by incident_id
-        seenIncidents.add(r.incident_id);
+      let allIncidents = [];
+      try {
+        const res = await fetch('/api/incidents?status=in-progress&limit=50', { headers: API_HEADERS });
+        if (res.ok) {
+          const json = await res.json();
+          allIncidents = Array.isArray(json) ? json : (json.incidents || []);
+        }
+      } catch (err) {
+        console.warn('Could not fetch incidents for crossref:', err);
+      }
+
+      // Keep ONLY in-progress incidents (NO resolved_at and status not resolved/accomplished/rejected)
+      const activeIncidents = allIncidents.filter(inc => {
+        if (inc.resolved_at) return false;
+        const st = (inc.status || '').toLowerCase().trim();
+        if (st === 'accomplished' || st === 'resolved' || st === 'rejected') return false;
         return true;
       });
 
-      if (otherReports.length === 0) {
+      if (activeIncidents.length === 0) {
         grid.classList.add('hidden');
         emptyDiv.classList.remove('hidden');
         return;
@@ -1683,13 +1933,14 @@
       grid.classList.remove('hidden');
       emptyDiv.classList.add('hidden');
 
-      // Slice up to 4 other reports matching the mockup
-      const displayOthers = otherReports.slice(0, 4);
+      // Slice up to 4 in-progress incidents
+      const displayIncidents = activeIncidents.slice(0, 4);
 
-      displayOthers.forEach(r => {
-        const name = r.user ? `${r.user.given_name} ${r.user.last_name}`.toUpperCase() : 'RESIDENT';
-        const color = r.color ? capitalizeFirst(r.color) : '-';
-        const picUrl = r.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=640';
+      displayIncidents.forEach(inc => {
+        const rep = (inc.reports && inc.reports.length > 0) ? inc.reports[0] : {};
+        const name = rep.user ? `${rep.user.given_name || ''} ${rep.user.last_name || ''}`.trim().toUpperCase() : (inc.reporter_name || 'RESIDENT');
+        const color = rep.color ? capitalizeFirst(rep.color) : '-';
+        const picUrl = rep.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=640';
 
         const card = document.createElement('div');
         card.className = 'bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow duration-200';
@@ -1703,20 +1954,20 @@
           <!-- Card Body -->
           <div class="p-5 flex-1 flex flex-col">
             <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">REPORTER:</p>
-            <h4 class="text-base font-bold text-blue-950 truncate mt-0.5">${name}</h4>
+            <h4 class="text-base font-bold text-blue-950 truncate mt-0.5">${name || 'RESIDENT'}</h4>
             
             <div class="grid grid-cols-2 gap-x-4 gap-y-2 mt-4 text-xs text-slate-600">
-              <div><span class="font-bold text-slate-700">Type:</span> <span class="text-slate-500">${r.animal_type ? capitalizeFirst(r.animal_type) : 'Dog'}</span></div>
+              <div><span class="font-bold text-slate-700">Type:</span> <span class="text-slate-500">${rep.animal_type ? capitalizeFirst(rep.animal_type) : 'Dog'}</span></div>
               <div><span class="font-bold text-slate-700">Color:</span> <span class="text-slate-500">${color}</span></div>
-              <div><span class="font-bold text-slate-800">No. of Animal/s:</span> <span class="text-slate-500">${r.number_of_animal || 1}</span></div>
-              <div><span class="font-bold text-slate-700">Barangay:</span> <span class="text-slate-500">${r.barangay || '-'}</span></div>
+              <div><span class="font-bold text-slate-800">No. of Animal/s:</span> <span class="text-slate-500">${rep.number_of_animal || 1}</span></div>
+              <div><span class="font-bold text-slate-700">Barangay:</span> <span class="text-slate-500">${rep.barangay || '-'}</span></div>
             </div>
             
-            <p class="text-xs text-slate-600 mt-2"><span class="font-bold text-slate-700">Type of Report :</span> <span class="text-slate-500">${r.report_type ? capitalizeFirst(r.report_type) : 'Loitering'}</span></p>
+            <p class="text-xs text-slate-600 mt-2"><span class="font-bold text-slate-700">Type of Report :</span> <span class="text-slate-500">${rep.report_type ? capitalizeFirst(rep.report_type) : 'Loitering'}</span></p>
             
             <!-- Separator & View Details -->
             <div class="border-t border-slate-100 mt-5 pt-3.5 text-center">
-              <button onclick="openIncidentDetailsModal('${r.incident_id}')"
+              <button onclick="openIncidentDetailsModal('${inc.incident_id}')"
                 class="text-xs font-bold text-blue-900 hover:text-blue-750 transition-colors duration-150 cursor-pointer">
                 View Details
               </button>
@@ -2000,7 +2251,7 @@
       if (bgyEl) bgyEl.textContent = report.barangay || '-';
 
       const lastSeenEl = document.getElementById('inc-modal-last-seen');
-      if (lastSeenEl) lastSeenEl.textContent = formatDate(report.last_seen) || '-';
+      if (lastSeenEl) lastSeenEl.textContent = formatDate(report.last_seen || report.submitted_at) || '-';
 
       const locEl = document.getElementById('inc-modal-location');
       if (locEl) locEl.textContent = report.location_description || '-';
@@ -2194,6 +2445,97 @@
         console.error('[saveAdminCapacityThreshold] Error:', err);
         showToast('error', 'Network error updating capacity threshold.');
       }
+    }
+
+    let selectedModalIncident = null;
+
+    function formatTime(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      let hours = d.getHours();
+      const minutes = String(d.getMinutes()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      return `${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
+    }
+
+    async function openVerifiedReportModal(reportId) {
+      const report = reports.find(r => String(r.report_id) === String(reportId));
+      if (!report) return;
+
+      let incident = null;
+      if (report.incident_id) {
+        try {
+          const res = await fetch(`/api/incidents/${report.incident_id}`, { headers: API_HEADERS });
+          if (res.ok) {
+            incident = await res.json();
+          }
+        } catch (err) {
+          console.warn('Could not fetch incident context:', err);
+        }
+      }
+
+      // Header Incident ID: #INCIDENT_ID or N/A
+      const incIdStr = (incident?.incident_id || report.incident_id)
+        ? `#${String(incident?.incident_id || report.incident_id).slice(0, 8).toUpperCase()}`
+        : 'N/A';
+      document.getElementById('modal-incident-id-header').textContent = incIdStr;
+
+      // Render details of report
+      renderSingleReportInModal(report, incident);
+
+      // Status badge
+      const statusVal = (incident?.status || report.status || '').toLowerCase();
+      let statusBadgeHtml = '';
+      if (statusVal === 'in-progress' || statusVal === 'active') {
+        statusBadgeHtml = `<span class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200/60 shadow-2xs"><span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span><span>In Progress</span></span>`;
+      } else if (statusVal === 'accomplished' || statusVal === 'resolved') {
+        statusBadgeHtml = `<span class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200/60 shadow-2xs"><span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Resolved</span></span>`;
+      } else if (statusVal === 'rejected') {
+        statusBadgeHtml = `<span class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200/60 shadow-2xs"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Rejected</span></span>`;
+      } else {
+        statusBadgeHtml = `<span class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200/60 shadow-2xs"><span class="w-2 h-2 rounded-full bg-blue-600"></span><span>Verified</span></span>`;
+      }
+      const statusContainer = document.getElementById('modal-status-display');
+      if (statusContainer) statusContainer.innerHTML = statusBadgeHtml;
+
+      document.getElementById('details-modal').classList.remove('hidden');
+    }
+
+    function renderSingleReportInModal(report, incident = null) {
+      document.getElementById('modal-report-id').textContent = `#${String(report.report_id).slice(0, 8).toUpperCase()}`;
+      const name = report.user ? `${report.user.given_name} ${report.user.last_name}` : 'Resident';
+      document.getElementById('modal-reporter-name').textContent = name;
+
+      document.getElementById('modal-report-img').src = report.picture_url || '../../src/assets/logo.jpg';
+
+      document.getElementById('modal-animal-type').textContent = report.animal_type ? capitalizeFirst(report.animal_type) : '-';
+      document.getElementById('modal-number-animals').textContent = report.number_of_animal || '1';
+      document.getElementById('modal-report-type').textContent = report.report_type ? capitalizeFirst(report.report_type) : '-';
+      document.getElementById('modal-animal-color').textContent = report.color ? capitalizeFirst(report.color) : '-';
+
+      document.getElementById('modal-reason-text').textContent = report.reason ? capitalizeFirst(report.reason) : 'No reason details provided.';
+
+      document.getElementById('modal-barangay').textContent = report.barangay || '-';
+      document.getElementById('modal-last-seen').textContent = formatDate(report.last_seen || report.submitted_at) || '-';
+      document.getElementById('modal-location-desc').textContent = report.location_description ? capitalizeFirst(report.location_description) : '-';
+      document.getElementById('modal-usual-time').textContent = report.usual_time_seen ? capitalizeFirst(report.usual_time_seen) : '-';
+
+      document.getElementById('meta-submitted-at').textContent = formatDate(report.submitted_at);
+      document.getElementById('meta-verified-at').textContent = (incident?.verified_at || report.verified_at) ? formatDate(incident?.verified_at || report.verified_at) : '-';
+      document.getElementById('meta-resolved-at').textContent = (incident?.resolved_at || report.resolved_at) ? formatDate(incident?.resolved_at || report.resolved_at) : '-';
+
+      const verifier = (incident?.verified_by_user || report.verified_by_user)
+        ? `${(incident?.verified_by_user || report.verified_by_user).given_name} ${(incident?.verified_by_user || report.verified_by_user).last_name}`
+        : 'System Admin';
+      document.getElementById('meta-verified-by').textContent = verifier;
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('details-modal');
+      if (modal) modal.classList.add('hidden');
     }
 
     loadAdminFreezeSettings();
