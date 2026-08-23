@@ -521,7 +521,7 @@
                 class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">Required</span>
             </div>
 
-            <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden" />
+            <input type="file" id="photo-input" accept="image/*" class="hidden" />
 
             <!-- Initial Empty Dropzone State -->
             <div id="drop-zone"
@@ -536,11 +536,18 @@
                   Stray Photo Here</p>
                 <p id="upload-limit-text" class="text-xs text-slate-400 font-medium">JPG, PNG, WEBP (Max 5MB)</p>
               </div>
-              <button type="button" id="select-image-btn"
-                class="mt-1 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold rounded-xl transition-all shadow-sm active:scale-98 cursor-pointer inline-flex items-center gap-2">
-                <i class="fa-solid fa-image text-xs"></i>
-                <span>Choose Photo</span>
-              </button>
+              <div class="flex flex-wrap items-center justify-center gap-2.5 mt-1">
+                <button type="button" id="select-gallery-btn"
+                  class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold rounded-xl transition-all shadow-sm active:scale-98 cursor-pointer inline-flex items-center gap-2">
+                  <i class="fa-solid fa-folder-open text-xs"></i>
+                  <span>Gallery / Files</span>
+                </button>
+                <button type="button" id="take-camera-btn"
+                  class="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold rounded-xl transition-all shadow-sm active:scale-98 cursor-pointer inline-flex items-center gap-2">
+                  <i class="fa-solid fa-camera text-xs"></i>
+                  <span>Take Photo</span>
+                </button>
+              </div>
             </div>
 
             <!-- FULL PHOTO PREVIEW CONTAINER (Shown immediately after photo selection) -->
@@ -1040,18 +1047,42 @@
     // ── PHOTO UPLOAD ──────────────────────────────
     const dropZone = $('drop-zone');
     const photoInput = $('photo-input');
-    const selectBtn = $('select-image-btn');
+    const selectGalleryBtn = $('select-gallery-btn');
+    const takeCameraBtn = $('take-camera-btn');
     const changePhotoBtn = $('change-photo-btn');
     const removePhotoBtn = $('remove-photo-btn');
     const previewContainer = $('photo-preview-container');
     const previewImage = $('photo-preview');
     let selectedFile = null;
 
-    if (selectBtn) selectBtn.addEventListener('click', (e) => { e.stopPropagation(); photoInput.click(); });
-    if (changePhotoBtn) changePhotoBtn.addEventListener('click', (e) => { e.stopPropagation(); photoInput.click(); });
+    if (selectGalleryBtn) {
+      selectGalleryBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        photoInput.removeAttribute('capture');
+        photoInput.click();
+      });
+    }
+    if (takeCameraBtn) {
+      takeCameraBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        photoInput.setAttribute('capture', 'environment');
+        photoInput.click();
+      });
+    }
+    if (changePhotoBtn) {
+      changePhotoBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        photoInput.removeAttribute('capture');
+        photoInput.click();
+      });
+    }
     if (dropZone) {
-      dropZone.addEventListener('click', () => {
-        if (!selectedFile) photoInput.click();
+      dropZone.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        if (!selectedFile) {
+          photoInput.removeAttribute('capture');
+          photoInput.click();
+        }
       });
     }
 

@@ -168,6 +168,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  window.triggerFileUpload = function(inputId, captureMode, event) {
+    if (event) {
+      event.stopPropagation();
+    }
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    if (captureMode) {
+      input.setAttribute('capture', captureMode);
+    } else {
+      input.removeAttribute('capture');
+    }
+    input.click();
+  };
+
   // File Upload Drag and Drop Interactivity
   const dragZones = document.querySelectorAll('.drag-zone');
 
@@ -177,7 +191,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Trigger file select click when zone is clicked
     zone.addEventListener('click', (e) => {
-      if (e.target.closest('.id-preview')) return;
+      if (e.target.closest('.id-preview') || e.target.closest('button')) return;
+      fileInput.removeAttribute('capture');
       fileInput.click();
     });
 
