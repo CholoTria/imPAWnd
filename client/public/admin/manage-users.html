@@ -2044,6 +2044,11 @@
       verification: null
     };
 
+    function clearAccountCache() {
+      // Preserve tab cache so tab switching stays instant (0ms).
+      // Background network calls smoothly update cache entries without causing loading delays.
+    }
+
     function renderSkeletonRows(tbody, cols = 6) {
       if (!tbody) return;
       tbody.innerHTML = Array.from({ length: 4 }).map(() => `
@@ -2209,14 +2214,19 @@
     async function preloadAllTabs() {
       try {
         updateAccountTabCounts();
-        const [resStaff, resResidents, resSusp, resVerif, resRej] = await Promise.allSettled([
-          fetch('/api/admin/users?page=1&limit=10&account_status=Active&role=staff', { headers: API_HEADERS }),
-          fetch('/api/admin/users?page=1&limit=10&account_status=Active&role=Resident', { headers: API_HEADERS }),
+        const [resActive, resStaff, resResidents, resSusp, resVerif, resRej] = await Promise.allSettled([
+          fetch('/api/admin/users?page=1&limit=10&account_status=all', { headers: API_HEADERS }),
+          fetch('/api/admin/users?page=1&limit=10&account_status=all&role=staff', { headers: API_HEADERS }),
+          fetch('/api/admin/users?page=1&limit=10&account_status=all&role=Resident', { headers: API_HEADERS }),
           fetch('/api/admin/users?page=1&limit=10&account_status=Suspended', { headers: API_HEADERS }),
           fetch('/api/admin/verifications?page=1&limit=10&status=pending,unverified', { headers: API_HEADERS }),
           fetch('/api/admin/verifications?page=1&limit=10&status=rejected', { headers: API_HEADERS })
         ]);
 
+        if (resActive.status === 'fulfilled' && resActive.value.ok) {
+          const d = await resActive.value.json();
+          accountViewCache.active = { users: d.users || [], total: d.total || 0 };
+        }
         if (resStaff.status === 'fulfilled' && resStaff.value.ok) {
           const d = await resStaff.value.json();
           accountViewCache.staff = { users: d.users || [], total: d.total || 0 };
@@ -2401,7 +2411,7 @@
           page: verifiedPage,
           limit: PAGE_SIZE,
           search: searchVal,
-          account_status: expectedView === 'suspended' ? 'Suspended' : 'Active'
+          account_status: expectedView === 'suspended' ? 'Suspended' : 'all'
         });
         if (roleFilter) queryParams.set('role', roleFilter);
 
@@ -3332,17 +3342,41 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to suspend resident.');
 
-        clearAccountCache();
         showToast('success', data.message || 'Resident suspended successfully.');
         closeModal('modal-suspend');
         closeModal('modal-details');
 
-        // Optimistic DOM update: remove suspended row from active table if present
+        // Mutate user object state in memory
+        if (userToSuspend) {
+          userToSuspend.account_status = 'Suspended';
+          userToSuspend.suspension_reason = reason;
+          userToSuspend.suspended_at = new Date().toISOString();
+        }
+        if (currentDetailsRow && String(currentDetailsRow.id || currentDetailsRow.user_id) === String(userToSuspend?.id || userToSuspend?.user_id)) {
+          currentDetailsRow.account_status = 'Suspended';
+          currentDetailsRow.suspension_reason = reason;
+        }
+        if (Array.isArray(window.userListCache)) {
+          const match = window.userListCache.find(u => String(u.id || u.user_id) === String(userToSuspend?.id || userToSuspend?.user_id));
+          if (match) {
+            match.account_status = 'Suspended';
+            match.suspension_reason = reason;
+          }
+        }
+
+        // Update DOM in-place: update badge to Suspended if on active view, or remove if on role view
         const activeTbody = document.getElementById('verified-tbody');
-        if (activeTbody && currentAccountView === 'active' && userToSuspend) {
+        if (activeTbody && userToSuspend) {
           const rows = Array.from(activeTbody.querySelectorAll('tr'));
           rows.forEach(tr => {
-            if (tr.textContent.includes(userToSuspend.email)) tr.remove();
+            if (tr.textContent.includes(userToSuspend.email)) {
+              if (currentAccountView === 'active') {
+                const statusCell = tr.children[2];
+                if (statusCell) statusCell.innerHTML = onlineStatusBadge(false, 'Suspended');
+              } else if (currentAccountView === 'residents' || currentAccountView === 'staff') {
+                tr.remove();
+              }
+            }
           });
         }
 
@@ -3351,6 +3385,7 @@
           window.SmartRefresh.notify('user_suspensions', { action: 'suspend' });
           window.SmartRefresh.notify('users', { action: 'suspend' });
         }
+        await preloadAllTabs();
         await fetchVerifiedUsers();
         await updateAccountTabCounts();
         await loadStats();
@@ -3376,7 +3411,7 @@
       btn.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Restoring…</span>';
 
       try {
-        const res = await fetch(`/api/admin/users/${userToUnsuspend.id}/unsuspend`, {
+        const res = await fetch(`/api/admin/users/${userToUnsuspend.id || userToUnsuspend.user_id}/unsuspend`, {
           method: 'POST',
           headers: API_HEADERS
         });
@@ -3384,18 +3419,52 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to restore resident.');
 
-        clearAccountCache();
+        // Mutate user object state in memory
+        if (userToUnsuspend) {
+          userToUnsuspend.account_status = 'Active';
+          userToUnsuspend.suspension_reason = null;
+          userToUnsuspend.suspended_at = null;
+          userToUnsuspend.suspended_by = null;
+          userToUnsuspend.suspended_by_name = null;
+          if (Array.isArray(userToUnsuspend.suspension_history)) {
+            userToUnsuspend.suspension_history.forEach(h => { if (!h.lifted_at) h.lifted_at = new Date().toISOString(); });
+          }
+        }
+        if (currentDetailsRow && String(currentDetailsRow.id || currentDetailsRow.user_id) === String(userToUnsuspend?.id || userToUnsuspend?.user_id)) {
+          currentDetailsRow.account_status = 'Active';
+          currentDetailsRow.suspension_reason = null;
+          currentDetailsRow.suspended_at = null;
+        }
+        if (Array.isArray(window.userListCache)) {
+          const match = window.userListCache.find(u => String(u.id || u.user_id) === String(userToUnsuspend?.id || userToUnsuspend?.user_id));
+          if (match) {
+            match.account_status = 'Active';
+            match.suspension_reason = null;
+            match.suspended_at = null;
+            if (Array.isArray(match.suspension_history)) {
+              match.suspension_history.forEach(h => { if (!h.lifted_at) h.lifted_at = new Date().toISOString(); });
+            }
+          }
+        }
+
         showToast('success', data.message || 'Resident account restored to Active.');
         closeModal('modal-unsuspend');
         closeModal('modal-suspension-details');
         closeModal('modal-details');
 
-        // Optimistic DOM update: remove unsuspended row from suspended table if present
+        // Update DOM in-place: update badge to Active if on active view, or remove from suspended view
         const suspTbody = document.getElementById('verified-tbody');
-        if (suspTbody && currentAccountView === 'suspended' && userToUnsuspend) {
+        if (suspTbody && userToUnsuspend) {
           const rows = Array.from(suspTbody.querySelectorAll('tr'));
           rows.forEach(tr => {
-            if (tr.textContent.includes(userToUnsuspend.email)) tr.remove();
+            if (tr.textContent.includes(userToUnsuspend.email)) {
+              if (currentAccountView === 'active') {
+                const statusCell = tr.children[2];
+                if (statusCell) statusCell.innerHTML = onlineStatusBadge(false, 'Active');
+              } else if (currentAccountView === 'suspended') {
+                tr.remove();
+              }
+            }
           });
         }
 
@@ -3407,6 +3476,7 @@
           window.SmartRefresh.notify('notifications', { action: 'unsuspend' });
           window.SmartRefresh.notify('resident_notifications', { action: 'unsuspend' });
         }
+        await preloadAllTabs();
         await fetchVerifiedUsers();
         await updateAccountTabCounts();
         await loadStats();
@@ -3447,9 +3517,22 @@
         if (!res.ok) throw new Error(data.error || 'Failed to delete user.');
 
         showToast('success', data.message || 'User deleted successfully.');
-        clearAccountCache();
         closeModal('modal-delete');
         closeModal('modal-details');
+
+        // Optimistically remove deleted user's row from the active table DOM
+        if (userToDelete) {
+          const tbody = document.getElementById('verified-tbody');
+          if (tbody) {
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            rows.forEach(tr => {
+              if (tr.textContent.includes(userToDelete.name) || tr.textContent.includes(userToDelete.id)) {
+                tr.remove();
+              }
+            });
+          }
+        }
+
         btn.disabled = false;
         btn.innerHTML = 'Delete User';
         userToDelete = null;
@@ -3457,6 +3540,7 @@
           window.SmartRefresh.notify('users', { action: 'delete' });
           window.SmartRefresh.notify('verifications', { action: 'delete' });
         }
+        await preloadAllTabs();
         await loadStats();
         await updateAccountTabCounts();
         await fetchVerifiedUsers();
@@ -3506,7 +3590,6 @@
         if (!res.ok) throw new Error(result.error || 'Failed to create user.');
 
         showToast('success', 'User account created successfully!');
-        clearAccountCache();
         form.reset();
         closeModal('modal-create');
         btn.disabled = false;
@@ -3514,6 +3597,7 @@
         if (window.SmartRefresh) {
           window.SmartRefresh.notify('users', { action: 'create' });
         }
+        await preloadAllTabs();
         await loadStats();
         await updateAccountTabCounts();
         await fetchVerifiedUsers();
@@ -3698,7 +3782,6 @@
 
     // Event-driven real-time refresh (updates immediately on status changes across all tabs/devices)
     async function refreshUsersData() {
-      clearAccountCache();
       if (typeof loadStats === 'function') loadStats();
       if (typeof updateAccountTabCounts === 'function') updateAccountTabCounts();
       if (currentAccountView === 'verification') {

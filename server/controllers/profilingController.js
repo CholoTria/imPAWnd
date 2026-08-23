@@ -679,6 +679,10 @@ async function updateAnimalStatus(req, res) {
     const currentIntakeDate = new Date().toISOString();
 
     if (wasResolved && nowActive) {
+      const existingOwnerName = resolvedClaimantName !== undefined ? resolvedClaimantName : (latestRec?.claimant_name || existingAnimal?.owner_name || null);
+      const existingOwnerNumber = resolvedClaimantNumber !== undefined ? resolvedClaimantNumber : (latestRec?.claimant_number || existingAnimal?.owner_number || null);
+      const existingOwnerUserId = resolvedClaimantUserId !== undefined ? resolvedClaimantUserId : (latestRec?.claimant_user_id || existingAnimal?.owner_user_id || null);
+
       // Insert NEW impound_records row for re-impounded animal
       const { error: insErr } = await supabaseAdmin
         .from('impound_records')
@@ -688,6 +692,9 @@ async function updateAnimalStatus(req, res) {
           cage_no: newCageNo,
           barangay_caught: newBarangay,
           submitted_by: 'Caretaker',
+          claimant_name: existingOwnerName,
+          claimant_number: existingOwnerNumber,
+          claimant_user_id: existingOwnerUserId,
           status: dbStatus,
           intake_at: currentIntakeDate
         });
@@ -782,45 +789,58 @@ async function updateAnimalStatus(req, res) {
       const cageDigits = String(rawCageNo).replace(/[^0-9]/g, '');
       const cageLabel = cageDigits ? String(parseInt(cageDigits, 10)).padStart(2, '0') : String(rawCageNo);
 
-      // Search for matching resident user if owner/claimant details exist
-      const searchName = resolvedClaimantName !== undefined ? resolvedClaimantName : (latestRec?.claimant_name || '');
-      const searchPhone = resolvedClaimantNumber !== undefined ? resolvedClaimantNumber : (latestRec?.claimant_number || '');
-      const activeClaimantId = resolvedClaimantUserId !== undefined ? resolvedClaimantUserId : (latestRec?.claimant_user_id || null);
-      
+      // Search impound records for this animal to find strictly the SINGLE MOST RECENT owner
+      const { data: animalImpoundRecs } = await supabaseAdmin
+        .from('impound_records')
+        .select('*')
+        .eq('animal_id', id)
+        .order('intake_at', { ascending: false });
+
       let targetResidentIds = [];
-      if (activeClaimantId) {
-        targetResidentIds.push(activeClaimantId);
+
+      const passedName = claimant_name || owner_name;
+      const passedPhone = claimant_number || owner_number;
+      const explicitPassedId = claimant_user_id || owner_user_id;
+
+      // Find the LATEST impound record containing claimant / owner details
+      const recsList = animalImpoundRecs || [];
+      const latestClaimantRec = recsList.find(rec => (
+        rec.claimant_user_id ||
+        (rec.claimant_name && rec.claimant_name.trim()) ||
+        (rec.claimant_number && rec.claimant_number.trim())
+      )) || recsList[0];
+
+      const targetUserId = explicitPassedId || latestClaimantRec?.claimant_user_id || (latestClaimantRec?.submitted_by !== 'Caretaker' && latestClaimantRec?.submitted_by !== 'Admin' ? latestClaimantRec?.submitted_by : null);
+
+      if (targetUserId) {
+        targetResidentIds.push(targetUserId);
       }
 
-      if (targetResidentIds.length === 0 && (searchName || searchPhone)) {
-        const { data: matchedUsers } = await supabaseAdmin
-          .from('users')
-          .select('user_id, given_name, last_name, phone_number, role');
-        
-        const residents = (matchedUsers || []).filter(u => {
-          const r = (u.role || '').toLowerCase();
-          return !r.includes('admin') && !r.includes('caretaker');
-        });
+      // If targetUserId is not directly set, query resident users and match ONLY against the latest owner details
+      if (targetResidentIds.length === 0) {
+        const targetName = passedName || latestClaimantRec?.claimant_name || '';
+        const targetPhone = passedPhone || latestClaimantRec?.claimant_number || '';
 
-        residents.forEach(u => {
-          const fullName = `${u.given_name || ''} ${u.last_name || ''}`.toLowerCase().trim();
-          const phoneDigits = (u.phone_number || '').replace(/[^0-9]/g, '');
-          const searchPhoneDigits = (searchPhone || '').replace(/[^0-9]/g, '');
+        if (targetName || targetPhone) {
+          const { data: allUsersData } = await supabaseAdmin
+            .from('users')
+            .select('user_id, given_name, middle_name, last_name, email, phone_number, role');
 
-          const nameMatched = searchName && (
-            fullName.includes(searchName.toLowerCase().trim()) ||
-            searchName.toLowerCase().trim().includes(fullName)
-          );
-          const phoneMatched = searchPhoneDigits && phoneDigits && (
-            phoneDigits.endsWith(searchPhoneDigits) || searchPhoneDigits.endsWith(phoneDigits)
-          );
+          const residentUsers = (allUsersData || []).filter(u => {
+            const r = (u.role || '').toLowerCase();
+            return !r.includes('admin') && !r.includes('caretaker');
+          });
 
-          if (nameMatched || phoneMatched) {
-            targetResidentIds.push(u.user_id);
+          for (const u of residentUsers) {
+            if (isNameOrPhoneMatch(targetName, targetPhone, targetUserId, u)) {
+              targetResidentIds.push(u.user_id);
+              break; // Stop immediately after finding the single most recent matching owner!
+            }
           }
-        });
+        }
       }
-      targetResidentIds = [...new Set(targetResidentIds.filter(Boolean))];
+
+      targetResidentIds = [...new Set(targetResidentIds.filter(Boolean))].slice(0, 1);
 
       if (targetStatus === 'redeemed') {
         // Admin notification

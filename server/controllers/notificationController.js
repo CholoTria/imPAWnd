@@ -367,10 +367,11 @@ async function getResidentNotifications(req, res) {
 
     // Filter out notifications that were sent before this user account was created.
     // This prevents "ghost" notifications from appearing if Supabase reuses the UUID for a deleted account with the same email.
-    const userCreatedAt = new Date(req.user?.created_at || 0).getTime();
+    const userCreatedAt = req.user?.created_at ? new Date(req.user.created_at).getTime() : 0;
     const validRecs = sortedRecs.filter(r => {
+      if (!userCreatedAt || isNaN(userCreatedAt)) return true;
       const sentAt = new Date(r.notifications.sent_at || 0).getTime();
-      return sentAt >= userCreatedAt;
+      return (sentAt + 60000) >= userCreatedAt; // allow 1 minute buffer for server clock drift
     });
 
     const groupedMap = new Map();

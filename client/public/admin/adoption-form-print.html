@@ -441,10 +441,19 @@
   // Auto-populate from URL Parameters
   window.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
-    const fullName = params.get('user') || params.get('name') || '';
+    const fullName = params.get('user') || params.get('name') || params.get('owner') || '';
     let address = params.get('address') || '';
 
-    if (fullName) {
+    const givenName = params.get('given_name');
+    const middleName = params.get('middle_name');
+    const lastName = params.get('last_name');
+
+    if (givenName || lastName) {
+      if (document.getElementById('firstName')) document.getElementById('firstName').textContent = givenName || '';
+      if (document.getElementById('middleName')) document.getElementById('middleName').textContent = middleName || '';
+      if (document.getElementById('lastName')) document.getElementById('lastName').textContent = lastName || '';
+      if (document.getElementById('printedName')) document.getElementById('printedName').textContent = [givenName, middleName, lastName].filter(Boolean).join(' ');
+    } else if (fullName) {
       const parts = fullName.trim().split(/\s+/);
       if (parts.length === 1) {
         document.getElementById('firstName').textContent = parts[0];
@@ -456,42 +465,58 @@
         document.getElementById('middleName').textContent = parts.slice(1, -1).join(' ');
         document.getElementById('lastName').textContent = parts[parts.length - 1];
       }
-      document.getElementById('printedName').textContent = fullName;
+      if (document.getElementById('printedName')) document.getElementById('printedName').textContent = fullName;
     }
 
     if (document.getElementById('address')) {
       document.getElementById('address').textContent = (address && address !== 'undefined' && address !== 'Orani, Bataan') ? address : '';
     }
 
-    if (fullName) {
-      try {
-        let apiUrl = `/api/profiling/residents?q=${encodeURIComponent(fullName)}`;
-        if (window.location.protocol === 'file:') {
-          apiUrl = `/api/profiling/residents?q=${encodeURIComponent(fullName)}`;
-        }
-        const res = await fetch(apiUrl);
-        const data = await res.json();
-        if (data.success && Array.isArray(data.residents) && data.residents.length > 0) {
-          const found = data.residents.find(r => r.name.toLowerCase().includes(fullName.toLowerCase())) || data.residents[0];
-          if (found && found.address) {
-            document.getElementById('address').textContent = found.address;
-          }
-          // Auto-check gender based on resident's sex
-          if (found && found.sex) {
-            const sex = found.sex.toLowerCase();
-            const maleBox = document.getElementById('genderMale');
-            const femaleBox = document.getElementById('genderFemale');
-            if (maleBox) maleBox.checked = sex === 'male' || sex === 'm';
-            if (femaleBox) femaleBox.checked = sex === 'female' || sex === 'f';
-          }
-        }
-      } catch(e) {
-        console.error('Failed to auto-fetch resident address:', e);
-      }
-    }
     if (params.get('phone') && document.getElementById('contactNo')) {
       document.getElementById('contactNo').textContent = params.get('phone');
     }
+
+    if (params.get('sex')) {
+      const sex = params.get('sex').toLowerCase();
+      const maleBox = document.getElementById('genderMale');
+      const femaleBox = document.getElementById('genderFemale');
+      if (maleBox) maleBox.checked = sex === 'male' || sex === 'm';
+      if (femaleBox) femaleBox.checked = sex === 'female' || sex === 'f';
+    }
+
+    if (params.get('id_type') && document.getElementById('idType')) {
+      document.getElementById('idType').textContent = params.get('id_type');
+    }
+
+    // Only query database if user_id or explicit parameters were not provided but fullName is present
+    if (fullName && params.has('user_id') && params.get('user_id')) {
+      try {
+        const uid = params.get('user_id');
+        const res = await fetch(`/api/admin/users?search=${encodeURIComponent(uid)}`);
+        if (res.ok) {
+          const data = await res.json();
+          const found = (data.users || []).find(u => String(u.user_id || u.id) === String(uid));
+          if (found) {
+            if (found.phone_number && document.getElementById('contactNo')) {
+              document.getElementById('contactNo').textContent = found.phone_number;
+            }
+            if (found.sex) {
+              const sex = found.sex.toLowerCase();
+              const maleBox = document.getElementById('genderMale');
+              const femaleBox = document.getElementById('genderFemale');
+              if (maleBox) maleBox.checked = sex === 'male' || sex === 'm';
+              if (femaleBox) femaleBox.checked = sex === 'female' || sex === 'f';
+            }
+            if (found.id_type && document.getElementById('idType')) {
+              document.getElementById('idType').textContent = found.id_type;
+            }
+          }
+        }
+      } catch(e) {
+        console.error('Failed to auto-fetch user details for adoption form:', e);
+      }
+    }
+
     if (document.getElementById('dogCatNo')) {
       document.getElementById('dogCatNo').textContent = params.get('dog_cat_no') || '1';
     }

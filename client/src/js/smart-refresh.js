@@ -68,6 +68,8 @@
       hash |= 0; // Convert to 32bit integer
     }
     return hash;
+  }
+
   /**
    * Fetch unread notifications count and update all navbar badges
    */

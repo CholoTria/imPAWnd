@@ -64,11 +64,16 @@
 
       if (isAdmin && data.unreadCounts) {
         unreadCount = (data.unreadCounts.accounts || 0) + (data.unreadCounts.incidents || 0) + (data.unreadCounts.pound || 0);
+      } else if (data.unreadCounts && typeof data.unreadCounts.all === 'number') {
+        unreadCount = data.unreadCounts.all;
       } else if (Array.isArray(data.notifications)) {
         unreadCount = data.notifications.filter(n => n.unread).length;
       }
 
       notifLinks.forEach(link => {
+        // Remove redundant static HTML badges
+        link.querySelectorAll('.nav-notif-badge').forEach(el => el.remove());
+
         if (!link.classList.contains('relative')) {
           link.classList.add('relative');
         }
@@ -80,19 +85,15 @@
           link.appendChild(container);
         }
 
-        let badge = container.querySelector('.sidebar-notif-badge');
-        let dot = container.querySelector('.sidebar-notif-dot');
+        // Remove legacy dot element to prevent doubled red circles
+        const oldDot = container.querySelector('.sidebar-notif-dot');
+        if (oldDot) oldDot.remove();
 
+        let badge = container.querySelector('.sidebar-notif-badge');
         if (!badge) {
           badge = document.createElement('span');
           badge.className = 'sidebar-notif-badge px-2 py-0.5 text-[11px] font-black text-white bg-rose-600 rounded-full shadow-xs transition-all flex items-center justify-center min-w-[20px] shrink-0';
           container.appendChild(badge);
-        }
-
-        if (!dot) {
-          dot = document.createElement('span');
-          dot.className = 'sidebar-notif-dot w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0 border border-white/40 shadow-xs';
-          container.appendChild(dot);
         }
 
         if (unreadCount > 0) {
@@ -100,7 +101,6 @@
           badge.textContent = countText;
           container.style.display = 'flex';
           badge.style.display = 'inline-flex';
-          dot.style.display = 'inline-block';
         } else {
           container.style.display = 'none';
         }

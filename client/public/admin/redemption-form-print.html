@@ -430,22 +430,25 @@
       };
       populateForm(record);
 
-      if (ownerName) {
+      if (params.has('user_id') && params.get('user_id')) {
         try {
-          let apiUrl = `/api/profiling/residents?q=${encodeURIComponent(ownerName)}`;
-          if (window.location.protocol === 'file:') {
-            apiUrl = `/api/profiling/residents?q=${encodeURIComponent(ownerName)}`;
-          }
-          const res = await fetch(apiUrl);
-          const data = await res.json();
-          if (data.success && Array.isArray(data.residents) && data.residents.length > 0) {
-            const found = data.residents.find(r => r.name.toLowerCase().includes(ownerName.toLowerCase())) || data.residents[0];
-            if (found && found.address) {
-              document.getElementById('ownerAddress').textContent = found.address;
+          const uid = params.get('user_id');
+          const res = await fetch(`/api/admin/users?search=${encodeURIComponent(uid)}`);
+          if (res.ok) {
+            const data = await res.json();
+            const found = (data.users || []).find(u => String(u.user_id || u.id) === String(uid));
+            if (found) {
+              const house = found.house_number || '';
+              const street = found.street || '';
+              const bgy = found.barangay || '';
+              const fullAddr = [house, street, bgy].filter(Boolean).join(', ') || found.address;
+              if (fullAddr && document.getElementById('ownerAddress')) {
+                document.getElementById('ownerAddress').textContent = fullAddr;
+              }
             }
           }
         } catch(e) {
-          console.error('Failed to auto-fetch resident address:', e);
+          console.error('Failed to auto-fetch user details by UUID:', e);
         }
       }
     }

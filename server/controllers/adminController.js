@@ -134,12 +134,12 @@ async function getUsers(req, res) {
       .from('users')
       .select('*, verifications:verifications!verifications_user_id_fkey(*)', { count: 'exact' });
 
-    // Filter by account_status if specified
-    if (account_status) {
+    // Filter by account_status if specified ('all' returns both Active and Suspended users)
+    if (account_status && account_status.toLowerCase() !== 'all') {
       if (account_status.toLowerCase() === 'suspended') {
         query = query.eq('account_status', 'Suspended');
       } else if (account_status.toLowerCase() === 'active') {
-        query = query.neq('account_status', 'Suspended');
+        query = query.eq('account_status', 'Active');
       }
     }
 
@@ -191,15 +191,8 @@ async function getUsers(req, res) {
       });
     }
 
-    // 2. Fetch suspension details in parallel only for suspended users
-    const suspendedUsers = users.filter(u => u.account_status === 'Suspended');
+    // 2. Derive latest suspension details directly from batch query (0 additional database calls)
     let suspensionMap = {};
-    if (suspendedUsers.length > 0) {
-      await Promise.all(suspendedUsers.map(async (u) => {
-        const details = await getSuspensionDetailsForUser(u.user_id);
-        suspensionMap[u.user_id] = details;
-      }));
-    }
 
     // 2b. Fetch full suspension history for returned users in ONE batch query
     let suspensionHistoryMap = {};
@@ -237,6 +230,16 @@ async function getUsers(req, res) {
               lifted_by_name: s.lifted_by ? (adminNamesMap[s.lifted_by] || 'Admin') : null,
               status: s.lifted_at ? 'Lifted' : 'Active'
             });
+
+            // Populate latest active suspension info into suspensionMap
+            if (!suspensionMap[s.user_id] && !s.lifted_at) {
+              suspensionMap[s.user_id] = {
+                suspension_reason: s.reason || 'Violation of terms',
+                suspended_at: s.suspended_at,
+                suspended_by: s.suspended_by,
+                suspended_by_name: adminNamesMap[s.suspended_by] || 'Admin'
+              };
+            }
           });
         }
       } catch (histErr) {
@@ -340,9 +343,9 @@ async function getTabCounts(req, res) {
       { count: verifCount },
       { count: rejectedCount }
     ] = await Promise.all([
-      supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }).neq('account_status', 'Suspended'),
-      supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }).neq('account_status', 'Suspended').in('role', ['Admin', 'Caretaker', 'Dog Catcher']),
-      supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }).neq('account_status', 'Suspended').eq('role', 'Resident'),
+      supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }),
+      supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }).in('role', ['Admin', 'Caretaker', 'Dog Catcher']),
+      supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }).eq('role', 'Resident'),
       supabaseAdmin.from('users').select('user_id', { count: 'exact', head: true }).eq('account_status', 'Suspended'),
       supabaseAdmin.from('verifications').select('verification_id', { count: 'exact', head: true }).in('verification_status', ['pending', 'unverified']),
       supabaseAdmin.from('verifications').select('verification_id', { count: 'exact', head: true }).eq('verification_status', 'rejected')

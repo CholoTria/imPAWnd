@@ -209,39 +209,53 @@
         </div>
       </div>
 
-      <!-- Search Bar -->
-      <div class="relative">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-        <input id="search-input" type="text" placeholder="Search by tag, breed, type..."
-               class="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-4 py-2.5 text-xs font-medium text-slate-700 placeholder-slate-400 focus:outline-none focus:border-blue-500 shadow-2xs">
-      </div>
-
-      <!-- Filter Row -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <div class="relative flex-1 sm:flex-initial min-w-[130px]">
-          <select id="filter-type" class="custom-select w-full bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs appearance-none cursor-pointer">
-            <option value="all">Species: All</option>
-            <option value="dog">Dog</option>
-            <option value="cat">Cat</option>
-          </select>
+      <!-- Controls: Search & Filters Toolbar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
+        <!-- Search Bar -->
+        <div class="relative w-full md:w-80">
+          <input type="text" id="search-input" oninput="filterCards()" placeholder="Search tag no, breed, color..."
+            class="w-full bg-slate-50 border border-slate-300/90 rounded-xl pl-4 pr-10 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 focus:bg-white shadow-2xs transition-all">
+          <div class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
         </div>
 
-        <div class="relative flex-1 sm:flex-initial min-w-[140px]">
-          <select id="filter-status" class="custom-select w-full bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs appearance-none cursor-pointer">
-            <option value="all">Status: All</option>
-            <option value="reclaimable">Redeemable</option>
-            <option value="awaiting_redemption">Awaiting Redemption</option>
-            <option value="adoptable">Adoptable</option>
-            <option value="awaiting_adoption">Awaiting Adoption</option>
-            <option value="deceased">Deceased</option>
-          </select>
-        </div>
+        <!-- Filter Dropdowns -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 text-xs font-semibold text-slate-700 w-full md:w-auto justify-between md:justify-end">
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <div class="relative">
+              <select id="filter-type" onchange="filterCards()"
+                class="bg-slate-50 hover:bg-slate-100/90 border border-slate-300 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs appearance-none cursor-pointer">
+                <option value="all" selected>Species: All</option>
+                <option value="dog">Dog</option>
+                <option value="cat">Cat</option>
+              </select>
+              <svg class="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
 
-        <button id="clear-filters-btn" type="button" class="text-blue-600 hover:text-blue-800 font-bold text-xs cursor-pointer whitespace-nowrap px-2 py-1 flex items-center gap-1">
-          <i class="fa-solid fa-rotate-right text-[10px]"></i> Reset Filters
-        </button>
+            <div class="relative">
+              <select id="filter-status" onchange="filterCards()"
+                class="bg-slate-50 hover:bg-slate-100/90 border border-slate-300 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 focus:bg-white transition-all shadow-2xs appearance-none cursor-pointer">
+                <option value="all" selected>Status: All</option>
+                <option value="redeemable">Redeemable</option>
+                <option value="adoptable">Adoptable</option>
+                <option value="awaiting_redemption">Awaiting Redemption</option>
+                <option value="awaiting_adoption">Awaiting Adoption</option>
+              </select>
+              <svg class="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+
+            <button id="clear-filters-btn" type="button" class="text-[#1E70B8] hover:text-[#155d9b] font-bold text-xs cursor-pointer hover:underline py-1.5 px-1.5">
+              Clear Filters
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Animal Cards List -->
@@ -529,6 +543,7 @@
     </div>
   </div>
 
+  <script src="../../src/js/smart-refresh.js"></script>
   <script>
     async function handleLogout() {
       // Stop heartbeat before logout to prevent presence re-recording race
@@ -594,7 +609,7 @@
 
       async function loadPoundMonitoring() {
         try {
-          const res = await fetch('/api/profiling/animals');
+          const res = await fetch('/api/profiling/animals?_t=' + Date.now(), { cache: 'no-store' });
           const data = await res.json();
           if (data.success && data.animals) {
             if (window.SmartRefresh && !window.SmartRefresh.hasDataChanged('pound_monitoring_animals', data.animals)) {
@@ -616,17 +631,16 @@
             });
 
             // Show only relevant statuses in pound monitoring: reclaimable/redeemable, adoptable, awaiting redemption/adoption
-            const activeAnimals = processedAnimals.filter(a => a.status === 'reclaimable' || a.status === 'redeemable' || a.status === 'adoptable' || a.status === 'awaiting_redemption' || a.status === 'awaiting_adoption');
+            const activeAnimals = processedAnimals
+              .filter(a => a.status === 'reclaimable' || a.status === 'redeemable' || a.status === 'adoptable' || a.status === 'awaiting_redemption' || a.status === 'awaiting_adoption')
+              .sort((a, b) => new Date(b.created_at || b.intake_date || 0) - new Date(a.created_at || a.intake_date || 0));
             if (capacityDisplay) {
               capacityDisplay.textContent = `${activeAnimals.length} / 60`;
             }
 
-            // Sort active animals by creation date ascending (oldest to newest) so Dog/Cat No. & Cage No. increase: 1, 2, 3...
-            const sortedActive = activeAnimals.sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
-
             const renderAll = () => {
               cardsContainer.innerHTML = '';
-              if (sortedActive.length === 0) {
+              if (activeAnimals.length === 0) {
                 cardsContainer.innerHTML = `
                   <div id="empty-monitoring-state" class="py-16 flex flex-col items-center justify-center text-center p-8 bg-white rounded-3xl border border-slate-200/90 shadow-2xs">
                     <div class="w-16 h-16 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mb-4 shadow-2xs">
@@ -640,7 +654,7 @@
                 `;
                 return;
               }
-              sortedActive.forEach((animal, index) => {
+              activeAnimals.forEach((animal, index) => {
                 renderMonitoringCard(animal, index + 1);
               });
               if (typeof filterCards === 'function') filterCards();
@@ -669,14 +683,14 @@
       function formatTagNo(rawTag, fallbackId = 1) {
         if (!rawTag) {
           const num = parseInt(String(fallbackId).replace(/[^0-9]/g, ''), 10) || 1;
-          return String(num).padStart(2, '0');
+          return String(num);
         }
         const str = String(rawTag).trim();
         const digits = str.replace(/[^0-9]/g, '');
         if (digits) {
           const parsed = parseInt(digits, 10);
           if (!isNaN(parsed)) {
-            return String(parsed).padStart(2, '0');
+            return String(parsed);
           }
         }
         return str;
@@ -762,15 +776,16 @@
         const card = document.createElement('article');
         card.className = 'animal-card bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs';
         card.dataset.tag = tagNo;
+        card.dataset.cageNo = cageNo;
         card.dataset.prefixId = prefixId;
         card.dataset.type = type.toLowerCase();
         card.dataset.status = status.toLowerCase();
+        card.dataset.breed = breed;
         card.dataset.animalId = animal.id || '';
         card.dataset.intakeDate = rawIntakeDate;
         card.dataset.barangay = barangay;
         card.dataset.ownerName = animal.owner_name || '';
         card.dataset.ownerNumber = animal.owner_number || '';
-        card.dataset.cageNo = cageNo;
 
         card.innerHTML = `
           <div class="px-4 pt-4">
@@ -821,27 +836,39 @@
       const clearFiltersBtn = document.getElementById('clear-filters-btn');
 
       function filterCards() {
-        const query = searchInput.value.toLowerCase().trim();
-        const selectedType = filterType.value.toLowerCase();
-        const selectedStatus = filterStatus.value.toLowerCase();
+        const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const selectedType = filterType ? filterType.value.toLowerCase() : 'all';
+        const selectedStatus = filterStatus ? filterStatus.value.toLowerCase() : 'all';
 
         const cards = document.querySelectorAll('.animal-card');
         if (cards.length === 0) return;
 
         let visibleCount = 0;
         cards.forEach(card => {
-          const cardText = card.innerText.toLowerCase();
-          const cardType = card.dataset.type || '';
-          const cardStatus = card.dataset.status || '';
+          const breed = (card.dataset.breed || '').toLowerCase();
+          const tag = (card.dataset.tag || '').toLowerCase();
+          const cageNo = (card.dataset.cageNo || '').toLowerCase();
+          const type = (card.dataset.type || '').toLowerCase();
+          const status = (card.dataset.status || '').toLowerCase();
+          const ownerName = (card.dataset.ownerName || '').toLowerCase();
+          const ownerNumber = (card.dataset.ownerNumber || '').toLowerCase();
+          const barangay = (card.dataset.barangay || '').toLowerCase();
+          const text = `dog/cat number ${tag} cage no. ${cageNo} ${breed} ${type} ${status} ${ownerName} ${ownerNumber} ${barangay}`.toLowerCase();
 
-          const matchesQuery = !query || cardText.includes(query);
-          const matchesType = selectedType === 'all' || cardType === selectedType;
-          const matchesStatus = selectedStatus === 'all' || cardStatus === selectedStatus || (selectedStatus === 'reclaimable' && cardStatus === 'redeemable') || (selectedStatus === 'redeemable' && cardStatus === 'reclaimable');
+          const queryDigits = query.replace(/[^0-9]/g, '');
+          const matchesTag = tag === query || tag.includes(query) || (queryDigits && tag === String(parseInt(queryDigits, 10)));
+          const matchesCage = cageNo === query || cageNo.includes(query) || (queryDigits && cageNo === String(parseInt(queryDigits, 10)));
+
+          const matchesQuery = !query || breed.includes(query) || tag.includes(query) || text.includes(query) || matchesTag || matchesCage;
+          const matchesType = selectedType === 'all' || type === selectedType;
+          const matchesStatus = selectedStatus === 'all' || status === selectedStatus || (selectedStatus === 'reclaimable' && status === 'redeemable') || (selectedStatus === 'redeemable' && status === 'reclaimable');
 
           if (matchesQuery && matchesType && matchesStatus) {
+            card.classList.remove('hidden');
             card.style.display = '';
             visibleCount++;
           } else {
+            card.classList.add('hidden');
             card.style.display = 'none';
           }
         });
@@ -851,7 +878,7 @@
           if (!noMatchEl) {
             noMatchEl = document.createElement('div');
             noMatchEl.id = 'no-filter-matches';
-            noMatchEl.className = 'py-16 flex flex-col items-center justify-center text-center p-8 bg-white rounded-3xl border border-slate-200/90 shadow-2xs';
+            noMatchEl.className = 'col-span-full py-16 flex flex-col items-center justify-center text-center p-8 bg-white rounded-3xl border border-slate-200/90 shadow-2xs';
             noMatchEl.innerHTML = `
               <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-4 shadow-2xs">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -860,12 +887,13 @@
               </div>
               <h4 class="font-black text-slate-800 text-base sm:text-lg tracking-tight">No Matching Impounded Animals Found</h4>
               <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-sm">No animals matched your search or filter criteria. Try adjusting or resetting your filters.</p>
-              <button type="button" onclick="document.getElementById('clear-filters-btn').click()" class="mt-4 text-blue-600 hover:text-blue-800 font-bold text-xs cursor-pointer inline-flex items-center gap-1">
+              <button type="button" onclick="document.getElementById('clear-filters-btn').click()" class="mt-4 text-[#1E70B8] hover:text-[#155d9b] font-bold text-xs cursor-pointer inline-flex items-center gap-1">
                 <i class="fa-solid fa-rotate-right text-[10px]"></i> Reset Filters
               </button>
             `;
             cardsContainer.appendChild(noMatchEl);
           } else {
+            noMatchEl.classList.remove('hidden');
             noMatchEl.style.display = '';
           }
         } else if (noMatchEl) {
@@ -873,16 +901,20 @@
         }
       }
 
-      searchInput.addEventListener('input', filterCards);
-      filterType.addEventListener('change', filterCards);
-      filterStatus.addEventListener('change', filterCards);
+      window.filterCards = filterCards;
 
-      clearFiltersBtn.addEventListener('click', () => {
-        searchInput.value = '';
-        filterType.value = 'all';
-        filterStatus.value = 'all';
-        filterCards();
-      });
+      if (searchInput) searchInput.addEventListener('input', filterCards);
+      if (filterType) filterType.addEventListener('change', filterCards);
+      if (filterStatus) filterStatus.addEventListener('change', filterCards);
+
+      if (clearFiltersBtn) {
+        clearFiltersBtn.addEventListener('click', () => {
+          if (searchInput) searchInput.value = '';
+          if (filterType) filterType.value = 'all';
+          if (filterStatus) filterStatus.value = 'all';
+          filterCards();
+        });
+      }
 
       // Details Modal & Action Buttons logic
       const detailsModalOverlay = document.getElementById('details-modal-overlay');
@@ -1049,6 +1081,7 @@
               headers,
               body: JSON.stringify({ status: 'deceased' })
             });
+            if (window.SmartRefresh) window.SmartRefresh.notify('animals', { action: 'update' });
           } catch (e) { console.error('Failed to update status:', e); }
           // Remove from pound monitoring and update capacity
           currentActiveCard.remove();
@@ -1179,6 +1212,7 @@
                 headers,
                 body: formData
               });
+              if (window.SmartRefresh) window.SmartRefresh.notify('animals', { action: 'update' });
             } catch (e) { console.error('Failed to update status:', e); }
             currentActiveCard.remove();
             detailsModalOverlay.classList.add('hidden');
@@ -1210,6 +1244,7 @@
                 headers,
                 body: formData
               });
+              if (window.SmartRefresh) window.SmartRefresh.notify('animals', { action: 'update' });
             } catch (e) { console.error('Failed to update status:', e); }
             currentActiveCard.remove();
             detailsModalOverlay.classList.add('hidden');
@@ -1329,7 +1364,6 @@
       document.querySelectorAll('.animal-card').forEach(bindCardEvents);
     });
   </script>
-  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../src/js/custom-select.js"></script>
   <script src="../../src/js/image-lightbox.js"></script>
   <script src="../src/js/sidebar.js"></script>

@@ -742,6 +742,7 @@
   </div>
 
   <!-- JavaScript Implementation -->
+  <script src="../../src/js/smart-refresh.js"></script>
   <script>
     function getAuthHeaders() {
       const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token') || '';
@@ -799,14 +800,14 @@
       function formatTagNo(rawTag, fallbackId = 1) {
         if (!rawTag) {
           const num = parseInt(String(fallbackId).replace(/[^0-9]/g, ''), 10) || 1;
-          return String(num).padStart(2, '0');
+          return String(num);
         }
         const str = String(rawTag).trim();
         const digits = str.replace(/[^0-9]/g, '');
         if (digits) {
           const parsed = parseInt(digits, 10);
           if (!isNaN(parsed)) {
-            return String(parsed).padStart(2, '0');
+            return String(parsed);
           }
         }
         return str;
@@ -1113,14 +1114,44 @@
       let selectedUserAddress = '';
       let selectedUserPhone = '';
       let selectedUserId = '';
+      let selectedUserGiven = '';
+      let selectedUserMiddle = '';
+      let selectedUserLast = '';
+      let selectedUserSex = '';
+      let selectedUserIdType = '';
+      let isExplicitSelection = false;
       let lastFetchedResidents = [];
+
+      function parseTypedName(rawText) {
+        const parts = (rawText || '').trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return { given: '', middle: '', last: '' };
+        if (parts.length === 1) return { given: parts[0], middle: '', last: '' };
+        if (parts.length === 2) return { given: parts[0], middle: '', last: parts[1] };
+        return {
+          given: parts[0],
+          middle: parts.slice(1, -1).join(' '),
+          last: parts[parts.length - 1]
+        };
+      }
 
       let residentSearchTimer = null;
       if (searchUserInput) {
         searchUserInput.addEventListener('input', () => {
           clearTimeout(residentSearchTimer);
+          
+          // Reset explicit selection data when user modifies text manually
+          isExplicitSelection = false;
           selectedUserPhone = '';
           selectedUserId = '';
+          selectedUserAddress = '';
+          selectedUserSex = '';
+          selectedUserIdType = '';
+
+          const parsed = parseTypedName(searchUserInput.value);
+          selectedUserGiven = parsed.given;
+          selectedUserMiddle = parsed.middle;
+          selectedUserLast = parsed.last;
+
           const query = searchUserInput.value.trim();
           // Hide inline warning when user starts typing
           const warning = document.getElementById('search-user-warning');
@@ -1136,9 +1167,6 @@
           residentSearchTimer = setTimeout(async () => {
             try {
               let apiUrl = `/api/profiling/residents?q=${encodeURIComponent(query)}`;
-              if (window.location.protocol === 'file:') {
-                apiUrl = `/api/profiling/residents?q=${encodeURIComponent(query)}`;
-              }
               const res = await fetch(apiUrl);
               const data = await res.json();
 
@@ -1151,7 +1179,16 @@
               if (userDropdown) {
                 if (residentsList.length > 0) {
                   userDropdown.innerHTML = residentsList.map(r => `
-                    <div class="user-suggestion-item px-3.5 py-2.5 hover:bg-blue-50/90 cursor-pointer flex items-center justify-between text-xs transition-all border-b border-slate-100/80 last:border-0 group" data-name="${r.name}" data-address="${r.address || ''}" data-phone="${r.phone || r.phone_number || ''}" data-id="${r.id || r.user_id || ''}">
+                    <div class="user-suggestion-item px-3.5 py-2.5 hover:bg-blue-50/90 cursor-pointer flex items-center justify-between text-xs transition-all border-b border-slate-100/80 last:border-0 group" 
+                         data-name="${r.name}" 
+                         data-address="${r.address || ''}" 
+                         data-phone="${r.phone || r.phone_number || ''}" 
+                         data-id="${r.id || r.user_id || ''}"
+                         data-given="${r.given_name || ''}"
+                         data-middle="${r.middle_name || ''}"
+                         data-last="${r.last_name || ''}"
+                         data-sex="${r.sex || r.gender || ''}"
+                         data-idtype="${r.id_type || ''}">
                       <div class="flex items-center space-x-3 min-w-0">
                         <div class="w-7 h-7 rounded-full bg-blue-100/80 border border-blue-200 text-blue-700 font-extrabold text-xs flex items-center justify-center flex-shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-blue-600 group-hover:text-white transition-all">
                           ${(r.name || 'U').charAt(0).toUpperCase()}
@@ -1162,19 +1199,51 @@
                         </div>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0 pl-2">
-                        ${r.phone ? `<span class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${r.phone}</span>` : ''}
+                        ${(r.phone || r.phone_number) ? `<span class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${r.phone || r.phone_number}</span>` : ''}
                         <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                       </div>
                     </div>
                   `).join('');
 
                   userDropdown.querySelectorAll('.user-suggestion-item').forEach((item) => {
-                    item.addEventListener('click', () => {
+                    item.addEventListener('click', async () => {
+                      isExplicitSelection = true;
                       searchUserInput.value = item.dataset.name;
                       selectedUserAddress = item.dataset.address || '';
                       selectedUserPhone = item.dataset.phone || '';
                       selectedUserId = item.dataset.id || '';
+                      selectedUserGiven = item.dataset.given || '';
+                      selectedUserMiddle = item.dataset.middle || '';
+                      selectedUserLast = item.dataset.last || '';
+                      selectedUserSex = item.dataset.sex || '';
+                      selectedUserIdType = item.dataset.idtype || '';
                       userDropdown.classList.add('hidden');
+
+                      // Query full details by UUID when explicit selection is made
+                      if (selectedUserId) {
+                        try {
+                          const userRes = await fetch(`/api/admin/users?search=${encodeURIComponent(selectedUserId)}`, { headers: getAuthHeaders() });
+                          if (userRes.ok) {
+                            const uData = await userRes.json();
+                            const found = (uData.users || []).find(u => String(u.user_id || u.id) === String(selectedUserId));
+                            if (found) {
+                              selectedUserGiven = found.given_name || selectedUserGiven;
+                              selectedUserMiddle = found.middle_name || selectedUserMiddle;
+                              selectedUserLast = found.last_name || selectedUserLast;
+                              selectedUserSex = found.sex || found.gender || selectedUserSex;
+                              selectedUserPhone = found.phone_number || found.phone || selectedUserPhone;
+                              const house = found.house_number || '';
+                              const street = found.street || '';
+                              const bgy = found.barangay || '';
+                              const fullAddr = [house, street, bgy].filter(Boolean).join(', ') || found.address || selectedUserAddress;
+                              selectedUserAddress = fullAddr;
+                              selectedUserIdType = found.id_type || selectedUserIdType;
+                            }
+                          }
+                        } catch (err) {
+                          console.warn('[PoundMonitoring] Error fetching user profile by UUID:', err);
+                        }
+                      }
                     });
                   });
 
@@ -1227,10 +1296,24 @@
           }
           const genWarn = document.getElementById('generate-form-warning');
           if (genWarn) genWarn.classList.add('hidden');
+
+          if (!isExplicitSelection) {
+            const parsed = parseTypedName(user);
+            selectedUserGiven = parsed.given;
+            selectedUserMiddle = parsed.middle;
+            selectedUserLast = parsed.last;
+          }
           
           const params = new URLSearchParams({
             owner: user,
-            address: selectedUserAddress || (currentSelectedAnimalObj ? currentSelectedAnimalObj.owner_address : '') || '',
+            given_name: selectedUserGiven || '',
+            middle_name: selectedUserMiddle || '',
+            last_name: selectedUserLast || '',
+            address: isExplicitSelection ? (selectedUserAddress || '') : '',
+            phone: isExplicitSelection ? (selectedUserPhone || '') : '',
+            sex: isExplicitSelection ? (selectedUserSex || '') : '',
+            id_type: isExplicitSelection ? (selectedUserIdType || '') : '',
+            user_id: isExplicitSelection ? (selectedUserId || '') : '',
             animal_type: animalType,
             dog_cat_no: dogCatNo,
             citation_ticket: citation
@@ -1268,9 +1351,23 @@
           const genWarn = document.getElementById('generate-form-warning');
           if (genWarn) genWarn.classList.add('hidden');
           
+          if (!isExplicitSelection) {
+            const parsed = parseTypedName(user);
+            selectedUserGiven = parsed.given;
+            selectedUserMiddle = parsed.middle;
+            selectedUserLast = parsed.last;
+          }
+
           const params = new URLSearchParams({
             user: user,
-            address: selectedUserAddress || (currentSelectedAnimalObj ? currentSelectedAnimalObj.owner_address : '') || '',
+            given_name: selectedUserGiven || '',
+            middle_name: selectedUserMiddle || '',
+            last_name: selectedUserLast || '',
+            address: isExplicitSelection ? (selectedUserAddress || '') : '',
+            phone: isExplicitSelection ? (selectedUserPhone || '') : '',
+            sex: isExplicitSelection ? (selectedUserSex || '') : '',
+            id_type: isExplicitSelection ? (selectedUserIdType || '') : '',
+            user_id: isExplicitSelection ? (selectedUserId || '') : '',
             dog_cat_no: dogCatNo,
             citation_ticket: citation
           });
@@ -1477,6 +1574,7 @@
 
           if (window.SmartRefresh) {
             window.SmartRefresh.clearCache('admin_pound_animals');
+            window.SmartRefresh.notify('animals', { action: 'update' });
           }
 
           await loadPoundMonitoring();
@@ -1484,19 +1582,19 @@
       }
 
       async function fetchAnimalsData() {
-        let apiUrl = '/api/profiling/animals';
+        let apiUrl = '/api/profiling/animals?_t=' + Date.now();
         if (window.location.protocol === 'file:') {
-          apiUrl = '/api/profiling/animals';
+          apiUrl = '/api/profiling/animals?_t=' + Date.now();
         }
         try {
-          const res = await fetch(apiUrl);
+          const res = await fetch(apiUrl, { cache: 'no-store' });
           const data = await res.json();
           if (data.success && Array.isArray(data.animals)) {
             return data.animals;
           }
         } catch (e) {
           try {
-            const res = await fetch('/api/profiling/animals');
+            const res = await fetch('/api/profiling/animals?_t=' + Date.now(), { cache: 'no-store' });
             const data = await res.json();
             if (data.success && Array.isArray(data.animals)) {
               return data.animals;
@@ -1514,11 +1612,13 @@
             return; // No data change, keep UI, state, filters, open details untouched
           }
 
-          const activeAnimals = allAnimals.filter(a => {
-            const s = (a.status || '').toLowerCase();
-            return s === 'reclaimable' || s === 'redeemable' || s === 'adoptable'
-              || s === 'awaiting_redemption' || s === 'awaiting_adoption';
-          });
+          const activeAnimals = allAnimals
+            .filter(a => {
+              const s = (a.status || '').toLowerCase();
+              return s === 'reclaimable' || s === 'redeemable' || s === 'adoptable'
+                || s === 'awaiting_redemption' || s === 'awaiting_adoption';
+            })
+            .sort((a, b) => new Date(b.created_at || b.intake_date || 0) - new Date(a.created_at || a.intake_date || 0));
 
           const renderAll = () => {
             cardsContainer.innerHTML = '';
@@ -1583,13 +1683,21 @@
         cards.forEach(card => {
           const breed = (card.dataset.breed || '').toLowerCase();
           const tag = (card.dataset.tag || '').toLowerCase();
+          const cageNo = (card.dataset.cageNo || '').toLowerCase();
           const type = (card.dataset.type || '').toLowerCase();
           const status = (card.dataset.status || '').toLowerCase();
-          const text = card.textContent.toLowerCase();
+          const ownerName = (card.dataset.ownerName || '').toLowerCase();
+          const ownerNumber = (card.dataset.ownerNumber || '').toLowerCase();
+          const barangay = (card.dataset.barangay || '').toLowerCase();
+          const text = `dog/cat number ${tag} cage no. ${cageNo} ${breed} ${type} ${status} ${ownerName} ${ownerNumber} ${barangay}`.toLowerCase();
 
-          const matchesQuery = !query || breed.includes(query) || tag.includes(query) || text.includes(query);
+          const queryDigits = query.replace(/[^0-9]/g, '');
+          const matchesTag = tag === query || tag.includes(query) || (queryDigits && tag === String(parseInt(queryDigits, 10)));
+          const matchesCage = cageNo === query || cageNo.includes(query) || (queryDigits && cageNo === String(parseInt(queryDigits, 10)));
+
+          const matchesQuery = !query || breed.includes(query) || tag.includes(query) || text.includes(query) || matchesTag || matchesCage;
           const matchesType = selectedType === 'all' || type === selectedType;
-          const matchesStatus = selectedStatus === 'all' || status === selectedStatus;
+          const matchesStatus = selectedStatus === 'all' || status === selectedStatus || (selectedStatus === 'reclaimable' && status === 'redeemable') || (selectedStatus === 'redeemable' && status === 'reclaimable');
 
           if (matchesQuery && matchesType && matchesStatus) {
             card.classList.remove('hidden');
@@ -1633,6 +1741,8 @@
         searchInput.value = '';
         filterType.value = 'all';
         filterStatus.value = 'all';
+        filterType.dispatchEvent(new Event('change', { bubbles: true }));
+        filterStatus.dispatchEvent(new Event('change', { bubbles: true }));
         filterCards();
       });
 
@@ -1673,7 +1783,6 @@
       window.location.href = '../login.html';
     }
   </script>
-  <script src="../../src/js/smart-refresh.js"></script>
   <script src="../../src/js/admin-dropdown.js"></script>
   <script src="../../src/js/image-lightbox.js"></script>
   <script src="../../src/js/sidebar.js"></script>
