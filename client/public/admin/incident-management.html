@@ -321,7 +321,7 @@
 
     <!-- Map Area -->
     <div class="px-8 pt-6">
-      <div id="incident-map" class="rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden"></div>
+      <div id="incident-map" class="w-full h-[380px] rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden z-10"></div>
     </div>
 
     <!-- Feeds Container -->
@@ -329,8 +329,65 @@
 
       <!-- Active Incident Feed -->
       <div class="space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-4">
           <h2 class="text-base font-bold text-blue-900 uppercase tracking-wider">Active Incident Feed</h2>
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Report Type Select -->
+            <div class="relative">
+              <select id="filter-active-type" onchange="applyActiveFiltering()"
+                class="custom-select pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 cursor-pointer transition-all shadow-2xs">
+                <option value="">All Types</option>
+                <option value="Loitering">Loitering</option>
+                <option value="Surrender">Surrender</option>
+                <option value="Chasing">Chasing</option>
+                <option value="Biting">Biting</option>
+                <option value="Suspicion of Rabies">Suspicion of Rabies</option>
+              </select>
+            </div>
+
+            <!-- Barangay Select -->
+            <div class="relative">
+              <select id="filter-active-barangay" onchange="onActiveBarangayChange()"
+                class="custom-select pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 cursor-pointer transition-all shadow-2xs">
+                <option value="">All Barangays</option>
+                <option value="Apollo">Apollo</option>
+                <option value="Bagong Paraiso">Bagong Paraiso</option>
+                <option value="Balut">Balut</option>
+                <option value="Bayan">Bayan</option>
+                <option value="Calero">Calero</option>
+                <option value="Centro I">Centro I</option>
+                <option value="Centro II">Centro II</option>
+                <option value="Doña">Doña</option>
+                <option value="Kabayunan">Kabayunan</option>
+                <option value="Kaparangan">Kaparangan</option>
+                <option value="Maria Fe">Maria Fe</option>
+                <option value="Masantol">Masantol</option>
+                <option value="Mulawin">Mulawin</option>
+                <option value="Pag-asa">Pag-asa</option>
+                <option value="Paitan">Paitan</option>
+                <option value="Panting">Panting</option>
+                <option value="Poblacion">Poblacion</option>
+                <option value="Puksuan">Puksuan</option>
+                <option value="Sibul">Sibul</option>
+                <option value="Silahis">Silahis</option>
+                <option value="Tala">Tala</option>
+                <option value="Talimundoc">Talimundoc</option>
+                <option value="Tapulao">Tapulao</option>
+                <option value="Tenejero">Tenejero</option>
+                <option value="Tugatog">Tugatog</option>
+                <option value="Wawa">Wawa</option>
+              </select>
+            </div>
+
+            <!-- Clear Filters -->
+            <button type="button" onclick="clearActiveFilters()"
+              class="px-3 py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer" title="Reset active filters">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              <span>Clear Filters</span>
+            </button>
+          </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm relative">
@@ -340,10 +397,12 @@
                 <tr
                   class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
                   <th class="px-6 py-4">Incident ID</th>
+                  <th class="px-6 py-4">Report Type</th>
                   <th class="px-6 py-4">Severity</th>
-                  <th class="px-6 py-4">Status</th>
                   <th class="px-6 py-4">Location Description</th>
                   <th class="px-6 py-4">Barangay</th>
+                  <th class="px-6 py-4">Status</th>
+                  <th class="px-6 py-4">Created At</th>
                   <th class="px-6 py-4 text-center">Actions</th>
                 </tr>
               </thead>
@@ -355,35 +414,22 @@
           <!-- Pagination -->
           <div
             class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span id="active-pagination-info">Showing 0 to 0 of 0 reports</span>
-            <div class="flex items-center space-x-2">
-              <button onclick="changeActivePage(-1)" id="active-prev-btn"
-                class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40 transition-colors cursor-pointer"
-                disabled>
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              <button onclick="changeActivePage(1)" id="active-next-btn"
-                class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40 transition-colors cursor-pointer"
-                disabled>
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
+            <span id="active-pagination-info">Showing 0 to 0 of 0 incidents</span>
+            <div id="active-pagination-controls" class="flex items-center space-x-1.5">
+              <!-- Numbered pagination populated dynamically -->
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Resolved Incident Feed -->
+      <!-- Completed Incident Feed -->
       <div class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <h2 class="text-base font-bold text-blue-900 uppercase tracking-wider">Completed Incident Feed</h2>
           <div class="flex flex-wrap items-center gap-3">
             <!-- Status filter -->
             <div class="relative">
-              <select id="filter-status" onchange="onCompletedFilterChange()"
+              <select id="filter-completed-status" onchange="applyCompletedFiltering()"
                 class="custom-select bg-white border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs transition-all">
                 <option value="">All Status</option>
                 <option value="accomplished">Resolved</option>
@@ -391,21 +437,72 @@
               </select>
             </div>
 
+            <!-- Report Type Select -->
+            <div class="relative">
+              <select id="filter-completed-type" onchange="applyCompletedFiltering()"
+                class="custom-select pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 cursor-pointer transition-all shadow-2xs">
+                <option value="">All Types</option>
+                <option value="Loitering">Loitering</option>
+                <option value="Surrender">Surrender</option>
+                <option value="Chasing">Chasing</option>
+                <option value="Biting">Biting</option>
+                <option value="Suspicion of Rabies">Suspicion of Rabies</option>
+              </select>
+            </div>
+
+            <!-- Barangay Select (Does not affect map) -->
+            <div class="relative">
+              <select id="filter-completed-barangay" onchange="applyCompletedFiltering()"
+                class="custom-select pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 cursor-pointer transition-all shadow-2xs">
+                <option value="">All Barangays</option>
+                <option value="Apollo">Apollo</option>
+                <option value="Bagong Paraiso">Bagong Paraiso</option>
+                <option value="Balut">Balut</option>
+                <option value="Bayan">Bayan</option>
+                <option value="Calero">Calero</option>
+                <option value="Centro I">Centro I</option>
+                <option value="Centro II">Centro II</option>
+                <option value="Doña">Doña</option>
+                <option value="Kabayunan">Kabayunan</option>
+                <option value="Kaparangan">Kaparangan</option>
+                <option value="Maria Fe">Maria Fe</option>
+                <option value="Masantol">Masantol</option>
+                <option value="Mulawin">Mulawin</option>
+                <option value="Pag-asa">Pag-asa</option>
+                <option value="Paitan">Paitan</option>
+                <option value="Panting">Panting</option>
+                <option value="Poblacion">Poblacion</option>
+                <option value="Puksuan">Puksuan</option>
+                <option value="Sibul">Sibul</option>
+                <option value="Silahis">Silahis</option>
+                <option value="Tala">Tala</option>
+                <option value="Talimundoc">Talimundoc</option>
+                <option value="Tapulao">Tapulao</option>
+                <option value="Tenejero">Tenejero</option>
+                <option value="Tugatog">Tugatog</option>
+                <option value="Wawa">Wawa</option>
+              </select>
+            </div>
+
             <!-- Date range select -->
             <div class="relative">
-              <select id="filter-date" onchange="onCompletedFilterChange()"
+              <select id="filter-completed-date" onchange="applyCompletedFiltering()"
                 class="custom-select bg-white border border-slate-200 rounded-xl pl-3.5 pr-8 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs transition-all">
                 <option value="">All Time</option>
                 <option value="last-24h">Last 24 Hours</option>
-                <option value="last-7d" selected>Last 7 Days</option>
+                <option value="last-7d">Last 7 Days</option>
                 <option value="last-30d">Last 30 Days</option>
               </select>
             </div>
 
             <!-- Clear Filters -->
-            <button type="button" onclick="clearFilters()"
-              class="text-xs text-blue-600 hover:text-blue-800 transition-colors font-bold cursor-pointer">Clear
-              Filters</button>
+            <button type="button" onclick="clearCompletedFilters()"
+              class="px-3 py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer" title="Reset completed filters">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              <span>Clear Filters</span>
+            </button>
           </div>
         </div>
 
@@ -416,10 +513,12 @@
                 <tr
                   class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
                   <th class="px-6 py-4">Incident ID</th>
+                  <th class="px-6 py-4">Report Type</th>
                   <th class="px-6 py-4">Severity</th>
-                  <th class="px-6 py-4">Status</th>
                   <th class="px-6 py-4">Location Description</th>
                   <th class="px-6 py-4">Barangay</th>
+                  <th class="px-6 py-4">Status</th>
+                  <th class="px-6 py-4">Resolved At</th>
                   <th class="px-6 py-4 text-center">Actions</th>
                 </tr>
               </thead>
@@ -431,22 +530,9 @@
           <!-- Pagination -->
           <div
             class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span id="resolved-pagination-info">Showing 0 to 0 of 0 reports</span>
-            <div class="flex items-center space-x-2">
-              <button onclick="changeResolvedPage(-1)" id="resolved-prev-btn"
-                class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40 transition-colors cursor-pointer"
-                disabled>
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              <button onclick="changeResolvedPage(1)" id="resolved-next-btn"
-                class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40 transition-colors cursor-pointer"
-                disabled>
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
+            <span id="resolved-pagination-info">Showing 0 to 0 of 0 incidents</span>
+            <div id="resolved-pagination-controls" class="flex items-center space-x-1.5">
+              <!-- Numbered pagination populated dynamically -->
             </div>
           </div>
         </div>
@@ -672,8 +758,6 @@
           </div>
         </div>
 
-      </div>
-    </div>
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════════════
@@ -709,12 +793,14 @@
     };
 
     // Feeds client states
-    let activeIncidents = [];
-    let resolvedIncidents = [];
+    let allActiveIncidents = [];
+    let allCompletedIncidents = [];
+    let filteredActiveIncidents = [];
+    let filteredCompletedIncidents = [];
 
-    let activePage = 1;
-    let resolvedPage = 1;
-    const limit = 4;
+    let currentActivePage = 1;
+    let currentCompletedPage = 1;
+    const limitPerPage = 6;
 
     let selectedIncident = null;
 
@@ -727,8 +813,12 @@
     };
 
     let map = null;
-
     const ORANI_CENTER = [14.7950, 120.5200];
+
+    function capitalizeFirst(str) {
+      if (!str) return '';
+      return String(str).charAt(0).toUpperCase() + String(str).slice(1);
+    }
 
     // Helper to calculate severity level from report type
     function getSeverityFromType(reportType) {
@@ -743,10 +833,10 @@
     // Helper to get color config by severity
     function getSeverityColor(sev) {
       const s = (sev || 'LOW').toUpperCase();
-      if (s === 'CRITICAL') return { fill: '#dc2626', bg: 'bg-red-500', text: 'CRITICAL', shadow: 'rgba(220, 38, 38, 0.4)' };   // Red
-      if (s === 'HIGH') return { fill: '#ea580c', bg: 'bg-orange-500', text: 'HIGH', shadow: 'rgba(234, 88, 12, 0.4)' };  // Orange
-      if (s === 'MEDIUM') return { fill: '#eab308', bg: 'bg-amber-500', text: 'MEDIUM', shadow: 'rgba(234, 179, 8, 0.4)' }; // Yellow/Gold
-      return { fill: '#2563eb', bg: 'bg-blue-600', text: 'LOW', shadow: 'rgba(37, 99, 235, 0.4)' };    // Blue
+      if (s === 'CRITICAL') return { fill: '#dc2626', bg: 'bg-red-500', text: 'CRITICAL', shadow: 'rgba(220, 38, 38, 0.4)' };
+      if (s === 'HIGH') return { fill: '#ea580c', bg: 'bg-orange-500', text: 'HIGH', shadow: 'rgba(234, 88, 12, 0.4)' };
+      if (s === 'MEDIUM') return { fill: '#eab308', bg: 'bg-amber-500', text: 'MEDIUM', shadow: 'rgba(234, 179, 8, 0.4)' };
+      return { fill: '#2563eb', bg: 'bg-blue-600', text: 'LOW', shadow: 'rgba(37, 99, 235, 0.4)' };
     }
 
     function isPointInRing(point, ring) {
@@ -965,102 +1055,221 @@
       });
     }
 
-    function capitalizeFirst(str) {
-      if (!str || typeof str !== 'string') return str || '';
-      const trimmed = str.trim();
-      if (!trimmed) return '';
-      return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+    function formatDateTable(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      let hours = d.getHours();
+      const minutes = String(d.getMinutes()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+      return `${year}/${month}/${day} ${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
     }
 
-    function onCompletedFilterChange() {
-      resolvedPage = 1;
-      if (window.SmartRefresh) {
-        window.SmartRefresh.invalidateCache('admin_incidents');
+    function openLightbox(src) {
+      const lightbox = document.getElementById('lightbox');
+      const img = document.getElementById('lightbox-img');
+      if (lightbox && img) {
+        img.src = src;
+        lightbox.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
       }
-      fetchIncidents(true);
+    }
+
+    function closeLightbox() {
+      const lightbox = document.getElementById('lightbox');
+      if (lightbox) {
+        lightbox.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    function zoomToBarangayOnMap(bgyName) {
+      if (!map) return;
+      if (!bgyName) {
+        map.setView(ORANI_CENTER, 12);
+        return;
+      }
+      if (barangayGeoJsonLayer) {
+        let found = false;
+        barangayGeoJsonLayer.eachLayer(layer => {
+          const name = layer.feature?.properties?.adm4_name || '';
+          if (name.toLowerCase() === bgyName.toLowerCase()) {
+            map.fitBounds(layer.getBounds(), { maxZoom: 15, animate: true });
+            found = true;
+          }
+        });
+        if (!found) map.setView(ORANI_CENTER, 12);
+      }
+    }
+
+    function onActiveBarangayChange() {
+      const bgyVal = document.getElementById('filter-active-barangay')?.value || '';
+      zoomToBarangayOnMap(bgyVal);
+      currentActivePage = 1;
+      applyActiveFiltering();
+    }
+
+    function matchReportType(reportType, filterVal) {
+      if (!filterVal) return true;
+      const f = filterVal.toLowerCase().trim();
+      const r = (reportType || '').toLowerCase().trim();
+      if (f === 'suspicion of rabies') {
+        return r.includes('rabies') || r.includes('suspicion');
+      }
+      return r.includes(f);
+    }
+
+    function matchDateRange(dateStr, rangeVal) {
+      if (!rangeVal) return true;
+      if (!dateStr) return false;
+      const d = new Date(dateStr).getTime();
+      if (isNaN(d)) return false;
+      const now = Date.now();
+      if (rangeVal === 'last-24h') return (now - d) <= (24 * 60 * 60 * 1000);
+      if (rangeVal === 'last-7d') return (now - d) <= (7 * 24 * 60 * 60 * 1000);
+      if (rangeVal === 'last-30d') return (now - d) <= (30 * 24 * 60 * 60 * 1000);
+      return true;
+    }
+
+    function clearActiveFilters() {
+      const elType = document.getElementById('filter-active-type');
+      const elBgy = document.getElementById('filter-active-barangay');
+      if (elType) {
+        elType.selectedIndex = 0;
+        elType.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (elBgy) {
+        elBgy.selectedIndex = 0;
+        elBgy.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      zoomToBarangayOnMap('');
+      currentActivePage = 1;
+      applyActiveFiltering();
+    }
+
+    function clearCompletedFilters() {
+      const elStatus = document.getElementById('filter-completed-status');
+      const elType = document.getElementById('filter-completed-type');
+      const elBgy = document.getElementById('filter-completed-barangay');
+      const elDate = document.getElementById('filter-completed-date');
+      if (elStatus) {
+        elStatus.selectedIndex = 0;
+        elStatus.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (elType) {
+        elType.selectedIndex = 0;
+        elType.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (elBgy) {
+        elBgy.selectedIndex = 0;
+        elBgy.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (elDate) {
+        elDate.selectedIndex = 0;
+        elDate.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      currentCompletedPage = 1;
+      applyCompletedFiltering();
     }
 
     async function fetchIncidents(force = false) {
-      const statusFilter = document.getElementById('filter-status')?.value || '';
-      const dateRange = document.getElementById('filter-date')?.value || '';
-
       try {
-        let activeData = { incidents: [], total: 0 };
-        let resolvedData = { incidents: [], total: 0 };
+        const activeRes = await fetch(`/api/incidents?status=active&limit=100`, { headers: API_HEADERS });
+        const activeData = await activeRes.json();
 
-        // Active feed is always unconstrained by completed filters (table pagination only)
-        const activeRes = await fetch(`/api/incidents?status=active&page=${activePage}&limit=${limit}`, { headers: API_HEADERS });
-        activeData = await activeRes.json();
+        const resolvedRes = await fetch(`/api/incidents?status=resolved&limit=100`, { headers: API_HEADERS });
+        const resolvedData = await resolvedRes.json();
 
-        // Completed feed is filtered by selected status and date range
-        const completedStatusParam = statusFilter || 'resolved';
-        const resolvedRes = await fetch(`/api/incidents?status=${completedStatusParam}&dateRange=${dateRange}&page=${resolvedPage}&limit=${limit}`, { headers: API_HEADERS });
-        resolvedData = await resolvedRes.json();
+        const mapIncidents = Array.isArray(activeData) ? activeData : (activeData.incidents || []);
+        const compIncidents = Array.isArray(resolvedData) ? resolvedData : (resolvedData.incidents || []);
 
-        // Map pins: all in-progress incidents (unaffected by completed filters)
-        const mapRes = await fetch(`/api/incidents?status=active&page=1&limit=100`, { headers: API_HEADERS });
-        const mapData = await mapRes.json();
-        const mapIncidents = mapData.incidents || activeData.incidents || [];
+        allActiveIncidents = mapIncidents;
+        allCompletedIncidents = compIncidents;
 
-        // Check if data actually changed (skip check if forced by user filter action)
-        if (!force && window.SmartRefresh && !window.SmartRefresh.hasDataChanged('admin_incidents', { activeData, resolvedData, mapData })) {
-          return; // Data unchanged, keep maps, tables, pagination, and open modals intact
-        }
-
-        activeIncidents = activeData.incidents || [];
-        resolvedIncidents = resolvedData.incidents || [];
-
-        if (window.SmartRefresh) {
-          window.SmartRefresh.preserveUIState(() => {
-            renderActiveFeed(activeData.total || 0);
-            renderResolvedFeed(resolvedData.total || 0);
-            initMap(mapIncidents);
-          });
-        } else {
-          renderActiveFeed(activeData.total || 0);
-          renderResolvedFeed(resolvedData.total || 0);
-          initMap(mapIncidents);
-        }
-
+        applyActiveFiltering();
+        applyCompletedFiltering();
+        initMap(mapIncidents);
       } catch (err) {
+        console.error('Fetch incidents error:', err);
         showToast('error', 'Failed to retrieve incidents feed.');
       }
     }
 
-    function renderActiveFeed(total) {
+    function applyActiveFiltering() {
+      const typeVal = document.getElementById('filter-active-type')?.value || '';
+      const bgyVal = document.getElementById('filter-active-barangay')?.value || '';
+
+      filteredActiveIncidents = allActiveIncidents.filter(inc => {
+        const rep = (inc.reports && inc.reports.length > 0) ? inc.reports[0] : {};
+        const repType = rep.report_type || inc.derived?.report_type || '';
+        const bgy = rep.barangay || inc.derived?.barangay || inc.barangay || '';
+
+        if (typeVal && !matchReportType(repType, typeVal)) return false;
+        if (bgyVal && bgy.toLowerCase().trim() !== bgyVal.toLowerCase().trim()) return false;
+        return true;
+      });
+
+      renderActiveFeed();
+    }
+
+    function renderActiveFeed() {
       const tbody = document.getElementById('active-feed-tbody');
       tbody.innerHTML = '';
 
-      if (activeIncidents.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">No active incidents found.</td></tr>`;
-        updatePaginationUI('active', 0, 0, 0);
+      const total = filteredActiveIncidents.length;
+      if (total === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-6 py-8 text-center text-slate-400">No active incidents match your filter.</td></tr>`;
+        updatePaginationControls('active', 0, 0, 0);
         return;
       }
 
-      activeIncidents.forEach(inc => {
+      const totalPages = Math.ceil(total / limitPerPage);
+      if (currentActivePage > totalPages) currentActivePage = totalPages;
+      if (currentActivePage < 1) currentActivePage = 1;
+
+      const startIndex = (currentActivePage - 1) * limitPerPage;
+      const endIndex = Math.min(startIndex + limitPerPage, total);
+      const pageData = filteredActiveIncidents.slice(startIndex, endIndex);
+
+      pageData.forEach(inc => {
         const shortId = `#${String(inc.incident_id).slice(0, 8).toUpperCase()}`;
-        const severity = inc.derived?.severity || { text: 'LOW', class: 'badge-low' };
-        const locationDesc = inc.derived?.location_description || '-';
-        const barangay = inc.derived?.barangay || '-';
+        const reports = inc.reports || [];
+        const rep = reports.length > 0 ? reports[0] : {};
+        const reportType = rep.report_type ? capitalizeFirst(rep.report_type) : (inc.derived?.report_type || 'Loitering');
+        const sev = inc.derived?.severity?.text || getSeverityFromType(reportType);
+        const severityObj = severityMap[sev] || { text: sev, class: 'badge-low' };
+        const locationDesc = rep.location_description ? capitalizeFirst(rep.location_description) : (inc.derived?.location_description || '-');
+        const barangay = rep.barangay || inc.derived?.barangay || inc.barangay || '-';
+        const createdAtStr = formatDateTable(inc.created_at || rep.submitted_at);
 
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50/50 border-b border-slate-100 transition-colors text-sm';
         tr.innerHTML = `
           <td class="px-6 py-4 font-bold text-blue-900">${shortId}</td>
+          <td class="px-6 py-4 font-bold text-slate-800">${reportType}</td>
           <td class="px-6 py-4">
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider ${severity.class}">${severity.text}</span>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider ${severityObj.class}">${severityObj.text}</span>
           </td>
+          <td class="px-6 py-4 text-slate-600 font-medium truncate max-w-[200px]" title="${locationDesc}">${locationDesc}</td>
+          <td class="px-6 py-4 text-slate-700 font-semibold">${barangay}</td>
           <td class="px-6 py-4">
             <span class="inline-flex items-center space-x-1.5">
-              <span class="w-2 h-2 rounded-full dot-in-progress"></span>
-              <span class="text-xs text-blue-600 font-semibold">In Progress</span>
+              <span class="w-2 h-2 rounded-full dot-in-progress animate-pulse"></span>
+              <span class="text-xs text-blue-600 font-bold">In Progress</span>
             </span>
           </td>
-          <td class="px-6 py-4 text-slate-600 truncate max-w-[200px]" title="${locationDesc}">${locationDesc}</td>
-          <td class="px-6 py-4 text-slate-600 font-medium">${barangay}</td>
+          <td class="px-6 py-4 text-xs font-semibold text-slate-500">${createdAtStr}</td>
           <td class="px-6 py-4 text-center">
             <button onclick="openIncidentDetails('${inc.incident_id}')"
-              class="inline-flex items-center px-4 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold rounded-lg transition-colors cursor-pointer">
+              class="px-5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold rounded-xl transition-all duration-200 cursor-pointer shadow-2xs">
               Details
             </button>
           </td>
@@ -1068,50 +1277,92 @@
         tbody.appendChild(tr);
       });
 
-      const start = (activePage - 1) * limit + 1;
-      const end = Math.min(activePage * limit, total);
-      updatePaginationUI('active', start, end, total);
+      updatePaginationControls('active', startIndex + 1, endIndex, total);
     }
 
-    function renderResolvedFeed(total) {
+    function applyCompletedFiltering() {
+      const statusVal = document.getElementById('filter-completed-status')?.value || '';
+      const typeVal = document.getElementById('filter-completed-type')?.value || '';
+      const bgyVal = document.getElementById('filter-completed-barangay')?.value || '';
+      const dateVal = document.getElementById('filter-completed-date')?.value || '';
+
+      filteredCompletedIncidents = allCompletedIncidents.filter(inc => {
+        const rep = (inc.reports && inc.reports.length > 0) ? inc.reports[0] : {};
+        const repType = rep.report_type || inc.derived?.report_type || '';
+        const bgy = rep.barangay || inc.derived?.barangay || inc.barangay || '';
+        const st = (inc.status || '').toLowerCase().trim();
+        const dateStr = inc.resolved_at || inc.updated_at || inc.created_at;
+
+        if (statusVal) {
+          if (statusVal === 'accomplished' && st !== 'accomplished' && st !== 'resolved') return false;
+          if (statusVal === 'unsuccessful' && st !== 'unsuccessful' && st !== 'rejected') return false;
+        }
+
+        if (typeVal && !matchReportType(repType, typeVal)) return false;
+        if (bgyVal && bgy.toLowerCase().trim() !== bgyVal.toLowerCase().trim()) return false;
+        if (dateVal && !matchDateRange(dateStr, dateVal)) return false;
+
+        return true;
+      });
+
+      renderResolvedFeed();
+    }
+
+    function renderResolvedFeed() {
       const tbody = document.getElementById('resolved-feed-tbody');
       tbody.innerHTML = '';
 
-      if (resolvedIncidents.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">No resolved incidents found.</td></tr>`;
-        updatePaginationUI('resolved', 0, 0, 0);
+      const total = filteredCompletedIncidents.length;
+      if (total === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-6 py-8 text-center text-slate-400">No completed incidents match your filter.</td></tr>`;
+        updatePaginationControls('resolved', 0, 0, 0);
         return;
       }
 
-      resolvedIncidents.forEach(inc => {
-        const shortId = `#${String(inc.incident_id).slice(0, 8).toUpperCase()}`;
-        const severity = inc.derived?.severity || { text: 'LOW', class: 'badge-low' };
-        const locationDesc = inc.derived?.location_description || '-';
-        const barangay = inc.derived?.barangay || '-';
+      const totalPages = Math.ceil(total / limitPerPage);
+      if (currentCompletedPage > totalPages) currentCompletedPage = totalPages;
+      if (currentCompletedPage < 1) currentCompletedPage = 1;
 
-        const isResolved = inc.status === 'accomplished';
+      const startIndex = (currentCompletedPage - 1) * limitPerPage;
+      const endIndex = Math.min(startIndex + limitPerPage, total);
+      const pageData = filteredCompletedIncidents.slice(startIndex, endIndex);
+
+      pageData.forEach(inc => {
+        const shortId = `#${String(inc.incident_id).slice(0, 8).toUpperCase()}`;
+        const reports = inc.reports || [];
+        const rep = reports.length > 0 ? reports[0] : {};
+        const reportType = rep.report_type ? capitalizeFirst(rep.report_type) : (inc.derived?.report_type || 'Loitering');
+        const sev = inc.derived?.severity?.text || getSeverityFromType(reportType);
+        const severityObj = severityMap[sev] || { text: sev, class: 'badge-low' };
+        const locationDesc = rep.location_description ? capitalizeFirst(rep.location_description) : (inc.derived?.location_description || '-');
+        const barangay = rep.barangay || inc.derived?.barangay || inc.barangay || '-';
+        const resolvedAtStr = formatDateTable(inc.resolved_at || inc.updated_at || inc.created_at);
+
+        const isResolved = inc.status === 'accomplished' || inc.status === 'resolved';
         const statusDotClass = isResolved ? 'dot-resolved' : 'dot-unsuccessful';
-        const statusTextClass = isResolved ? 'text-emerald-600' : 'text-yellow-600';
+        const statusTextClass = isResolved ? 'text-emerald-600' : 'text-amber-600';
         const statusLabel = isResolved ? 'Resolved' : 'Unsuccessful';
 
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50/50 border-b border-slate-100 transition-colors text-sm';
         tr.innerHTML = `
           <td class="px-6 py-4 font-bold text-blue-900">${shortId}</td>
+          <td class="px-6 py-4 font-bold text-slate-800">${reportType}</td>
           <td class="px-6 py-4">
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider ${severity.class}">${severity.text}</span>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider ${severityObj.class}">${severityObj.text}</span>
           </td>
+          <td class="px-6 py-4 text-slate-600 font-medium truncate max-w-[200px]" title="${locationDesc}">${locationDesc}</td>
+          <td class="px-6 py-4 text-slate-700 font-semibold">${barangay}</td>
           <td class="px-6 py-4">
             <span class="inline-flex items-center space-x-1.5">
               <span class="w-2 h-2 rounded-full ${statusDotClass}"></span>
-              <span class="text-xs ${statusTextClass} font-semibold">${statusLabel}</span>
+              <span class="text-xs ${statusTextClass} font-bold">${statusLabel}</span>
             </span>
           </td>
-          <td class="px-6 py-4 text-slate-600 truncate max-w-[200px]" title="${locationDesc}">${locationDesc}</td>
-          <td class="px-6 py-4 text-slate-600 font-medium">${barangay}</td>
+          <td class="px-6 py-4 text-xs font-semibold text-slate-500">${resolvedAtStr}</td>
           <td class="px-6 py-4 text-center">
             <button onclick="openIncidentDetails('${inc.incident_id}')"
-              class="inline-flex items-center px-4 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold rounded-lg transition-colors cursor-pointer">
+              class="px-5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold rounded-xl transition-all duration-200 cursor-pointer shadow-2xs">
               Details
             </button>
           </td>
@@ -1119,45 +1370,69 @@
         tbody.appendChild(tr);
       });
 
-      const start = (resolvedPage - 1) * limit + 1;
-      const end = Math.min(resolvedPage * limit, total);
-      updatePaginationUI('resolved', start, end, total);
+      updatePaginationControls('resolved', startIndex + 1, endIndex, total);
     }
 
-    function updatePaginationUI(type, start, end, total) {
-      document.getElementById(`${type}-pagination-info`).textContent = `Showing ${start} to ${end} of ${total} reports`;
-      document.getElementById(`${type}-prev-btn`).disabled = (type === 'active' ? activePage : resolvedPage) === 1 || total === 0;
-      document.getElementById(`${type}-next-btn`).disabled = end >= total || total === 0;
-    }
+    function updatePaginationControls(type, start, end, total) {
+      const infoEl = document.getElementById(`${type}-pagination-info`);
+      const controlsEl = document.getElementById(`${type}-pagination-controls`);
+      if (!infoEl || !controlsEl) return;
 
-    function changeActivePage(dir) {
-      activePage += dir;
-      fetchIncidents();
-    }
-
-    function changeResolvedPage(dir) {
-      resolvedPage += dir;
-      fetchIncidents();
-    }
-
-    function clearFilters() {
-      const statusEl = document.getElementById('filter-status');
-      const dateEl = document.getElementById('filter-date');
-      resolvedPage = 1;
-      if (window.SmartRefresh) {
-        window.SmartRefresh.invalidateCache('admin_incidents');
+      if (total === 0) {
+        infoEl.textContent = `Showing 0 to 0 of 0 incidents`;
+        controlsEl.innerHTML = '';
+        return;
       }
 
-      if (statusEl) {
-        statusEl.selectedIndex = 0;
-        statusEl.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      if (dateEl) {
-        dateEl.selectedIndex = 0;
-        dateEl.dispatchEvent(new Event('change', { bubbles: true }));
+      infoEl.textContent = `Showing ${start} to ${end} of ${total} incidents`;
+
+      const pageVar = type === 'active' ? currentActivePage : currentCompletedPage;
+      const totalPages = Math.ceil(total / limitPerPage);
+
+      let html = '';
+
+      // Prev
+      html += `
+        <button onclick="goPage('${type}', ${pageVar - 1})" ${pageVar === 1 ? 'disabled' : ''}
+          class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-transparent transition-colors cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+      `;
+
+      // Page numbers
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === pageVar) {
+          html += `<button class="w-8 h-8 rounded-xl bg-blue-900 text-white font-bold text-xs shadow-xs">${i}</button>`;
+        } else if (i === 1 || i === totalPages || (i >= pageVar - 1 && i <= pageVar + 1)) {
+          html += `<button onclick="goPage('${type}', ${i})" class="w-8 h-8 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold text-xs transition-colors cursor-pointer">${i}</button>`;
+        } else if (i === pageVar - 2 || i === pageVar + 2) {
+          html += `<span class="px-1 text-slate-400 text-xs font-bold">...</span>`;
+        }
       }
 
-      fetchIncidents(true);
+      // Next
+      html += `
+        <button onclick="goPage('${type}', ${pageVar + 1})" ${pageVar >= totalPages ? 'disabled' : ''}
+          class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-transparent transition-colors cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      `;
+
+      controlsEl.innerHTML = html;
+    }
+
+    function goPage(type, pageNum) {
+      if (type === 'active') {
+        currentActivePage = pageNum;
+        renderActiveFeed();
+      } else {
+        currentCompletedPage = pageNum;
+        renderResolvedFeed();
+      }
     }
 
     // Incident details modal
