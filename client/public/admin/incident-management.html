@@ -1161,18 +1161,11 @@
       }
 
       if (statusEl) {
-        statusEl.value = '';
         statusEl.selectedIndex = 0;
         statusEl.dispatchEvent(new Event('change', { bubbles: true }));
       }
       if (dateEl) {
-        dateEl.value = 'last-7d';
-        for (let i = 0; i < dateEl.options.length; i++) {
-          if (dateEl.options[i].value === 'last-7d') {
-            dateEl.selectedIndex = i;
-            break;
-          }
-        }
+        dateEl.selectedIndex = 0;
         dateEl.dispatchEvent(new Event('change', { bubbles: true }));
       }
 
