@@ -1479,20 +1479,12 @@
           statusEl.textContent = label;
           statusEl.className = `text-xs font-extrabold ${isAdoption ? 'text-emerald-600' : 'text-blue-600'}`;
 
-          // Store context for actual confirmation
-          if (!selectedUserId && lastFetchedResidents.length > 0) {
-            const match = lastFetchedResidents.find(r => (r.name || '').toLowerCase() === user.toLowerCase());
-            if (match) {
-              selectedUserId = match.id || match.user_id || '';
-              if (!selectedUserPhone) selectedUserPhone = match.phone || match.phone_number || '';
-            }
-          }
-
+          // Store context for actual confirmation: ONLY include phone & userId if explicit dropdown selection was made
           confirmPayModal.dataset.newStatus = newStatus;
           confirmPayModal.dataset.label = label;
           confirmPayModal.dataset.user = user;
-          confirmPayModal.dataset.phone = selectedUserPhone || '';
-          confirmPayModal.dataset.userId = selectedUserId || '';
+          confirmPayModal.dataset.phone = isExplicitSelection ? (selectedUserPhone || '') : '';
+          confirmPayModal.dataset.userId = isExplicitSelection ? (selectedUserId || '') : '';
 
           confirmPayModal.classList.remove('hidden');
         });

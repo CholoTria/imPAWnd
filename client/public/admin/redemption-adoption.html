@@ -638,17 +638,8 @@
         const isAdoption = badgeText.includes('adoption');
         const targetStatus = isAdoption ? 'awaiting_adoption' : 'awaiting_redemption';
 
-        let userPhone = selectedUserPhone;
-        if (!selectedUserId && lastFetchedResidents.length > 0) {
-          const match = lastFetchedResidents.find(r => (r.name || '').toLowerCase() === user.toLowerCase());
-          if (match) {
-            selectedUserId = match.id || match.user_id || '';
-            if (!userPhone) userPhone = match.phone || match.phone_number || '';
-          }
-        }
-        if (!userPhone && currentAnimal) {
-          userPhone = currentAnimal.owner_number || '';
-        }
+        const userPhone = (typeof isExplicitSelection !== 'undefined' && isExplicitSelection) ? (selectedUserPhone || '') : '';
+        const targetUserId = (typeof isExplicitSelection !== 'undefined' && isExplicitSelection) ? (selectedUserId || null) : null;
 
         if (confirm(`Confirm payment for ${user}?`)) {
           if (currentAnimal && currentAnimal.id) {
@@ -662,8 +653,8 @@
                   owner_number: userPhone,
                   claimant_name: user,
                   claimant_number: userPhone,
-                  claimant_user_id: selectedUserId || null,
-                  owner_user_id: selectedUserId || null
+                  claimant_user_id: targetUserId,
+                  owner_user_id: targetUserId
                 })
               });
             } catch(e) {}
