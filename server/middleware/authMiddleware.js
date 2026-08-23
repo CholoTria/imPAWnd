@@ -47,8 +47,10 @@ async function authMiddleware(req, res, next) {
       return res.status(401).json({ error: 'Invalid or expired session token. Please log in again.' });
     }
 
-    // Track active user activity in memory
-    recordUserActivity(userId);
+    // Track active user activity in memory (skip on logout requests)
+    if (req.path !== '/logout' && req.originalUrl !== '/api/auth/logout') {
+      recordUserActivity(userId);
+    }
 
     // 3. Fetch user profile from public "users" table
     const { data: profile, error: profileError } = await supabaseAdmin

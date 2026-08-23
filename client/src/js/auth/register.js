@@ -266,7 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const password = passwordInput.value;
 
       // Basic field checks
-      if (!givenName || !lastName || !sex || !phoneNumber || !email || !houseNumber || !street || !barangay || !idType || !idFront || !idBack || !password) {
+      if (!givenName || !lastName || !sex || !phoneNumber || !email || !street || !barangay || !idType || !idFront || !idBack || !password) {
         showToast('warning', 'Missing Fields', 'Please fill in all required fields and upload both ID front and back photos.');
         return;
       }

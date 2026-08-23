@@ -55,7 +55,7 @@
        DESKTOP SIDEBAR (Visible on md screens and larger)
   ════════════════════════════════════════════════════════════════════════ -->
   <aside
-    class="hidden md:flex flex-col justify-between w-64 lg:w-72 bg-[#1D70B8] text-white shrink-0 min-h-screen p-5 sticky top-0 h-screen shadow-xl z-20">
+    class="hidden md:flex flex-col justify-between w-64 lg:w-72 bg-gradient-to-b from-blue-900 via-blue-800 to-indigo-900 text-white shrink-0 min-h-screen p-5 sticky top-0 h-screen shadow-xl z-20">
     <div class="space-y-6">
       <!-- Logo & Branding -->
       <div class="flex items-center gap-3 pb-2 border-b border-white/20">
@@ -72,17 +72,17 @@
       <nav class="space-y-2">
         <!-- Active Link: Animal Profiling -->
         <a href="#"
-          class="w-full bg-white text-[#1D70B8] rounded-xl px-4 py-3 font-bold text-sm flex items-center gap-3 shadow-md transition-all">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+          class="w-full bg-white/15 text-white rounded-xl px-4 py-3 font-bold text-sm flex items-center gap-3 shadow-sm transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current shrink-0 text-white" viewBox="0 0 24 24">
             <path
               d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5z" />
           </svg>
-          <span>Animal Profiling</span>
+          <span class="text-white font-bold">Animal Profiling</span>
         </a>
 
         <!-- Inactive Link: Pound Monitoring -->
         <a href="../pound/pound-monitoring.html"
-          class="w-full hover:bg-white/15 text-white rounded-xl px-4 py-3 font-semibold text-sm flex items-center gap-3 transition-colors">
+          class="w-full hover:bg-white/10 text-blue-100 hover:text-white rounded-xl px-4 py-3 font-semibold text-sm flex items-center gap-3 transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white/90 shrink-0" fill="none" viewBox="0 0 24 24"
             stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -93,7 +93,7 @@
 
         <!-- Notifications Link -->
         <a href="notifications.html"
-          class="w-full hover:bg-white/15 text-white rounded-xl px-4 py-3 font-semibold text-sm flex items-center gap-3 transition-colors">
+          class="w-full hover:bg-white/10 text-blue-100 hover:text-white rounded-xl px-4 py-3 font-semibold text-sm flex items-center gap-3 transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white/90 shrink-0" fill="none" viewBox="0 0 24 24"
             stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -102,7 +102,7 @@
           <span>Notifications</span>
         </a>
         <a href="caretaker-profile.html"
-          class="w-full hover:bg-white/15 text-white rounded-xl px-4 py-3 font-semibold text-sm flex items-center gap-3 transition-colors">
+          class="w-full hover:bg-white/10 text-blue-100 hover:text-white rounded-xl px-4 py-3 font-semibold text-sm flex items-center gap-3 transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24"
             stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -117,7 +117,7 @@
 
         <!-- Logout Button -->
         <button onclick="handleLogout()" type="button"
-          class="w-full hover:bg-white/15 text-white rounded-xl px-4 py-3 font-semibold text-sm flex items-center gap-3 transition-colors cursor-pointer text-left">
+          class="w-full hover:bg-white/10 text-blue-100 hover:text-white rounded-xl px-4 py-3 font-semibold text-sm flex items-center gap-3 transition-colors cursor-pointer text-left">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white/90 shrink-0" fill="none" viewBox="0 0 24 24"
             stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -151,7 +151,7 @@
     class="fixed inset-0 bg-black/60 z-40 hidden opacity-0 overlay-transition backdrop-blur-xs md:hidden"></div>
 
   <aside id="sidebar-drawer"
-    class="fixed top-0 bottom-0 left-0 w-72 sm:w-80 bg-[#1D70B8] z-50 transform -translate-x-full drawer-transition shadow-2xl flex flex-col justify-between p-4 sm:p-5 text-white md:hidden">
+    class="fixed top-0 bottom-0 left-0 w-72 sm:w-80 bg-gradient-to-b from-blue-900 via-blue-800 to-indigo-900 z-50 transform -translate-x-full drawer-transition shadow-2xl flex flex-col justify-between p-4 sm:p-5 text-white md:hidden">
     <div class="space-y-6">
       <div class="flex items-center gap-3">
         <button id="close-sidebar-btn" type="button" aria-label="Close sidebar"
@@ -175,12 +175,12 @@
 
       <nav class="space-y-2 pt-2">
         <a href="#"
-          class="w-full bg-white text-[#1D70B8] rounded-xl px-4 py-3 font-bold text-sm flex items-center gap-3 shadow-md transition-all">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+          class="w-full bg-white/15 text-white rounded-xl px-4 py-3 font-bold text-sm flex items-center gap-3 shadow-sm transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current shrink-0 text-white" viewBox="0 0 24 24">
             <path
               d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.76 3.5 6.5 3.5 6.5s3.5-3.74 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2C5.12 8.5 4 9.62 4 11s1.12 2.5 2.5 2.5S9 12.38 9 11s-1.12-2.5-2.5-2.5zm11 0C16.12 8.5 15 9.62 15 11s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5zM8.5 3C7.12 3 6 4.12 6 5.5S7.12 8 8.5 8 11 6.88 11 5.5 9.88 3 8.5 3zm7 0C14.12 3 13 4.12 13 5.5s1.12 2.5 2.5 2.5S20 12.38 20 11s-1.12-2.5-2.5-2.5z" />
           </svg>
-          <span>Animal Profiling</span>
+          <span class="text-white font-bold">Animal Profiling</span>
         </a>
 
         <a href="../pound/pound-monitoring.html"

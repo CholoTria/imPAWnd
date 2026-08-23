@@ -25,7 +25,7 @@ async function register(req, res) {
 
     // ── 1. Validate required fields ────────────────────────────────────────────
     if (!given_name || !last_name || !sex || !email || !password ||
-        !phone_number || !house_number || !street || !barangay || !id_type) {
+        !phone_number || !street || !barangay || !id_type) {
       return res.status(400).json({ error: 'All fields are required.' });
     }
 
@@ -284,14 +284,16 @@ async function login(req, res) {
 async function logout(req, res) {
   try {
     const authHeader = req.headers.authorization || '';
-    const token = authHeader.replace('Bearer ', '').trim();
-    let userId = req.body?.user_id || null;
+    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+    let userId = req.body?.user_id || req.user?.user_id || null;
 
-    if (token) {
+    if (!userId && token) {
       try {
         const parts = token.split('.');
         if (parts.length === 3) {
-          const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf8'));
+          let b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const payload = JSON.parse(Buffer.from(b64, 'base64').toString('utf8'));
           userId = payload.sub || payload.user_id || payload.id || userId;
         }
       } catch (_) {}
@@ -299,7 +301,7 @@ async function logout(req, res) {
 
     if (userId) {
       const { removeUserActivity } = require('../utils/presenceTracker');
-      removeUserActivity(userId);
+      removeUserActivity(String(userId));
     }
 
     return res.json({ message: 'Logged out successfully.' });

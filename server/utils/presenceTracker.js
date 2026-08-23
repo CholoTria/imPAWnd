@@ -10,8 +10,8 @@ const activeUsers = new Map(); // userId -> timestamp ms
  * @param {string} userId 
  */
 function recordUserActivity(userId) {
-  if (userId && typeof userId === 'string') {
-    activeUsers.set(userId, Date.now());
+  if (userId) {
+    activeUsers.set(String(userId), Date.now());
   }
 }
 
@@ -20,8 +20,8 @@ function recordUserActivity(userId) {
  * @param {string} userId 
  */
 function removeUserActivity(userId) {
-  if (userId && typeof userId === 'string') {
-    activeUsers.delete(userId);
+  if (userId) {
+    activeUsers.delete(String(userId));
   }
 }
 
@@ -33,11 +33,12 @@ function removeUserActivity(userId) {
  */
 function isUserOnline(userId, thresholdMs = 120000) {
   if (!userId) return false;
-  const lastActive = activeUsers.get(userId);
+  const uid = String(userId);
+  const lastActive = activeUsers.get(uid);
   if (!lastActive) return false;
   const isOnline = (Date.now() - lastActive) < thresholdMs;
   if (!isOnline) {
-    activeUsers.delete(userId); // Clean up stale entry
+    activeUsers.delete(uid); // Clean up stale entry
   }
   return isOnline;
 }
