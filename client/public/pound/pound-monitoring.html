@@ -415,9 +415,18 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
                 </div>
-                <p class="text-sm font-bold text-[#0A2540]">Upload Photo</p>
-                <p class="text-[10px] text-slate-400">Upload 1 photo (5MB Limit)<br>of the owner with animal</p>
-                <button type="button" id="modal-proof-select-btn" class="mt-1 px-4 py-1.5 bg-[#1E70B8] hover:bg-[#155d9b] text-white text-xs font-bold rounded-lg shadow-2xs cursor-pointer pointer-events-none">Select Image</button>
+                <p class="text-sm font-bold text-[#0A2540]">Upload Photo or Take Live Photo</p>
+                <p class="text-[10px] text-slate-400">Upload 1 photo (5MB Limit) or take live photo<br>of the owner with animal</p>
+                <div class="flex items-center justify-center gap-2 mt-1.5">
+                  <button type="button" id="modal-proof-select-btn" class="px-3.5 py-1.5 bg-[#1E70B8] hover:bg-[#155d9b] text-white text-xs font-bold rounded-lg shadow-2xs cursor-pointer flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    Select File
+                  </button>
+                  <button type="button" id="modal-proof-camera-btn" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-2xs cursor-pointer flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Take Photo
+                  </button>
+                </div>
               </div>
 
               <input type="file" id="modal-proof-input" accept="image/*" class="hidden">
@@ -458,10 +467,13 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
-                    Replace Photo
+                    Replace File
                   </button>
                   <span class="text-slate-300">•</span>
-                  <span class="text-slate-400">Click image to enlarge</span>
+                  <button type="button" id="modal-proof-retake-camera-btn" class="text-emerald-600 hover:text-emerald-700 font-bold hover:underline cursor-pointer flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Retake Photo
+                  </button>
                 </div>
               </div>
 
@@ -489,12 +501,12 @@
 
           <!-- Owner's Number -->
           <div class="mb-5">
-            <p class="text-xs font-bold text-[#0A2540] mb-1">Owner's Number</p>
+            <p class="text-xs font-bold text-[#0A2540] mb-1">Owner's Number <span class="text-slate-400 font-normal text-[10px]">(11 digits)</span></p>
             <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
               </svg>
-              <input type="text" id="modal-owner-number-input" placeholder="09XX XXX XXXX" value="" required
+              <input type="tel" id="modal-owner-number-input" placeholder="09XXXXXXXXX" value="" required maxlength="11" pattern="[0-9]{11}"
                      class="w-full text-xs sm:text-sm text-slate-700 font-medium bg-transparent focus:outline-none">
             </div>
           </div>
@@ -503,19 +515,59 @@
         <!-- Action Buttons (Matching Image 1) -->
         <div class="space-y-2.5">
           <button id="btn-mark-redeemed" type="button"
-                  class="w-full py-3 rounded-2xl bg-[#1D70B8] hover:bg-[#155d9b] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer">
+                  class="w-full py-3 rounded-2xl bg-[#1D70B8] hover:bg-[#155d9b] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer flex items-center justify-center">
             Mark as Redeemed
           </button>
           <button id="btn-mark-adopted" type="button"
-                  class="w-full py-3 rounded-2xl bg-[#10B981] hover:bg-[#059669] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer">
+                  class="w-full py-3 rounded-2xl bg-[#10B981] hover:bg-[#059669] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer flex items-center justify-center">
             Mark as Adopted
           </button>
           <button id="btn-mark-deceased" type="button"
-                  class="w-full py-3 rounded-2xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer">
+                  class="w-full py-3 rounded-2xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer flex items-center justify-center">
             Mark as Deceased
           </button>
         </div>
 
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Camera Capture Modal -->
+  <div id="camera-modal-overlay" class="fixed inset-0 bg-black/80 z-[70] hidden backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl border border-slate-800 flex flex-col">
+      <!-- Header -->
+      <div class="px-5 py-4 flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+          <h3 class="text-sm font-extrabold text-white tracking-wide">Take Live Photo</h3>
+        </div>
+        <button type="button" id="close-camera-modal-btn" class="p-1 text-slate-400 hover:text-white rounded-lg transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <!-- Video Stream Viewport -->
+      <div class="relative w-full bg-black aspect-4/3 flex items-center justify-center overflow-hidden">
+        <video id="camera-video" autoplay playsinline class="w-full h-full object-cover"></video>
+        <canvas id="camera-canvas" class="hidden"></canvas>
+        <div id="camera-loading-spinner" class="absolute inset-0 bg-slate-950 flex flex-col items-center justify-center text-slate-400 gap-2 text-xs">
+          <svg class="animate-spin h-7 w-7 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span>Starting camera stream...</span>
+        </div>
+      </div>
+      <!-- Controls -->
+      <div class="p-5 flex items-center justify-between bg-slate-900 border-t border-slate-800">
+        <button type="button" id="camera-cancel-btn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-colors cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" id="camera-capture-btn" class="px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2 cursor-pointer active:scale-95">
+          <span class="w-3.5 h-3.5 rounded-full bg-white"></span>
+          Capture Photo
+        </button>
       </div>
     </div>
   </div>
@@ -525,7 +577,7 @@
     <div class="bg-white rounded-3xl w-full max-w-xs overflow-hidden shadow-2xl border border-slate-100 p-6 text-center space-y-4">
       <h3 class="text-lg font-extrabold text-[#0A2540] leading-snug">Are you sure this animal is deceased?</h3>
       <button id="confirm-deceased-btn" type="button"
-              class="w-full py-3 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-sm shadow-md transition-colors cursor-pointer">
+              class="w-full py-3 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-sm shadow-md transition-colors cursor-pointer flex items-center justify-center">
         Mark as deceased
       </button>
     </div>
@@ -936,6 +988,109 @@
         if (e.target === detailsModalOverlay) detailsModalOverlay.classList.add('hidden');
       });
 
+      // Live Camera logic
+      let mediaStream = null;
+
+      async function openLiveCamera() {
+        const cameraOverlay = document.getElementById('camera-modal-overlay');
+        const videoEl = document.getElementById('camera-video');
+        const loadingSpinner = document.getElementById('camera-loading-spinner');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          alert('Camera is not supported or permitted on this browser.');
+          return;
+        }
+
+        if (cameraOverlay) cameraOverlay.classList.remove('hidden');
+        if (loadingSpinner) loadingSpinner.classList.remove('hidden');
+
+        try {
+          if (mediaStream) {
+            mediaStream.getTracks().forEach(track => track.stop());
+          }
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+            audio: false
+          });
+
+          videoEl.srcObject = mediaStream;
+          await videoEl.play();
+          if (loadingSpinner) loadingSpinner.classList.add('hidden');
+        } catch (err) {
+          console.error('Camera access error:', err);
+          if (loadingSpinner) loadingSpinner.classList.add('hidden');
+          alert('Could not access camera. Please make sure camera permissions are allowed in your browser.');
+          closeLiveCamera();
+        }
+      }
+
+      function closeLiveCamera() {
+        const cameraOverlay = document.getElementById('camera-modal-overlay');
+        const videoEl = document.getElementById('camera-video');
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(track => track.stop());
+          mediaStream = null;
+        }
+        if (videoEl) videoEl.srcObject = null;
+        if (cameraOverlay) cameraOverlay.classList.add('hidden');
+      }
+
+      function captureCameraPhoto() {
+        const videoEl = document.getElementById('camera-video');
+        const canvasEl = document.getElementById('camera-canvas');
+        if (!videoEl || !canvasEl || !videoEl.videoWidth) return;
+
+        canvasEl.width = videoEl.videoWidth;
+        canvasEl.height = videoEl.videoHeight;
+        const ctx = canvasEl.getContext('2d');
+        ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+
+        const dataUrl = canvasEl.toDataURL('image/jpeg', 0.88);
+
+        // Convert DataURL to File object
+        const arr = dataUrl.split(',');
+        const mime = arr[0].match(/:(.*?);/)[1];
+        const bstr = atob(arr[1]);
+        let n = bstr.length;
+        const u8arr = new Uint8Array(n);
+        while (n--) {
+          u8arr[n] = bstr.charCodeAt(n);
+        }
+        const file = new File([u8arr], `proof_camera_${Date.now()}.jpg`, { type: mime });
+
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        if (proofInput) proofInput.files = dt.files;
+
+        handleProofFile(file);
+        closeLiveCamera();
+      }
+
+      const cameraBtn = document.getElementById('modal-proof-camera-btn');
+      const cameraRetakeBtn = document.getElementById('modal-proof-retake-camera-btn');
+      const closeCameraModalBtn = document.getElementById('close-camera-modal-btn');
+      const cameraCancelBtn = document.getElementById('camera-cancel-btn');
+      const cameraCaptureBtn = document.getElementById('camera-capture-btn');
+
+      if (cameraBtn) {
+        cameraBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openLiveCamera();
+        });
+      }
+
+      if (cameraRetakeBtn) {
+        cameraRetakeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openLiveCamera();
+        });
+      }
+
+      if (closeCameraModalBtn) closeCameraModalBtn.addEventListener('click', closeLiveCamera);
+      if (cameraCancelBtn) cameraCancelBtn.addEventListener('click', closeLiveCamera);
+      if (cameraCaptureBtn) cameraCaptureBtn.addEventListener('click', captureCameraPhoto);
+
+
       // Proof of Adoption/Redemption upload logic
       const proofBox = document.getElementById('modal-proof-box');
       const proofInput = document.getElementById('modal-proof-input');
@@ -997,9 +1152,17 @@
 
       if (proofBox) {
         proofBox.addEventListener('click', (e) => {
-          if (e.target.closest('#modal-proof-remove-btn') || e.target.closest('#modal-proof-zoom-trigger') || e.target.closest('#modal-proof-zoom-btn') || e.target.closest('#modal-proof-replace-btn')) return;
+          if (e.target.closest('#modal-proof-remove-btn') || e.target.closest('#modal-proof-zoom-trigger') || e.target.closest('#modal-proof-zoom-btn') || e.target.closest('#modal-proof-replace-btn') || e.target.closest('#modal-proof-camera-btn') || e.target.closest('#modal-proof-select-btn')) return;
           if (proofInput) proofInput.click();
         });
+
+        const selectFileBtn = document.getElementById('modal-proof-select-btn');
+        if (selectFileBtn) {
+          selectFileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (proofInput) proofInput.click();
+          });
+        }
 
         ['dragenter', 'dragover'].forEach(evtName => {
           proofBox.addEventListener(evtName, (e) => {
@@ -1075,7 +1238,10 @@
       confirmDeceasedBtn.addEventListener('click', async () => {
         if (currentActiveCard) {
           const animalId = currentActiveCard.dataset.animalId;
-          // Persist status to backend
+          confirmDeceasedBtn.disabled = true;
+          confirmDeceasedBtn.classList.add('opacity-75', 'cursor-not-allowed', 'pointer-events-none');
+          confirmDeceasedBtn.innerHTML = `<svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Marking as Deceased...`;
+
           try {
             const token = localStorage.getItem('access_token');
             const headers = { 'Content-Type': 'application/json' };
@@ -1086,14 +1252,27 @@
               body: JSON.stringify({ status: 'deceased' })
             });
             if (window.SmartRefresh) window.SmartRefresh.notify('animals', { action: 'update' });
-          } catch (e) { console.error('Failed to update status:', e); }
-          // Remove from pound monitoring and update capacity
-          currentActiveCard.remove();
-          updateCapacityDisplay();
+            currentActiveCard.remove();
+            updateCapacityDisplay();
+          } catch (e) {
+            console.error('Failed to update status:', e);
+          } finally {
+            confirmDeceasedBtn.disabled = false;
+            confirmDeceasedBtn.classList.remove('opacity-75', 'cursor-not-allowed', 'pointer-events-none');
+            confirmDeceasedBtn.innerHTML = `Mark as deceased`;
+          }
         }
         deceasedConfirmModal.classList.add('hidden');
         detailsModalOverlay.classList.add('hidden');
       });
+
+      // Enforce 11-digit restriction on Owner's Number
+      const ownerNumberInput = document.getElementById('modal-owner-number-input');
+      if (ownerNumberInput) {
+        ownerNumberInput.addEventListener('input', () => {
+          ownerNumberInput.value = ownerNumberInput.value.replace(/[^0-9]/g, '').slice(0, 11);
+        });
+      }
 
       // Validate proof photo and owner fields
       function validateOwnerFields() {
@@ -1123,8 +1302,15 @@
           ownerInput.setCustomValidity('');
           return false;
         }
-        if (!ownerNumberInput.value.trim()) {
+        const cleanPhone = ownerNumberInput.value.trim().replace(/[^0-9]/g, '');
+        if (!cleanPhone) {
           ownerNumberInput.setCustomValidity("Please fill out this field.");
+          ownerNumberInput.reportValidity();
+          ownerNumberInput.setCustomValidity('');
+          return false;
+        }
+        if (cleanPhone.length !== 11) {
+          ownerNumberInput.setCustomValidity("Owner's phone number must be exactly 11 digits (e.g. 09123456789).");
           ownerNumberInput.reportValidity();
           ownerNumberInput.setCustomValidity('');
           return false;
@@ -1134,81 +1320,117 @@
 
       // Owner input autocomplete suggestion for registered residents
       const ownerInput = document.getElementById('modal-owner-input');
-      const ownerNumberInput = document.getElementById('modal-owner-number-input');
       const ownerDropdown = document.getElementById('owner-suggestions-dropdown');
 
       let debounceTimer = null;
 
-      ownerInput.addEventListener('input', () => {
-        const query = ownerInput.value.trim();
-        clearTimeout(debounceTimer);
+      if (ownerInput) {
+        ownerInput.addEventListener('input', () => {
+          const query = ownerInput.value.trim();
+          clearTimeout(debounceTimer);
 
-        if (!query) {
-          ownerDropdown.classList.add('hidden');
-          ownerDropdown.innerHTML = '';
-          return;
-        }
+          if (!query) {
+            ownerDropdown.classList.add('hidden');
+            ownerDropdown.innerHTML = '';
+            return;
+          }
 
-        debounceTimer = setTimeout(async () => {
-          try {
-            const res = await fetch(`/api/profiling/residents?q=${encodeURIComponent(query)}`);
-            const data = await res.json();
-            if (data.success && data.residents && data.residents.length > 0) {
-              ownerDropdown.innerHTML = data.residents.map(r => `
-                <div class="suggestion-item p-2.5 hover:bg-blue-50 cursor-pointer flex items-center justify-between text-xs">
-                  <div>
-                    <p class="font-bold text-slate-800">${r.name}</p>
-                    <p class="text-[10px] text-slate-400">Registered Resident</p>
+          debounceTimer = setTimeout(async () => {
+            try {
+              const res = await fetch(`/api/profiling/residents?q=${encodeURIComponent(query)}`);
+              const data = await res.json();
+              if (data.success && data.residents && data.residents.length > 0) {
+                ownerDropdown.innerHTML = data.residents.map(r => `
+                  <div class="suggestion-item p-2.5 hover:bg-blue-50 cursor-pointer flex items-center justify-between text-xs">
+                    <div>
+                      <p class="font-bold text-slate-800">${r.name}</p>
+                      <p class="text-[10px] text-slate-400">Registered Resident</p>
+                    </div>
+                    <span class="text-[11px] font-medium text-blue-600">${r.phone || 'No phone'}</span>
                   </div>
-                  <span class="text-[11px] font-medium text-blue-600">${r.phone || 'No phone'}</span>
-                </div>
-              `).join('');
+                `).join('');
 
-              ownerDropdown.querySelectorAll('.suggestion-item').forEach((item, idx) => {
-                const resident = data.residents[idx];
-                item.addEventListener('click', () => {
-                  ownerInput.value = resident.name;
-                  if (resident.phone) {
-                    ownerNumberInput.value = resident.phone;
-                  }
-                  ownerDropdown.classList.add('hidden');
+                ownerDropdown.querySelectorAll('.suggestion-item').forEach((item, idx) => {
+                  const resident = data.residents[idx];
+                  item.addEventListener('click', () => {
+                    ownerInput.value = resident.name;
+                    if (resident.phone) {
+                      ownerNumberInput.value = resident.phone.replace(/[^0-9]/g, '').slice(0, 11);
+                    }
+                    ownerDropdown.classList.add('hidden');
+                  });
                 });
-              });
 
-              ownerDropdown.classList.remove('hidden');
-            } else {
+                ownerDropdown.classList.remove('hidden');
+              } else {
+                ownerDropdown.classList.add('hidden');
+              }
+            } catch (e) {
+              console.error('Resident search error:', e);
               ownerDropdown.classList.add('hidden');
             }
-          } catch (e) {
-            console.error('Resident search error:', e);
-            ownerDropdown.classList.add('hidden');
-          }
-        }, 200);
-      });
+          }, 200);
+        });
+      }
 
       // Close dropdown when clicking outside
       document.addEventListener('click', (e) => {
-        if (!ownerInput.contains(e.target) && !ownerDropdown.contains(e.target)) {
+        if (ownerInput && ownerDropdown && !ownerInput.contains(e.target) && !ownerDropdown.contains(e.target)) {
           ownerDropdown.classList.add('hidden');
         }
       });
+
+      // Helper to disable action buttons and show loading state
+      function setActionButtonLoading(activeBtn, loadingText) {
+        if (!activeBtn) return;
+        activeBtn.disabled = true;
+        if (btnMarkRedeemed) btnMarkRedeemed.disabled = true;
+        if (btnMarkAdopted) btnMarkAdopted.disabled = true;
+        if (btnMarkDeceased) btnMarkDeceased.disabled = true;
+
+        activeBtn.classList.add('opacity-75', 'cursor-not-allowed', 'pointer-events-none');
+        activeBtn.dataset.originalText = activeBtn.innerHTML;
+        activeBtn.innerHTML = `<svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> ${loadingText}`;
+      }
+
+      function resetActionButtonLoading(activeBtn) {
+        if (btnMarkRedeemed) {
+          btnMarkRedeemed.disabled = false;
+          btnMarkRedeemed.classList.remove('opacity-75', 'cursor-not-allowed', 'pointer-events-none');
+          if (btnMarkRedeemed.dataset.originalText) btnMarkRedeemed.innerHTML = btnMarkRedeemed.dataset.originalText;
+        }
+        if (btnMarkAdopted) {
+          btnMarkAdopted.disabled = false;
+          btnMarkAdopted.classList.remove('opacity-75', 'cursor-not-allowed', 'pointer-events-none');
+          if (btnMarkAdopted.dataset.originalText) btnMarkAdopted.innerHTML = btnMarkAdopted.dataset.originalText;
+        }
+        if (btnMarkDeceased) {
+          btnMarkDeceased.disabled = false;
+          btnMarkDeceased.classList.remove('opacity-75', 'cursor-not-allowed', 'pointer-events-none');
+        }
+      }
 
       // Mark as Redeemed action
       if (btnMarkRedeemed) {
         btnMarkRedeemed.addEventListener('click', async () => {
           if (!validateOwnerFields()) return;
-          if (currentActiveCard) {
-            const animalId = currentActiveCard.dataset.animalId;
-            const owner = document.getElementById('modal-owner-input').value.trim();
-            const ownerNumber = document.getElementById('modal-owner-number-input').value.trim();
-            const proofFile = proofInput ? proofInput.files[0] : null;
-            // Send as FormData to include optional proof image
-            const formData = new FormData();
-            formData.append('status', 'redeemed');
-            formData.append('owner_name', owner);
-            formData.append('owner_number', ownerNumber);
-            if (proofFile) formData.append('proof', proofFile);
-            try {
+          if (btnMarkRedeemed.disabled) return;
+
+          setActionButtonLoading(btnMarkRedeemed, 'Marking as Redeemed...');
+
+          try {
+            if (currentActiveCard) {
+              const animalId = currentActiveCard.dataset.animalId;
+              const owner = document.getElementById('modal-owner-input').value.trim();
+              const ownerNumber = document.getElementById('modal-owner-number-input').value.trim();
+              const proofFile = proofInput ? proofInput.files[0] : null;
+
+              const formData = new FormData();
+              formData.append('status', 'redeemed');
+              formData.append('owner_name', owner);
+              formData.append('owner_number', ownerNumber);
+              if (proofFile) formData.append('proof', proofFile);
+
               const token = localStorage.getItem('access_token');
               const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
               await fetch(`/api/profiling/animals/${animalId}`, {
@@ -1217,10 +1439,15 @@
                 body: formData
               });
               if (window.SmartRefresh) window.SmartRefresh.notify('animals', { action: 'update' });
-            } catch (e) { console.error('Failed to update status:', e); }
-            currentActiveCard.remove();
-            detailsModalOverlay.classList.add('hidden');
-            updateCapacityDisplay();
+              currentActiveCard.remove();
+              detailsModalOverlay.classList.add('hidden');
+              updateCapacityDisplay();
+            }
+          } catch (e) {
+            console.error('Failed to update status:', e);
+            alert('Failed to mark as redeemed. Please try again.');
+          } finally {
+            resetActionButtonLoading(btnMarkRedeemed);
           }
         });
       }
@@ -1229,18 +1456,23 @@
       if (btnMarkAdopted) {
         btnMarkAdopted.addEventListener('click', async () => {
           if (!validateOwnerFields()) return;
-          if (currentActiveCard) {
-            const animalId = currentActiveCard.dataset.animalId;
-            const owner = document.getElementById('modal-owner-input').value.trim();
-            const ownerNumber = document.getElementById('modal-owner-number-input').value.trim();
-            const proofFile = proofInput ? proofInput.files[0] : null;
-            // Send as FormData to include optional proof image
-            const formData = new FormData();
-            formData.append('status', 'adopted');
-            formData.append('owner_name', owner);
-            formData.append('owner_number', ownerNumber);
-            if (proofFile) formData.append('proof', proofFile);
-            try {
+          if (btnMarkAdopted.disabled) return;
+
+          setActionButtonLoading(btnMarkAdopted, 'Marking as Adopted...');
+
+          try {
+            if (currentActiveCard) {
+              const animalId = currentActiveCard.dataset.animalId;
+              const owner = document.getElementById('modal-owner-input').value.trim();
+              const ownerNumber = document.getElementById('modal-owner-number-input').value.trim();
+              const proofFile = proofInput ? proofInput.files[0] : null;
+
+              const formData = new FormData();
+              formData.append('status', 'adopted');
+              formData.append('owner_name', owner);
+              formData.append('owner_number', ownerNumber);
+              if (proofFile) formData.append('proof', proofFile);
+
               const token = localStorage.getItem('access_token');
               const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
               await fetch(`/api/profiling/animals/${animalId}`, {
@@ -1249,10 +1481,15 @@
                 body: formData
               });
               if (window.SmartRefresh) window.SmartRefresh.notify('animals', { action: 'update' });
-            } catch (e) { console.error('Failed to update status:', e); }
-            currentActiveCard.remove();
-            detailsModalOverlay.classList.add('hidden');
-            updateCapacityDisplay();
+              currentActiveCard.remove();
+              detailsModalOverlay.classList.add('hidden');
+              updateCapacityDisplay();
+            }
+          } catch (e) {
+            console.error('Failed to update status:', e);
+            alert('Failed to mark as adopted. Please try again.');
+          } finally {
+            resetActionButtonLoading(btnMarkAdopted);
           }
         });
       }
@@ -1289,6 +1526,10 @@
             const imgSrc = card.querySelector('img').src;
             const status = card.dataset.status || '';
             const tag = card.dataset.tag || '';
+
+            // Reset loading & state of action buttons on opening details
+            resetActionButtonLoading(btnMarkRedeemed);
+            resetActionButtonLoading(btnMarkAdopted);
 
             // Parse details from card text
             const detailsContainer = card.querySelector('.space-y-0\\.5');
@@ -1358,7 +1599,8 @@
             // Reset proof upload & pre-fill owner fields from saved animal data
             resetProofUpload();
             document.getElementById('modal-owner-input').value = card.dataset.ownerName || '';
-            document.getElementById('modal-owner-number-input').value = card.dataset.ownerNumber || '';
+            const rawOwnerNum = (card.dataset.ownerNumber || '').replace(/[^0-9]/g, '').slice(0, 11);
+            document.getElementById('modal-owner-number-input').value = rawOwnerNum;
 
             detailsModalOverlay.classList.remove('hidden');
           });
