@@ -1176,47 +1176,72 @@
       }
     }
 
-    // Watch Dog Catcher GPS Location Real-time with DevTools Sensor support
+    // Watch Dog Catcher GPS Location Real-time with DevTools Sensor & Brave support
     function initGPSWatch() {
       updateCatcherMarker();
 
-      // Check permission state to alert developer if Brave Shields is blocking location
+      if (!('geolocation' in navigator)) {
+        showToast('⚠️ Geolocation is not supported by your browser.');
+        return;
+      }
+
+      // Check permission state to alert user if Brave Shields / Chrome is blocking location
       if (navigator.permissions && navigator.permissions.query) {
         navigator.permissions.query({ name: 'geolocation' }).then(permissionStatus => {
           if (permissionStatus.state === 'denied') {
             console.warn('[GPS Watch] Geolocation permission is blocked in Brave/Chrome settings.');
-            showToast('⚠️ Location access is blocked in Brave. Allow Location in site settings.');
+            showToast('⚠️ Location access is blocked in Brave. Click lock icon in URL bar to Allow Location.');
           }
+          permissionStatus.onchange = () => {
+            if (permissionStatus.state === 'granted') {
+              initGPSWatch();
+            }
+          };
         }).catch(() => {});
       }
 
-      if ('geolocation' in navigator) {
-        const geoOptions = { enableHighAccuracy: true, maximumAge: 0, timeout: 8000 };
+      const highAccuracyOptions = { enableHighAccuracy: true, maximumAge: 10000, timeout: 12000 };
+      const lowAccuracyOptions = { enableHighAccuracy: false, maximumAge: 30000, timeout: 12000 };
 
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            if (pos && pos.coords) {
-              handleLocationUpdate(pos.coords.latitude, pos.coords.longitude, true);
-            }
-          },
-          (err) => {
-            console.warn('[GPS Initial] Error acquiring position:', err.message);
-          },
-          geoOptions
-        );
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (pos && pos.coords) {
+            handleLocationUpdate(pos.coords.latitude, pos.coords.longitude, true);
+          }
+        },
+        (err) => {
+          console.warn('[GPS Initial] High accuracy failed, trying standard accuracy:', err.message);
+          if (err.code === 1) {
+            showToast('⚠️ Location permission denied. Please allow location in Brave site settings.');
+            return;
+          }
+          // Fallback to standard IP/WiFi location if high accuracy times out
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              if (pos && pos.coords) {
+                handleLocationUpdate(pos.coords.latitude, pos.coords.longitude, true);
+              }
+            },
+            (fallbackErr) => {
+              console.warn('[GPS Fallback Error]:', fallbackErr.message);
+            },
+            lowAccuracyOptions
+          );
+        },
+        highAccuracyOptions
+      );
 
-        navigator.geolocation.watchPosition(
-          (pos) => {
-            if (pos && pos.coords) {
-              handleLocationUpdate(pos.coords.latitude, pos.coords.longitude, false);
-            }
-          },
-          (err) => {
-            console.warn('[GPS Watch] GPS unavailable or denied:', err.message);
-          },
-          geoOptions
-        );
-      }
+      navigator.geolocation.watchPosition(
+        (pos) => {
+          if (pos && pos.coords) {
+            handleLocationUpdate(pos.coords.latitude, pos.coords.longitude, false);
+          }
+        },
+        (err) => {
+          console.warn('[GPS Watch] GPS unavailable or denied:', err.message);
+        },
+        highAccuracyOptions
+      );
     }
 
 
