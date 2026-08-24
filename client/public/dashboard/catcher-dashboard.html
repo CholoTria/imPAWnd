@@ -75,9 +75,15 @@
       padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     }
 
+    /* Floating Recenter GPS Button — Always on top of bottom sheet */
+    #recenter-gps-btn {
+      z-index: 50 !important;
+      bottom: calc(180px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
     /* Expanded / Collapsed state for mobile bottom sheet (elevated for Brave/Safari bottom bars) */
     .sheet-collapsed {
-      transform: translateY(calc(100% - (125px + env(safe-area-inset-bottom, 0px))));
+      transform: translateY(calc(100% - (165px + env(safe-area-inset-bottom, 0px))));
     }
     .sheet-collapsed #sheet-list-container,
     .sheet-collapsed #sheet-detail-container {
@@ -832,7 +838,7 @@
 
     function getSheetMaxOffset() {
       const totalHeight = sheet.offsetHeight || (window.innerHeight * 0.85);
-      return Math.max(0, totalHeight - 90);
+      return Math.max(0, totalHeight - 130);
     }
 
     function setSheetTranslate(translateY) {
@@ -1957,7 +1963,7 @@
       }
 
       const cardsHtml = activeIncidents.map(inc => {
-        const primaryReport = inc.reports && inc.reports[0];
+        const primaryReport = getPrimaryReport(inc);
         const barangay = primaryReport?.barangay || 'Unknown';
         const locationDesc = primaryReport?.location_description ? capitalizeFirst(primaryReport.location_description) : 'No location description';
         const sev = getIncidentSeverityText(inc);
@@ -2035,26 +2041,41 @@
         sevEl.className = `px-2.5 py-1 rounded-lg text-[11px] font-black uppercase text-white ${sevConfig.bg} shadow-2xs`;
       }
 
+      // Sort reports by latest first so the latest report is primary
+      const sortedReports = [...(inc.reports || [])].sort((a, b) => {
+        const timeA = new Date(a.submitted_at || a.created_at || a.verified_at || 0).getTime();
+        const timeB = new Date(b.submitted_at || b.created_at || b.verified_at || 0).getTime();
+        if (timeA !== timeB) return timeB - timeA;
+        const idA = typeof a.report_id === 'number' ? a.report_id : parseInt(String(a.report_id || 0), 10) || 0;
+        const idB = typeof b.report_id === 'number' ? b.report_id : parseInt(String(b.report_id || 0), 10) || 0;
+        return idB - idA;
+      });
+
+      const primaryReport = sortedReports[0] || getPrimaryReport(inc);
+
       // Handle multiple reports selector
       const selectorContainer = document.getElementById('report-selector-container');
       const selector = document.getElementById('report-selector');
-      if (inc.reports && inc.reports.length > 1) {
+      if (sortedReports.length > 1) {
         selectorContainer.classList.remove('hidden');
-        selector.innerHTML = inc.reports.map((rep, idx) => {
+        selector.innerHTML = sortedReports.map((rep, idx) => {
           const repNum = formatReportId(rep.report_id);
-          return `<option value="${rep.report_id}">${repNum} — ${rep.report_type || 'Report'} (${formatDate(rep.submitted_at || rep.created_at)})</option>`;
+          const isLatest = idx === 0 ? ' (Latest)' : '';
+          return `<option value="${rep.report_id}">${repNum} — ${rep.report_type || 'Report'}${isLatest} (${formatDate(rep.submitted_at || rep.created_at)})</option>`;
         }).join('');
 
+        if (primaryReport) selector.value = primaryReport.report_id;
+
         selector.onchange = (e) => {
-          const selectedRep = inc.reports.find(r => String(r.report_id) === String(e.target.value));
+          const selectedRep = sortedReports.find(r => String(r.report_id) === String(e.target.value));
           if (selectedRep) loadReportDetails(selectedRep);
         };
       } else {
         selectorContainer.classList.add('hidden');
       }
 
-      if (inc.reports && inc.reports.length > 0) {
-        loadReportDetails(inc.reports[0]);
+      if (primaryReport) {
+        loadReportDetails(primaryReport);
       }
 
       // Update detail navigate button text
@@ -2069,7 +2090,6 @@
 
       animateSheetTo('expanded');
 
-      const primaryReport = inc.reports && inc.reports[0];
       if (primaryReport && primaryReport.latitude && primaryReport.longitude) {
         map.setView([primaryReport.latitude, primaryReport.longitude], 15);
       }
