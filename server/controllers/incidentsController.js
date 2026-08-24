@@ -338,10 +338,10 @@ async function linkReportToIncident(req, res) {
       return res.status(404).json({ error: 'Incident not found.' });
     }
 
-    // 2. Link report to incident with valid status in-progress
+    // 2. Link report to incident with status verified (falls back to incident_id update if DB constraint is not yet updated)
     let { data: report, error: reportErr } = await supabaseAdmin
       .from('reports')
-      .update({ incident_id: incidentId, status: 'in-progress' })
+      .update({ incident_id: incidentId, status: 'verified' })
       .eq('report_id', reportId)
       .select()
       .maybeSingle();

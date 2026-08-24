@@ -1115,6 +1115,7 @@
 
     // ── Live Camera Modal & Gallery Handlers ──
     let cameraStream = null;
+    let isCameraInitializing = false;
 
     window.triggerGallerySelect = function(e) {
       if (e) { e.preventDefault(); e.stopPropagation(); }
@@ -1140,32 +1141,47 @@
 
     window.openLiveCamera = async function(e) {
       if (e) { e.preventDefault(); e.stopPropagation(); }
+      if (isCameraInitializing || cameraStream) return;
+
       const cameraModalOverlay = $('camera-modal-overlay');
       const cameraVideo = $('camera-video');
       const cameraSpinner = $('camera-loading-spinner');
       if (!cameraModalOverlay || !cameraVideo) return;
 
+      isCameraInitializing = true;
       cameraModalOverlay.classList.remove('hidden');
       if (cameraSpinner) cameraSpinner.classList.remove('hidden');
 
       try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+        } catch (firstErr) {
+          console.warn('Environment facing mode constraint failed, falling back to generic video stream:', firstErr);
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false
+          });
+        }
+
         cameraVideo.srcObject = cameraStream;
         await cameraVideo.play();
         if (cameraSpinner) cameraSpinner.classList.add('hidden');
       } catch (err) {
-        console.warn('Live camera access failed, falling back to file input:', err);
+        console.warn('Live camera access failed completely, falling back to file input:', err);
         closeLiveCamera();
         const photoInputCamera = $('photo-input-camera');
         if (photoInputCamera) photoInputCamera.click();
+      } finally {
+        isCameraInitializing = false;
       }
     };
 
     window.closeLiveCamera = function(e) {
       if (e) { e.preventDefault(); e.stopPropagation(); }
+      isCameraInitializing = false;
       if (cameraStream) {
         cameraStream.getTracks().forEach(track => track.stop());
         cameraStream = null;
@@ -1209,24 +1225,6 @@
       handleFiles([file]);
     };
 
-    if (selectGalleryBtn) {
-      selectGalleryBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (photoInput) photoInput.click();
-      });
-    }
-    if (takeCameraBtn) {
-      takeCameraBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openLiveCamera();
-      });
-    }
-    if (retakeCameraBtn) {
-      retakeCameraBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openLiveCamera();
-      });
-    }
     if (photoInputCamera) {
       photoInputCamera.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
@@ -1240,13 +1238,7 @@
         }
       });
     }
-    if (changePhotoBtn) {
-      changePhotoBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        photoInput.removeAttribute('capture');
-        photoInput.click();
-      });
-    }
+
     if (dropZone) {
       dropZone.addEventListener('click', (e) => {
         if (e.target.closest('button')) return;
@@ -1254,17 +1246,6 @@
           photoInput.removeAttribute('capture');
           photoInput.click();
         }
-      });
-    }
-
-    if (removePhotoBtn) {
-      removePhotoBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        selectedFile = null;
-        photoInput.value = '';
-        previewImage.src = '#';
-        previewContainer.classList.add('hidden');
-        dropZone.classList.remove('hidden');
       });
     }
 

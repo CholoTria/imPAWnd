@@ -1237,6 +1237,7 @@
 
       // ── Live Camera Modal Elements & Logic ──
       let cameraStream = null;
+      let isCameraInitializing = false;
       const cameraModalOverlay = document.getElementById('camera-modal-overlay');
       const cameraVideo = document.getElementById('camera-video');
       const cameraCanvas = document.getElementById('camera-canvas');
@@ -1247,25 +1248,40 @@
 
       async function openLiveCamera() {
         if (!cameraModalOverlay || !cameraVideo) return;
+        if (isCameraInitializing || cameraStream) return;
+        isCameraInitializing = true;
+
         cameraModalOverlay.classList.remove('hidden');
         if (cameraSpinner) cameraSpinner.classList.remove('hidden');
 
         try {
-          cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
-            audio: false
-          });
+          try {
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+              audio: false
+            });
+          } catch (firstErr) {
+            console.warn('Environment facing mode constraint failed, falling back to generic video stream:', firstErr);
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+              video: true,
+              audio: false
+            });
+          }
+
           cameraVideo.srcObject = cameraStream;
           await cameraVideo.play();
           if (cameraSpinner) cameraSpinner.classList.add('hidden');
         } catch (err) {
-          console.warn('Live camera access failed, falling back to file input:', err);
+          console.warn('Live camera access failed completely, falling back to file input:', err);
           closeLiveCamera();
           if (photoInputCamera) photoInputCamera.click();
+        } finally {
+          isCameraInitializing = false;
         }
       }
 
       function closeLiveCamera() {
+        isCameraInitializing = false;
         if (cameraStream) {
           cameraStream.getTracks().forEach(track => track.stop());
           cameraStream = null;

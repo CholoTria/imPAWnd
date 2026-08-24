@@ -1103,12 +1103,12 @@ async function verifyReport(req, res) {
       throw incidentError;
     }
 
-    // 2. Link the report to the incident and update status
+    // 2. Link the report to the incident and update status to verified
     let { data: report, error: reportError } = await supabaseAdmin
       .from('reports')
       .update({
         incident_id: incident.incident_id,
-        status: 'in-progress'
+        status: 'verified'
       })
       .eq('report_id', id)
       .select()

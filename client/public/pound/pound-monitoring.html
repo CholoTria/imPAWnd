@@ -990,6 +990,7 @@
 
       // Live Camera logic
       let mediaStream = null;
+      let isCameraInitializing = false;
 
       async function openLiveCamera() {
         const cameraOverlay = document.getElementById('camera-modal-overlay');
@@ -1001,17 +1002,25 @@
           return;
         }
 
+        if (isCameraInitializing || mediaStream) return;
+        isCameraInitializing = true;
+
         if (cameraOverlay) cameraOverlay.classList.remove('hidden');
         if (loadingSpinner) loadingSpinner.classList.remove('hidden');
 
         try {
-          if (mediaStream) {
-            mediaStream.getTracks().forEach(track => track.stop());
+          try {
+            mediaStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+              audio: false
+            });
+          } catch (firstErr) {
+            console.warn('Environment facing mode constraint failed, falling back to generic video stream:', firstErr);
+            mediaStream = await navigator.mediaDevices.getUserMedia({
+              video: true,
+              audio: false
+            });
           }
-          mediaStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
-            audio: false
-          });
 
           videoEl.srcObject = mediaStream;
           await videoEl.play();
@@ -1021,10 +1030,13 @@
           if (loadingSpinner) loadingSpinner.classList.add('hidden');
           alert('Could not access camera. Please make sure camera permissions are allowed in your browser.');
           closeLiveCamera();
+        } finally {
+          isCameraInitializing = false;
         }
       }
 
       function closeLiveCamera() {
+        isCameraInitializing = false;
         const cameraOverlay = document.getElementById('camera-modal-overlay');
         const videoEl = document.getElementById('camera-video');
         if (mediaStream) {
