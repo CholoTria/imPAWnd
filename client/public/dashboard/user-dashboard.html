@@ -126,36 +126,55 @@
     .id-upload-zone:hover { border-color: #60a5fa; background: #eff6ff; }
     .id-upload-zone.has-image { border-style: solid; border-color: #cbd5e1; padding: 0.5rem; background: #f1f5f9; }
     .id-upload-zone img { max-width: 100%; max-height: 200px; width: auto; height: auto; object-fit: contain; border-radius: 0.5rem; }
-    .id-upload-zone .upload-hint { font-size: 0.75rem; color: #64748b; padding: 1rem; text-align: center; }
     .id-upload-zone .remove-id-btn { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 10; }
 
+    .drag-zone.has-preview .upload-default { display: none !important; }
+    .drag-zone.has-preview .id-preview-wrap { display: flex !important; }
+    .drag-zone:not(.has-preview) .id-preview-wrap { display: none !important; }
+
     /* Verification modal modes */
-    #details-modal-box:not([data-mode="rejected"]) .id-type-dropdown-wrap,
-    #details-modal-box:not([data-mode="rejected"]) .id-img-upload,
-    #details-modal-box:not([data-mode="rejected"]) .rejection-block,
-    #details-modal-box:not([data-mode="rejected"]) .reapply-field-edit { display: none !important; }
+    #details-modal-box:not([data-mode="rejected"]):not([data-mode="reapply"]):not([data-mode="unverified"]) .id-type-dropdown-wrap,
+    #details-modal-box:not([data-mode="rejected"]):not([data-mode="reapply"]):not([data-mode="unverified"]) .id-img-upload,
+    #details-modal-box:not([data-mode="rejected"]):not([data-mode="reapply"]):not([data-mode="unverified"]) .reapply-field-edit { display: none !important; }
 
     #details-modal-box:not([data-mode="pending"]):not([data-mode="verified"]) .id-img-view { display: none !important; }
 
     #details-modal-box[data-mode="rejected"] .id-type-readonly,
-    #details-modal-box[data-mode="rejected"] .reapply-field-readonly { display: none !important; }
+    #details-modal-box[data-mode="reapply"] .id-type-readonly,
+    #details-modal-box[data-mode="unverified"] .id-type-readonly,
+    #details-modal-box[data-mode="rejected"] .reapply-field-readonly,
+    #details-modal-box[data-mode="reapply"] .reapply-field-readonly,
+    #details-modal-box[data-mode="unverified"] .reapply-field-readonly { display: none !important; }
 
     #details-modal-box[data-mode="pending"] .id-type-readonly,
     #details-modal-box[data-mode="verified"] .id-type-readonly,
     #details-modal-box[data-mode="default"] .id-type-readonly { display: flex !important; }
 
-    #details-modal-box[data-mode="rejected"] .id-type-dropdown-wrap { display: block !important; }
-    #details-modal-box[data-mode="rejected"] .id-img-upload { display: flex !important; }
-    #details-modal-box[data-mode="rejected"] .rejection-block { display: block !important; }
-    #details-modal-box[data-mode="rejected"] .reapply-field-edit { display: block !important; }
-    #details-modal-box[data-mode="rejected"] #modal-submit-reapply { display: inline-flex !important; }
+    #details-modal-box[data-mode="rejected"] .id-type-dropdown-wrap,
+    #details-modal-box[data-mode="reapply"] .id-type-dropdown-wrap,
+    #details-modal-box[data-mode="unverified"] .id-type-dropdown-wrap { display: block !important; }
 
-    /* Hide submit button by default, show only in rejected mode */
+    #details-modal-box[data-mode="rejected"] .id-img-upload,
+    #details-modal-box[data-mode="reapply"] .id-img-upload,
+    #details-modal-box[data-mode="unverified"] .id-img-upload { display: flex !important; }
+
+    #details-modal-box:not([data-mode="rejected"]) .rejection-block { display: none !important; }
+    #details-modal-box[data-mode="rejected"] .rejection-block { display: block !important; }
+
+    #details-modal-box[data-mode="rejected"] .reapply-field-edit,
+    #details-modal-box[data-mode="reapply"] .reapply-field-edit,
+    #details-modal-box[data-mode="unverified"] .reapply-field-edit { display: block !important; }
+
+    #details-modal-box[data-mode="rejected"] #modal-submit-reapply,
+    #details-modal-box[data-mode="reapply"] #modal-submit-reapply,
+    #details-modal-box[data-mode="unverified"] #modal-submit-reapply { display: inline-flex !important; }
+
+    /* Hide submit button by default */
     #modal-submit-reapply { display: none; }
 
     /* Reapply button visibility */
-    #btn-reapply { display: none !important; }
-    #btn-reapply.is-visible { display: inline-flex !important; }
+    #btn-reapply.hidden { display: none !important; }
+    #btn-reapply:not(.hidden) { display: inline-flex !important; }
 
     /* Email verify button / badge */
     #verification-badge { display: inline-flex; }
@@ -770,10 +789,12 @@
             <div>
               <p class="text-sm font-bold text-blue-900 mb-2">Front</p>
               <div id="modal-id-front-view"
-                class="id-img-view relative rounded-xl overflow-hidden border border-slate-200/90 bg-slate-100/80 min-h-[170px] sm:min-h-[190px] max-h-[240px] flex items-center justify-center p-2 group transition-all">
+                class="id-img-view relative rounded-xl overflow-hidden border border-slate-200/90 bg-slate-100/80 min-h-[170px] sm:min-h-[190px] max-h-[240px] flex items-center justify-center p-2 group transition-all cursor-pointer"
+                onclick="if (typeof openImageLightbox === 'function') openImageLightbox(document.getElementById('modal-id-front-img')?.src);">
                 <img id="modal-id-front-img" src="" alt="ID Front"
-                  class="id-img-zoomable max-h-[210px] max-w-full w-auto h-auto object-contain rounded-lg transition-transform duration-200 group-hover:scale-[1.02]"
-                  style="display:none" title="Click to view larger">
+                  class="id-img-zoomable max-h-[210px] max-w-full w-auto h-auto object-contain rounded-lg transition-transform duration-200 group-hover:scale-[1.02] cursor-pointer"
+                  style="display:none" title="Click to view larger"
+                  onclick="event.stopPropagation(); if (typeof openImageLightbox === 'function') openImageLightbox(this.src);">
                 <div id="modal-id-front-placeholder"
                   class="h-44 flex items-center justify-center text-sm text-slate-400 font-medium">No image available
                 </div>
@@ -786,36 +807,49 @@
                   Click to zoom
                 </div>
               </div>
-              <div id="modal-id-front-zone" class="id-upload-zone id-img-upload mt-0">
+              <div id="modal-id-front-zone" class="drag-zone id-upload-zone id-img-upload mt-2 border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-blue-400 hover:bg-blue-50/20 transition-all flex flex-col items-center justify-center space-y-2 group min-h-[160px] relative">
                 <input type="file" id="modal-id-front" accept="image/*" class="hidden">
-                <img id="modal-id-front-preview" src="" alt="ID Front Preview" class="id-img-zoomable"
-                  style="display:none" title="Click to view larger">
-                <button type="button"
-                  class="remove-id-btn bg-white/90 hover:bg-white text-slate-500 hover:text-red-500 rounded-full p-1.5 shadow transition-colors hidden"
-                  title="Remove image">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                <input type="file" id="modal-id-front_camera" accept="image/*" capture="user" class="hidden">
+                <div class="upload-default flex flex-col items-center space-y-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
-                </button>
-                <div class="upload-hint">
-                  <svg class="w-8 h-8 text-slate-300 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                    stroke-width="1.5">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                  <p>Click to upload new front ID</p>
-                  <p id="modal-id-front-name" class="text-[10px] text-slate-400 mt-1"></p>
+                  <p class="text-xs text-slate-500 font-medium group-hover:text-blue-600">Select ID Front Photo</p>
+                  <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+                    <button type="button" onclick="triggerFileUpload('modal-id-front', false, event)"
+                      class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold rounded-xl border border-blue-200 transition-all shadow-2xs cursor-pointer flex items-center gap-1.5">
+                      <i class="fa-solid fa-folder-open text-xs"></i>
+                      <span>Gallery / Files</span>
+                    </button>
+                    <button type="button" onclick="triggerLiveCamera('modal-id-front', 'Take ID Front Photo', event)"
+                      class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold rounded-xl border border-indigo-200 transition-all shadow-2xs cursor-pointer flex items-center gap-1.5">
+                      <i class="fa-solid fa-camera text-xs"></i>
+                      <span>Take Photo</span>
+                    </button>
+                  </div>
+                  <span id="modal-id-front-name" class="file-name text-[10px] text-slate-400 truncate max-w-full">No file chosen</span>
+                </div>
+                <div class="id-preview-wrap flex flex-col items-center justify-center relative w-full hidden cursor-pointer"
+                  onclick="if (!event.target.closest('.remove-id-btn') && typeof openImageLightbox === 'function') openImageLightbox(document.getElementById('modal-id-front-preview')?.src);">
+                  <img id="modal-id-front-preview" class="id-preview max-h-[160px] w-auto mx-auto rounded-lg object-contain cursor-pointer" alt="ID front preview"
+                    onclick="event.stopPropagation(); if (typeof openImageLightbox === 'function') openImageLightbox(this.src);">
+                  <p class="text-[10px] text-blue-600 mt-2 font-medium cursor-pointer">Click image to view larger</p>
+                  <button type="button" onclick="removeSelectedFile('modal-id-front', event)"
+                    class="remove-id-btn absolute top-1 right-1 bg-white/90 hover:bg-white text-slate-500 hover:text-red-500 rounded-full p-1 shadow transition-colors cursor-pointer" title="Remove image">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                  </button>
                 </div>
               </div>
             </div>
             <div>
               <p class="text-sm font-bold text-blue-900 mb-2">Back</p>
               <div id="modal-id-back-view"
-                class="id-img-view relative rounded-xl overflow-hidden border border-slate-200/90 bg-slate-100/80 min-h-[170px] sm:min-h-[190px] max-h-[240px] flex items-center justify-center p-2 group transition-all">
+                class="id-img-view relative rounded-xl overflow-hidden border border-slate-200/90 bg-slate-100/80 min-h-[170px] sm:min-h-[190px] max-h-[240px] flex items-center justify-center p-2 group transition-all cursor-pointer"
+                onclick="if (typeof openImageLightbox === 'function') openImageLightbox(document.getElementById('modal-id-back-img')?.src);">
                 <img id="modal-id-back-img" src="" alt="ID Back"
-                  class="id-img-zoomable max-h-[210px] max-w-full w-auto h-auto object-contain rounded-lg transition-transform duration-200 group-hover:scale-[1.02]"
-                  style="display:none" title="Click to view larger">
+                  class="id-img-zoomable max-h-[210px] max-w-full w-auto h-auto object-contain rounded-lg transition-transform duration-200 group-hover:scale-[1.02] cursor-pointer"
+                  style="display:none" title="Click to view larger"
+                  onclick="event.stopPropagation(); if (typeof openImageLightbox === 'function') openImageLightbox(this.src);">
                 <div id="modal-id-back-placeholder"
                   class="h-44 flex items-center justify-center text-sm text-slate-400 font-medium">No image available
                 </div>
@@ -828,26 +862,37 @@
                   Click to zoom
                 </div>
               </div>
-              <div id="modal-id-back-zone" class="id-upload-zone id-img-upload mt-0">
+              <div id="modal-id-back-zone" class="drag-zone id-upload-zone id-img-upload mt-2 border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-blue-400 hover:bg-blue-50/20 transition-all flex flex-col items-center justify-center space-y-2 group min-h-[160px] relative">
                 <input type="file" id="modal-id-back" accept="image/*" class="hidden">
-                <img id="modal-id-back-preview" src="" alt="ID Back Preview" class="id-img-zoomable"
-                  style="display:none" title="Click to view larger">
-                <button type="button"
-                  class="remove-id-btn bg-white/90 hover:bg-white text-slate-500 hover:text-red-500 rounded-full p-1.5 shadow transition-colors hidden"
-                  title="Remove image">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                <input type="file" id="modal-id-back_camera" accept="image/*" capture="environment" class="hidden">
+                <div class="upload-default flex flex-col items-center space-y-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
-                </button>
-                <div class="upload-hint">
-                  <svg class="w-8 h-8 text-slate-300 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                    stroke-width="1.5">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                  <p>Click to upload new back ID</p>
-                  <p id="modal-id-back-name" class="text-[10px] text-slate-400 mt-1"></p>
+                  <p class="text-xs text-slate-500 font-medium group-hover:text-blue-600">Select ID Back Photo</p>
+                  <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+                    <button type="button" onclick="triggerFileUpload('modal-id-back', false, event)"
+                      class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold rounded-xl border border-blue-200 transition-all shadow-2xs cursor-pointer flex items-center gap-1.5">
+                      <i class="fa-solid fa-folder-open text-xs"></i>
+                      <span>Gallery / Files</span>
+                    </button>
+                    <button type="button" onclick="triggerLiveCamera('modal-id-back', 'Take ID Back Photo', event)"
+                      class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold rounded-xl border border-indigo-200 transition-all shadow-2xs cursor-pointer flex items-center gap-1.5">
+                      <i class="fa-solid fa-camera text-xs"></i>
+                      <span>Take Photo</span>
+                    </button>
+                  </div>
+                  <span id="modal-id-back-name" class="file-name text-[10px] text-slate-400 truncate max-w-full">No file chosen</span>
+                </div>
+                <div class="id-preview-wrap flex flex-col items-center justify-center relative w-full hidden cursor-pointer"
+                  onclick="if (!event.target.closest('.remove-id-btn') && typeof openImageLightbox === 'function') openImageLightbox(document.getElementById('modal-id-back-preview')?.src);">
+                  <img id="modal-id-back-preview" class="id-preview max-h-[160px] w-auto mx-auto rounded-lg object-contain cursor-pointer" alt="ID back preview"
+                    onclick="event.stopPropagation(); if (typeof openImageLightbox === 'function') openImageLightbox(this.src);">
+                  <p class="text-[10px] text-blue-600 mt-2 font-medium cursor-pointer">Click image to view larger</p>
+                  <button type="button" onclick="removeSelectedFile('modal-id-back', event)"
+                    class="remove-id-btn absolute top-1 right-1 bg-white/90 hover:bg-white text-slate-500 hover:text-red-500 rounded-full p-1 shadow transition-colors cursor-pointer" title="Remove image">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                  </button>
                 </div>
               </div>
             </div>
@@ -1104,7 +1149,11 @@
             class="flex-1 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-md shadow-blue-500/25 hover:-translate-y-0.5 transition-all">Save
             Changes</button>
         </div>
-        <!-- ═══════════════════════════════════════════
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
        OWNED ANIMAL DETAILS MODAL
   ════════════════════════════════════════════════ -->
         <div id="owned-animal-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
@@ -1181,10 +1230,58 @@
           </div>
         </div>
 
-        <!-- ══════════════════════════════════════════
+  <!-- ═══════════════════════════════════════════════════════════════════
+       LIVE CAMERA CAPTURE MODAL (EXACT MATCH FOR REGISTRATION)
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="camera-modal-overlay"
+    class="fixed inset-0 bg-black/80 z-[100] hidden backdrop-blur-md flex items-center justify-center p-4">
+    <div
+      class="bg-slate-900 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl border border-slate-800 flex flex-col">
+      <div class="px-5 py-4 flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+          <h3 id="camera-modal-title" class="text-sm font-extrabold text-white tracking-wide">Take Live ID Photo</h3>
+        </div>
+        <button type="button" id="close-camera-modal-btn" onclick="closeLiveCamera(event)"
+          class="p-1 text-slate-400 hover:text-white rounded-lg transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="relative w-full bg-black aspect-4/3 flex items-center justify-center overflow-hidden min-h-[220px]">
+        <video id="camera-video" autoplay playsinline class="w-full h-full object-cover"></video>
+        <canvas id="camera-canvas" class="hidden"></canvas>
+        <div id="camera-loading-spinner"
+          class="absolute inset-0 bg-slate-950 flex flex-col items-center justify-center text-slate-400 gap-2 text-xs">
+          <svg class="animate-spin h-7 w-7 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none"
+            viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+            </path>
+          </svg>
+          <span>Starting camera stream...</span>
+        </div>
+      </div>
+      <div class="p-4 sm:p-5 flex items-center justify-between bg-slate-900 border-t border-slate-800">
+        <button type="button" id="camera-cancel-btn" onclick="closeLiveCamera(event)"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-colors cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" id="camera-capture-btn" onclick="captureCameraSnapshot(event)"
+          class="px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2 cursor-pointer active:scale-95">
+          <span class="w-3.5 h-3.5 rounded-full bg-white"></span>
+          Capture Photo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
        SCRIPTS & INTEGRATION
   ════════════════════════════════════════════════ -->
-        <script>
+  <script>
           /* ─── State ──────────────────────────────────────── */
           let currentUser = null;
           let profileData = null;
@@ -1303,7 +1400,7 @@
             // Verification Status Badge (email) + Verify button
             const badge = $('verification-badge');
             const verifyBtn = $('btn-verify-email');
-            const isEmailVerified = !!(data.email_verified || data.is_verified);
+            const isEmailVerified = !!data.email_verified;
 
             if (badge) {
               if (isEmailVerified) {
@@ -1350,24 +1447,45 @@
             // ID Status Badge + Reapply button
             const idBadge = $('id-approved-badge');
             const reapplyBtn = $('btn-reapply');
-            const accountStatus = data.id_status || data.verification?.verification_status;
+            const rawStatus = (
+              data.id_status ||
+              data.verification?.verification_status ||
+              data.verification_status ||
+              ''
+            ).toString().toLowerCase().trim();
+
+            const isRejected = (rawStatus === 'rejected' || (data.id_status && data.id_status.toString().toLowerCase() === 'rejected'));
+            const isVerified = !isRejected && (rawStatus === 'verified' || rawStatus === 'approved' || data.id_verified === true);
+
             if (idBadge) {
-              const statusMap = {
-                'verified': { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'ID Verified', icon: '<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' },
-                'pending': { cls: 'bg-amber-50 text-amber-700 border-amber-200', label: 'ID Pending Review', icon: '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>' },
-                'rejected': { cls: 'bg-red-50 text-red-700 border-red-200', label: 'ID Rejected', icon: '<svg class="w-3.5 h-3.5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>' },
-              };
-              const s = statusMap[accountStatus] || { cls: 'bg-slate-100 text-slate-500 border-slate-200', label: 'ID Not Submitted', icon: '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>' };
-              idBadge.className = `shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${s.cls}`;
-              idBadge.innerHTML = `${s.icon}${s.label}`;
-            }
-            if (reapplyBtn) {
-              const isVerified = (data.id_verified === true || data.is_verified === true || accountStatus === 'verified' || accountStatus === 'approved');
-              const isRejected = (accountStatus === 'rejected' || data.id_status === 'rejected' || data.verification?.verification_status === 'rejected');
-              if (isVerified || !isRejected) {
-                reapplyBtn.classList.remove('is-visible');
+              if (isVerified) {
+                idBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                idBadge.innerHTML = '<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>ID Verified';
+                idBadge.onclick = () => openDetailsModal(false);
+              } else if (isRejected) {
+                idBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200 cursor-pointer hover:bg-red-100';
+                idBadge.innerHTML = '<svg class="w-3.5 h-3.5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>ID Rejected';
+                idBadge.onclick = () => openDetailsModal(true);
               } else {
-                reapplyBtn.classList.add('is-visible');
+                idBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer hover:bg-amber-100';
+                idBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>ID Pending Review';
+                idBadge.onclick = () => openDetailsModal(false);
+              }
+            }
+
+            if (reapplyBtn) {
+              if (isRejected) {
+                reapplyBtn.className = 'px-3.5 py-1 bg-blue-900 hover:bg-blue-950 text-white text-xs font-bold rounded-full shadow-xs transition-all inline-flex items-center shrink-0 cursor-pointer';
+                reapplyBtn.textContent = 'Reapply ID';
+                reapplyBtn.classList.remove('hidden');
+                reapplyBtn.style.display = 'inline-flex';
+                reapplyBtn.onclick = (e) => {
+                  if (e) { e.preventDefault(); e.stopPropagation(); }
+                  openDetailsModal(true);
+                };
+              } else {
+                reapplyBtn.classList.add('hidden');
+                reapplyBtn.style.display = 'none';
               }
             }
 
@@ -1685,16 +1803,16 @@
             }
           }
 
-          function populateDetailsModal(data) {
+          function populateDetailsModal(data, forceReapply = false) {
             if (!data) return;
 
             const verif = data.verification || {};
-            const status = data.id_status || verif.verification_status || 'default';
-            const isRejected = status === 'rejected';
-            const isPendingOrVerified = status === 'pending' || status === 'verified';
+            const status = (data.id_status || verif.verification_status || data.verification_status || '').toLowerCase();
+            const isRejected = status === 'rejected' || forceReapply;
+            const isPendingOrVerified = (status === 'pending' || status === 'verified' || status === 'approved') && !forceReapply;
 
             const modalBox = $('details-modal-box');
-            if (modalBox) modalBox.dataset.mode = isRejected ? 'rejected' : (isPendingOrVerified ? status : 'default');
+            if (modalBox) modalBox.dataset.mode = isRejected ? 'rejected' : (isPendingOrVerified ? status : 'reapply');
 
             setText('details-modal-title', isRejected ? 'Verification Reapplication' : 'Account Details');
             setText('modal-given-name', data.given_name);
@@ -1749,67 +1867,205 @@
             const input = $(`modal-id-${side}`);
             const zone = $(`modal-id-${side}-zone`);
             const preview = $(`modal-id-${side}-preview`);
-            const hint = zone?.querySelector('.upload-hint');
             const nameEl = $(`modal-id-${side}-name`);
-            const removeBtn = zone?.querySelector('.remove-id-btn');
 
             if (input) input.value = '';
-            if (nameEl) nameEl.textContent = '';
+            if (nameEl) nameEl.textContent = 'No file chosen';
             if (preview) {
               preview.style.display = 'none';
               preview.removeAttribute('src');
             }
-            if (hint) hint.style.display = '';
-            if (removeBtn) removeBtn.classList.add('hidden');
-            zone?.classList.remove('has-image');
+            zone?.classList.remove('has-preview');
           }
 
           function setupIdUploadZone(side) {
             const input = $(`modal-id-${side}`);
             const zone = $(`modal-id-${side}-zone`);
             const preview = $(`modal-id-${side}-preview`);
-            const hint = zone?.querySelector('.upload-hint');
             const nameEl = $(`modal-id-${side}-name`);
-            const removeBtn = zone?.querySelector('.remove-id-btn');
-
-            zone?.addEventListener('click', (e) => {
-              if (e.target.closest('.remove-id-btn')) return;
-              input?.click();
-            });
-
-            removeBtn?.addEventListener('click', (e) => {
-              e.stopPropagation();
-              if (input) input.value = '';
-              if (preview) {
-                preview.style.display = 'none';
-                preview.removeAttribute('src');
-              }
-              if (hint) hint.style.display = '';
-              if (nameEl) nameEl.textContent = '';
-              removeBtn.classList.add('hidden');
-              zone?.classList.remove('has-image');
-            });
 
             input?.addEventListener('change', () => {
               const file = input.files?.[0];
               if (!file) return;
               const reader = new FileReader();
               reader.onload = e => {
-                preview.src = e.target.result;
-                preview.style.display = 'block';
-                if (hint) hint.style.display = 'none';
-                zone.classList.add('has-image');
+                if (preview) {
+                  preview.src = e.target.result;
+                  preview.style.display = 'block';
+                  preview.onclick = ev => {
+                    ev.stopPropagation();
+                    if (typeof openImageLightbox === 'function') openImageLightbox(preview.src);
+                  };
+                }
+                zone?.classList.add('has-preview');
                 if (nameEl) nameEl.textContent = file.name;
-                if (removeBtn) removeBtn.classList.remove('hidden');
-                preview.style.cursor = 'zoom-in';
-                preview.onclick = ev => {
-                  ev.stopPropagation();
-                  if (typeof openImageLightbox === 'function') openImageLightbox(preview.src);
-                };
               };
               reader.readAsDataURL(file);
             });
           }
+
+          /* ─── File & Camera Triggers for ID Reapplication ──── */
+          let cameraStream = null;
+          let currentCameraTargetId = null;
+          let isCameraInitializing = false;
+
+          window.triggerFileUpload = function(inputId, captureMode, event) {
+            if (event) { event.stopPropagation(); }
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            if (captureMode) {
+              input.setAttribute('capture', captureMode);
+            } else {
+              input.removeAttribute('capture');
+            }
+            input.click();
+          };
+
+          window.triggerLiveCamera = async function(targetId, title, e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            if (isCameraInitializing) return;
+            isCameraInitializing = true;
+
+            currentCameraTargetId = targetId;
+            const labelEl = $('camera-modal-title');
+            if (labelEl) labelEl.textContent = title || 'Take Live ID Photo';
+
+            const cameraModalOverlay = $('camera-modal-overlay');
+            const cameraVideo = $('camera-video');
+            const cameraSpinner = $('camera-loading-spinner');
+
+            if (cameraModalOverlay) cameraModalOverlay.classList.remove('hidden');
+            if (cameraSpinner) cameraSpinner.classList.remove('hidden');
+
+            try {
+              if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+              }
+
+              const isBack = targetId.includes('back');
+              const idealMode = isBack ? { ideal: 'environment' } : { ideal: 'user' };
+
+              try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                  video: { facingMode: idealMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+                  audio: false
+                });
+              } catch (firstErr) {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                  video: true,
+                  audio: false
+                });
+              }
+
+              if (cameraVideo) {
+                cameraVideo.srcObject = cameraStream;
+                await cameraVideo.play();
+              }
+              if (cameraSpinner) cameraSpinner.classList.add('hidden');
+            } catch (err) {
+              console.warn('[Camera] Fallback to file input:', err);
+              closeLiveCamera();
+              const fallbackInput = $(`${targetId}_camera`) || $(targetId);
+              if (fallbackInput) fallbackInput.click();
+            } finally {
+              isCameraInitializing = false;
+            }
+          };
+
+          window.closeLiveCamera = function(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            isCameraInitializing = false;
+            if (cameraStream) {
+              cameraStream.getTracks().forEach(track => track.stop());
+              cameraStream = null;
+            }
+            const cameraVideo = $('camera-video');
+            const cameraModalOverlay = $('camera-modal-overlay');
+            if (cameraVideo) cameraVideo.srcObject = null;
+            if (cameraModalOverlay) cameraModalOverlay.classList.add('hidden');
+            currentCameraTargetId = null;
+          };
+
+          window.captureCameraSnapshot = function(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const cameraVideo = $('camera-video');
+            const cameraCanvas = $('camera-canvas');
+            if (!cameraVideo || !cameraCanvas || !currentCameraTargetId) return;
+
+            const rawW = cameraVideo.videoWidth || 640;
+            const rawH = cameraVideo.videoHeight || 480;
+            const containerW = cameraVideo.clientWidth || rawW;
+            const containerH = cameraVideo.clientHeight || rawH;
+            const containerAspect = containerW / containerH;
+            const videoAspect = rawW / rawH;
+
+            let sourceX = 0, sourceY = 0, sourceWidth = rawW, sourceHeight = rawH;
+
+            if (videoAspect > containerAspect) {
+              sourceWidth = rawH * containerAspect;
+              sourceX = (rawW - sourceWidth) / 2;
+            } else {
+              sourceHeight = rawW / containerAspect;
+              sourceY = (rawH - sourceHeight) / 2;
+            }
+
+            cameraCanvas.width = sourceWidth;
+            cameraCanvas.height = sourceHeight;
+            const ctx = cameraCanvas.getContext('2d');
+            ctx.drawImage(cameraVideo, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight);
+
+            const dataUrl = cameraCanvas.toDataURL('image/jpeg', 0.85);
+            const arr = dataUrl.split(',');
+            const mime = arr[0].match(/:(.*?);/)[1];
+            const bstr = atob(arr[1]);
+            let n = bstr.length;
+            const u8arr = new Uint8Array(n);
+            while (n--) {
+              u8arr[n] = bstr.charCodeAt(n);
+            }
+            const file = new File([u8arr], `${currentCameraTargetId}_${Date.now()}.jpg`, { type: mime });
+
+            const targetInput = $(currentCameraTargetId);
+            if (targetInput) {
+              try {
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                targetInput.files = dt.files;
+              } catch (_) {}
+
+              const side = currentCameraTargetId.includes('front') ? 'front' : 'back';
+              const zone = $(`modal-id-${side}-zone`);
+              const preview = $(`modal-id-${side}-preview`);
+              const nameEl = $(`modal-id-${side}-name`);
+
+              if (preview) {
+                preview.src = dataUrl;
+                preview.style.display = 'block';
+              }
+              zone?.classList.add('has-preview');
+              if (nameEl) nameEl.textContent = file.name;
+            }
+
+            closeLiveCamera();
+          };
+
+          window.removeSelectedFile = function(inputId, e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const input = $(inputId);
+            if (input) input.value = '';
+
+            const side = inputId.includes('front') ? 'front' : 'back';
+            const zone = $(`modal-id-${side}-zone`);
+            const preview = $(`modal-id-${side}-preview`);
+            const nameEl = $(`modal-id-${side}-name`);
+
+            zone?.classList.remove('has-preview');
+            if (preview) {
+              preview.style.display = 'none';
+              preview.removeAttribute('src');
+            }
+            if (nameEl) nameEl.textContent = 'No file chosen';
+          };
 
           async function submitReapplication() {
             const btn = $('modal-submit-reapply');
@@ -1969,8 +2225,9 @@
 
               profileData = {
                 ...user,
-                is_verified: user.email_verified,
-                id_status: null,
+                email_verified: !!user.email_verified,
+                id_verified: !!user.id_verified,
+                id_status: user.id_status || user.verification_status || null,
               };
 
               // Also fetch ID verification status
@@ -1980,7 +2237,13 @@
                 });
                 if (statusRes.ok) {
                   const statusData = await statusRes.json();
-                  profileData.id_status = statusData.verification?.verification_status || null;
+                  profileData.id_status = (
+                    statusData.verification?.verification_status ||
+                    statusData.user?.id_status ||
+                    statusData.id_status ||
+                    statusData.verification_status ||
+                    profileData.id_status
+                  );
                   profileData.verification = statusData.verification || null;
                 }
               } catch (_) { /* silently ignore */ }
@@ -1994,7 +2257,7 @@
               }
 
               if (window.location.search.includes('action=reapply')) {
-                openDetailsModal();
+                openDetailsModal(true);
               }
             } catch (err) {
               console.error('Session load error:', err);
@@ -2004,7 +2267,7 @@
           }
 
           /* ─── Modal Controls ─────────────────────────────── */
-          async function openDetailsModal() {
+          async function openDetailsModal(forceReapply = false) {
             try {
               const token = localStorage.getItem('access_token');
               const statusRes = await fetch('/api/auth/status', {
@@ -2016,7 +2279,7 @@
                 profileData.verification = statusData.verification || null;
               }
             } catch (_) { /* use cached data */ }
-            populateDetailsModal(profileData);
+            populateDetailsModal(profileData, forceReapply);
             $('details-modal').classList.remove('hidden');
           }
           function closeDetailsModal() {
