@@ -29,7 +29,35 @@ async function sendMail({ to, subject, templateName, context }) {
       }
     }
 
-    // ── 1. Resend HTTPS API (Recommended for Cloud Hosts like Render where SMTP ports 465/587 are blocked) ──
+    // ── 1. Brevo HTTPS API (Sends to ANY recipient via Port 443 — No custom domain required) ──
+    if (process.env.BREVO_API_KEY) {
+      const senderEmail = (process.env.SMTP_USER || process.env.EMAIL_USER || 'no-reply@impawnd.com').trim();
+      const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': process.env.BREVO_API_KEY.trim(),
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          sender: { name: 'imPAWnd Support', email: senderEmail },
+          to: [{ email: to }],
+          subject,
+          htmlContent: html
+        })
+      });
+
+      const brevoData = await brevoRes.json();
+      if (!brevoRes.ok) {
+        const errorDetails = brevoData.message || brevoData.code || JSON.stringify(brevoData);
+        throw new Error(`[Brevo API Error] ${brevoRes.status}: ${errorDetails}`);
+      }
+
+      console.log(`[MailerService] Email sent via Brevo HTTPS API to ${to} (Message ID: ${brevoData.messageId})`);
+      return { messageId: brevoData.messageId };
+    }
+
+    // ── 2. Resend HTTPS API (Fallback) ──
     if (process.env.RESEND_API_KEY) {
       // Unless EMAIL_FROM is explicitly set to a verified custom domain, default to Resend's free testing sender domain
       const fromAddr = process.env.EMAIL_FROM?.trim() || 'imPAWnd Support <onboarding@resend.dev>';

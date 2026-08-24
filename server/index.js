@@ -141,6 +141,7 @@ app.get('/api/dev/test-mailer', async (req, res) => {
 
   const diagnostic = {
     env: {
+      hasBrevoApiKey: Boolean(process.env.BREVO_API_KEY?.trim()),
       hasResendApiKey: Boolean(process.env.RESEND_API_KEY?.trim()),
       hasUser: Boolean(rawUser.trim()),
       userLength: rawUser.trim().length,
@@ -151,13 +152,14 @@ app.get('/api/dev/test-mailer', async (req, res) => {
       smtpSecure: process.env.SMTP_SECURE || 'auto',
       baseUrl: process.env.BASE_URL || 'http://localhost:3000'
     },
-    mode: process.env.RESEND_API_KEY?.trim() ? 'Resend HTTPS API (Port 443)' : 'Standard Nodemailer SMTP',
+    mode: process.env.BREVO_API_KEY?.trim() ? 'Brevo HTTPS API (Port 443)' : (process.env.RESEND_API_KEY?.trim() ? 'Resend HTTPS API (Port 443)' : 'Standard Nodemailer SMTP'),
     verify: null,
     sendResult: null,
     error: null
   };
 
-  if (!process.env.RESEND_API_KEY?.trim()) {
+  const isApiMode = Boolean(process.env.BREVO_API_KEY?.trim() || process.env.RESEND_API_KEY?.trim());
+  if (!isApiMode) {
     try {
       await new Promise((resolve, reject) => {
         transporter.verify((err, success) => {
@@ -172,7 +174,7 @@ app.get('/api/dev/test-mailer', async (req, res) => {
       return res.status(500).json(diagnostic);
     }
   } else {
-    diagnostic.verify = 'SKIPPED - Using Resend HTTPS API (Port 443)';
+    diagnostic.verify = `SKIPPED - Using ${diagnostic.mode}`;
   }
 
   if (!to) {
