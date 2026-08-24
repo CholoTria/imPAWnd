@@ -31,7 +31,10 @@ async function sendMail({ to, subject, templateName, context }) {
 
     // ── 1. Brevo HTTPS API (Sends to ANY recipient via Port 443 — No custom domain required) ──
     if (process.env.BREVO_API_KEY) {
-      const senderEmail = (process.env.SMTP_USER || process.env.EMAIL_USER || 'no-reply@impawnd.com').trim();
+      const rawSender = (process.env.EMAIL_FROM || process.env.SMTP_USER || process.env.EMAIL_USER || '').trim();
+      let senderEmail = rawSender.includes('<') ? rawSender.match(/<([^>]+)>/)[1].trim() : rawSender;
+      if (!senderEmail) senderEmail = 'no-reply@impawnd.com';
+
       const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
         headers: {
