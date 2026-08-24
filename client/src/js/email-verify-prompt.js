@@ -77,7 +77,21 @@
   }
 
   async function checkEmailVerification() {
-    return; // Email verification requirements removed
+    const token = getToken();
+    if (!token) return;
+    try {
+      const res = await fetch('/api/auth/status', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const isVerified = data.user ? data.user.email_verified : data.email_verified;
+      if (isVerified === false) {
+        ensureModal();
+        const modal = document.getElementById(MODAL_ID);
+        if (modal) modal.classList.remove('hidden');
+      }
+    } catch (_) {}
   }
 
   async function handleVerifyModalOkay() {
