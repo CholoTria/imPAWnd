@@ -30,8 +30,11 @@
           </p>
         </div>
         <div class="space-y-3">
-          <button id="resend-modal-btn" class="w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 transition-all">
+          <button id="resend-modal-btn" class="w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 transition-all cursor-pointer">
             Send Verification Email Again
+          </button>
+          <button id="verify-modal-btn" class="w-full py-3 px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition-all cursor-pointer">
+            I've Verified My Email
           </button>
         </div>
       </div>
@@ -43,6 +46,7 @@
     });
     document.getElementById('email-verification-close')?.addEventListener('click', () => overlay.classList.add('hidden'));
     document.getElementById('resend-modal-btn')?.addEventListener('click', handleResendVerification);
+    document.getElementById('verify-modal-btn')?.addEventListener('click', handleVerifyModalOkay);
   }
 
   function getToken() {
@@ -77,6 +81,10 @@
   }
 
   async function checkEmailVerification() {
+    // Only auto-open email verification modal on user-dashboard.html
+    const pathname = window.location.pathname.toLowerCase();
+    if (!pathname.endsWith('user-dashboard.html')) return;
+
     const token = getToken();
     if (!token) return;
     try {
