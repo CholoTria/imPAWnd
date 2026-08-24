@@ -1292,10 +1292,31 @@
 
       function captureCameraSnapshot() {
         if (!cameraVideo || !cameraCanvas) return;
-        cameraCanvas.width = cameraVideo.videoWidth || 640;
-        cameraCanvas.height = cameraVideo.videoHeight || 480;
+
+        const rawW = cameraVideo.videoWidth || 640;
+        const rawH = cameraVideo.videoHeight || 480;
+        const containerW = cameraVideo.clientWidth || rawW;
+        const containerH = cameraVideo.clientHeight || rawH;
+        const containerAspect = containerW / containerH;
+        const videoAspect = rawW / rawH;
+
+        let sourceX = 0;
+        let sourceY = 0;
+        let sourceWidth = rawW;
+        let sourceHeight = rawH;
+
+        if (videoAspect > containerAspect) {
+          sourceWidth = rawH * containerAspect;
+          sourceX = (rawW - sourceWidth) / 2;
+        } else {
+          sourceHeight = rawW / containerAspect;
+          sourceY = (rawH - sourceHeight) / 2;
+        }
+
+        cameraCanvas.width = sourceWidth;
+        cameraCanvas.height = sourceHeight;
         const ctx = cameraCanvas.getContext('2d');
-        ctx.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
+        ctx.drawImage(cameraVideo, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight);
 
         const dataUrl = cameraCanvas.toDataURL('image/jpeg', 0.85);
         const arr = dataUrl.split(',');

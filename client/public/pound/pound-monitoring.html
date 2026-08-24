@@ -1052,10 +1052,30 @@
         const canvasEl = document.getElementById('camera-canvas');
         if (!videoEl || !canvasEl || !videoEl.videoWidth) return;
 
-        canvasEl.width = videoEl.videoWidth;
-        canvasEl.height = videoEl.videoHeight;
+        const rawW = videoEl.videoWidth || 640;
+        const rawH = videoEl.videoHeight || 480;
+        const containerW = videoEl.clientWidth || rawW;
+        const containerH = videoEl.clientHeight || rawH;
+        const containerAspect = containerW / containerH;
+        const videoAspect = rawW / rawH;
+
+        let sourceX = 0;
+        let sourceY = 0;
+        let sourceWidth = rawW;
+        let sourceHeight = rawH;
+
+        if (videoAspect > containerAspect) {
+          sourceWidth = rawH * containerAspect;
+          sourceX = (rawW - sourceWidth) / 2;
+        } else {
+          sourceHeight = rawW / containerAspect;
+          sourceY = (rawH - sourceHeight) / 2;
+        }
+
+        canvasEl.width = sourceWidth;
+        canvasEl.height = sourceHeight;
         const ctx = canvasEl.getContext('2d');
-        ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+        ctx.drawImage(videoEl, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight);
 
         const dataUrl = canvasEl.toDataURL('image/jpeg', 0.88);
 

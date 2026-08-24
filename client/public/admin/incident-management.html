@@ -1332,7 +1332,7 @@
 
       filteredCompletedIncidents = allCompletedIncidents.filter(inc => {
         const recentRep = getMostRecentReport(inc);
-        const repType = recentRep.report_type || inc.derived?.report_type || '';
+        const repType = getHighestSeverityReportType(inc);
         const bgy = recentRep.barangay || inc.derived?.barangay || inc.barangay || '';
         const st = (inc.status || '').toLowerCase().trim();
         const dateStr = inc.resolved_at || inc.updated_at || inc.created_at;
@@ -1378,7 +1378,7 @@
       pageData.forEach(inc => {
         const shortId = `#${String(inc.incident_id).slice(0, 8).toUpperCase()}`;
         const recentRep = getMostRecentReport(inc);
-        const reportType = recentRep.report_type ? capitalizeFirst(recentRep.report_type) : (inc.derived?.report_type || 'Loitering');
+        const reportType = getHighestSeverityReportType(inc);
         const sev = getSeverityFromType(reportType);
         const severityObj = severityMap[sev] || { text: sev, class: 'badge-low' };
         const locationDesc = recentRep.location_description ? capitalizeFirst(recentRep.location_description) : (inc.derived?.location_description || '-');

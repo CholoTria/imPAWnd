@@ -8,25 +8,46 @@ const smtpUser = rawUser.trim();
 const smtpPass = rawPass.replace(/\s+/g, '');
 
 const smtpHost = (process.env.SMTP_HOST || 'smtp.gmail.com').trim();
-// Default to 465 (direct SSL/TLS) for Gmail in cloud environments to bypass port 587 STARTTLS firewall blocks
-const smtpPort = parseInt(process.env.SMTP_PORT, 10) || (smtpHost.includes('gmail') ? 465 : 587);
-const isSecure = process.env.SMTP_SECURE !== undefined ? process.env.SMTP_SECURE === 'true' : (smtpPort === 465);
+const smtpPort = parseInt(process.env.SMTP_PORT, 10) || 465;
 
-const transportConfig = {
-  host: smtpHost,
-  port: smtpPort,
-  secure: isSecure,
-  auth: {
-    user: smtpUser,
-    pass: smtpPass,
-  },
-  tls: {
-    rejectUnauthorized: false
-  },
-  connectionTimeout: 20_000,
-  greetingTimeout: 20_000,
-  socketTimeout: 30_000,
-};
+let transportConfig;
+
+if (smtpHost.includes('gmail')) {
+  // Use Nodemailer built-in 'gmail' service for max compatibility
+  transportConfig = {
+    service: 'gmail',
+    auth: {
+      user: smtpUser,
+      pass: smtpPass,
+    },
+    tls: {
+      rejectUnauthorized: false
+    },
+    connectionTimeout: 20_000,
+    greetingTimeout: 20_000,
+    socketTimeout: 30_000,
+  };
+} else {
+  transportConfig = {
+    host: smtpHost,
+    port: smtpPort,
+    secure: process.env.SMTP_SECURE === 'true' || smtpPort === 465,
+    auth: {
+      user: smtpUser,
+      pass: smtpPass,
+    },
+    tls: {
+      rejectUnauthorized: false
+    },
+    connectionTimeout: 20_000,
+    greetingTimeout: 20_000,
+    socketTimeout: 30_000,
+  };
+}
+
+if (!smtpUser || !smtpPass) {
+  console.warn('[Mailer Config] WARNING: SMTP_USER / EMAIL_USER or SMTP_APP_PASSWORD / EMAIL_PASS is missing in environment variables.');
+}
 
 const transporter = nodemailer.createTransport(transportConfig);
 
