@@ -1015,6 +1015,27 @@ function isNameOrPhoneMatch(claimantName, claimantPhone, claimantUserId, user) {
   return false;
 }
 
+function isStrictUserUidMatch(recordOrAnimal, user) {
+  if (!user || !recordOrAnimal) return false;
+
+  const uId = (user.user_id || user.id || '').trim().toLowerCase();
+  const uEmail = (user.email || '').trim().toLowerCase();
+
+  if (!uId && !uEmail) return false;
+
+  const candidateUids = [
+    recordOrAnimal.claimant_user_id,
+    recordOrAnimal.claimant_uid,
+    recordOrAnimal.owner_user_id,
+    recordOrAnimal.user_id,
+    recordOrAnimal.submitted_by
+  ].filter(Boolean).map(id => String(id).trim().toLowerCase());
+
+  if (candidateUids.length === 0) return false;
+
+  return candidateUids.some(cId => cId === uId || cId === uEmail);
+}
+
 async function getMyAnimals(req, res) {
   try {
     const user = req.user;
@@ -1050,24 +1071,15 @@ async function getMyAnimals(req, res) {
 
           if (latestCompletedRec) {
             // If there is a completed redemption or adoption, ownership belongs EXCLUSIVELY to the latest claimant!
-            const isCurrentOwner = isNameOrPhoneMatch(
-              latestCompletedRec.claimant_name,
-              latestCompletedRec.claimant_number,
-              latestCompletedRec.claimant_user_id,
-              user
-            );
+            // Strictly check if claimant_user_id / claimant_uid matches the user's UID
+            const isCurrentOwner = isStrictUserUidMatch(latestCompletedRec, user);
 
             if (!isCurrentOwner) {
-              return; // Transferred to a new owner -> remove from previous owner's Owned Animals!
+              return; // Transferred or walk-in record without matching UID -> remove from Owned Animals
             }
           } else {
-            // If no completed impound_record exists yet, check if animal itself belongs to this resident
-            const isAnimalOwner = isNameOrPhoneMatch(
-              animal.owner_name || animal.claimant_name,
-              animal.owner_phone || animal.claimant_number,
-              animal.owner_user_id || animal.user_id,
-              user
-            );
+            // If no completed impound_record exists yet, check if animal itself strictly belongs to this resident by UID
+            const isAnimalOwner = isStrictUserUidMatch(animal, user) || allRecs.some(rec => isStrictUserUidMatch(rec, user));
 
             if (!isAnimalOwner) {
               return;
@@ -1076,7 +1088,7 @@ async function getMyAnimals(req, res) {
 
           const latestRec = allRecs.length > 0 ? allRecs[allRecs.length - 1] : null;
 
-          const activeRec = latestRec || completedClaimantRec;
+          const activeRec = latestRec || latestCompletedRec;
           const rawStatus = (activeRec?.status || animal.status || 'redeemed').toLowerCase();
 
           let effectiveStatus = rawStatus;
