@@ -1203,14 +1203,59 @@
       }
     }
 
+    // Helper to get report type rank (Suspicion of Rabies > Biting > Chasing > Loitering > Surrender)
+    function getReportTypeRank(reportType) {
+      const t = (reportType || '').toLowerCase().trim();
+      if (t.includes('rabies') || t.includes('suspicion')) return 5;
+      if (t.includes('biting') || t.includes('bite') || t.includes('aggression')) return 4;
+      if (t.includes('chasing') || t.includes('chase')) return 3;
+      if (t.includes('loitering') || t.includes('roaming')) return 2;
+      if (t.includes('surrender')) return 1;
+      return 1;
+    }
+
+    // Helper to get highest severity report type among an incident's reports
+    function getHighestSeverityReportType(inc) {
+      if (!inc || !inc.reports || !Array.isArray(inc.reports) || inc.reports.length === 0) {
+        return inc?.derived?.report_type ? capitalizeFirst(inc.derived.report_type) : 'Loitering';
+      }
+      let highestRank = -1;
+      let highestType = '';
+
+      inc.reports.forEach(r => {
+        const type = r.report_type || '';
+        const rank = getReportTypeRank(type);
+        if (rank > highestRank) {
+          highestRank = rank;
+          highestType = type;
+        }
+      });
+
+      return highestType ? capitalizeFirst(highestType) : (inc.derived?.report_type ? capitalizeFirst(inc.derived.report_type) : 'Loitering');
+    }
+
+    // Helper to get the most recent report of an incident
+    function getMostRecentReport(inc) {
+      if (!inc || !inc.reports || !Array.isArray(inc.reports) || inc.reports.length === 0) return {};
+      const sorted = [...inc.reports].sort((a, b) => {
+        const timeA = new Date(a.submitted_at || a.created_at || a.verified_at || 0).getTime();
+        const timeB = new Date(b.submitted_at || b.created_at || b.verified_at || 0).getTime();
+        if (timeA !== timeB) return timeB - timeA;
+        const idA = typeof a.report_id === 'number' ? a.report_id : parseInt(String(a.report_id || 0), 10) || 0;
+        const idB = typeof b.report_id === 'number' ? b.report_id : parseInt(String(b.report_id || 0), 10) || 0;
+        return idB - idA;
+      });
+      return sorted[0];
+    }
+
     function applyActiveFiltering() {
       const typeVal = document.getElementById('filter-active-type')?.value || '';
       const bgyVal = document.getElementById('filter-active-barangay')?.value || '';
 
       filteredActiveIncidents = allActiveIncidents.filter(inc => {
-        const rep = (inc.reports && inc.reports.length > 0) ? inc.reports[0] : {};
-        const repType = rep.report_type || inc.derived?.report_type || '';
-        const bgy = rep.barangay || inc.derived?.barangay || inc.barangay || '';
+        const recentRep = getMostRecentReport(inc);
+        const repType = getHighestSeverityReportType(inc);
+        const bgy = recentRep.barangay || inc.derived?.barangay || inc.barangay || '';
 
         if (typeVal && !matchReportType(repType, typeVal)) return false;
         if (bgyVal && bgy.toLowerCase().trim() !== bgyVal.toLowerCase().trim()) return false;
@@ -1241,14 +1286,13 @@
 
       pageData.forEach(inc => {
         const shortId = `#${String(inc.incident_id).slice(0, 8).toUpperCase()}`;
-        const reports = inc.reports || [];
-        const rep = reports.length > 0 ? reports[0] : {};
-        const reportType = rep.report_type ? capitalizeFirst(rep.report_type) : (inc.derived?.report_type || 'Loitering');
-        const sev = inc.derived?.severity?.text || getSeverityFromType(reportType);
+        const recentRep = getMostRecentReport(inc);
+        const reportType = getHighestSeverityReportType(inc);
+        const sev = getSeverityFromType(reportType);
         const severityObj = severityMap[sev] || { text: sev, class: 'badge-low' };
-        const locationDesc = rep.location_description ? capitalizeFirst(rep.location_description) : (inc.derived?.location_description || '-');
-        const barangay = rep.barangay || inc.derived?.barangay || inc.barangay || '-';
-        const createdAtStr = formatDateTable(inc.created_at || rep.submitted_at);
+        const locationDesc = recentRep.location_description ? capitalizeFirst(recentRep.location_description) : (inc.derived?.location_description || '-');
+        const barangay = recentRep.barangay || inc.derived?.barangay || inc.barangay || '-';
+        const createdAtStr = formatDateTable(inc.created_at || recentRep.submitted_at);
 
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50/50 border-b border-slate-100 transition-colors text-sm';
@@ -1287,9 +1331,9 @@
       const dateVal = document.getElementById('filter-completed-date')?.value || '';
 
       filteredCompletedIncidents = allCompletedIncidents.filter(inc => {
-        const rep = (inc.reports && inc.reports.length > 0) ? inc.reports[0] : {};
-        const repType = rep.report_type || inc.derived?.report_type || '';
-        const bgy = rep.barangay || inc.derived?.barangay || inc.barangay || '';
+        const recentRep = getMostRecentReport(inc);
+        const repType = getHighestSeverityReportType(inc);
+        const bgy = recentRep.barangay || inc.derived?.barangay || inc.barangay || '';
         const st = (inc.status || '').toLowerCase().trim();
         const dateStr = inc.resolved_at || inc.updated_at || inc.created_at;
 
@@ -1329,13 +1373,12 @@
 
       pageData.forEach(inc => {
         const shortId = `#${String(inc.incident_id).slice(0, 8).toUpperCase()}`;
-        const reports = inc.reports || [];
-        const rep = reports.length > 0 ? reports[0] : {};
-        const reportType = rep.report_type ? capitalizeFirst(rep.report_type) : (inc.derived?.report_type || 'Loitering');
-        const sev = inc.derived?.severity?.text || getSeverityFromType(reportType);
+        const recentRep = getMostRecentReport(inc);
+        const reportType = getHighestSeverityReportType(inc);
+        const sev = getSeverityFromType(reportType);
         const severityObj = severityMap[sev] || { text: sev, class: 'badge-low' };
-        const locationDesc = rep.location_description ? capitalizeFirst(rep.location_description) : (inc.derived?.location_description || '-');
-        const barangay = rep.barangay || inc.derived?.barangay || inc.barangay || '-';
+        const locationDesc = recentRep.location_description ? capitalizeFirst(recentRep.location_description) : (inc.derived?.location_description || '-');
+        const barangay = recentRep.barangay || inc.derived?.barangay || inc.barangay || '-';
         const resolvedAtStr = formatDateTable(inc.resolved_at || inc.updated_at || inc.created_at);
 
         const isResolved = inc.status === 'accomplished' || inc.status === 'resolved';
