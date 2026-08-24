@@ -17,29 +17,31 @@
   <!-- Link compiled Tailwind CSS -->
   <link rel="stylesheet" href="/src/css/output.css">
   <style>
-    @theme {
-      --font-sans: 'Inter', system-ui, sans-serif;
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
     }
-    body { font-family: 'Inter', system-ui, sans-serif; }
 
     /* Sidebar active item */
     .nav-item-active {
-      background: rgba(255,255,255,0.18);
+      background: rgba(255, 255, 255, 0.18);
       border-left: 3px solid #fff;
     }
+
     .nav-item {
       border-left: 3px solid transparent;
       transition: background 0.2s, border-color 0.2s;
     }
+
     .nav-item:hover {
-      background: rgba(255,255,255,0.10);
-      border-left-color: rgba(255,255,255,0.4);
+      background: rgba(255, 255, 255, 0.10);
+      border-left-color: rgba(255, 255, 255, 0.4);
     }
-    
+
     /* Interactive card transitions */
     .notification-card {
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
+
     .notification-card:hover {
       border-color: #cbd5e1;
     }
@@ -48,6 +50,7 @@
     .drawer-transition {
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
+
     .overlay-transition {
       transition: opacity 0.3s ease-in-out;
     }
@@ -62,14 +65,17 @@
     html.role-caretaker #search-input-container {
       display: none !important;
     }
+
     html.role-caretaker #caretaker-top-bar {
       display: flex !important;
     }
+
     html.role-caretaker #controls-right-container {
       margin-left: auto !important;
       width: 100% !important;
       justify-content: flex-end !important;
     }
+
     @media (min-width: 768px) {
       html.role-caretaker #caretaker-sidebar {
         display: flex !important;
@@ -112,8 +118,10 @@
       <!-- Logo & Branding -->
       <div class="flex items-center justify-between pb-4 border-b border-white/10">
         <div class="flex items-center space-x-3">
-          <div class="w-9 h-9 rounded-full overflow-hidden bg-white shrink-0 shadow-md flex items-center justify-center">
-            <img src="../../src/assets/logo.jpg" onerror="this.onerror=null; this.src='../src/assets/logo.jpg';" alt="Logo" class="w-full h-full object-cover">
+          <div
+            class="w-9 h-9 rounded-full overflow-hidden bg-white shrink-0 shadow-md flex items-center justify-center">
+            <img src="../../src/assets/logo.jpg" onerror="this.onerror=null; this.src='../src/assets/logo.jpg';"
+              alt="Logo" class="w-full h-full object-cover">
           </div>
           <div>
             <p class="text-lg font-extrabold tracking-tight text-white leading-tight">imPAWnd</p>
@@ -184,7 +192,8 @@
     </div>
 
     <!-- User Profile Footer -->
-    <a href="caretaker-profile.html" class="flex items-center gap-3 pt-4 border-t border-white/20 hover:opacity-90 transition-opacity cursor-pointer">
+    <a href="caretaker-profile.html"
+      class="flex items-center gap-3 pt-4 border-t border-white/20 hover:opacity-90 transition-opacity cursor-pointer">
       <div
         class="user-display-initials w-10 h-10 rounded-full bg-amber-200 text-amber-950 border-2 border-white/60 flex items-center justify-center font-extrabold text-sm overflow-hidden shrink-0 shadow-xs">
         AJ
@@ -205,8 +214,10 @@
     <div class="space-y-6">
       <div class="flex items-center justify-between pb-4 border-b border-white/10">
         <div class="flex items-center space-x-3">
-          <div class="w-9 h-9 rounded-full overflow-hidden bg-white shrink-0 shadow-md flex items-center justify-center">
-            <img src="../../src/assets/logo.jpg" onerror="this.onerror=null; this.src='../src/assets/logo.jpg';" alt="Logo" class="w-full h-full object-cover">
+          <div
+            class="w-9 h-9 rounded-full overflow-hidden bg-white shrink-0 shadow-md flex items-center justify-center">
+            <img src="../../src/assets/logo.jpg" onerror="this.onerror=null; this.src='../src/assets/logo.jpg';"
+              alt="Logo" class="w-full h-full object-cover">
           </div>
           <div>
             <p class="text-lg font-extrabold tracking-tight text-white leading-tight">imPAWnd</p>
@@ -277,7 +288,8 @@
       </nav>
     </div>
 
-    <a href="caretaker-profile.html" class="flex items-center gap-3 pt-4 border-t border-white/20 hover:opacity-90 transition-opacity cursor-pointer">
+    <a href="caretaker-profile.html"
+      class="flex items-center gap-3 pt-4 border-t border-white/20 hover:opacity-90 transition-opacity cursor-pointer">
       <div
         class="user-display-initials w-10 h-10 rounded-full bg-amber-200 text-amber-950 border-2 border-white/60 flex items-center justify-center font-extrabold text-sm overflow-hidden shrink-0 shadow-xs">
         AJ
@@ -333,7 +345,8 @@
     <div class="sidebar-logo-row flex items-center justify-between px-5 py-6 border-b border-white/10">
       <div class="flex items-center space-x-3">
         <div class="w-9 h-9 rounded-full overflow-hidden bg-white shrink-0 shadow-md flex items-center justify-center">
-          <img src="../../src/assets/logo.jpg" onerror="this.onerror=null; this.src='../src/assets/logo.jpg';" alt="Logo" class="w-full h-full object-cover">
+          <img src="../../src/assets/logo.jpg" onerror="this.onerror=null; this.src='../src/assets/logo.jpg';"
+            alt="Logo" class="w-full h-full object-cover">
         </div>
         <div>
           <p class="sidebar-brand-text text-lg font-extrabold tracking-tight text-white leading-tight">imPAWnd</p>
@@ -341,7 +354,8 @@
         </div>
       </div>
       <button id="mobile-sidebar-close" type="button"
-        class="md:hidden text-blue-200 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors" aria-label="Close sidebar">
+        class="md:hidden text-blue-200 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
+        aria-label="Close sidebar">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
           stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -426,7 +440,8 @@
 
     <!-- User Profile Card -->
     <div class="px-3 pb-5 sidebar-user-wrap">
-      <a href="user-dashboard.html" class="sidebar-user-card flex items-center gap-3 pt-4 border-t border-white/10 hover:opacity-90 transition-opacity cursor-pointer">
+      <a href="user-dashboard.html"
+        class="sidebar-user-card flex items-center gap-3 pt-4 border-t border-white/10 hover:opacity-90 transition-opacity cursor-pointer">
         <div
           class="w-10 h-10 rounded-full bg-blue-300 flex-shrink-0 overflow-hidden flex items-center justify-center text-blue-900 font-bold text-sm"
           id="user-avatar-initials">

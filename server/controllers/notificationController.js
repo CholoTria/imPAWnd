@@ -81,11 +81,12 @@ async function getAdminNotifications(req, res) {
   try {
     const userId = req.user?.user_id;
 
-    // Fetch all notifications ordered latest first
+    // Fetch latest 100 notifications ordered latest first
     const { data: notifs, error: notifErr } = await supabaseAdmin
       .from('notifications')
       .select('*')
-      .order('sent_at', { ascending: false });
+      .order('sent_at', { ascending: false })
+      .limit(100);
 
     if (notifErr) throw notifErr;
 
@@ -344,7 +345,7 @@ async function getResidentNotifications(req, res) {
       return res.status(400).json({ error: 'User ID is required.' });
     }
 
-    // Fetch recipient entries for logged-in user joined with notification data
+    // Fetch recipient entries for logged-in user joined with notification data (latest 100)
     const { data: recs, error: recErr } = await supabaseAdmin
       .from('notification_recipients')
       .select(`
@@ -352,7 +353,9 @@ async function getResidentNotifications(req, res) {
         read_at,
         notifications (*)
       `)
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .order('notification_id', { ascending: false })
+      .limit(100);
 
     if (recErr) throw recErr;
 
