@@ -271,7 +271,7 @@ async function updateIncidentStatus(req, res) {
             const repShortId = `#${String(r.report_id).slice(0, 8).toUpperCase()}`;
             await createNotificationHelper({
               title: `Status Update on Report ${repShortId} - Resolved`,
-              body: `Your report ${repShortId} has now been successfully resolved.`,
+              body: `Your report ${repShortId} with an Incident ID of ${incShortId} has now been successfully resolved. Thank you for using our system.`,
               type: 'Incidents',
               recipientUserIds: [r.user_id]
             });
