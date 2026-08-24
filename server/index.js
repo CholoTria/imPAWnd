@@ -134,7 +134,7 @@ app.get('/api/dev/users', async (req, res) => {
 app.get('/api/dev/test-mailer', async (req, res) => {
   const to = req.query.to || process.env.SMTP_USER || process.env.EMAIL_USER;
   const transporter = require('./config/mailerConfig');
-  const { sendMail } = require('./services/mailerService');
+  const { sendMail, getLastMailerError } = require('./services/mailerService');
 
   const rawUser = process.env.SMTP_USER || process.env.EMAIL_USER || '';
   const rawPass = process.env.SMTP_APP_PASSWORD || process.env.EMAIL_PASS || '';
@@ -198,7 +198,7 @@ app.get('/api/dev/test-mailer', async (req, res) => {
       return res.json(diagnostic);
     } else {
       diagnostic.sendResult = 'FAILED';
-      diagnostic.error = 'sendMail returned null. Check server logs for full traceback.';
+      diagnostic.error = getLastMailerError() || 'sendMail returned null.';
       return res.status(500).json(diagnostic);
     }
   } catch (sendErr) {

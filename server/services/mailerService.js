@@ -31,7 +31,8 @@ async function sendMail({ to, subject, templateName, context }) {
 
     // ── 1. Resend HTTPS API (Recommended for Cloud Hosts like Render where SMTP ports 465/587 are blocked) ──
     if (process.env.RESEND_API_KEY) {
-      const fromAddr = process.env.EMAIL_FROM || (process.env.SMTP_USER ? `"imPAWnd Support" <${process.env.SMTP_USER.trim()}>` : 'imPAWnd Support <onboarding@resend.dev>');
+      // Unless EMAIL_FROM is explicitly set to a verified custom domain, default to Resend's free testing sender domain
+      const fromAddr = process.env.EMAIL_FROM?.trim() || 'imPAWnd Support <onboarding@resend.dev>';
       const resendRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -48,7 +49,8 @@ async function sendMail({ to, subject, templateName, context }) {
 
       const resendData = await resendRes.json();
       if (!resendRes.ok) {
-        throw new Error(`[Resend API Error] ${resendRes.status}: ${resendData.message || JSON.stringify(resendData)}`);
+        const errorDetails = resendData.message || resendData.name || JSON.stringify(resendData);
+        throw new Error(`[Resend API Error] ${resendRes.status}: ${errorDetails}`);
       }
 
       console.log(`[MailerService] Email sent via Resend HTTPS API to ${to} (Message ID: ${resendData.id})`);
@@ -68,10 +70,18 @@ async function sendMail({ to, subject, templateName, context }) {
     console.log(`[MailerService] Email sent successfully via SMTP to ${to} (Message ID: ${info.messageId})`);
     return info;
   } catch (error) {
-    console.error(`[MailerService] Error sending mail to ${to} using template ${templateName}:`, error.message || error);
+    const errorMsg = error.message || String(error);
+    console.error(`[MailerService] Error sending mail to ${to} using template ${templateName}:`, errorMsg);
+    lastMailerError = errorMsg;
     // Suppress error so that auth workflows don't crash if SMTP credentials aren't configured yet
     return null;
   }
+}
+
+let lastMailerError = null;
+
+function getLastMailerError() {
+  return lastMailerError;
 }
 
 /**
@@ -114,5 +124,6 @@ async function sendResetPasswordEmail(email, givenName, resetUrl) {
 module.exports = {
   sendMail,
   sendWelcomePendingEmail,
-  sendResetPasswordEmail
+  sendResetPasswordEmail,
+  getLastMailerError
 };
