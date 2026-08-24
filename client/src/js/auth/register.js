@@ -182,6 +182,96 @@ document.addEventListener('DOMContentLoaded', () => {
     input.click();
   };
 
+  // ── Live Camera Capture Logic ──
+  let cameraStream = null;
+  let currentCameraTargetId = null;
+
+  const cameraModalOverlay = document.getElementById('camera-modal-overlay');
+  const cameraVideo = document.getElementById('camera-video');
+  const cameraCanvas = document.getElementById('camera-canvas');
+  const cameraSpinner = document.getElementById('camera-loading-spinner');
+  const cameraTitleEl = document.getElementById('camera-modal-title');
+  const closeCameraModalBtn = document.getElementById('close-camera-modal-btn');
+  const cameraCancelBtn = document.getElementById('camera-cancel-btn');
+  const cameraCaptureBtn = document.getElementById('camera-capture-btn');
+
+  window.triggerLiveCamera = async function(targetInputId, titleText, event) {
+    if (event) event.stopPropagation();
+    currentCameraTargetId = targetInputId;
+
+    if (cameraTitleEl) cameraTitleEl.textContent = titleText || 'Take Live ID Photo';
+    if (cameraModalOverlay) cameraModalOverlay.classList.remove('hidden');
+    if (cameraSpinner) cameraSpinner.classList.remove('hidden');
+
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+      if (cameraVideo) {
+        cameraVideo.srcObject = cameraStream;
+        await cameraVideo.play();
+      }
+      if (cameraSpinner) cameraSpinner.classList.add('hidden');
+    } catch (err) {
+      console.warn('Live camera access failed, falling back to camera file input:', err);
+      closeLiveCamera();
+      triggerFileUpload(targetInputId + '_camera', 'environment', event);
+    }
+  };
+
+  function closeLiveCamera() {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+    }
+    if (cameraVideo) cameraVideo.srcObject = null;
+    if (cameraModalOverlay) cameraModalOverlay.classList.add('hidden');
+    currentCameraTargetId = null;
+  }
+
+  function captureCameraSnapshot() {
+    if (!cameraVideo || !cameraCanvas || !currentCameraTargetId) return;
+
+    cameraCanvas.width = cameraVideo.videoWidth || 640;
+    cameraCanvas.height = cameraVideo.videoHeight || 480;
+    const ctx = cameraCanvas.getContext('2d');
+    ctx.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
+
+    const dataUrl = cameraCanvas.toDataURL('image/jpeg', 0.85);
+    const arr = dataUrl.split(',');
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    const file = new File([u8arr], `${currentCameraTargetId}_${Date.now()}.jpg`, { type: mime });
+
+    const targetInput = document.getElementById(currentCameraTargetId);
+    if (targetInput) {
+      try {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        targetInput.files = dt.files;
+      } catch (_) {}
+
+      const zone = targetInput.closest('.drag-zone');
+      if (zone) {
+        const fileNameSpan = zone.querySelector('.file-name');
+        updateFileNameDisplay(file.name, fileNameSpan);
+        showIdPreview(zone, file);
+      }
+    }
+
+    closeLiveCamera();
+  }
+
+  if (closeCameraModalBtn) closeCameraModalBtn.addEventListener('click', closeLiveCamera);
+  if (cameraCancelBtn) cameraCancelBtn.addEventListener('click', closeLiveCamera);
+  if (cameraCaptureBtn) cameraCaptureBtn.addEventListener('click', captureCameraSnapshot);
+
   // File Upload Drag and Drop Interactivity
   const dragZones = document.querySelectorAll('.drag-zone');
 
