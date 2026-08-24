@@ -363,6 +363,23 @@ async function linkReportToIncident(req, res) {
       return res.status(404).json({ error: 'Report not found.' });
     }
 
+    // Trigger notification to resident submitter that report has been verified and is in progress
+    try {
+      const { createNotificationHelper } = require('./notificationController');
+      if (report && report.user_id) {
+        const reportShortId = `#${String(reportId).slice(0, 8).toUpperCase()}`;
+        const incShortId = `#${String(incidentId).slice(0, 8).toUpperCase()}`;
+        await createNotificationHelper({
+          title: `Status Update on Report ${reportShortId} - In-progress`,
+          body: `An admin has reviewed and verified your submission. It has been linked to Incident ${incShortId} and queued for animal control. Thank you for helping keep the community safe!`,
+          type: 'Incidents',
+          recipientUserIds: [report.user_id]
+        });
+      }
+    } catch (notifErr) {
+      console.warn('[linkReportToIncident] notification trigger warning:', notifErr.message);
+    }
+
     return res.json({
       message: 'Report linked to incident successfully.',
       report

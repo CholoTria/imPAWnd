@@ -1992,9 +1992,27 @@
       });
     }
 
+    let isActionInProgress = false;
+
     // Link a report to an existing incident
     async function linkReportToIncident(incidentId) {
-      if (!currentReport) return;
+      if (!currentReport || isActionInProgress) return;
+      isActionInProgress = true;
+
+      const linkBtn = document.getElementById('inc-modal-link-btn');
+      const verifyBtn = document.getElementById('btn-verify');
+      const rejectBtn = document.getElementById('btn-reject');
+
+      let originalLinkText = '';
+      if (linkBtn) {
+        originalLinkText = linkBtn.innerHTML;
+        linkBtn.disabled = true;
+        linkBtn.classList.add('opacity-75', 'cursor-not-allowed');
+        linkBtn.innerHTML = `<svg class="w-4 h-4 animate-spin text-white inline mr-1" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Linking…</span>`;
+      }
+      if (verifyBtn) verifyBtn.disabled = true;
+      if (rejectBtn) rejectBtn.disabled = true;
+
       try {
         const res = await fetch(`/api/incidents/${incidentId}/link`, {
           method: 'POST',
@@ -2007,17 +2025,20 @@
         }
         showToast('success', 'Report linked to incident successfully!');
 
-        // Refresh and reload report details view
-        await fetchReports();
-        const updated = reports.find(r => r.report_id === currentReport.report_id);
-        if (updated) {
-          openReportDetails(updated.report_id);
-        } else {
-          showListView();
-        }
+        closeIncidentModal();
+        showListView();
       } catch (err) {
         console.error('[linkReportToIncident] Error:', err);
         showToast('error', err.message || 'Failed to link report to incident.');
+      } finally {
+        isActionInProgress = false;
+        if (linkBtn) {
+          linkBtn.disabled = false;
+          linkBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+          linkBtn.innerHTML = originalLinkText || 'Link Report';
+        }
+        if (verifyBtn) verifyBtn.disabled = false;
+        if (rejectBtn) rejectBtn.disabled = false;
       }
     }
 
@@ -2037,12 +2058,24 @@
 
     // Actions
     async function verifySelectedReport() {
-      if (!currentReport) return;
-      const btn = document.getElementById('btn-verify');
-      const originalText = btn.innerHTML;
+      if (!currentReport || isActionInProgress) return;
 
-      btn.disabled = true;
-      btn.innerHTML = `<svg class="w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Verifying…</span>`;
+      const btn = document.getElementById('btn-verify');
+      const rejectBtn = document.getElementById('btn-reject');
+      if (btn && btn.disabled) return;
+
+      isActionInProgress = true;
+      const originalText = btn ? btn.innerHTML : '';
+
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-75', 'cursor-not-allowed');
+        btn.innerHTML = `<svg class="w-4 h-4 animate-spin text-white inline mr-1" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Verifying…</span>`;
+      }
+      if (rejectBtn) {
+        rejectBtn.disabled = true;
+        rejectBtn.classList.add('opacity-75', 'cursor-not-allowed');
+      }
 
       try {
         const res = await fetch(`/api/admin/reports/${currentReport.report_id}/verify`, {
@@ -2055,25 +2088,44 @@
 
         showToast('success', 'Report verified successfully!');
 
-        // Return to list after a short delay
         setTimeout(() => {
           showListView();
-        }, 1500);
+        }, 800);
       } catch (err) {
         showToast('error', err.message || 'Failed to verify report.');
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalText;
+        isActionInProgress = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-75', 'cursor-not-allowed');
+          btn.innerHTML = originalText;
+        }
+        if (rejectBtn) {
+          rejectBtn.disabled = false;
+          rejectBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+        }
       }
     }
 
     async function rejectSelectedReport() {
-      if (!currentReport) return;
-      const btn = document.getElementById('btn-reject');
-      const originalText = btn.innerHTML;
+      if (!currentReport || isActionInProgress) return;
 
-      btn.disabled = true;
-      btn.innerHTML = `<svg class="w-4 h-4 animate-spin text-blue-900" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Rejecting…</span>`;
+      const btn = document.getElementById('btn-reject');
+      const verifyBtn = document.getElementById('btn-verify');
+      if (btn && btn.disabled) return;
+
+      isActionInProgress = true;
+      const originalText = btn ? btn.innerHTML : '';
+
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-75', 'cursor-not-allowed');
+        btn.innerHTML = `<svg class="w-4 h-4 animate-spin text-blue-900 inline mr-1" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Rejecting…</span>`;
+      }
+      if (verifyBtn) {
+        verifyBtn.disabled = true;
+        verifyBtn.classList.add('opacity-75', 'cursor-not-allowed');
+      }
 
       try {
         const res = await fetch(`/api/admin/reports/${currentReport.report_id}/reject`, {
@@ -2086,15 +2138,22 @@
 
         showToast('success', 'Report rejected successfully.');
 
-        // Return to list after a short delay
         setTimeout(() => {
           showListView();
-        }, 1500);
+        }, 800);
       } catch (err) {
         showToast('error', err.message || 'Failed to reject report.');
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalText;
+        isActionInProgress = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-75', 'cursor-not-allowed');
+          btn.innerHTML = originalText;
+        }
+        if (verifyBtn) {
+          verifyBtn.disabled = false;
+          verifyBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+        }
       }
     }
 
@@ -2297,7 +2356,6 @@
     function executeLink() {
       if (linkingIncidentId) {
         linkReportToIncident(linkingIncidentId);
-        closeIncidentModal();
       }
     }
 

@@ -75,9 +75,9 @@
       padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Floating Recenter GPS Button — Always on top of bottom sheet */
+    /* Floating Recenter GPS Button — Visible when collapsed, hidden under bottom-sheet when pulled up */
     #recenter-gps-btn {
-      z-index: 50 !important;
+      z-index: 30 !important;
       bottom: calc(180px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
