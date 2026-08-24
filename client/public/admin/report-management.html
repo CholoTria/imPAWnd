@@ -1913,6 +1913,51 @@
       window.scrollTo(0, 0);
     }
 
+    // Helper to get report type rank (Suspicion of Rabies > Biting > Chasing > Loitering > Surrender)
+    function getReportTypeRank(reportType) {
+      const t = (reportType || '').toLowerCase().trim();
+      if (t.includes('rabies') || t.includes('suspicion')) return 5;
+      if (t.includes('biting') || t.includes('bite') || t.includes('aggression')) return 4;
+      if (t.includes('chasing') || t.includes('chase')) return 3;
+      if (t.includes('loitering') || t.includes('roaming')) return 2;
+      if (t.includes('surrender')) return 1;
+      return 1;
+    }
+
+    // Helper to get highest severity report type among an incident's reports
+    function getHighestSeverityReportType(inc) {
+      if (!inc || !inc.reports || !Array.isArray(inc.reports) || inc.reports.length === 0) {
+        return 'Loitering';
+      }
+      let highestRank = -1;
+      let highestType = '';
+
+      inc.reports.forEach(r => {
+        const type = r.report_type || '';
+        const rank = getReportTypeRank(type);
+        if (rank > highestRank) {
+          highestRank = rank;
+          highestType = type;
+        }
+      });
+
+      return highestType ? capitalizeFirst(highestType) : 'Loitering';
+    }
+
+    // Helper to get the most recent report of an incident
+    function getMostRecentReport(inc) {
+      if (!inc || !inc.reports || !Array.isArray(inc.reports) || inc.reports.length === 0) return {};
+      const sorted = [...inc.reports].sort((a, b) => {
+        const timeA = new Date(a.submitted_at || a.created_at || a.verified_at || 0).getTime();
+        const timeB = new Date(b.submitted_at || b.created_at || b.verified_at || 0).getTime();
+        if (timeA !== timeB) return timeB - timeA;
+        const idA = typeof a.report_id === 'number' ? a.report_id : parseInt(String(a.report_id || 0), 10) || 0;
+        const idB = typeof b.report_id === 'number' ? b.report_id : parseInt(String(b.report_id || 0), 10) || 0;
+        return idB - idA;
+      });
+      return sorted[0];
+    }
+
     // Populate duplicate crossref list (only in-progress incidents, without resolved_at)
     async function populateCrossRefTable(mainReport) {
       const grid = document.getElementById('crossref-grid');
@@ -1951,10 +1996,12 @@
       const displayIncidents = activeIncidents.slice(0, 4);
 
       displayIncidents.forEach(inc => {
-        const rep = (inc.reports && inc.reports.length > 0) ? inc.reports[0] : {};
+        const rep = getMostRecentReport(inc);
         const name = rep.user ? `${rep.user.given_name || ''} ${rep.user.last_name || ''}`.trim().toUpperCase() : (inc.reporter_name || 'RESIDENT');
         const color = rep.color ? capitalizeFirst(rep.color) : '-';
         const picUrl = rep.picture_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=640';
+        const barangay = rep.barangay || inc.barangay || '-';
+        const highestReportType = getHighestSeverityReportType(inc);
 
         const card = document.createElement('div');
         card.className = 'bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow duration-200';
@@ -1974,10 +2021,10 @@
               <div><span class="font-bold text-slate-700">Type:</span> <span class="text-slate-500">${rep.animal_type ? capitalizeFirst(rep.animal_type) : 'Dog'}</span></div>
               <div><span class="font-bold text-slate-700">Color:</span> <span class="text-slate-500">${color}</span></div>
               <div><span class="font-bold text-slate-800">No. of Animal/s:</span> <span class="text-slate-500">${rep.number_of_animal || 1}</span></div>
-              <div><span class="font-bold text-slate-700">Barangay:</span> <span class="text-slate-500">${rep.barangay || '-'}</span></div>
+              <div><span class="font-bold text-slate-700">Barangay:</span> <span class="text-slate-500">${barangay}</span></div>
             </div>
             
-            <p class="text-xs text-slate-600 mt-2"><span class="font-bold text-slate-700">Type of Report :</span> <span class="text-slate-500">${rep.report_type ? capitalizeFirst(rep.report_type) : 'Loitering'}</span></p>
+            <p class="text-xs text-slate-600 mt-2"><span class="font-bold text-slate-700">Type of Report :</span> <span class="text-slate-500">${highestReportType}</span></p>
             
             <!-- Separator & View Details -->
             <div class="border-t border-slate-100 mt-5 pt-3.5 text-center">

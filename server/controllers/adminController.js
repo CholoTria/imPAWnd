@@ -1108,7 +1108,7 @@ async function verifyReport(req, res) {
       .from('reports')
       .update({
         incident_id: incident.incident_id,
-        status: 'verified'
+        status: 'in-progress'
       })
       .eq('report_id', id)
       .select()

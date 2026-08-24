@@ -338,16 +338,15 @@ async function linkReportToIncident(req, res) {
       return res.status(404).json({ error: 'Incident not found.' });
     }
 
-    // 2. Link report to incident with status verified, falling back to incident_id update if constraint triggers
+    // 2. Link report to incident with valid status in-progress
     let { data: report, error: reportErr } = await supabaseAdmin
       .from('reports')
-      .update({ incident_id: incidentId, status: 'verified' })
+      .update({ incident_id: incidentId, status: 'in-progress' })
       .eq('report_id', reportId)
       .select()
       .maybeSingle();
 
     if (reportErr) {
-      console.warn('[linkReportToIncident] status update notice, attempting fallback to incident_id only:', reportErr.message);
       const retryRes = await supabaseAdmin
         .from('reports')
         .update({ incident_id: incidentId })
