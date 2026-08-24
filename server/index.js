@@ -130,6 +130,78 @@ app.get('/api/dev/users', async (req, res) => {
   }
 });
 
+// Mailer diagnostic test endpoint
+app.get('/api/dev/test-mailer', async (req, res) => {
+  const to = req.query.to || process.env.SMTP_USER || process.env.EMAIL_USER;
+  const transporter = require('./config/mailerConfig');
+  const { sendMail } = require('./services/mailerService');
+
+  const rawUser = process.env.SMTP_USER || process.env.EMAIL_USER || '';
+  const rawPass = process.env.SMTP_APP_PASSWORD || process.env.EMAIL_PASS || '';
+
+  const diagnostic = {
+    env: {
+      hasUser: Boolean(rawUser.trim()),
+      userLength: rawUser.trim().length,
+      hasPass: Boolean(rawPass.replace(/\s+/g, '')),
+      passLength: rawPass.replace(/\s+/g, '').length,
+      smtpHost: process.env.SMTP_HOST || 'smtp.gmail.com (default)',
+      smtpPort: process.env.SMTP_PORT || '465 (default)',
+      smtpSecure: process.env.SMTP_SECURE || 'auto',
+      baseUrl: process.env.BASE_URL || 'http://localhost:3000'
+    },
+    verify: null,
+    sendResult: null,
+    error: null
+  };
+
+  try {
+    await new Promise((resolve, reject) => {
+      transporter.verify((err, success) => {
+        if (err) reject(err);
+        else resolve(success);
+      });
+    });
+    diagnostic.verify = 'SUCCESS - SMTP connection verified';
+  } catch (verifyErr) {
+    diagnostic.verify = 'FAILED';
+    diagnostic.error = `SMTP Verify Error: ${verifyErr.message}`;
+    return res.status(500).json(diagnostic);
+  }
+
+  if (!to) {
+    diagnostic.error = 'No recipient provided. Pass ?to=your_email@gmail.com in URL query parameter.';
+    return res.status(400).json(diagnostic);
+  }
+
+  try {
+    const result = await sendMail({
+      to,
+      subject: 'imPAWnd Production Mailer Test',
+      templateName: 'verify-email',
+      context: {
+        name: 'Production Tester',
+        email: to,
+        verifyUrl: `${process.env.BASE_URL || 'http://localhost:3000'}/api/auth/verify-email?email=${encodeURIComponent(to)}`,
+        year: new Date().getFullYear().toString()
+      }
+    });
+
+    if (result) {
+      diagnostic.sendResult = `SUCCESS - Message ID: ${result.messageId}`;
+      return res.json(diagnostic);
+    } else {
+      diagnostic.sendResult = 'FAILED';
+      diagnostic.error = 'sendMail returned null. Check server logs for full traceback.';
+      return res.status(500).json(diagnostic);
+    }
+  } catch (sendErr) {
+    diagnostic.sendResult = 'FAILED';
+    diagnostic.error = `Send Error: ${sendErr.message}`;
+    return res.status(500).json(diagnostic);
+  }
+});
+
 // ─── Catch-all: serve index.html for unknown routes ──────────────────────────
 app.get('/{*path}', (req, res) => {
   res.sendFile(path.join(__dirname, '../client/public/index.html'));
@@ -140,7 +212,8 @@ const server = app.listen(PORT, () => {
   console.log(`\n🐾 imPAWnd server running at http://localhost:${PORT}`);
   console.log(`   Health check: http://localhost:${PORT}/api/health`);
   console.log(`   Schema endpoint: http://localhost:${PORT}/api/dev/schema`);
-  console.log(`   Users endpoint: http://localhost:${PORT}/api/dev/users\n`);
+  console.log(`   Users endpoint: http://localhost:${PORT}/api/dev/users`);
+  console.log(`   Mailer test endpoint: http://localhost:${PORT}/api/dev/test-mailer?to=your_email@gmail.com\n`);
 });
 
 // Graceful shutdown to release port on Windows / nodemon restarts
