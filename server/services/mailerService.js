@@ -29,7 +29,7 @@ async function sendMail({ to, subject, templateName, context }) {
       }
     }
 
-    const fromUser = process.env.SMTP_USER || process.env.EMAIL_USER || 'no-reply@impawnd.com';
+    const fromUser = (process.env.SMTP_USER || process.env.EMAIL_USER || 'no-reply@impawnd.com').trim();
     const mailOptions = {
       from: `"imPAWnd Support" <${fromUser}>`,
       to,
