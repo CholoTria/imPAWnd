@@ -141,6 +141,7 @@ app.get('/api/dev/test-mailer', async (req, res) => {
 
   const diagnostic = {
     env: {
+      hasResendApiKey: Boolean(process.env.RESEND_API_KEY?.trim()),
       hasUser: Boolean(rawUser.trim()),
       userLength: rawUser.trim().length,
       hasPass: Boolean(rawPass.replace(/\s+/g, '')),
@@ -150,23 +151,28 @@ app.get('/api/dev/test-mailer', async (req, res) => {
       smtpSecure: process.env.SMTP_SECURE || 'auto',
       baseUrl: process.env.BASE_URL || 'http://localhost:3000'
     },
+    mode: process.env.RESEND_API_KEY?.trim() ? 'Resend HTTPS API (Port 443)' : 'Standard Nodemailer SMTP',
     verify: null,
     sendResult: null,
     error: null
   };
 
-  try {
-    await new Promise((resolve, reject) => {
-      transporter.verify((err, success) => {
-        if (err) reject(err);
-        else resolve(success);
+  if (!process.env.RESEND_API_KEY?.trim()) {
+    try {
+      await new Promise((resolve, reject) => {
+        transporter.verify((err, success) => {
+          if (err) reject(err);
+          else resolve(success);
+        });
       });
-    });
-    diagnostic.verify = 'SUCCESS - SMTP connection verified';
-  } catch (verifyErr) {
-    diagnostic.verify = 'FAILED';
-    diagnostic.error = `SMTP Verify Error: ${verifyErr.message}`;
-    return res.status(500).json(diagnostic);
+      diagnostic.verify = 'SUCCESS - SMTP connection verified';
+    } catch (verifyErr) {
+      diagnostic.verify = 'FAILED';
+      diagnostic.error = `SMTP Verify Error: ${verifyErr.message}`;
+      return res.status(500).json(diagnostic);
+    }
+  } else {
+    diagnostic.verify = 'SKIPPED - Using Resend HTTPS API (Port 443)';
   }
 
   if (!to) {

@@ -29,6 +29,33 @@ async function sendMail({ to, subject, templateName, context }) {
       }
     }
 
+    // ── 1. Resend HTTPS API (Recommended for Cloud Hosts like Render where SMTP ports 465/587 are blocked) ──
+    if (process.env.RESEND_API_KEY) {
+      const fromAddr = process.env.EMAIL_FROM || (process.env.SMTP_USER ? `"imPAWnd Support" <${process.env.SMTP_USER.trim()}>` : 'imPAWnd Support <onboarding@resend.dev>');
+      const resendRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.RESEND_API_KEY.trim()}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from: fromAddr,
+          to: Array.isArray(to) ? to : [to],
+          subject,
+          html
+        })
+      });
+
+      const resendData = await resendRes.json();
+      if (!resendRes.ok) {
+        throw new Error(`[Resend API Error] ${resendRes.status}: ${resendData.message || JSON.stringify(resendData)}`);
+      }
+
+      console.log(`[MailerService] Email sent via Resend HTTPS API to ${to} (Message ID: ${resendData.id})`);
+      return { messageId: resendData.id };
+    }
+
+    // ── 2. Standard Nodemailer SMTP Fallback ──
     const fromUser = (process.env.SMTP_USER || process.env.EMAIL_USER || 'no-reply@impawnd.com').trim();
     const mailOptions = {
       from: `"imPAWnd Support" <${fromUser}>`,
@@ -38,10 +65,10 @@ async function sendMail({ to, subject, templateName, context }) {
     };
 
     const info = await transporter.sendMail(mailOptions);
-    console.log(`[MailerService] Email sent successfully to ${to} (Message ID: ${info.messageId})`);
+    console.log(`[MailerService] Email sent successfully via SMTP to ${to} (Message ID: ${info.messageId})`);
     return info;
   } catch (error) {
-    console.error(`[MailerService] Error sending mail to ${to} using template ${templateName}:`, error);
+    console.error(`[MailerService] Error sending mail to ${to} using template ${templateName}:`, error.message || error);
     // Suppress error so that auth workflows don't crash if SMTP credentials aren't configured yet
     return null;
   }
