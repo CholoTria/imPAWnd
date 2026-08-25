@@ -1,4 +1,10 @@
 const nodemailer = require('nodemailer');
+const dns = require('dns');
+
+// Force IPv4 first DNS lookup to prevent ENETUNREACH IPv6 errors on Render/cloud hosts
+if (dns.setDefaultResultOrder) {
+  dns.setDefaultResultOrder('ipv4first');
+}
 
 const rawUser = process.env.SMTP_USER || process.env.EMAIL_USER || '';
 const rawPass = process.env.SMTP_APP_PASSWORD || process.env.EMAIL_PASS || '';
@@ -20,6 +26,7 @@ if (smtpHost.includes('gmail')) {
       user: smtpUser,
       pass: smtpPass,
     },
+    family: 4, // Force IPv4 connection to fix Render ENETUNREACH IPv6 error
     tls: {
       rejectUnauthorized: false
     },
@@ -36,6 +43,7 @@ if (smtpHost.includes('gmail')) {
       user: smtpUser,
       pass: smtpPass,
     },
+    family: 4, // Force IPv4 connection to fix Render ENETUNREACH IPv6 error
     tls: {
       rejectUnauthorized: false
     },
