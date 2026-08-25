@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Map — imPAWnd Catcher</title>
   <meta name="description" content="Dog Catcher Map Dashboard for imPAWnd.">
+  <script src="../src/js/auth-guard.js"></script>
   <!-- Link compiled Tailwind CSS -->
   <link rel="stylesheet" href="/src/css/output.css">
   <!-- Google Fonts: Inter -->
@@ -698,14 +699,14 @@
   
   <script>
     // Global Constants and States
-    const token = localStorage.getItem('access_token');
+    const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
     
     // Redirect if not logged in
     if (!token) {
       window.location.href = '../login.html';
     } else {
       try {
-        const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+        const localUser = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
         const role = (localUser.role || '').toLowerCase();
         if (role !== 'dog catcher') {
           if (role === 'admin' || role === 'staff') {

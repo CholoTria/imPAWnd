@@ -7,6 +7,7 @@
   <title>Notifications — imPAWnd</title>
   <meta name="description"
     content="Stay updated on your report's status, redemption/adoption confirmations, community activities, and notices.">
+  <script src="../src/js/auth-guard.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
@@ -857,7 +858,7 @@
 
     /* ─── API: Fetch Resident Notifications ────────────── */
     async function fetchNotifications() {
-      const token = localStorage.getItem('access_token');
+      const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
       if (!token) {
         notificationsList = [];
         renderNotificationsFeed();
@@ -1095,7 +1096,7 @@
     async function initSession() {
       applyUserRoleSync();
 
-      const token = localStorage.getItem('access_token');
+      const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
       if (!token) {
         window.location.href = '../login.html';
         return;

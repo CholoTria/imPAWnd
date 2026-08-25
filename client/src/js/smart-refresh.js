@@ -78,12 +78,12 @@
       const badges = document.querySelectorAll('.nav-notif-badge, #nav-notif-badge');
       if (!badges || badges.length === 0) return;
 
-      const token = localStorage.getItem('access_token');
+      const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
       const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
 
       let userRole = '';
       try {
-        const u = JSON.parse(localStorage.getItem('user') || '{}');
+        const u = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
         userRole = (u.role || '').toLowerCase();
       } catch (_) {}
 
@@ -182,13 +182,14 @@
       let _heartbeatIntervalId = null;
       const _sendHeartbeat = () => {
         try {
-          const token = localStorage.getItem('access_token');
+          const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
           if (token && !document.hidden) {
             fetch('/api/auth/heartbeat', {
               method: 'POST',
               headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }
             }).then(res => {
               if (res.status === 401) {
+                sessionStorage.clear();
                 localStorage.clear();
                 window.location.href = '/login.html';
               }

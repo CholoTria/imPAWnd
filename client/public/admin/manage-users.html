@@ -7,6 +7,7 @@
   <title>User Management — imPAWnd Admin</title>
   <meta name="description"
     content="Admin panel for managing user accounts, permissions, and verification requests on the imPAWnd platform.">
+  <script src="../src/js/auth-guard.js"></script>
   <!-- Link compiled Tailwind CSS -->
   <link rel="stylesheet" href="/src/css/output.css">
   <!-- Google Fonts: Inter -->
@@ -1839,7 +1840,7 @@
   ════════════════════════════════════════════════════════════════════════ -->
   <script>
     // ─── Global State & Configuration ─────────────────────────────────────────────
-    const token = localStorage.getItem('access_token');
+    const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
 
     // Redirect if unauthorized
     if (!token) {
@@ -1847,7 +1848,7 @@
       window.location.href = '../login.html';
     } else {
       try {
-        const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+        const localUser = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
         const roleLower = (localUser.role || '').toLowerCase();
         if (roleLower === 'dog catcher') {
           window.location.href = '../dashboard/catcher-dashboard.html';

@@ -110,10 +110,21 @@ document.addEventListener('DOMContentLoaded', () => {
           throw new Error(result.error || 'Login failed.');
         }
 
-        // Store auth tokens and user profile
-        localStorage.setItem('access_token', result.access_token);
-        localStorage.setItem('refresh_token', result.refresh_token);
-        localStorage.setItem('user', JSON.stringify(result.user));
+        // Clear any old stored sessions in both storages first
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        localStorage.removeItem('user');
+        sessionStorage.removeItem('access_token');
+        sessionStorage.removeItem('refresh_token');
+        sessionStorage.removeItem('user');
+
+        // Store tokens based on Remember Me preference
+        const rememberMe = document.getElementById('remember-me')?.checked;
+        const targetStorage = rememberMe ? localStorage : sessionStorage;
+
+        targetStorage.setItem('access_token', result.access_token);
+        targetStorage.setItem('refresh_token', result.refresh_token);
+        targetStorage.setItem('user', JSON.stringify(result.user));
 
         // Redirect based on user role
         const role = (result.user.role || '').toLowerCase();

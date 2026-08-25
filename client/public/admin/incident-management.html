@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Incident Management — imPAWnd Admin</title>
   <meta name="description" content="Admin panel for reviewing, tracking, and updating stray animal incidents.">
+  <script src="../src/js/auth-guard.js"></script>
   <!-- Link compiled Tailwind CSS -->
   <link rel="stylesheet" href="/src/css/output.css">
   <!-- Google Fonts: Inter -->
@@ -774,12 +775,12 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="../../src/js/smart-refresh.js"></script>
   <script>
-    const token = localStorage.getItem('access_token');
+    const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
     if (!token) {
       window.location.href = '../login.html';
     } else {
       try {
-        const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+        const localUser = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
         const roleLower = (localUser.role || '').toLowerCase();
         if (roleLower === 'dog catcher') {
           window.location.href = '../dashboard/catcher-dashboard.html';

@@ -7,6 +7,7 @@
   <title>Impounded Animals Catalog — imPAWnd</title>
   <meta name="description"
     content="View the catalog of impounded animals in Orani Municipal Pound and participate in redemption or adoption.">
+  <script src="../src/js/auth-guard.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
@@ -1368,13 +1369,13 @@
 
     /* ─── Session Initialization ─── */
     async function initSession() {
-      const token = localStorage.getItem('access_token');
+      const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
       if (!token) {
         window.location.href = '../login.html';
         return;
       }
 
-      const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+      const localUser = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
       const roleLower = (localUser.role || '').toLowerCase();
       if (roleLower !== 'resident') {
         if (roleLower === 'admin' || roleLower === 'staff') {

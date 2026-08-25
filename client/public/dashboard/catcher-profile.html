@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>imPAWnd | Profile – Dog Catcher</title>
+  <script src="../src/js/auth-guard.js"></script>
   <!-- Link compiled Tailwind CSS -->
   <link rel="stylesheet" href="/src/css/output.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -360,7 +361,7 @@
     }
 
     async function initSession() {
-      const token = localStorage.getItem('access_token');
+      const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
       if (!token) { window.location.href = '../login.html'; return; }
       try {
         const res = await fetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + token } });

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pound Monitoring — imPAWnd Caretaker</title>
   <meta name="description" content="Pound Monitoring dashboard for imPAWnd Pound Caretaker.">
+  <script src="../src/js/auth-guard.js"></script>
   <!-- Link compiled Tailwind CSS -->
   <link rel="stylesheet" href="/src/css/output.css">
   <!-- Google Fonts: Inter -->
@@ -612,7 +613,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       // Parse User session
       try {
-        const savedUser = JSON.parse(localStorage.getItem('user'));
+        const savedUser = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
         if (savedUser) {
           const names = document.querySelectorAll('.user-display-name');
           const roles = document.querySelectorAll('.user-display-role');
