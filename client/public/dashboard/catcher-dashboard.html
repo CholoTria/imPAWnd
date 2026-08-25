@@ -67,7 +67,6 @@
       border-top-right-radius: 24px;
       box-shadow: 0 -10px 25px -5px rgba(0, 0, 0, 0.15), 0 -8px 10px -6px rgba(0, 0, 0, 0.1);
       z-index: 40;
-      transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
       height: 85vh;
       max-height: 85vh;
       display: flex;
@@ -76,13 +75,13 @@
       padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Floating Recenter GPS Button — Visible floating button above map tiles and below expanded sheet */
+    /* Floating Recenter GPS Button — Top right of map below header for consistent positioning across all phone sizes */
     #recenter-gps-btn {
       position: fixed !important;
       z-index: 35 !important;
-      bottom: calc(185px + env(safe-area-inset-bottom, 0px)) !important;
+      top: calc(76px + env(safe-area-inset-top, 0px)) !important;
+      bottom: auto !important;
       right: 16px !important;
-      top: auto !important;
       pointer-events: auto !important;
     }
 
@@ -93,8 +92,7 @@
     .sheet-collapsed #sheet-list-container,
     .sheet-collapsed #sheet-detail-container {
       overflow-y: hidden !important;
-      touch-action: none;
-      user-select: none;
+      touch-action: manipulation;
     }
     .sheet-half {
       transform: translateY(50%);
@@ -105,7 +103,10 @@
     .sheet-expanded #sheet-list-container,
     .sheet-expanded #sheet-detail-container {
       overflow-y: auto !important;
-      touch-action: pan-y;
+      touch-action: manipulation;
+    }
+    [id^="card-inc-"], [id^="card-inc-"] * {
+      touch-action: manipulation;
     }
 
     /* Badges */
@@ -239,7 +240,7 @@
   <div id="toast-container"></div>
 
   <!-- ── ACTIVE NAVIGATION FLOATING BANNER ───────────────── -->
-  <div id="active-nav-banner" class="hidden absolute top-20 left-4 right-4 z-30 bg-slate-900/95 text-white p-3.5 rounded-2xl shadow-xl border border-slate-700/80 backdrop-blur-md flex items-center justify-between">
+  <div id="active-nav-banner" class="hidden absolute top-[124px] left-4 right-4 z-30 bg-slate-900/95 text-white p-3.5 rounded-2xl shadow-xl border border-slate-700/80 backdrop-blur-md flex items-center justify-between">
     <div class="flex items-center space-x-3 min-w-0">
       <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center flex-shrink-0 animate-pulse">
         <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 22l10-4 10 4L12 2z"/></svg>
@@ -394,7 +395,7 @@
 
   <!-- Floating Recenter GPS Button -->
   <button id="recenter-gps-btn" type="button" onclick="requestLiveLocation(true)" title="Recenter to Live GPS Location"
-    class="fixed right-4 bg-white/95 backdrop-blur-md hover:bg-white text-slate-800 border border-slate-200/90 px-3.5 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 cursor-pointer transition-all active:scale-95 z-[9999]">
+    class="fixed right-4 bg-white/95 backdrop-blur-md hover:bg-white text-slate-800 border border-slate-200/90 px-3.5 py-2 rounded-2xl shadow-xl flex items-center gap-2 cursor-pointer transition-all active:scale-95 z-[9999]">
     <span id="gps-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
     <i class="fa-solid fa-location-crosshairs text-sm text-blue-700"></i>
     <span id="gps-status-text" class="text-xs font-bold text-slate-800">My Location</span>
@@ -853,8 +854,42 @@
       sheet.style.transition = 'none'; // disable transitions while dragging
     }
 
-    function animateSheetTo(state) {
-      sheet.style.transition = 'transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)';
+    let sheetAnimationTimeout = null;
+
+    function animateSheetTo(state, immediate = false) {
+      if (sheetAnimationTimeout) {
+        clearTimeout(sheetAnimationTimeout);
+        sheetAnimationTimeout = null;
+      }
+
+      if (immediate) {
+        sheet.style.transition = 'none';
+        sheet.style.transform = '';
+        if (state === 'expanded') {
+          sheetState = 'expanded';
+          currentTranslateY = 0;
+          startTranslateY = 0;
+          sheet.classList.remove('sheet-collapsed');
+          sheet.classList.add('sheet-expanded');
+        } else {
+          sheetState = 'collapsed';
+          const maxOffset = getSheetMaxOffset();
+          currentTranslateY = maxOffset;
+          startTranslateY = maxOffset;
+          sheet.classList.remove('sheet-expanded');
+          sheet.classList.add('sheet-collapsed');
+
+          const listContainer = document.getElementById('sheet-list-container');
+          const detailContainer = document.getElementById('sheet-detail-container');
+          if (listContainer) listContainer.scrollTop = 0;
+          if (detailContainer) detailContainer.scrollTop = 0;
+        }
+        if (map) map.invalidateSize();
+        return;
+      }
+
+      sheet.style.transition = 'transform 0.15s cubic-bezier(0.16, 1, 0.3, 1)';
+      
       if (state === 'expanded') {
         sheet.style.transform = 'translateY(0)';
         sheetState = 'expanded';
@@ -863,30 +898,30 @@
         sheet.classList.remove('sheet-collapsed');
         sheet.classList.add('sheet-expanded');
       } else {
-        sheet.style.transform = ''; // let CSS class take over
-        sheetState = 'collapsed';
         const maxOffset = getSheetMaxOffset();
+        sheet.style.transform = `translateY(${maxOffset}px)`;
+        sheetState = 'collapsed';
         currentTranslateY = maxOffset;
         startTranslateY = maxOffset;
         sheet.classList.remove('sheet-expanded');
         sheet.classList.add('sheet-collapsed');
 
-        // Reset scroll offsets when collapsed so content stays cleanly anchored at top
         const listContainer = document.getElementById('sheet-list-container');
         const detailContainer = document.getElementById('sheet-detail-container');
         if (listContainer) listContainer.scrollTop = 0;
         if (detailContainer) detailContainer.scrollTop = 0;
       }
-      setTimeout(() => { if (map) map.invalidateSize(); }, 320);
+
+      sheetAnimationTimeout = setTimeout(() => {
+        sheet.style.transition = 'none';
+        sheet.style.transform = '';
+        sheetAnimationTimeout = null;
+        if (map) map.invalidateSize();
+      }, 160);
     }
 
     function onDragStart(e) {
-      // If sheet is expanded and user is scrolling list or detail, only drag if grabbing the handle
-      if (sheetState === 'expanded' && !e.target.closest('#sheet-handle')) {
-        return;
-      }
-      // Don't drag if user tapped a button, select, or link inside sheet
-      if (e.target.closest('button') || e.target.closest('a') || e.target.closest('select') || e.target.closest('input')) {
+      if (!e.target.closest('#sheet-handle')) {
         return;
       }
 
@@ -896,6 +931,14 @@
       const maxOffset = getSheetMaxOffset();
       startTranslateY = sheetState === 'expanded' ? 0 : maxOffset;
       currentTranslateY = startTranslateY;
+      sheet.style.transition = 'none';
+
+      // Temporarily disable pointer events on sheet content during drag to prevent hover/active interference
+      const listContainer = document.getElementById('sheet-list-container');
+      const detailContainer = document.getElementById('sheet-detail-container');
+      if (listContainer) listContainer.style.pointerEvents = 'none';
+      if (detailContainer) detailContainer.style.pointerEvents = 'none';
+
       document.body.style.userSelect = 'none';
     }
 
@@ -922,29 +965,44 @@
       isDragging = false;
       document.body.style.userSelect = '';
 
-      // If user tapped/clicked without actually dragging, do not run drag-snapping logic
+      // Re-enable pointer events on sheet content immediately
+      const listContainer = document.getElementById('sheet-list-container');
+      const detailContainer = document.getElementById('sheet-detail-container');
+      if (listContainer) listContainer.style.pointerEvents = '';
+      if (detailContainer) detailContainer.style.pointerEvents = '';
+
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      if (handle && typeof handle.blur === 'function') {
+        handle.blur();
+      }
+
+      // If user tapped handle without actually moving, do not run drag-snapping logic
       if (!hasMoved) return;
+
+      draggedThisGesture = true;
 
       const maxOffset = getSheetMaxOffset();
       const dragDistance = currentTranslateY - startTranslateY;
       
       if (sheetState === 'collapsed') {
-        if (dragDistance < -40 || currentTranslateY < maxOffset * 0.7) {
-          animateSheetTo('expanded');
+        if (dragDistance < -30 || currentTranslateY < maxOffset * 0.75) {
+          animateSheetTo('expanded', true);
         } else {
-          animateSheetTo('collapsed');
+          animateSheetTo('collapsed', true);
         }
       } else {
-        if (dragDistance > 40 || currentTranslateY > maxOffset * 0.3) {
-          animateSheetTo('collapsed');
+        if (dragDistance > 30 || currentTranslateY > maxOffset * 0.25) {
+          animateSheetTo('collapsed', true);
         } else {
-          animateSheetTo('expanded');
+          animateSheetTo('expanded', true);
         }
       }
     }
 
-    sheet.addEventListener('mousedown', onDragStart);
-    sheet.addEventListener('touchstart', onDragStart, { passive: true });
+    handle.addEventListener('mousedown', onDragStart);
+    handle.addEventListener('touchstart', onDragStart, { passive: true });
 
     window.addEventListener('mousemove', onDragMove);
     window.addEventListener('touchmove', onDragMove, { passive: false });
@@ -953,16 +1011,16 @@
     window.addEventListener('touchend', onDragEnd);
 
     sheet.addEventListener('click', (e) => {
-      // Toggle or expand when clicking on collapsed sheet or handle
-      if (Math.abs(currentTranslateY - startTranslateY) < 5) {
-        if (e.target.closest('#sheet-handle')) {
-          if (sheetState === 'collapsed') {
-            animateSheetTo('expanded');
-          } else {
-            animateSheetTo('collapsed');
-          }
-        } else if (sheetState === 'collapsed' && !e.target.closest('button') && !e.target.closest('a')) {
+      if (draggedThisGesture) {
+        draggedThisGesture = false;
+        return;
+      }
+      // Toggle or expand when clicking on handle
+      if (e.target.closest('#sheet-handle')) {
+        if (sheetState === 'collapsed') {
           animateSheetTo('expanded');
+        } else {
+          animateSheetTo('collapsed');
         }
       }
     });
@@ -1818,6 +1876,14 @@
       }
 
       document.getElementById('active-nav-banner').classList.remove('hidden');
+
+      // Reset sheet view to list container so sheet preview shows incident list, not detail view
+      selectedIncident = null;
+      selectedReport = null;
+      document.getElementById('header-title').textContent = 'Map';
+      document.getElementById('sheet-detail-container').classList.add('hidden');
+      document.getElementById('sheet-list-container').classList.remove('hidden');
+
       renderIncidentsList();
       animateSheetTo('collapsed');
       showToast(`En route to ${formattedId} (Score: ${score.toFixed(2)})`);
@@ -2083,6 +2149,10 @@
             </div>
           `);
 
+          marker.on('click', () => {
+            selectIncidentById(inc.incident_id);
+          });
+
           markersGroup.addLayer(marker);
         }
       });
@@ -2145,7 +2215,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 mt-4" onclick="event.stopPropagation()">
+            <div class="grid grid-cols-2 gap-2 mt-4">
               <button type="button" onclick="event.stopPropagation(); startNavigationById('${inc.incident_id}')"
                       class="py-2.5 bg-[#1d4ed8] hover:bg-blue-800 text-white font-bold text-xs rounded-xl transition-all shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 22l10-4 10 4L12 2z"/></svg>
