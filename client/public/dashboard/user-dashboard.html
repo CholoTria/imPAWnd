@@ -18,28 +18,43 @@
     @theme {
       --font-sans: 'Inter', system-ui, sans-serif;
     }
-    body { font-family: 'Inter', system-ui, sans-serif; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
 
     /* Sidebar active item */
     .nav-item-active {
-      background: rgba(255,255,255,0.18);
+      background: rgba(255, 255, 255, 0.18);
       border-left: 3px solid #fff;
     }
+
     .nav-item {
       border-left: 3px solid transparent;
       transition: background 0.2s, border-color 0.2s;
     }
+
     .nav-item:hover {
-      background: rgba(255,255,255,0.10);
-      border-left-color: rgba(255,255,255,0.4);
+      background: rgba(255, 255, 255, 0.10);
+      border-left-color: rgba(255, 255, 255, 0.4);
     }
 
     /* Verified badge pulse */
     @keyframes verifiedPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.35); }
-      50% { box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35);
+      }
+
+      50% {
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+      }
     }
-    .verified-badge { animation: verifiedPulse 2.5s ease-in-out infinite; }
+
+    .verified-badge {
+      animation: verifiedPulse 2.5s ease-in-out infinite;
+    }
 
     /* Hide native browser password reveal icons */
     input[type="password"]::-ms-reveal,
@@ -55,6 +70,7 @@
     .pet-card {
       transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
     }
+
     .pet-card:hover {
       transform: translateY(-4px);
       box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
@@ -64,6 +80,7 @@
     .register-card {
       transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.2s ease, background-color 0.2s;
     }
+
     .register-card:hover {
       transform: translateY(-4px);
       box-shadow: 0 12px 30px rgba(37, 99, 235, 0.08);
@@ -72,7 +89,10 @@
     }
 
     /* Dotted menu dropdown */
-    .dot-menu { position: relative; }
+    .dot-menu {
+      position: relative;
+    }
+
     .dot-menu-dropdown {
       display: none;
       position: absolute;
@@ -82,109 +102,242 @@
       min-width: 140px;
       background: white;
       border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
       border: 1px solid #e2e8f0;
       overflow: hidden;
     }
-    .dot-menu.open .dot-menu-dropdown { display: block; }
+
+    .dot-menu.open .dot-menu-dropdown {
+      display: block;
+    }
 
     /* Modal entrance */
     @keyframes modalIn {
-      from { opacity: 0; transform: scale(0.96) translateY(-10px); }
-      to   { opacity: 1; transform: scale(1) translateY(0); }
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
     }
-    .modal-box { animation: modalIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    .modal-box {
+      animation: modalIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
 
     /* Toast notification */
     @keyframes slideUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
-    .toast { animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    .toast {
+      animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
 
     /* Verification details modal */
-    .detail-label { font-size: 0.7rem; font-weight: 700; color: #1d4ed8; margin-bottom: 0.375rem; display: block; }
+    .detail-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 0.375rem;
+      display: block;
+    }
+
     .detail-field {
-      display: flex; align-items: center; gap: 0.625rem;
-      padding: 0.625rem 0.75rem; background: #fff;
-      border: 1px solid #e2e8f0; border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.625rem 0.75rem;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.5rem;
       min-height: 2.75rem;
     }
-    .detail-field span { font-size: 0.875rem; color: #334155; }
-    .detail-field select {
-      flex: 1; border: none; outline: none; background: transparent;
-      font-size: 0.875rem; color: #334155;
-    }
-    .detail-field.rejection { border-color: #fecaca; background: #fef2f2; }
-    .id-upload-zone {
-      border: 2px dashed #cbd5e1; border-radius: 0.75rem;
-      min-height: 180px; max-height: 240px; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; cursor: pointer;
-      transition: border-color 0.2s, background 0.2s; overflow: hidden;
-      position: relative; background: #f8fafc;
-    }
-    .id-upload-zone:hover { border-color: #60a5fa; background: #eff6ff; }
-    .id-upload-zone.has-image { border-style: solid; border-color: #cbd5e1; padding: 0.5rem; background: #f1f5f9; }
-    .id-upload-zone img { max-width: 100%; max-height: 200px; width: auto; height: auto; object-fit: contain; border-radius: 0.5rem; }
-    .id-upload-zone .remove-id-btn { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 10; }
 
-    .drag-zone.has-preview .upload-default { display: none !important; }
-    .drag-zone.has-preview .id-preview-wrap { display: flex !important; }
-    .drag-zone:not(.has-preview) .id-preview-wrap { display: none !important; }
+    .detail-field span {
+      font-size: 0.875rem;
+      color: #334155;
+    }
+
+    .detail-field select {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 0.875rem;
+      color: #334155;
+    }
+
+    .detail-field.rejection {
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .id-upload-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 0.75rem;
+      min-height: 180px;
+      max-height: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      overflow: hidden;
+      position: relative;
+      background: #f8fafc;
+    }
+
+    .id-upload-zone:hover {
+      border-color: #60a5fa;
+      background: #eff6ff;
+    }
+
+    .id-upload-zone.has-image {
+      border-style: solid;
+      border-color: #cbd5e1;
+      padding: 0.5rem;
+      background: #f1f5f9;
+    }
+
+    .id-upload-zone img {
+      max-width: 100%;
+      max-height: 200px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 0.5rem;
+    }
+
+    .id-upload-zone .remove-id-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      z-index: 10;
+    }
+
+    .drag-zone.has-preview .upload-default {
+      display: none !important;
+    }
+
+    .drag-zone.has-preview .id-preview-wrap {
+      display: flex !important;
+    }
+
+    .drag-zone:not(.has-preview) .id-preview-wrap {
+      display: none !important;
+    }
 
     /* Verification modal modes */
     #details-modal-box:not([data-mode="rejected"]):not([data-mode="reapply"]):not([data-mode="unverified"]) .id-type-dropdown-wrap,
     #details-modal-box:not([data-mode="rejected"]):not([data-mode="reapply"]):not([data-mode="unverified"]) .id-img-upload,
-    #details-modal-box:not([data-mode="rejected"]):not([data-mode="reapply"]):not([data-mode="unverified"]) .reapply-field-edit { display: none !important; }
+    #details-modal-box:not([data-mode="rejected"]):not([data-mode="reapply"]):not([data-mode="unverified"]) .reapply-field-edit {
+      display: none !important;
+    }
 
-    #details-modal-box:not([data-mode="pending"]):not([data-mode="verified"]) .id-img-view { display: none !important; }
+    #details-modal-box:not([data-mode="pending"]):not([data-mode="verified"]) .id-img-view {
+      display: none !important;
+    }
 
     #details-modal-box[data-mode="rejected"] .id-type-readonly,
     #details-modal-box[data-mode="reapply"] .id-type-readonly,
     #details-modal-box[data-mode="unverified"] .id-type-readonly,
     #details-modal-box[data-mode="rejected"] .reapply-field-readonly,
     #details-modal-box[data-mode="reapply"] .reapply-field-readonly,
-    #details-modal-box[data-mode="unverified"] .reapply-field-readonly { display: none !important; }
+    #details-modal-box[data-mode="unverified"] .reapply-field-readonly {
+      display: none !important;
+    }
 
     #details-modal-box[data-mode="pending"] .id-type-readonly,
     #details-modal-box[data-mode="verified"] .id-type-readonly,
-    #details-modal-box[data-mode="default"] .id-type-readonly { display: flex !important; }
+    #details-modal-box[data-mode="default"] .id-type-readonly {
+      display: flex !important;
+    }
 
     #details-modal-box[data-mode="rejected"] .id-type-dropdown-wrap,
     #details-modal-box[data-mode="reapply"] .id-type-dropdown-wrap,
-    #details-modal-box[data-mode="unverified"] .id-type-dropdown-wrap { display: block !important; }
+    #details-modal-box[data-mode="unverified"] .id-type-dropdown-wrap {
+      display: block !important;
+    }
 
     #details-modal-box[data-mode="rejected"] .id-img-upload,
     #details-modal-box[data-mode="reapply"] .id-img-upload,
-    #details-modal-box[data-mode="unverified"] .id-img-upload { display: flex !important; }
+    #details-modal-box[data-mode="unverified"] .id-img-upload {
+      display: flex !important;
+    }
 
-    #details-modal-box:not([data-mode="rejected"]) .rejection-block { display: none !important; }
-    #details-modal-box[data-mode="rejected"] .rejection-block { display: block !important; }
+    #details-modal-box:not([data-mode="rejected"]) .rejection-block {
+      display: none !important;
+    }
+
+    #details-modal-box[data-mode="rejected"] .rejection-block {
+      display: block !important;
+    }
 
     #details-modal-box[data-mode="rejected"] .reapply-field-edit,
     #details-modal-box[data-mode="reapply"] .reapply-field-edit,
-    #details-modal-box[data-mode="unverified"] .reapply-field-edit { display: block !important; }
+    #details-modal-box[data-mode="unverified"] .reapply-field-edit {
+      display: block !important;
+    }
 
     #details-modal-box[data-mode="rejected"] #modal-submit-reapply,
     #details-modal-box[data-mode="reapply"] #modal-submit-reapply,
-    #details-modal-box[data-mode="unverified"] #modal-submit-reapply { display: inline-flex !important; }
+    #details-modal-box[data-mode="unverified"] #modal-submit-reapply {
+      display: inline-flex !important;
+    }
 
     /* Hide submit button by default */
-    #modal-submit-reapply { display: none; }
+    #modal-submit-reapply {
+      display: none;
+    }
 
     /* Reapply button visibility */
-    #btn-reapply.hidden { display: none !important; }
-    #btn-reapply:not(.hidden) { display: inline-flex !important; }
+    #btn-reapply.hidden {
+      display: none !important;
+    }
+
+    #btn-reapply:not(.hidden) {
+      display: inline-flex !important;
+    }
 
     /* Email verify button / badge */
-    #verification-badge { display: inline-flex; }
-    #btn-verify-email { display: none; }
-    #btn-verify-email.is-visible { display: inline-flex; }
-    #btn-verify-email:disabled { opacity: 0.55; cursor: not-allowed; }
+    #verification-badge {
+      display: inline-flex;
+    }
+
+    #btn-verify-email {
+      display: none;
+    }
+
+    #btn-verify-email.is-visible {
+      display: inline-flex;
+    }
+
+    #btn-verify-email:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
 
     /* Clickable ID images in view details */
-    .id-img-zoomable { cursor: zoom-in; }
-    .id-img-zoomable:hover { opacity: 0.92; }
+    .id-img-zoomable {
+      cursor: zoom-in;
+    }
+
+    .id-img-zoomable:hover {
+      opacity: 0.92;
+    }
   </style>
 </head>
 
@@ -237,7 +390,8 @@
     <div class="sidebar-logo-row flex items-center justify-between px-5 py-6 border-b border-white/10">
       <div class="flex items-center space-x-3">
         <div class="w-9 h-9 rounded-full overflow-hidden bg-white shrink-0 shadow-md flex items-center justify-center">
-          <img src="../../src/assets/logo.jpg" onerror="this.onerror=null; this.src='../src/assets/logo.jpg';" alt="Logo" class="w-full h-full object-cover">
+          <img src="../../src/assets/logo.jpg" onerror="this.onerror=null; this.src='../src/assets/logo.jpg';"
+            alt="Logo" class="w-full h-full object-cover">
         </div>
         <div>
           <p class="sidebar-brand-text text-lg font-extrabold tracking-tight text-white leading-tight">imPAWnd</p>
@@ -246,7 +400,8 @@
       </div>
       <!-- Mobile Close Button -->
       <button id="mobile-sidebar-close" type="button"
-        class="md:hidden text-blue-200 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors" aria-label="Close sidebar">
+        class="md:hidden text-blue-200 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
+        aria-label="Close sidebar">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
           stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -334,7 +489,8 @@
 
     <!-- User Profile Card -->
     <div class="px-3 pb-5 sidebar-user-wrap">
-      <a href="user-dashboard.html" class="sidebar-user-card flex items-center gap-3 pt-4 border-t border-white/10 hover:opacity-90 transition-opacity cursor-pointer">
+      <a href="user-dashboard.html"
+        class="sidebar-user-card flex items-center gap-3 pt-4 border-t border-white/10 hover:opacity-90 transition-opacity cursor-pointer">
         <div
           class="w-10 h-10 rounded-full bg-blue-300 flex-shrink-0 overflow-hidden flex items-center justify-center text-blue-900 font-bold text-sm"
           id="user-avatar-initials">
@@ -713,7 +869,7 @@
                   <option value="Apollo">Apollo</option>
                   <option value="Bagong Paraiso">Bagong Paraiso</option>
                   <option value="Balut">Balut</option>
-                  <option value="Bayan">Bayan (Poblacion)</option>
+                  <option value="Bayan">Bayan</option>
                   <option value="Calero">Calero</option>
                   <option value="Centro I">Centro I</option>
                   <option value="Centro II">Centro II</option>
@@ -735,6 +891,7 @@
                   <option value="Tagumpay">Tagumpay</option>
                   <option value="Tala">Tala</option>
                   <option value="Talimundoc">Talimundoc</option>
+                  <option value="Tapulao">Tapulao</option>
                   <option value="Tenejero">Tenejero</option>
                   <option value="Tugatog">Tugatog</option>
                   <option value="Wawa">Wawa</option>
@@ -807,12 +964,16 @@
                   Click to zoom
                 </div>
               </div>
-              <div id="modal-id-front-zone" class="drag-zone id-upload-zone id-img-upload mt-2 border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-blue-400 hover:bg-blue-50/20 transition-all flex flex-col items-center justify-center space-y-2 group min-h-[160px] relative">
+              <div id="modal-id-front-zone"
+                class="drag-zone id-upload-zone id-img-upload mt-2 border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-blue-400 hover:bg-blue-50/20 transition-all flex flex-col items-center justify-center space-y-2 group min-h-[160px] relative">
                 <input type="file" id="modal-id-front" accept="image/*" class="hidden">
                 <input type="file" id="modal-id-front_camera" accept="image/*" capture="user" class="hidden">
                 <div class="upload-default flex flex-col items-center space-y-2.5">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  <svg xmlns="http://www.w3.org/2000/svg"
+                    class="h-8 w-8 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
                   <p class="text-xs text-slate-500 font-medium group-hover:text-blue-600">Select ID Front Photo</p>
                   <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5">
@@ -827,16 +988,24 @@
                       <span>Take Photo</span>
                     </button>
                   </div>
-                  <span id="modal-id-front-name" class="file-name text-[10px] text-slate-400 truncate max-w-full">No file chosen</span>
+                  <span id="modal-id-front-name" class="file-name text-[10px] text-slate-400 truncate max-w-full">No
+                    file chosen</span>
                 </div>
-                <div class="id-preview-wrap flex flex-col items-center justify-center relative w-full hidden cursor-pointer"
+                <div
+                  class="id-preview-wrap flex flex-col items-center justify-center relative w-full hidden cursor-pointer"
                   onclick="if (!event.target.closest('.remove-id-btn') && typeof openImageLightbox === 'function') openImageLightbox(document.getElementById('modal-id-front-preview')?.src);">
-                  <img id="modal-id-front-preview" class="id-preview max-h-[160px] w-auto mx-auto rounded-lg object-contain cursor-pointer" alt="ID front preview"
+                  <img id="modal-id-front-preview"
+                    class="id-preview max-h-[160px] w-auto mx-auto rounded-lg object-contain cursor-pointer"
+                    alt="ID front preview"
                     onclick="event.stopPropagation(); if (typeof openImageLightbox === 'function') openImageLightbox(this.src);">
                   <p class="text-[10px] text-blue-600 mt-2 font-medium cursor-pointer">Click image to view larger</p>
                   <button type="button" onclick="removeSelectedFile('modal-id-front', event)"
-                    class="remove-id-btn absolute top-1 right-1 bg-white/90 hover:bg-white text-slate-500 hover:text-red-500 rounded-full p-1 shadow transition-colors cursor-pointer" title="Remove image">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    class="remove-id-btn absolute top-1 right-1 bg-white/90 hover:bg-white text-slate-500 hover:text-red-500 rounded-full p-1 shadow transition-colors cursor-pointer"
+                    title="Remove image">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                   </button>
                 </div>
               </div>
@@ -862,12 +1031,16 @@
                   Click to zoom
                 </div>
               </div>
-              <div id="modal-id-back-zone" class="drag-zone id-upload-zone id-img-upload mt-2 border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-blue-400 hover:bg-blue-50/20 transition-all flex flex-col items-center justify-center space-y-2 group min-h-[160px] relative">
+              <div id="modal-id-back-zone"
+                class="drag-zone id-upload-zone id-img-upload mt-2 border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-blue-400 hover:bg-blue-50/20 transition-all flex flex-col items-center justify-center space-y-2 group min-h-[160px] relative">
                 <input type="file" id="modal-id-back" accept="image/*" class="hidden">
                 <input type="file" id="modal-id-back_camera" accept="image/*" capture="environment" class="hidden">
                 <div class="upload-default flex flex-col items-center space-y-2.5">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  <svg xmlns="http://www.w3.org/2000/svg"
+                    class="h-8 w-8 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
                   <p class="text-xs text-slate-500 font-medium group-hover:text-blue-600">Select ID Back Photo</p>
                   <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5">
@@ -882,16 +1055,24 @@
                       <span>Take Photo</span>
                     </button>
                   </div>
-                  <span id="modal-id-back-name" class="file-name text-[10px] text-slate-400 truncate max-w-full">No file chosen</span>
+                  <span id="modal-id-back-name" class="file-name text-[10px] text-slate-400 truncate max-w-full">No file
+                    chosen</span>
                 </div>
-                <div class="id-preview-wrap flex flex-col items-center justify-center relative w-full hidden cursor-pointer"
+                <div
+                  class="id-preview-wrap flex flex-col items-center justify-center relative w-full hidden cursor-pointer"
                   onclick="if (!event.target.closest('.remove-id-btn') && typeof openImageLightbox === 'function') openImageLightbox(document.getElementById('modal-id-back-preview')?.src);">
-                  <img id="modal-id-back-preview" class="id-preview max-h-[160px] w-auto mx-auto rounded-lg object-contain cursor-pointer" alt="ID back preview"
+                  <img id="modal-id-back-preview"
+                    class="id-preview max-h-[160px] w-auto mx-auto rounded-lg object-contain cursor-pointer"
+                    alt="ID back preview"
                     onclick="event.stopPropagation(); if (typeof openImageLightbox === 'function') openImageLightbox(this.src);">
                   <p class="text-[10px] text-blue-600 mt-2 font-medium cursor-pointer">Click image to view larger</p>
                   <button type="button" onclick="removeSelectedFile('modal-id-back', event)"
-                    class="remove-id-btn absolute top-1 right-1 bg-white/90 hover:bg-white text-slate-500 hover:text-red-500 rounded-full p-1 shadow transition-colors cursor-pointer" title="Remove image">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    class="remove-id-btn absolute top-1 right-1 bg-white/90 hover:bg-white text-slate-500 hover:text-red-500 rounded-full p-1 shadow transition-colors cursor-pointer"
+                    title="Remove image">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                   </button>
                 </div>
               </div>
@@ -1156,79 +1337,79 @@
   <!-- ═══════════════════════════════════════════
        OWNED ANIMAL DETAILS MODAL
   ════════════════════════════════════════════════ -->
-        <div id="owned-animal-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-          <div class="flex min-h-full items-center justify-center p-4">
-            <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" id="owned-animal-modal-overlay"
-              onclick="closeOwnedAnimalModal()"></div>
-            <div class="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden modal-box z-10">
-              <div id="modal-img-container"
-                class="relative bg-slate-100 border-b border-slate-100 overflow-hidden flex items-center justify-center transition-all duration-300"
-                style="height: 280px;">
-                <img id="modal-animal-img" src="" alt="Animal Photo"
-                  class="max-h-full max-w-full object-contain p-3 cursor-pointer hover:scale-105 transition-transform"
-                  onload="adjustModalImgOrientation(this)"
-                  onclick="if (this.src && typeof openImageLightbox === 'function') openImageLightbox(this.src)">
-                <button onclick="closeOwnedAnimalModal()"
-                  class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-700 flex items-center justify-center transition-colors shadow-sm">
-                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-                <span id="modal-animal-status"
-                  class="absolute bottom-4 left-4 z-20 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500 text-white shadow-md">
-                  Owned
-                </span>
-              </div>
-              <div class="p-6 space-y-4">
-                <div>
-                  <span id="modal-animal-tag" class="text-xs font-bold text-blue-600 uppercase tracking-widest">1</span>
-                  <h3 id="modal-animal-breed" class="text-xl font-black text-slate-900 mt-0.5">Golden Retriever</h3>
-                  <p id="modal-animal-type-sex" class="text-xs text-slate-500">Dog • Male</p>
-                </div>
+  <div id="owned-animal-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" id="owned-animal-modal-overlay"
+        onclick="closeOwnedAnimalModal()"></div>
+      <div class="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden modal-box z-10">
+        <div id="modal-img-container"
+          class="relative bg-slate-100 border-b border-slate-100 overflow-hidden flex items-center justify-center transition-all duration-300"
+          style="height: 280px;">
+          <img id="modal-animal-img" src="" alt="Animal Photo"
+            class="max-h-full max-w-full object-contain p-3 cursor-pointer hover:scale-105 transition-transform"
+            onload="adjustModalImgOrientation(this)"
+            onclick="if (this.src && typeof openImageLightbox === 'function') openImageLightbox(this.src)">
+          <button onclick="closeOwnedAnimalModal()"
+            class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-700 flex items-center justify-center transition-colors shadow-sm">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+          <span id="modal-animal-status"
+            class="absolute bottom-4 left-4 z-20 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500 text-white shadow-md">
+            Owned
+          </span>
+        </div>
+        <div class="p-6 space-y-4">
+          <div>
+            <span id="modal-animal-tag" class="text-xs font-bold text-blue-600 uppercase tracking-widest">1</span>
+            <h3 id="modal-animal-breed" class="text-xl font-black text-slate-900 mt-0.5">Golden Retriever</h3>
+            <p id="modal-animal-type-sex" class="text-xs text-slate-500">Dog • Male</p>
+          </div>
 
-                <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100 text-xs">
-                  <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Primary
-                      Color</span>
-                    <span id="modal-animal-color" class="font-semibold text-slate-800 mt-0.5 block">Golden</span>
-                  </div>
-                  <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Barangay</span>
-                    <span id="modal-animal-barangay" class="font-semibold text-slate-800 mt-0.5 block">Centro I</span>
-                  </div>
-                  <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Cage No.</span>
-                    <span id="modal-animal-cage" class="font-semibold text-slate-800 mt-0.5 block">01</span>
-                  </div>
-                  <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Owner Name</span>
-                    <span id="modal-animal-owner" class="font-semibold text-slate-800 mt-0.5 block">Juan Miguel
-                      Blas</span>
-                  </div>
-                  <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 col-span-2">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Resolved At</span>
-                    <span id="modal-animal-resolved" class="font-semibold text-emerald-700 mt-0.5 block">—</span>
-                  </div>
-                </div>
-
-                <div id="modal-animal-characteristics-container"
-                  class="bg-slate-50 p-3.5 rounded-xl border border-slate-100 text-xs">
-                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Unique
-                    Characteristics</span>
-                  <p id="modal-animal-characteristics" class="text-slate-700 leading-relaxed font-medium">None
-                    specified.</p>
-                </div>
-
-                <div class="pt-2">
-                  <button onclick="closeOwnedAnimalModal()"
-                    class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition-colors">
-                    Close
-                  </button>
-                </div>
-              </div>
+          <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100 text-xs">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Primary
+                Color</span>
+              <span id="modal-animal-color" class="font-semibold text-slate-800 mt-0.5 block">Golden</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Barangay</span>
+              <span id="modal-animal-barangay" class="font-semibold text-slate-800 mt-0.5 block">Centro I</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Cage No.</span>
+              <span id="modal-animal-cage" class="font-semibold text-slate-800 mt-0.5 block">01</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Owner Name</span>
+              <span id="modal-animal-owner" class="font-semibold text-slate-800 mt-0.5 block">Juan Miguel
+                Blas</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 col-span-2">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Resolved At</span>
+              <span id="modal-animal-resolved" class="font-semibold text-emerald-700 mt-0.5 block">—</span>
             </div>
           </div>
+
+          <div id="modal-animal-characteristics-container"
+            class="bg-slate-50 p-3.5 rounded-xl border border-slate-100 text-xs">
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Unique
+              Characteristics</span>
+            <p id="modal-animal-characteristics" class="text-slate-700 leading-relaxed font-medium">None
+              specified.</p>
+          </div>
+
+          <div class="pt-2">
+            <button onclick="closeOwnedAnimalModal()"
+              class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition-colors">
+              Close
+            </button>
+          </div>
         </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ═══════════════════════════════════════════════════════════════════
        LIVE CAMERA CAPTURE MODAL (EXACT MATCH FOR REGISTRATION)
@@ -1282,314 +1463,314 @@
        SCRIPTS & INTEGRATION
   ════════════════════════════════════════════════ -->
   <script>
-          /* ─── State ──────────────────────────────────────── */
-          let currentUser = null;
-          let profileData = null;
+    /* ─── State ──────────────────────────────────────── */
+    let currentUser = null;
+    let profileData = null;
 
-          /* ─── DOM Helpers ────────────────────────────────── */
-          const $ = id => document.getElementById(id);
+    /* ─── DOM Helpers ────────────────────────────────── */
+    const $ = id => document.getElementById(id);
 
-          function setText(id, val) {
-            const el = $(id);
-            if (el) el.textContent = val || '—';
-          }
+    function setText(id, val) {
+      const el = $(id);
+      if (el) el.textContent = val || '—';
+    }
 
-          async function checkFreezeStatusForDashboard() {
-            try {
-              const res = await fetch('/api/pound/settings');
-              const data = await res.json();
-              if (data.success && data.isFrozen) {
-                const banner = document.getElementById('dashboard-freeze-banner');
-                const reasonEl = document.getElementById('dashboard-freeze-reason');
-                if (reasonEl && data.reason) reasonEl.textContent = data.reason;
-                if (banner) banner.classList.remove('hidden');
-              }
-            } catch (err) {
-              console.error('[checkFreezeStatusForDashboard] Error:', err);
-            }
-          }
+    async function checkFreezeStatusForDashboard() {
+      try {
+        const res = await fetch('/api/pound/settings');
+        const data = await res.json();
+        if (data.success && data.isFrozen) {
+          const banner = document.getElementById('dashboard-freeze-banner');
+          const reasonEl = document.getElementById('dashboard-freeze-reason');
+          if (reasonEl && data.reason) reasonEl.textContent = data.reason;
+          if (banner) banner.classList.remove('hidden');
+        }
+      } catch (err) {
+        console.error('[checkFreezeStatusForDashboard] Error:', err);
+      }
+    }
 
-          /* ─── Toast System ────────────────────────────────── */
-          function showToast(message, type = 'success') {
-            const container = $('toast-container');
-            if (!container) return;
+    /* ─── Toast System ────────────────────────────────── */
+    function showToast(message, type = 'success') {
+      const container = $('toast-container');
+      if (!container) return;
 
-            const colors = {
-              success: 'bg-emerald-600',
-              error: 'bg-rose-600',
-              info: 'bg-blue-600',
-              warning: 'bg-amber-600'
-            };
+      const colors = {
+        success: 'bg-emerald-600',
+        error: 'bg-rose-600',
+        info: 'bg-blue-600',
+        warning: 'bg-amber-600'
+      };
 
-            const icons = {
-              success: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
-              error: '<path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
-              info: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
-              warning: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>'
-            };
+      const icons = {
+        success: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+        error: '<path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+        info: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+        warning: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>'
+      };
 
-            const toast = document.createElement('div');
-            toast.className = `toast pointer-events-auto flex items-center gap-3 px-5 py-3.5 rounded-2xl text-white text-sm font-semibold shadow-xl ${colors[type]} max-w-xs`;
-            toast.innerHTML = `
+      const toast = document.createElement('div');
+      toast.className = `toast pointer-events-auto flex items-center gap-3 px-5 py-3.5 rounded-2xl text-white text-sm font-semibold shadow-xl ${colors[type]} max-w-xs`;
+      toast.innerHTML = `
         <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">${icons[type]}</svg>
         <span>${message}</span>
       `;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 4000);
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    /* ─── Dot Options Menu ────────────────────────────── */
+    function toggleDotMenu(menuId) {
+      const menus = document.querySelectorAll('.dot-menu');
+      menus.forEach(m => { if (m.id !== menuId) m.classList.remove('open'); });
+      document.getElementById(menuId)?.classList.toggle('open');
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.dot-menu')) {
+        document.querySelectorAll('.dot-menu').forEach(m => m.classList.remove('open'));
+      }
+    });
+
+    /* ─── Pet Action Handlers ────────────────────────── */
+    function viewPetProfile(petId) {
+      showToast(`Loading pet #${petId} profile details…`, 'info');
+    }
+
+    function editPet(petId) {
+      showToast(`Opening Edit Form for pet #${petId}…`, 'info');
+    }
+
+    function removePet(petId) {
+      if (confirm(`Are you sure you want to deregister pet #${petId}?`)) {
+        showToast(`Pet #${petId} deregistered.`, 'success');
+      }
+    }
+
+    /* ─── Populate Profile UI ────────────────────────── */
+    function populateProfile(data) {
+      if (!data) return;
+      profileData = data;
+
+      const fullName = [data.given_name, data.middle_name, data.last_name].filter(Boolean).join(' ');
+      setText('profile-full-name', fullName || 'Resident User');
+      setText('sidebar-user-name', fullName || 'Resident User');
+      setText('profile-email', data.email || '—');
+
+      const formattedPhone = data.phone_number ? (data.phone_number.startsWith('0') ? '+63 ' + data.phone_number.slice(1) : data.phone_number) : '—';
+      setText('profile-phone', formattedPhone);
+
+      const addressStr = [data.house_number, data.street, data.barangay, 'Orani, Bataan'].filter(Boolean).join(', ');
+      setText('profile-short-address', addressStr || 'Orani, Bataan');
+
+      // Update avatar initials
+      const initials = ((data.given_name?.[0] || '') + (data.last_name?.[0] || '')).toUpperCase();
+      const avatarDiv = $('user-avatar-initials');
+      if (avatarDiv && initials) {
+        avatarDiv.textContent = initials;
+      }
+      const mobAv = $('mobile-user-avatar');
+      if (mobAv && initials) {
+        mobAv.textContent = initials;
+      }
+      const profileAvatar = $('profile-avatar');
+      if (profileAvatar && initials) {
+        profileAvatar.innerHTML = `<span class="text-3xl font-black text-slate-400">${initials}</span>`;
+      }
+
+      // Verification Status Badge (email) + Verify button
+      const badge = $('verification-badge');
+      const verifyBtn = $('btn-verify-email');
+      const isEmailVerified = !!data.email_verified;
+
+      if (badge) {
+        if (isEmailVerified) {
+          badge.className = 'verified-badge shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.innerHTML = '<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Email Verified';
+        } else {
+          badge.className = 'verified-badge shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>Email Unverified';
+        }
+      }
+
+      if (verifyBtn) {
+        if (isEmailVerified) {
+          verifyBtn.classList.remove('is-visible');
+        } else {
+          verifyBtn.classList.add('is-visible');
+        }
+      }
+
+      // Account Status Badge & Suspension Banner
+      const isSuspended = (data.account_status || '').toLowerCase() === 'suspended';
+      const accBadge = $('account-status-badge');
+      const suspBanner = $('dashboard-suspension-banner');
+
+      if (accBadge) {
+        if (isSuspended) {
+          accBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300';
+          accBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Suspended';
+        } else {
+          accBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          accBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Active';
+        }
+      }
+
+      if (suspBanner) {
+        if (isSuspended) {
+          suspBanner.classList.remove('hidden');
+          setText('dashboard-suspension-reason', data.suspension_reason || 'Violation of community terms');
+        } else {
+          suspBanner.classList.add('hidden');
+        }
+      }
+
+      // ID Status Badge + Reapply button
+      const idBadge = $('id-approved-badge');
+      const reapplyBtn = $('btn-reapply');
+      const rawStatus = (
+        data.id_status ||
+        data.verification?.verification_status ||
+        data.verification_status ||
+        ''
+      ).toString().toLowerCase().trim();
+
+      const isRejected = (rawStatus === 'rejected' || (data.id_status && data.id_status.toString().toLowerCase() === 'rejected'));
+      const isVerified = !isRejected && (rawStatus === 'verified' || rawStatus === 'approved' || data.id_verified === true);
+
+      if (idBadge) {
+        if (isVerified) {
+          idBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          idBadge.innerHTML = '<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>ID Verified';
+          idBadge.onclick = () => openDetailsModal(false);
+        } else if (isRejected) {
+          idBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200 cursor-pointer hover:bg-red-100';
+          idBadge.innerHTML = '<svg class="w-3.5 h-3.5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>ID Rejected';
+          idBadge.onclick = () => openDetailsModal(true);
+        } else {
+          idBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer hover:bg-amber-100';
+          idBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>ID Pending Review';
+          idBadge.onclick = () => openDetailsModal(false);
+        }
+      }
+
+      if (reapplyBtn) {
+        if (isRejected) {
+          reapplyBtn.className = 'px-3.5 py-1 bg-blue-900 hover:bg-blue-950 text-white text-xs font-bold rounded-full shadow-xs transition-all inline-flex items-center shrink-0 cursor-pointer';
+          reapplyBtn.textContent = 'Reapply ID';
+          reapplyBtn.classList.remove('hidden');
+          reapplyBtn.style.display = 'inline-flex';
+          reapplyBtn.onclick = (e) => {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            openDetailsModal(true);
+          };
+        } else {
+          reapplyBtn.classList.add('hidden');
+          reapplyBtn.style.display = 'none';
+        }
+      }
+
+      // Update stats placeholders
+      setText('stat-reports-count', '—');
+    }
+
+    /* ─── Owned Animals Dynamic Handler ──────────────── */
+    let ownedAnimalsList = [];
+
+    async function loadOwnedAnimals() {
+      const countEl = $('stat-animals-count');
+      const token = localStorage.getItem('access_token');
+      if (!token) return;
+
+      try {
+        const res = await fetch('/api/profiling/my-animals', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (!res.ok) throw new Error('Failed to fetch owned animals');
+
+        const data = await res.json();
+        ownedAnimalsList = data.animals || [];
+
+        if (countEl) {
+          countEl.textContent = String(ownedAnimalsList.length).padStart(2, '0');
+        }
+
+        renderOwnedAnimalsGrid(ownedAnimalsList);
+      } catch (err) {
+        console.error('Error loading owned animals:', err);
+        if (countEl) countEl.textContent = '00';
+        renderOwnedAnimalsGrid([]);
+      }
+    }
+
+    function adjustImgOrientation(img) {
+      if (!img || !img.naturalWidth || !img.naturalHeight) return;
+      const container = img.closest('.pet-img-container');
+      if (!container) return;
+
+      const isPortrait = img.naturalHeight > img.naturalWidth * 1.05;
+      const isLandscape = img.naturalWidth > img.naturalHeight * 1.05;
+
+      if (isPortrait) {
+        container.style.height = '340px';
+        img.className = 'w-full h-full object-contain p-2 transition-transform duration-300 group-hover/cardimg:scale-105';
+      } else if (isLandscape) {
+        container.style.height = '210px';
+        img.className = 'w-full h-full object-contain p-2 transition-transform duration-300 group-hover/cardimg:scale-105';
+      } else {
+        container.style.height = '260px';
+        img.className = 'w-full h-full object-contain p-2 transition-transform duration-300 group-hover/cardimg:scale-105';
+      }
+    }
+
+    function adjustModalImgOrientation(img) {
+      if (!img || !img.naturalWidth || !img.naturalHeight) return;
+      const container = img.closest('#modal-img-container');
+      if (!container) return;
+
+      const isPortrait = img.naturalHeight > img.naturalWidth * 1.05;
+      const isLandscape = img.naturalWidth > img.naturalHeight * 1.05;
+
+      if (isPortrait) {
+        container.style.height = '380px';
+      } else if (isLandscape) {
+        container.style.height = '240px';
+      } else {
+        container.style.height = '300px';
+      }
+      img.className = 'max-h-full max-w-full object-contain p-3 cursor-pointer hover:scale-105 transition-transform';
+    }
+
+    function formatTagNo(rawTag, fallbackId = '') {
+      const idStr = String(fallbackId || rawTag || '').trim();
+      if (idStr && idStr.includes('-')) {
+        const prefix = idStr.split('-')[0].trim();
+        if (prefix && prefix.toLowerCase() !== '#paw' && prefix.toLowerCase() !== 'paw') {
+          return `#PAW-${prefix}`;
+        }
+      }
+      if (rawTag) {
+        const rawStr = String(rawTag).trim();
+        if (rawStr.includes('-')) {
+          const parts = rawStr.split('-');
+          if (parts[0].trim().toLowerCase() === '#paw' || parts[0].trim().toLowerCase() === 'paw') {
+            const afterPaw = parts.slice(1).join('-').trim();
+            const sub = afterPaw.includes('-') ? afterPaw.split('-')[0].trim() : afterPaw;
+            return `#PAW-${sub}`;
           }
+          return `#PAW-${parts[0].trim()}`;
+        }
+        return rawStr.startsWith('#') ? rawStr : `#PAW-${rawStr}`;
+      }
+      return idStr ? `#PAW-${idStr}` : '#PAW-Unknown';
+    }
 
-          /* ─── Dot Options Menu ────────────────────────────── */
-          function toggleDotMenu(menuId) {
-            const menus = document.querySelectorAll('.dot-menu');
-            menus.forEach(m => { if (m.id !== menuId) m.classList.remove('open'); });
-            document.getElementById(menuId)?.classList.toggle('open');
-          }
+    function renderOwnedAnimalsGrid(animals) {
+      const grid = $('pets-grid');
+      if (!grid) return;
 
-          document.addEventListener('click', e => {
-            if (!e.target.closest('.dot-menu')) {
-              document.querySelectorAll('.dot-menu').forEach(m => m.classList.remove('open'));
-            }
-          });
-
-          /* ─── Pet Action Handlers ────────────────────────── */
-          function viewPetProfile(petId) {
-            showToast(`Loading pet #${petId} profile details…`, 'info');
-          }
-
-          function editPet(petId) {
-            showToast(`Opening Edit Form for pet #${petId}…`, 'info');
-          }
-
-          function removePet(petId) {
-            if (confirm(`Are you sure you want to deregister pet #${petId}?`)) {
-              showToast(`Pet #${petId} deregistered.`, 'success');
-            }
-          }
-
-          /* ─── Populate Profile UI ────────────────────────── */
-          function populateProfile(data) {
-            if (!data) return;
-            profileData = data;
-
-            const fullName = [data.given_name, data.middle_name, data.last_name].filter(Boolean).join(' ');
-            setText('profile-full-name', fullName || 'Resident User');
-            setText('sidebar-user-name', fullName || 'Resident User');
-            setText('profile-email', data.email || '—');
-
-            const formattedPhone = data.phone_number ? (data.phone_number.startsWith('0') ? '+63 ' + data.phone_number.slice(1) : data.phone_number) : '—';
-            setText('profile-phone', formattedPhone);
-
-            const addressStr = [data.house_number, data.street, data.barangay, 'Orani, Bataan'].filter(Boolean).join(', ');
-            setText('profile-short-address', addressStr || 'Orani, Bataan');
-
-            // Update avatar initials
-            const initials = ((data.given_name?.[0] || '') + (data.last_name?.[0] || '')).toUpperCase();
-            const avatarDiv = $('user-avatar-initials');
-            if (avatarDiv && initials) {
-              avatarDiv.textContent = initials;
-            }
-            const mobAv = $('mobile-user-avatar');
-            if (mobAv && initials) {
-              mobAv.textContent = initials;
-            }
-            const profileAvatar = $('profile-avatar');
-            if (profileAvatar && initials) {
-              profileAvatar.innerHTML = `<span class="text-3xl font-black text-slate-400">${initials}</span>`;
-            }
-
-            // Verification Status Badge (email) + Verify button
-            const badge = $('verification-badge');
-            const verifyBtn = $('btn-verify-email');
-            const isEmailVerified = !!data.email_verified;
-
-            if (badge) {
-              if (isEmailVerified) {
-                badge.className = 'verified-badge shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-                badge.innerHTML = '<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Email Verified';
-              } else {
-                badge.className = 'verified-badge shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200';
-                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>Email Unverified';
-              }
-            }
-
-            if (verifyBtn) {
-              if (isEmailVerified) {
-                verifyBtn.classList.remove('is-visible');
-              } else {
-                verifyBtn.classList.add('is-visible');
-              }
-            }
-
-            // Account Status Badge & Suspension Banner
-            const isSuspended = (data.account_status || '').toLowerCase() === 'suspended';
-            const accBadge = $('account-status-badge');
-            const suspBanner = $('dashboard-suspension-banner');
-
-            if (accBadge) {
-              if (isSuspended) {
-                accBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300';
-                accBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Suspended';
-              } else {
-                accBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-                accBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Active';
-              }
-            }
-
-            if (suspBanner) {
-              if (isSuspended) {
-                suspBanner.classList.remove('hidden');
-                setText('dashboard-suspension-reason', data.suspension_reason || 'Violation of community terms');
-              } else {
-                suspBanner.classList.add('hidden');
-              }
-            }
-
-            // ID Status Badge + Reapply button
-            const idBadge = $('id-approved-badge');
-            const reapplyBtn = $('btn-reapply');
-            const rawStatus = (
-              data.id_status ||
-              data.verification?.verification_status ||
-              data.verification_status ||
-              ''
-            ).toString().toLowerCase().trim();
-
-            const isRejected = (rawStatus === 'rejected' || (data.id_status && data.id_status.toString().toLowerCase() === 'rejected'));
-            const isVerified = !isRejected && (rawStatus === 'verified' || rawStatus === 'approved' || data.id_verified === true);
-
-            if (idBadge) {
-              if (isVerified) {
-                idBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-                idBadge.innerHTML = '<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>ID Verified';
-                idBadge.onclick = () => openDetailsModal(false);
-              } else if (isRejected) {
-                idBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200 cursor-pointer hover:bg-red-100';
-                idBadge.innerHTML = '<svg class="w-3.5 h-3.5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>ID Rejected';
-                idBadge.onclick = () => openDetailsModal(true);
-              } else {
-                idBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer hover:bg-amber-100';
-                idBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>ID Pending Review';
-                idBadge.onclick = () => openDetailsModal(false);
-              }
-            }
-
-            if (reapplyBtn) {
-              if (isRejected) {
-                reapplyBtn.className = 'px-3.5 py-1 bg-blue-900 hover:bg-blue-950 text-white text-xs font-bold rounded-full shadow-xs transition-all inline-flex items-center shrink-0 cursor-pointer';
-                reapplyBtn.textContent = 'Reapply ID';
-                reapplyBtn.classList.remove('hidden');
-                reapplyBtn.style.display = 'inline-flex';
-                reapplyBtn.onclick = (e) => {
-                  if (e) { e.preventDefault(); e.stopPropagation(); }
-                  openDetailsModal(true);
-                };
-              } else {
-                reapplyBtn.classList.add('hidden');
-                reapplyBtn.style.display = 'none';
-              }
-            }
-
-            // Update stats placeholders
-            setText('stat-reports-count', '—');
-          }
-
-          /* ─── Owned Animals Dynamic Handler ──────────────── */
-          let ownedAnimalsList = [];
-
-          async function loadOwnedAnimals() {
-            const countEl = $('stat-animals-count');
-            const token = localStorage.getItem('access_token');
-            if (!token) return;
-
-            try {
-              const res = await fetch('/api/profiling/my-animals', {
-                headers: { 'Authorization': 'Bearer ' + token }
-              });
-              if (!res.ok) throw new Error('Failed to fetch owned animals');
-
-              const data = await res.json();
-              ownedAnimalsList = data.animals || [];
-
-              if (countEl) {
-                countEl.textContent = String(ownedAnimalsList.length).padStart(2, '0');
-              }
-
-              renderOwnedAnimalsGrid(ownedAnimalsList);
-            } catch (err) {
-              console.error('Error loading owned animals:', err);
-              if (countEl) countEl.textContent = '00';
-              renderOwnedAnimalsGrid([]);
-            }
-          }
-
-          function adjustImgOrientation(img) {
-            if (!img || !img.naturalWidth || !img.naturalHeight) return;
-            const container = img.closest('.pet-img-container');
-            if (!container) return;
-
-            const isPortrait = img.naturalHeight > img.naturalWidth * 1.05;
-            const isLandscape = img.naturalWidth > img.naturalHeight * 1.05;
-
-            if (isPortrait) {
-              container.style.height = '340px';
-              img.className = 'w-full h-full object-contain p-2 transition-transform duration-300 group-hover/cardimg:scale-105';
-            } else if (isLandscape) {
-              container.style.height = '210px';
-              img.className = 'w-full h-full object-contain p-2 transition-transform duration-300 group-hover/cardimg:scale-105';
-            } else {
-              container.style.height = '260px';
-              img.className = 'w-full h-full object-contain p-2 transition-transform duration-300 group-hover/cardimg:scale-105';
-            }
-          }
-
-          function adjustModalImgOrientation(img) {
-            if (!img || !img.naturalWidth || !img.naturalHeight) return;
-            const container = img.closest('#modal-img-container');
-            if (!container) return;
-
-            const isPortrait = img.naturalHeight > img.naturalWidth * 1.05;
-            const isLandscape = img.naturalWidth > img.naturalHeight * 1.05;
-
-            if (isPortrait) {
-              container.style.height = '380px';
-            } else if (isLandscape) {
-              container.style.height = '240px';
-            } else {
-              container.style.height = '300px';
-            }
-            img.className = 'max-h-full max-w-full object-contain p-3 cursor-pointer hover:scale-105 transition-transform';
-          }
-
-          function formatTagNo(rawTag, fallbackId = '') {
-            const idStr = String(fallbackId || rawTag || '').trim();
-            if (idStr && idStr.includes('-')) {
-              const prefix = idStr.split('-')[0].trim();
-              if (prefix && prefix.toLowerCase() !== '#paw' && prefix.toLowerCase() !== 'paw') {
-                return `#PAW-${prefix}`;
-              }
-            }
-            if (rawTag) {
-              const rawStr = String(rawTag).trim();
-              if (rawStr.includes('-')) {
-                const parts = rawStr.split('-');
-                if (parts[0].trim().toLowerCase() === '#paw' || parts[0].trim().toLowerCase() === 'paw') {
-                  const afterPaw = parts.slice(1).join('-').trim();
-                  const sub = afterPaw.includes('-') ? afterPaw.split('-')[0].trim() : afterPaw;
-                  return `#PAW-${sub}`;
-                }
-                return `#PAW-${parts[0].trim()}`;
-              }
-              return rawStr.startsWith('#') ? rawStr : `#PAW-${rawStr}`;
-            }
-            return idStr ? `#PAW-${idStr}` : '#PAW-Unknown';
-          }
-
-          function renderOwnedAnimalsGrid(animals) {
-            const grid = $('pets-grid');
-            if (!grid) return;
-
-            if (!animals || animals.length === 0) {
-              grid.innerHTML = `
+      if (!animals || animals.length === 0) {
+        grid.innerHTML = `
           <div class="col-span-full p-8 bg-slate-50 border border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center text-center min-h-[200px]">
             <div class="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center mb-3 text-blue-500">
               <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -1600,50 +1781,50 @@
             <p class="text-xs text-slate-500 mt-1 max-w-sm">You currently do not have any registered or redeemed animals linked to your account.</p>
           </div>
         `;
-              return;
+        return;
+      }
+
+      let html = '';
+      animals.forEach((pet) => {
+        const defaultImg = pet.animal_type === 'Cat'
+          ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&q=80'
+          : 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&q=80';
+        const imgSrc = pet.photo_url || pet.picture_of_animal || defaultImg;
+        const tagNo = formatTagNo(pet.tag_no || pet.dog_cat_no, pet.id);
+
+
+
+        let statusText = 'Owned';
+        let statusBadgeClass = 'bg-emerald-500 text-white';
+        const rawSt = (pet.status || '').toLowerCase();
+        if (['impounded', 'redeemable', 'reclaimable', 'adoptable'].includes(rawSt)) {
+          statusText = 'Impounded';
+          statusBadgeClass = 'bg-amber-500 text-white';
+        } else if (rawSt === 'awaiting_redemption') {
+          statusText = 'Awaiting Redemption';
+          statusBadgeClass = 'bg-blue-500 text-white';
+        } else if (rawSt === 'awaiting_adoption') {
+          statusText = 'Awaiting Adoption';
+          statusBadgeClass = 'bg-emerald-500 text-white';
+        } else if (rawSt === 'adopted') {
+          statusText = 'Adopted';
+        }
+
+        let resolvedAtFormatted = '—';
+        if (pet.resolved_at) {
+          try {
+            const d = new Date(pet.resolved_at);
+            if (!isNaN(d.getTime())) {
+              resolvedAtFormatted = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            } else {
+              resolvedAtFormatted = pet.resolved_at;
             }
+          } catch (_) {
+            resolvedAtFormatted = pet.resolved_at;
+          }
+        }
 
-            let html = '';
-            animals.forEach((pet) => {
-              const defaultImg = pet.animal_type === 'Cat'
-                ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&q=80'
-                : 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&q=80';
-              const imgSrc = pet.photo_url || pet.picture_of_animal || defaultImg;
-              const tagNo = formatTagNo(pet.tag_no || pet.dog_cat_no, pet.id);
-
-
-
-              let statusText = 'Owned';
-              let statusBadgeClass = 'bg-emerald-500 text-white';
-              const rawSt = (pet.status || '').toLowerCase();
-              if (['impounded', 'redeemable', 'reclaimable', 'adoptable'].includes(rawSt)) {
-                statusText = 'Impounded';
-                statusBadgeClass = 'bg-amber-500 text-white';
-              } else if (rawSt === 'awaiting_redemption') {
-                statusText = 'Awaiting Redemption';
-                statusBadgeClass = 'bg-blue-500 text-white';
-              } else if (rawSt === 'awaiting_adoption') {
-                statusText = 'Awaiting Adoption';
-                statusBadgeClass = 'bg-emerald-500 text-white';
-              } else if (rawSt === 'adopted') {
-                statusText = 'Adopted';
-              }
-
-              let resolvedAtFormatted = '—';
-              if (pet.resolved_at) {
-                try {
-                  const d = new Date(pet.resolved_at);
-                  if (!isNaN(d.getTime())) {
-                    resolvedAtFormatted = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                  } else {
-                    resolvedAtFormatted = pet.resolved_at;
-                  }
-                } catch (_) {
-                  resolvedAtFormatted = pet.resolved_at;
-                }
-              }
-
-              html += `
+        html += `
           <div class="pet-card bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow" data-pet-id="${pet.id}">
             <div>
               <div class="pet-img-container bg-slate-100 border-b border-slate-100 relative overflow-hidden flex items-center justify-center cursor-pointer group/cardimg transition-all duration-300" style="height: 260px;" onclick="if (typeof openImageLightbox === 'function') openImageLightbox('${imgSrc}')">
@@ -1682,878 +1863,878 @@
             </div>
           </div>
         `;
-            });
+      });
 
-            grid.innerHTML = html;
+      grid.innerHTML = html;
+    }
+
+    function viewOwnedAnimalDetail(petId) {
+      const pet = ownedAnimalsList.find(a => String(a.id) === String(petId));
+      if (!pet) return;
+
+      const defaultImg = pet.animal_type === 'Cat'
+        ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&q=80'
+        : 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&q=80';
+
+      const imgSrc = pet.photo_url || defaultImg;
+      const imgEl = $('modal-animal-img');
+      if (imgEl) {
+        imgEl.src = imgSrc;
+        if (imgEl.complete) {
+          adjustModalImgOrientation(imgEl);
+        }
+      }
+
+      let resolvedAtFormatted = '—';
+      if (pet.resolved_at) {
+        try {
+          const d = new Date(pet.resolved_at);
+          if (!isNaN(d.getTime())) {
+            resolvedAtFormatted = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          } else {
+            resolvedAtFormatted = pet.resolved_at;
           }
+        } catch (_) {
+          resolvedAtFormatted = pet.resolved_at;
+        }
+      }
 
-          function viewOwnedAnimalDetail(petId) {
-            const pet = ownedAnimalsList.find(a => String(a.id) === String(petId));
-            if (!pet) return;
+      setText('modal-animal-tag', formatTagNo(pet.tag_no || pet.dog_cat_no, pet.id));
+      setText('modal-animal-breed', pet.breed || pet.animal_type || 'Unknown Breed');
+      setText('modal-animal-type-sex', `${pet.animal_type || 'Dog'} • ${pet.sex || 'Unknown'}`);
+      setText('modal-animal-color', pet.primary_color || '—');
+      setText('modal-animal-barangay', pet.barangay || '—');
+      setText('modal-animal-cage', pet.cage_no || '—');
+      setText('modal-animal-owner', pet.owner_name || 'Resident Owner');
+      setText('modal-animal-status', pet.status ? (pet.status.charAt(0).toUpperCase() + pet.status.slice(1)) : 'Owned');
+      setText('modal-animal-characteristics', pet.characteristics || 'None specified.');
+      setText('modal-animal-resolved', resolvedAtFormatted);
 
-            const defaultImg = pet.animal_type === 'Cat'
-              ? 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&q=80'
-              : 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&q=80';
+      $('owned-animal-modal')?.classList.remove('hidden');
+    }
 
-            const imgSrc = pet.photo_url || defaultImg;
-            const imgEl = $('modal-animal-img');
-            if (imgEl) {
-              imgEl.src = imgSrc;
-              if (imgEl.complete) {
-                adjustModalImgOrientation(imgEl);
-              }
-            }
+    function closeOwnedAnimalModal() {
+      $('owned-animal-modal')?.classList.add('hidden');
+    }
 
-            let resolvedAtFormatted = '—';
-            if (pet.resolved_at) {
-              try {
-                const d = new Date(pet.resolved_at);
-                if (!isNaN(d.getTime())) {
-                  resolvedAtFormatted = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                } else {
-                  resolvedAtFormatted = pet.resolved_at;
-                }
-              } catch (_) {
-                resolvedAtFormatted = pet.resolved_at;
-              }
-            }
+    /* ─── Populate Details Modal ─────────────────────── */
+    function setIdImage(imgEl, placeholderEl, url) {
+      if (!imgEl || !placeholderEl) return;
+      if (url) {
+        imgEl.src = url;
+        imgEl.style.display = 'block';
+        imgEl.style.cursor = 'zoom-in';
+        imgEl.onclick = () => { if (typeof openImageLightbox === 'function') openImageLightbox(url); };
+        placeholderEl.style.display = 'none';
+      } else {
+        imgEl.style.display = 'none';
+        imgEl.removeAttribute('src');
+        imgEl.onclick = null;
+        placeholderEl.style.display = 'flex';
+      }
+    }
 
-            setText('modal-animal-tag', formatTagNo(pet.tag_no || pet.dog_cat_no, pet.id));
-            setText('modal-animal-breed', pet.breed || pet.animal_type || 'Unknown Breed');
-            setText('modal-animal-type-sex', `${pet.animal_type || 'Dog'} • ${pet.sex || 'Unknown'}`);
-            setText('modal-animal-color', pet.primary_color || '—');
-            setText('modal-animal-barangay', pet.barangay || '—');
-            setText('modal-animal-cage', pet.cage_no || '—');
-            setText('modal-animal-owner', pet.owner_name || 'Resident Owner');
-            setText('modal-animal-status', pet.status ? (pet.status.charAt(0).toUpperCase() + pet.status.slice(1)) : 'Owned');
-            setText('modal-animal-characteristics', pet.characteristics || 'None specified.');
-            setText('modal-animal-resolved', resolvedAtFormatted);
+    let verifyCooldownTimer = null;
 
-            $('owned-animal-modal')?.classList.remove('hidden');
+    async function handleVerifyEmail() {
+      const btn = $('btn-verify-email');
+      if (!btn || btn.disabled) return;
+
+      if (verifyCooldownTimer) {
+        clearInterval(verifyCooldownTimer);
+        verifyCooldownTimer = null;
+      }
+
+      const token = localStorage.getItem('access_token');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+
+      try {
+        const res = await fetch('/api/auth/resend-verification', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json',
+          },
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to send verification email');
+
+        showToast('Verification email sent! Check your inbox and spam folder.', 'success');
+        sessionStorage.setItem('awaiting_email_verification', '1');
+
+        let remaining = 60;
+        btn.textContent = `Verify (${remaining}s)`;
+        verifyCooldownTimer = setInterval(() => {
+          remaining--;
+          if (remaining <= 0) {
+            clearInterval(verifyCooldownTimer);
+            verifyCooldownTimer = null;
+            btn.disabled = false;
+            btn.textContent = 'Verify';
+          } else {
+            btn.textContent = `Verify (${remaining}s)`;
           }
+        }, 1000);
+      } catch (err) {
+        showToast(err.message || 'Could not send verification email.', 'error');
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
 
-          function closeOwnedAnimalModal() {
-            $('owned-animal-modal')?.classList.add('hidden');
+    function populateDetailsModal(data, forceReapply = false) {
+      if (!data) return;
+
+      const verif = data.verification || {};
+      const status = (data.id_status || verif.verification_status || data.verification_status || '').toLowerCase();
+      const isRejected = status === 'rejected' || forceReapply;
+      const isPendingOrVerified = (status === 'pending' || status === 'verified' || status === 'approved') && !forceReapply;
+
+      const modalBox = $('details-modal-box');
+      if (modalBox) modalBox.dataset.mode = isRejected ? 'rejected' : (isPendingOrVerified ? status : 'reapply');
+
+      setText('details-modal-title', isRejected ? 'Verification Reapplication' : 'Account Details');
+      setText('modal-given-name', data.given_name);
+      setText('modal-last-name', data.last_name);
+      setText('modal-middle-name', data.middle_name || '—');
+      setText('modal-sex', data.sex);
+
+      const formattedPhone = data.phone_number
+        ? (data.phone_number.startsWith('0') ? '+63 ' + data.phone_number.slice(1) : data.phone_number)
+        : '—';
+      setText('modal-email', data.email);
+      setText('modal-phone', formattedPhone);
+      setText('modal-house', data.house_number);
+      setText('modal-street', data.street);
+      setText('modal-barangay', data.barangay);
+
+      // Populate editable fields for reapplication mode
+      const setVal = (id, val) => { const el = $(id); if (el) el.value = val || ''; };
+      setVal('reapply-given-name', data.given_name);
+      setVal('reapply-middle-name', data.middle_name);
+      setVal('reapply-last-name', data.last_name);
+      setVal('reapply-phone', data.phone_number);
+      setVal('reapply-sex', data.sex || 'Male');
+      setVal('reapply-house', data.house_number);
+      setVal('reapply-street', data.street);
+      setVal('reapply-barangay', data.barangay);
+
+      setText('modal-id-type-text', isPendingOrVerified ? (verif.id_type || '—') : '—');
+
+      const idTypeSelect = $('modal-id-type');
+      if (idTypeSelect && isRejected) {
+        idTypeSelect.value = verif.id_type || data.id_type || '';
+        idTypeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      if (isRejected && verif.rejection_reason) {
+        setText('modal-rejection-reason', verif.rejection_reason);
+      }
+
+      if (isPendingOrVerified) {
+        setIdImage($('modal-id-front-img'), $('modal-id-front-placeholder'), verif.id_picture_front_url);
+        setIdImage($('modal-id-back-img'), $('modal-id-back-placeholder'), verif.id_picture_back_url);
+      }
+
+      if (isRejected) {
+        resetIdUploadZone('front');
+        resetIdUploadZone('back');
+      }
+    }
+
+    function resetIdUploadZone(side) {
+      const input = $(`modal-id-${side}`);
+      const zone = $(`modal-id-${side}-zone`);
+      const preview = $(`modal-id-${side}-preview`);
+      const nameEl = $(`modal-id-${side}-name`);
+
+      if (input) input.value = '';
+      if (nameEl) nameEl.textContent = 'No file chosen';
+      if (preview) {
+        preview.style.display = 'none';
+        preview.removeAttribute('src');
+      }
+      zone?.classList.remove('has-preview');
+    }
+
+    function setupIdUploadZone(side) {
+      const input = $(`modal-id-${side}`);
+      const zone = $(`modal-id-${side}-zone`);
+      const preview = $(`modal-id-${side}-preview`);
+      const nameEl = $(`modal-id-${side}-name`);
+
+      input?.addEventListener('change', () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+          if (preview) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            preview.onclick = ev => {
+              ev.stopPropagation();
+              if (typeof openImageLightbox === 'function') openImageLightbox(preview.src);
+            };
           }
-
-          /* ─── Populate Details Modal ─────────────────────── */
-          function setIdImage(imgEl, placeholderEl, url) {
-            if (!imgEl || !placeholderEl) return;
-            if (url) {
-              imgEl.src = url;
-              imgEl.style.display = 'block';
-              imgEl.style.cursor = 'zoom-in';
-              imgEl.onclick = () => { if (typeof openImageLightbox === 'function') openImageLightbox(url); };
-              placeholderEl.style.display = 'none';
-            } else {
-              imgEl.style.display = 'none';
-              imgEl.removeAttribute('src');
-              imgEl.onclick = null;
-              placeholderEl.style.display = 'flex';
-            }
-          }
-
-          let verifyCooldownTimer = null;
-
-          async function handleVerifyEmail() {
-            const btn = $('btn-verify-email');
-            if (!btn || btn.disabled) return;
-
-            if (verifyCooldownTimer) {
-              clearInterval(verifyCooldownTimer);
-              verifyCooldownTimer = null;
-            }
-
-            const token = localStorage.getItem('access_token');
-            const originalText = btn.textContent;
-            btn.disabled = true;
-            btn.textContent = 'Sending…';
-
-            try {
-              const res = await fetch('/api/auth/resend-verification', {
-                method: 'POST',
-                headers: {
-                  'Authorization': 'Bearer ' + token,
-                  'Content-Type': 'application/json',
-                },
-              });
-              const result = await res.json();
-              if (!res.ok) throw new Error(result.error || 'Failed to send verification email');
-
-              showToast('Verification email sent! Check your inbox and spam folder.', 'success');
-              sessionStorage.setItem('awaiting_email_verification', '1');
-
-              let remaining = 60;
-              btn.textContent = `Verify (${remaining}s)`;
-              verifyCooldownTimer = setInterval(() => {
-                remaining--;
-                if (remaining <= 0) {
-                  clearInterval(verifyCooldownTimer);
-                  verifyCooldownTimer = null;
-                  btn.disabled = false;
-                  btn.textContent = 'Verify';
-                } else {
-                  btn.textContent = `Verify (${remaining}s)`;
-                }
-              }, 1000);
-            } catch (err) {
-              showToast(err.message || 'Could not send verification email.', 'error');
-              btn.disabled = false;
-              btn.textContent = originalText;
-            }
-          }
-
-          function populateDetailsModal(data, forceReapply = false) {
-            if (!data) return;
-
-            const verif = data.verification || {};
-            const status = (data.id_status || verif.verification_status || data.verification_status || '').toLowerCase();
-            const isRejected = status === 'rejected' || forceReapply;
-            const isPendingOrVerified = (status === 'pending' || status === 'verified' || status === 'approved') && !forceReapply;
-
-            const modalBox = $('details-modal-box');
-            if (modalBox) modalBox.dataset.mode = isRejected ? 'rejected' : (isPendingOrVerified ? status : 'reapply');
-
-            setText('details-modal-title', isRejected ? 'Verification Reapplication' : 'Account Details');
-            setText('modal-given-name', data.given_name);
-            setText('modal-last-name', data.last_name);
-            setText('modal-middle-name', data.middle_name || '—');
-            setText('modal-sex', data.sex);
-
-            const formattedPhone = data.phone_number
-              ? (data.phone_number.startsWith('0') ? '+63 ' + data.phone_number.slice(1) : data.phone_number)
-              : '—';
-            setText('modal-email', data.email);
-            setText('modal-phone', formattedPhone);
-            setText('modal-house', data.house_number);
-            setText('modal-street', data.street);
-            setText('modal-barangay', data.barangay);
-
-            // Populate editable fields for reapplication mode
-            const setVal = (id, val) => { const el = $(id); if (el) el.value = val || ''; };
-            setVal('reapply-given-name', data.given_name);
-            setVal('reapply-middle-name', data.middle_name);
-            setVal('reapply-last-name', data.last_name);
-            setVal('reapply-phone', data.phone_number);
-            setVal('reapply-sex', data.sex || 'Male');
-            setVal('reapply-house', data.house_number);
-            setVal('reapply-street', data.street);
-            setVal('reapply-barangay', data.barangay);
-
-            setText('modal-id-type-text', isPendingOrVerified ? (verif.id_type || '—') : '—');
-
-            const idTypeSelect = $('modal-id-type');
-            if (idTypeSelect && isRejected) {
-              idTypeSelect.value = verif.id_type || data.id_type || '';
-              idTypeSelect.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-
-            if (isRejected && verif.rejection_reason) {
-              setText('modal-rejection-reason', verif.rejection_reason);
-            }
-
-            if (isPendingOrVerified) {
-              setIdImage($('modal-id-front-img'), $('modal-id-front-placeholder'), verif.id_picture_front_url);
-              setIdImage($('modal-id-back-img'), $('modal-id-back-placeholder'), verif.id_picture_back_url);
-            }
-
-            if (isRejected) {
-              resetIdUploadZone('front');
-              resetIdUploadZone('back');
-            }
-          }
-
-          function resetIdUploadZone(side) {
-            const input = $(`modal-id-${side}`);
-            const zone = $(`modal-id-${side}-zone`);
-            const preview = $(`modal-id-${side}-preview`);
-            const nameEl = $(`modal-id-${side}-name`);
-
-            if (input) input.value = '';
-            if (nameEl) nameEl.textContent = 'No file chosen';
-            if (preview) {
-              preview.style.display = 'none';
-              preview.removeAttribute('src');
-            }
-            zone?.classList.remove('has-preview');
-          }
-
-          function setupIdUploadZone(side) {
-            const input = $(`modal-id-${side}`);
-            const zone = $(`modal-id-${side}-zone`);
-            const preview = $(`modal-id-${side}-preview`);
-            const nameEl = $(`modal-id-${side}-name`);
-
-            input?.addEventListener('change', () => {
-              const file = input.files?.[0];
-              if (!file) return;
-              const reader = new FileReader();
-              reader.onload = e => {
-                if (preview) {
-                  preview.src = e.target.result;
-                  preview.style.display = 'block';
-                  preview.onclick = ev => {
-                    ev.stopPropagation();
-                    if (typeof openImageLightbox === 'function') openImageLightbox(preview.src);
-                  };
-                }
-                zone?.classList.add('has-preview');
-                if (nameEl) nameEl.textContent = file.name;
-              };
-              reader.readAsDataURL(file);
-            });
-          }
-
-          /* ─── File & Camera Triggers for ID Reapplication ──── */
-          let cameraStream = null;
-          let currentCameraTargetId = null;
-          let isCameraInitializing = false;
-
-          window.triggerFileUpload = function(inputId, captureMode, event) {
-            if (event) { event.stopPropagation(); }
-            const input = document.getElementById(inputId);
-            if (!input) return;
-            if (captureMode) {
-              input.setAttribute('capture', captureMode);
-            } else {
-              input.removeAttribute('capture');
-            }
-            input.click();
-          };
-
-          window.triggerLiveCamera = async function(targetId, title, e) {
-            if (e) { e.preventDefault(); e.stopPropagation(); }
-            if (isCameraInitializing) return;
-            isCameraInitializing = true;
-
-            currentCameraTargetId = targetId;
-            const labelEl = $('camera-modal-title');
-            if (labelEl) labelEl.textContent = title || 'Take Live ID Photo';
-
-            const cameraModalOverlay = $('camera-modal-overlay');
-            const cameraVideo = $('camera-video');
-            const cameraSpinner = $('camera-loading-spinner');
-
-            if (cameraModalOverlay) cameraModalOverlay.classList.remove('hidden');
-            if (cameraSpinner) cameraSpinner.classList.remove('hidden');
-
-            try {
-              if (cameraStream) {
-                cameraStream.getTracks().forEach(track => track.stop());
-              }
-
-              const isBack = targetId.includes('back');
-              const idealMode = isBack ? { ideal: 'environment' } : { ideal: 'user' };
-
-              try {
-                cameraStream = await navigator.mediaDevices.getUserMedia({
-                  video: { facingMode: idealMode, width: { ideal: 1280 }, height: { ideal: 720 } },
-                  audio: false
-                });
-              } catch (firstErr) {
-                cameraStream = await navigator.mediaDevices.getUserMedia({
-                  video: true,
-                  audio: false
-                });
-              }
-
-              if (cameraVideo) {
-                cameraVideo.srcObject = cameraStream;
-                await cameraVideo.play();
-              }
-              if (cameraSpinner) cameraSpinner.classList.add('hidden');
-            } catch (err) {
-              console.warn('[Camera] Fallback to file input:', err);
-              closeLiveCamera();
-              const fallbackInput = $(`${targetId}_camera`) || $(targetId);
-              if (fallbackInput) fallbackInput.click();
-            } finally {
-              isCameraInitializing = false;
-            }
-          };
-
-          window.closeLiveCamera = function(e) {
-            if (e) { e.preventDefault(); e.stopPropagation(); }
-            isCameraInitializing = false;
-            if (cameraStream) {
-              cameraStream.getTracks().forEach(track => track.stop());
-              cameraStream = null;
-            }
-            const cameraVideo = $('camera-video');
-            const cameraModalOverlay = $('camera-modal-overlay');
-            if (cameraVideo) cameraVideo.srcObject = null;
-            if (cameraModalOverlay) cameraModalOverlay.classList.add('hidden');
-            currentCameraTargetId = null;
-          };
-
-          window.captureCameraSnapshot = function(e) {
-            if (e) { e.preventDefault(); e.stopPropagation(); }
-            const cameraVideo = $('camera-video');
-            const cameraCanvas = $('camera-canvas');
-            if (!cameraVideo || !cameraCanvas || !currentCameraTargetId) return;
-
-            const rawW = cameraVideo.videoWidth || 640;
-            const rawH = cameraVideo.videoHeight || 480;
-            const containerW = cameraVideo.clientWidth || rawW;
-            const containerH = cameraVideo.clientHeight || rawH;
-            const containerAspect = containerW / containerH;
-            const videoAspect = rawW / rawH;
-
-            let sourceX = 0, sourceY = 0, sourceWidth = rawW, sourceHeight = rawH;
-
-            if (videoAspect > containerAspect) {
-              sourceWidth = rawH * containerAspect;
-              sourceX = (rawW - sourceWidth) / 2;
-            } else {
-              sourceHeight = rawW / containerAspect;
-              sourceY = (rawH - sourceHeight) / 2;
-            }
-
-            cameraCanvas.width = sourceWidth;
-            cameraCanvas.height = sourceHeight;
-            const ctx = cameraCanvas.getContext('2d');
-            ctx.drawImage(cameraVideo, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight);
-
-            const dataUrl = cameraCanvas.toDataURL('image/jpeg', 0.85);
-            const arr = dataUrl.split(',');
-            const mime = arr[0].match(/:(.*?);/)[1];
-            const bstr = atob(arr[1]);
-            let n = bstr.length;
-            const u8arr = new Uint8Array(n);
-            while (n--) {
-              u8arr[n] = bstr.charCodeAt(n);
-            }
-            const file = new File([u8arr], `${currentCameraTargetId}_${Date.now()}.jpg`, { type: mime });
-
-            const targetInput = $(currentCameraTargetId);
-            if (targetInput) {
-              try {
-                const dt = new DataTransfer();
-                dt.items.add(file);
-                targetInput.files = dt.files;
-              } catch (_) {}
-
-              const side = currentCameraTargetId.includes('front') ? 'front' : 'back';
-              const zone = $(`modal-id-${side}-zone`);
-              const preview = $(`modal-id-${side}-preview`);
-              const nameEl = $(`modal-id-${side}-name`);
-
-              if (preview) {
-                preview.src = dataUrl;
-                preview.style.display = 'block';
-              }
-              zone?.classList.add('has-preview');
-              if (nameEl) nameEl.textContent = file.name;
-            }
-
-            closeLiveCamera();
-          };
-
-          window.removeSelectedFile = function(inputId, e) {
-            if (e) { e.preventDefault(); e.stopPropagation(); }
-            const input = $(inputId);
-            if (input) input.value = '';
-
-            const side = inputId.includes('front') ? 'front' : 'back';
-            const zone = $(`modal-id-${side}-zone`);
-            const preview = $(`modal-id-${side}-preview`);
-            const nameEl = $(`modal-id-${side}-name`);
-
-            zone?.classList.remove('has-preview');
-            if (preview) {
-              preview.style.display = 'none';
-              preview.removeAttribute('src');
-            }
-            if (nameEl) nameEl.textContent = 'No file chosen';
-          };
-
-          async function submitReapplication() {
-            const btn = $('modal-submit-reapply');
-            const givenName = $('reapply-given-name')?.value.trim();
-            const middleName = $('reapply-middle-name')?.value.trim();
-            const lastName = $('reapply-last-name')?.value.trim();
-            const sex = $('reapply-sex')?.value;
-            const phoneNumber = $('reapply-phone')?.value.trim();
-            const houseNumber = $('reapply-house')?.value.trim();
-            const street = $('reapply-street')?.value.trim();
-            const barangay = $('reapply-barangay')?.value;
-            const idType = $('modal-id-type')?.value;
-            const frontFile = $('modal-id-front')?.files?.[0];
-            const backFile = $('modal-id-back')?.files?.[0];
-
-            if (!givenName || !lastName || !sex || !phoneNumber || !street || !barangay) {
-              showToast('Please fill in all required personal information fields.', 'error');
-              return;
-            }
-
-            if (!idType) {
-              showToast('Please select a valid ID type.', 'error');
-              return;
-            }
-            if (!frontFile || !backFile) {
-              showToast('Please upload both front and back ID photos.', 'error');
-              return;
-            }
-
-            const originalText = btn.textContent;
-            btn.textContent = 'Submitting…';
-            btn.disabled = true;
-
-            try {
-              const token = localStorage.getItem('access_token');
-              const formData = new FormData();
-              formData.append('given_name', givenName);
-              formData.append('middle_name', middleName);
-              formData.append('last_name', lastName);
-              formData.append('sex', sex);
-              formData.append('phone_number', phoneNumber);
-              formData.append('house_number', houseNumber);
-              formData.append('street', street);
-              formData.append('barangay', barangay);
-              formData.append('id_type', idType);
-              formData.append('id_front', frontFile);
-              formData.append('id_back', backFile);
-
-              const res = await fetch('/api/auth/reapply-verification', {
-                method: 'POST',
-                headers: { 'Authorization': 'Bearer ' + token },
-                body: formData,
-              });
-
-              const result = await res.json();
-              if (!res.ok) throw new Error(result.error || 'Failed to submit reapplication');
-
-              showToast(result.message || 'Verification resubmitted successfully.', 'success');
-              closeDetailsModal();
-
-              profileData = {
-                ...profileData,
-                given_name: givenName,
-                middle_name: middleName,
-                last_name: lastName,
-                sex,
-                phone_number: phoneNumber,
-                house_number: houseNumber,
-                street,
-                barangay,
-                id_status: 'pending',
-                id_type: idType,
-              };
-
-              if (profileData.verification) {
-                profileData.verification.verification_status = 'pending';
-                profileData.verification.id_type = idType;
-                profileData.verification.rejection_reason = null;
-              }
-
-              try {
-                const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
-                localStorage.setItem('user', JSON.stringify({
-                  ...storedUser,
-                  name: `${givenName} ${lastName}`.trim(),
-                  given_name: givenName,
-                  last_name: lastName,
-                  middle_name: middleName,
-                  sex,
-                  phone_number: phoneNumber,
-                  house_number: houseNumber,
-                  street,
-                  barangay,
-                  id_type: idType,
-                }));
-              } catch (_) {}
-
-              populateProfile(profileData);
-
-              if (window.SmartRefresh) {
-                window.SmartRefresh.notify('verifications', { action: 'reapply' });
-                window.SmartRefresh.notify('users', { action: 'reapply' });
-              }
-            } catch (err) {
-              console.error('Reapplication error:', err);
-              showToast(err.message || 'Failed to submit. Please try again.', 'error');
-            } finally {
-              btn.textContent = originalText;
-              btn.disabled = false;
-            }
-          }
-
-          /* ─── Populate Edit Form ─────────────────────────── */
-          function populateEditForm(data) {
-            if (!data) return;
-            const setVal = (id, val) => { const el = $(id); if (el) el.value = val || ''; };
-            setVal('edit-given-name', data.given_name);
-            setVal('edit-last-name', data.last_name);
-            setVal('edit-middle-name', data.middle_name);
-            setVal('edit-sex', data.sex);
-            setVal('edit-phone', data.phone_number);
-            setVal('edit-email', data.email);
-            setVal('edit-house', data.house_number);
-            setVal('edit-street', data.street);
-            setVal('edit-barangay', data.barangay);
-          }
-
-          /* ─── Load Session & Profile Data ─────────────────── */
-          async function initSession() {
-            const token = localStorage.getItem('access_token');
-
-            if (!token) {
-              window.location.href = '../login.html';
-              return;
-            }
-
-            // Check if user is Resident
-            const localUser = JSON.parse(localStorage.getItem('user') || '{}');
-            const roleLower = (localUser.role || '').toLowerCase();
-            if (roleLower !== 'resident') {
-              if (roleLower === 'admin' || roleLower === 'staff') {
-                window.location.href = '../admin/report-management.html';
-                return;
-              } else if (roleLower === 'dog catcher') {
-                window.location.href = '../dashboard/catcher-dashboard.html';
-                return;
-              }
-            }
-
-            // Load full profile from Supabase via API
-            try {
-              const res = await fetch('/api/auth/me', {
-                headers: { 'Authorization': 'Bearer ' + token }
-              });
-              if (!res.ok) throw new Error('Failed to load profile');
-              const { user } = await res.json();
-
-              profileData = {
-                ...user,
-                email_verified: !!user.email_verified,
-                id_verified: !!user.id_verified,
-                id_status: user.id_status || user.verification_status || null,
-              };
-
-              // Also fetch ID verification status
-              try {
-                const statusRes = await fetch('/api/auth/status', {
-                  headers: { 'Authorization': 'Bearer ' + token }
-                });
-                if (statusRes.ok) {
-                  const statusData = await statusRes.json();
-                  profileData.id_status = (
-                    statusData.verification?.verification_status ||
-                    statusData.user?.id_status ||
-                    statusData.id_status ||
-                    statusData.verification_status ||
-                    profileData.id_status
-                  );
-                  profileData.verification = statusData.verification || null;
-                }
-              } catch (_) { /* silently ignore */ }
-
-              populateProfile(profileData);
-              await loadOwnedAnimals();
-              checkFreezeStatusForDashboard();
-
-              if (profileData.is_verified && sessionStorage.getItem('awaiting_email_verification') === '1') {
-                if (typeof showEmailVerifiedSuccessModal === 'function') showEmailVerifiedSuccessModal();
-              }
-
-              if (window.location.search.includes('action=reapply')) {
-                openDetailsModal(true);
-              }
-            } catch (err) {
-              console.error('Session load error:', err);
-              showToast('Failed to load profile. Please log in again.', 'error');
-              setTimeout(() => window.location.href = '../login.html', 2000);
-            }
-          }
-
-          /* ─── Modal Controls ─────────────────────────────── */
-          async function openDetailsModal(forceReapply = false) {
-            try {
-              const token = localStorage.getItem('access_token');
-              const statusRes = await fetch('/api/auth/status', {
-                headers: { 'Authorization': 'Bearer ' + token }
-              });
-              if (statusRes.ok) {
-                const statusData = await statusRes.json();
-                profileData.id_status = statusData.verification?.verification_status || null;
-                profileData.verification = statusData.verification || null;
-              }
-            } catch (_) { /* use cached data */ }
-            populateDetailsModal(profileData, forceReapply);
-            $('details-modal').classList.remove('hidden');
-          }
-          function closeDetailsModal() {
-            $('details-modal').classList.add('hidden');
-          }
-          function openEditModal() {
-            populateEditForm(profileData);
-            $('edit-modal').classList.remove('hidden');
-          }
-          function closeEditModal() {
-            $('edit-modal').classList.add('hidden');
-          }
-
-          /* ─── Change Password Modal ─────────────────────────── */
-          function togglePasswordVisibility(inputId, buttonEl) {
-            const input = $(inputId);
-            if (!input) return;
-            const isPassword = input.type === 'password';
-            input.type = isPassword ? 'text' : 'password';
-            const closedIcon = buttonEl?.querySelector('.eye-closed-icon');
-            const openIcon = buttonEl?.querySelector('.eye-open-icon');
-            if (closedIcon && openIcon) {
-              if (isPassword) {
-                closedIcon.classList.add('hidden');
-                openIcon.classList.remove('hidden');
-              } else {
-                closedIcon.classList.remove('hidden');
-                openIcon.classList.add('hidden');
-              }
-            }
-          }
-
-          function resetPasswordToggles() {
-            ['current-password', 'new-password', 'confirm-password'].forEach(id => {
-              const input = $(id);
-              if (input) input.type = 'password';
-            });
-            document.querySelectorAll('#change-password-form .eye-closed-icon').forEach(el => el.classList.remove('hidden'));
-            document.querySelectorAll('#change-password-form .eye-open-icon').forEach(el => el.classList.add('hidden'));
-          }
-
-          function openChangePasswordModal() {
-            $('change-password-form')?.reset();
-            resetPasswordToggles();
-            $('change-password-modal')?.classList.remove('hidden');
-          }
-          function closeChangePasswordModal() {
-            $('change-password-modal')?.classList.add('hidden');
-            resetPasswordToggles();
-          }
-
-          async function handleChangePassword() {
-            const btn = $('save-change-password-btn');
-            if (!btn || btn.disabled) return;
-
-            const currentPassword = $('current-password')?.value || '';
-            const newPassword = $('new-password')?.value || '';
-            const confirmPassword = $('confirm-password')?.value || '';
-
-            if (!currentPassword) {
-              showToast('Please enter your current password.', 'error');
-              $('current-password')?.focus();
-              return;
-            }
-            if (currentPassword.length > 40) {
-              showToast('Current password cannot exceed 40 characters.', 'error');
-              return;
-            }
-            if (!newPassword) {
-              showToast('Please enter your new password.', 'error');
-              $('new-password')?.focus();
-              return;
-            }
-            if (newPassword === currentPassword) {
-              showToast('New password must be different from current password.', 'error');
-              $('new-password')?.focus();
-              return;
-            }
-            if (newPassword.length < 8) {
-              showToast('New password must be at least 8 characters.', 'error');
-              $('new-password')?.focus();
-              return;
-            }
-            if (newPassword.length > 23) {
-              showToast('New password cannot exceed 23 characters.', 'error');
-              return;
-            }
-            if (!confirmPassword) {
-              showToast('Please confirm your new password.', 'error');
-              $('confirm-password')?.focus();
-              return;
-            }
-            if (newPassword !== confirmPassword) {
-              showToast('New passwords do not match.', 'error');
-              $('confirm-password')?.focus();
-              return;
-            }
-
-            const token = localStorage.getItem('access_token');
-            if (!token) {
-              showToast('Session expired. Please log in again.', 'error');
-              return;
-            }
-
-            const originalText = btn.textContent;
-            btn.textContent = 'Saving…';
-            btn.disabled = true;
-
-            try {
-              const res = await fetch('/api/auth/change-password', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': 'Bearer ' + token
-                },
-                body: JSON.stringify({ current_password: currentPassword, new_password: newPassword })
-              });
-
-              const result = await res.json().catch(() => ({}));
-              if (!res.ok) throw new Error(result.error || 'Failed to change password');
-
-              showToast(result.message || 'Password changed successfully.', 'success');
-              closeChangePasswordModal();
-            } catch (err) {
-              console.error('Change password error:', err);
-              showToast(err.message || 'Failed to change password. Please check your current password.', 'error');
-            } finally {
-              btn.textContent = originalText;
-              btn.disabled = false;
-            }
-          }
-
-          /* ─── Sign Out ────────────────────────────────────── */
-          async function handleSignOut() {
-            // Stop heartbeat before logout to prevent presence re-recording race
-            if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
-            try {
-              const token = localStorage.getItem('access_token');
-              const userRaw = localStorage.getItem('user');
-              let userId = null;
-              if (userRaw) { try { userId = JSON.parse(userRaw).user_id; } catch (_) {} }
-              await fetch('/api/auth/logout', {
-                method: 'POST',
-                headers: {
-                  'Authorization': 'Bearer ' + token,
-                  'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ user_id: userId })
-              });
-            } catch (_) { }
-            // Broadcast user logout so manage-users admin tab updates instantly
-            if (window.SmartRefresh) window.SmartRefresh.notify('users', { action: 'logout' });
-            localStorage.clear();
-            sessionStorage.clear();
-            window.location.href = '../login.html';
-          }
-
-          /* ─── Page Init ───────────────────────────────────── */
-          document.addEventListener('DOMContentLoaded', () => {
-            initSession();
-
-            // Smart Auto-Refresh Subscription
-            if (window.SmartRefresh) {
-              window.SmartRefresh.subscribe(['users', 'settings'], () => {
-                if (typeof initSession === 'function') initSession();
-              });
-            }
-
-            // Bind events
-            $('btn-view-details')?.addEventListener('click', openDetailsModal);
-
-            $('btn-reapply')?.addEventListener('click', openDetailsModal);
-            $('btn-verify-email')?.addEventListener('click', handleVerifyEmail);
-            $('close-details-modal')?.addEventListener('click', closeDetailsModal);
-            $('details-modal-overlay')?.addEventListener('click', closeDetailsModal);
-            $('modal-submit-reapply')?.addEventListener('click', submitReapplication);
-            $('btn-change-password-modal')?.addEventListener('click', openChangePasswordModal);
-
-            setupIdUploadZone('front');
-            setupIdUploadZone('back');
-
-            $('close-edit-modal')?.addEventListener('click', closeEditModal);
-            $('edit-modal-overlay')?.addEventListener('click', closeEditModal);
-            $('cancel-edit-btn')?.addEventListener('click', closeEditModal);
-
-            $('save-profile-btn')?.addEventListener('click', saveProfile);
-
-            // Save profile function
-            async function saveProfile() {
-              const btn = $('save-profile-btn');
-              const originalText = btn.textContent;
-              btn.textContent = 'Saving…';
-              btn.disabled = true;
-
-              try {
-                const token = localStorage.getItem('access_token');
-                const formData = {
-                  given_name: $('edit-given-name').value,
-                  last_name: $('edit-last-name').value,
-                  middle_name: $('edit-middle-name').value,
-                  sex: $('edit-sex').value,
-                  phone_number: $('edit-phone').value,
-                  email: $('edit-email').value,
-                  house_number: $('edit-house').value,
-                  street: $('edit-street').value,
-                  barangay: $('edit-barangay').value,
-                };
-
-                const res = await fetch('/api/auth/me', {
-                  method: 'PATCH',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token
-                  },
-                  body: JSON.stringify(formData)
-                });
-
-                const result = await res.json();
-                if (!res.ok) throw new Error(result.error || 'Failed to update profile');
-
-                showToast('Profile updated successfully.', 'success');
-                closeEditModal();
-
-                // Update local profile data
-                profileData = { ...profileData, ...formData };
-                populateProfile(profileData);
-              } catch (err) {
-                console.error('Save profile error:', err);
-                showToast(err.message || 'Failed to update profile. Please try again.', 'error');
-              } finally {
-                btn.textContent = originalText;
-                btn.disabled = false;
-              }
-            }
-
-            // Change password modal
-            $('close-change-password-modal')?.addEventListener('click', closeChangePasswordModal);
-            $('change-password-modal-overlay')?.addEventListener('click', closeChangePasswordModal);
-            $('cancel-change-password-btn')?.addEventListener('click', closeChangePasswordModal);
-            $('close-change-password-modal')?.addEventListener('click', closeChangePasswordModal);
-            $('change-password-modal-overlay')?.addEventListener('click', closeChangePasswordModal);
-            $('cancel-change-password-btn')?.addEventListener('click', closeChangePasswordModal);
-            $('save-change-password-btn')?.addEventListener('click', handleChangePassword);
-
-            // Mobile Sidebar sliding drawer toggle logic
-            const mobileToggle = $('mobile-sidebar-toggle');
-            const mobileClose = $('mobile-sidebar-close');
-            const sideBackdrop = $('sidebar-backdrop');
-            const appSidebar = $('app-sidebar');
-
-            if (sideBackdrop && appSidebar) {
-              const toggleMobileMenu = (open) => {
-                if (open) {
-                  appSidebar.classList.add('mobile-open');
-                  sideBackdrop.classList.add('show');
-                } else {
-                  appSidebar.classList.remove('mobile-open');
-                  sideBackdrop.classList.remove('show');
-                }
-              };
-
-              mobileToggle?.addEventListener('click', () => toggleMobileMenu(true));
-              mobileClose?.addEventListener('click', () => toggleMobileMenu(false));
-              sideBackdrop.addEventListener('click', () => toggleMobileMenu(false));
-            }
+          zone?.classList.add('has-preview');
+          if (nameEl) nameEl.textContent = file.name;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* ─── File & Camera Triggers for ID Reapplication ──── */
+    let cameraStream = null;
+    let currentCameraTargetId = null;
+    let isCameraInitializing = false;
+
+    window.triggerFileUpload = function (inputId, captureMode, event) {
+      if (event) { event.stopPropagation(); }
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      if (captureMode) {
+        input.setAttribute('capture', captureMode);
+      } else {
+        input.removeAttribute('capture');
+      }
+      input.click();
+    };
+
+    window.triggerLiveCamera = async function (targetId, title, e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      if (isCameraInitializing) return;
+      isCameraInitializing = true;
+
+      currentCameraTargetId = targetId;
+      const labelEl = $('camera-modal-title');
+      if (labelEl) labelEl.textContent = title || 'Take Live ID Photo';
+
+      const cameraModalOverlay = $('camera-modal-overlay');
+      const cameraVideo = $('camera-video');
+      const cameraSpinner = $('camera-loading-spinner');
+
+      if (cameraModalOverlay) cameraModalOverlay.classList.remove('hidden');
+      if (cameraSpinner) cameraSpinner.classList.remove('hidden');
+
+      try {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(track => track.stop());
+        }
+
+        const isBack = targetId.includes('back');
+        const idealMode = isBack ? { ideal: 'environment' } : { ideal: 'user' };
+
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: idealMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
           });
-        </script>
+        } catch (firstErr) {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false
+          });
+        }
 
-        <script src="../../src/js/custom-select.js"></script>
-        <script src="../../src/js/smart-refresh.js"></script>
-        <script src="../../src/js/email-verify-prompt.js"></script>
-        <script src="../../src/js/email-verified-modal.js"></script>
-        <script src="../../src/js/image-lightbox.js"></script>
-        <script src="../../src/js/sidebar.js"></script>
+        if (cameraVideo) {
+          cameraVideo.srcObject = cameraStream;
+          await cameraVideo.play();
+        }
+        if (cameraSpinner) cameraSpinner.classList.add('hidden');
+      } catch (err) {
+        console.warn('[Camera] Fallback to file input:', err);
+        closeLiveCamera();
+        const fallbackInput = $(`${targetId}_camera`) || $(targetId);
+        if (fallbackInput) fallbackInput.click();
+      } finally {
+        isCameraInitializing = false;
+      }
+    };
+
+    window.closeLiveCamera = function (e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      isCameraInitializing = false;
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+      const cameraVideo = $('camera-video');
+      const cameraModalOverlay = $('camera-modal-overlay');
+      if (cameraVideo) cameraVideo.srcObject = null;
+      if (cameraModalOverlay) cameraModalOverlay.classList.add('hidden');
+      currentCameraTargetId = null;
+    };
+
+    window.captureCameraSnapshot = function (e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      const cameraVideo = $('camera-video');
+      const cameraCanvas = $('camera-canvas');
+      if (!cameraVideo || !cameraCanvas || !currentCameraTargetId) return;
+
+      const rawW = cameraVideo.videoWidth || 640;
+      const rawH = cameraVideo.videoHeight || 480;
+      const containerW = cameraVideo.clientWidth || rawW;
+      const containerH = cameraVideo.clientHeight || rawH;
+      const containerAspect = containerW / containerH;
+      const videoAspect = rawW / rawH;
+
+      let sourceX = 0, sourceY = 0, sourceWidth = rawW, sourceHeight = rawH;
+
+      if (videoAspect > containerAspect) {
+        sourceWidth = rawH * containerAspect;
+        sourceX = (rawW - sourceWidth) / 2;
+      } else {
+        sourceHeight = rawW / containerAspect;
+        sourceY = (rawH - sourceHeight) / 2;
+      }
+
+      cameraCanvas.width = sourceWidth;
+      cameraCanvas.height = sourceHeight;
+      const ctx = cameraCanvas.getContext('2d');
+      ctx.drawImage(cameraVideo, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight);
+
+      const dataUrl = cameraCanvas.toDataURL('image/jpeg', 0.85);
+      const arr = dataUrl.split(',');
+      const mime = arr[0].match(/:(.*?);/)[1];
+      const bstr = atob(arr[1]);
+      let n = bstr.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) {
+        u8arr[n] = bstr.charCodeAt(n);
+      }
+      const file = new File([u8arr], `${currentCameraTargetId}_${Date.now()}.jpg`, { type: mime });
+
+      const targetInput = $(currentCameraTargetId);
+      if (targetInput) {
+        try {
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          targetInput.files = dt.files;
+        } catch (_) { }
+
+        const side = currentCameraTargetId.includes('front') ? 'front' : 'back';
+        const zone = $(`modal-id-${side}-zone`);
+        const preview = $(`modal-id-${side}-preview`);
+        const nameEl = $(`modal-id-${side}-name`);
+
+        if (preview) {
+          preview.src = dataUrl;
+          preview.style.display = 'block';
+        }
+        zone?.classList.add('has-preview');
+        if (nameEl) nameEl.textContent = file.name;
+      }
+
+      closeLiveCamera();
+    };
+
+    window.removeSelectedFile = function (inputId, e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      const input = $(inputId);
+      if (input) input.value = '';
+
+      const side = inputId.includes('front') ? 'front' : 'back';
+      const zone = $(`modal-id-${side}-zone`);
+      const preview = $(`modal-id-${side}-preview`);
+      const nameEl = $(`modal-id-${side}-name`);
+
+      zone?.classList.remove('has-preview');
+      if (preview) {
+        preview.style.display = 'none';
+        preview.removeAttribute('src');
+      }
+      if (nameEl) nameEl.textContent = 'No file chosen';
+    };
+
+    async function submitReapplication() {
+      const btn = $('modal-submit-reapply');
+      const givenName = $('reapply-given-name')?.value.trim();
+      const middleName = $('reapply-middle-name')?.value.trim();
+      const lastName = $('reapply-last-name')?.value.trim();
+      const sex = $('reapply-sex')?.value;
+      const phoneNumber = $('reapply-phone')?.value.trim();
+      const houseNumber = $('reapply-house')?.value.trim();
+      const street = $('reapply-street')?.value.trim();
+      const barangay = $('reapply-barangay')?.value;
+      const idType = $('modal-id-type')?.value;
+      const frontFile = $('modal-id-front')?.files?.[0];
+      const backFile = $('modal-id-back')?.files?.[0];
+
+      if (!givenName || !lastName || !sex || !phoneNumber || !street || !barangay) {
+        showToast('Please fill in all required personal information fields.', 'error');
+        return;
+      }
+
+      if (!idType) {
+        showToast('Please select a valid ID type.', 'error');
+        return;
+      }
+      if (!frontFile || !backFile) {
+        showToast('Please upload both front and back ID photos.', 'error');
+        return;
+      }
+
+      const originalText = btn.textContent;
+      btn.textContent = 'Submitting…';
+      btn.disabled = true;
+
+      try {
+        const token = localStorage.getItem('access_token');
+        const formData = new FormData();
+        formData.append('given_name', givenName);
+        formData.append('middle_name', middleName);
+        formData.append('last_name', lastName);
+        formData.append('sex', sex);
+        formData.append('phone_number', phoneNumber);
+        formData.append('house_number', houseNumber);
+        formData.append('street', street);
+        formData.append('barangay', barangay);
+        formData.append('id_type', idType);
+        formData.append('id_front', frontFile);
+        formData.append('id_back', backFile);
+
+        const res = await fetch('/api/auth/reapply-verification', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + token },
+          body: formData,
+        });
+
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to submit reapplication');
+
+        showToast(result.message || 'Verification resubmitted successfully.', 'success');
+        closeDetailsModal();
+
+        profileData = {
+          ...profileData,
+          given_name: givenName,
+          middle_name: middleName,
+          last_name: lastName,
+          sex,
+          phone_number: phoneNumber,
+          house_number: houseNumber,
+          street,
+          barangay,
+          id_status: 'pending',
+          id_type: idType,
+        };
+
+        if (profileData.verification) {
+          profileData.verification.verification_status = 'pending';
+          profileData.verification.id_type = idType;
+          profileData.verification.rejection_reason = null;
+        }
+
+        try {
+          const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
+          localStorage.setItem('user', JSON.stringify({
+            ...storedUser,
+            name: `${givenName} ${lastName}`.trim(),
+            given_name: givenName,
+            last_name: lastName,
+            middle_name: middleName,
+            sex,
+            phone_number: phoneNumber,
+            house_number: houseNumber,
+            street,
+            barangay,
+            id_type: idType,
+          }));
+        } catch (_) { }
+
+        populateProfile(profileData);
+
+        if (window.SmartRefresh) {
+          window.SmartRefresh.notify('verifications', { action: 'reapply' });
+          window.SmartRefresh.notify('users', { action: 'reapply' });
+        }
+      } catch (err) {
+        console.error('Reapplication error:', err);
+        showToast(err.message || 'Failed to submit. Please try again.', 'error');
+      } finally {
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    /* ─── Populate Edit Form ─────────────────────────── */
+    function populateEditForm(data) {
+      if (!data) return;
+      const setVal = (id, val) => { const el = $(id); if (el) el.value = val || ''; };
+      setVal('edit-given-name', data.given_name);
+      setVal('edit-last-name', data.last_name);
+      setVal('edit-middle-name', data.middle_name);
+      setVal('edit-sex', data.sex);
+      setVal('edit-phone', data.phone_number);
+      setVal('edit-email', data.email);
+      setVal('edit-house', data.house_number);
+      setVal('edit-street', data.street);
+      setVal('edit-barangay', data.barangay);
+    }
+
+    /* ─── Load Session & Profile Data ─────────────────── */
+    async function initSession() {
+      const token = localStorage.getItem('access_token');
+
+      if (!token) {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      // Check if user is Resident
+      const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+      const roleLower = (localUser.role || '').toLowerCase();
+      if (roleLower !== 'resident') {
+        if (roleLower === 'admin' || roleLower === 'staff') {
+          window.location.href = '../admin/report-management.html';
+          return;
+        } else if (roleLower === 'dog catcher') {
+          window.location.href = '../dashboard/catcher-dashboard.html';
+          return;
+        }
+      }
+
+      // Load full profile from Supabase via API
+      try {
+        const res = await fetch('/api/auth/me', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (!res.ok) throw new Error('Failed to load profile');
+        const { user } = await res.json();
+
+        profileData = {
+          ...user,
+          email_verified: !!user.email_verified,
+          id_verified: !!user.id_verified,
+          id_status: user.id_status || user.verification_status || null,
+        };
+
+        // Also fetch ID verification status
+        try {
+          const statusRes = await fetch('/api/auth/status', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          if (statusRes.ok) {
+            const statusData = await statusRes.json();
+            profileData.id_status = (
+              statusData.verification?.verification_status ||
+              statusData.user?.id_status ||
+              statusData.id_status ||
+              statusData.verification_status ||
+              profileData.id_status
+            );
+            profileData.verification = statusData.verification || null;
+          }
+        } catch (_) { /* silently ignore */ }
+
+        populateProfile(profileData);
+        await loadOwnedAnimals();
+        checkFreezeStatusForDashboard();
+
+        if (profileData.is_verified && sessionStorage.getItem('awaiting_email_verification') === '1') {
+          if (typeof showEmailVerifiedSuccessModal === 'function') showEmailVerifiedSuccessModal();
+        }
+
+        if (window.location.search.includes('action=reapply')) {
+          openDetailsModal(true);
+        }
+      } catch (err) {
+        console.error('Session load error:', err);
+        showToast('Failed to load profile. Please log in again.', 'error');
+        setTimeout(() => window.location.href = '../login.html', 2000);
+      }
+    }
+
+    /* ─── Modal Controls ─────────────────────────────── */
+    async function openDetailsModal(forceReapply = false) {
+      try {
+        const token = localStorage.getItem('access_token');
+        const statusRes = await fetch('/api/auth/status', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (statusRes.ok) {
+          const statusData = await statusRes.json();
+          profileData.id_status = statusData.verification?.verification_status || null;
+          profileData.verification = statusData.verification || null;
+        }
+      } catch (_) { /* use cached data */ }
+      populateDetailsModal(profileData, forceReapply);
+      $('details-modal').classList.remove('hidden');
+    }
+    function closeDetailsModal() {
+      $('details-modal').classList.add('hidden');
+    }
+    function openEditModal() {
+      populateEditForm(profileData);
+      $('edit-modal').classList.remove('hidden');
+    }
+    function closeEditModal() {
+      $('edit-modal').classList.add('hidden');
+    }
+
+    /* ─── Change Password Modal ─────────────────────────── */
+    function togglePasswordVisibility(inputId, buttonEl) {
+      const input = $(inputId);
+      if (!input) return;
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      const closedIcon = buttonEl?.querySelector('.eye-closed-icon');
+      const openIcon = buttonEl?.querySelector('.eye-open-icon');
+      if (closedIcon && openIcon) {
+        if (isPassword) {
+          closedIcon.classList.add('hidden');
+          openIcon.classList.remove('hidden');
+        } else {
+          closedIcon.classList.remove('hidden');
+          openIcon.classList.add('hidden');
+        }
+      }
+    }
+
+    function resetPasswordToggles() {
+      ['current-password', 'new-password', 'confirm-password'].forEach(id => {
+        const input = $(id);
+        if (input) input.type = 'password';
+      });
+      document.querySelectorAll('#change-password-form .eye-closed-icon').forEach(el => el.classList.remove('hidden'));
+      document.querySelectorAll('#change-password-form .eye-open-icon').forEach(el => el.classList.add('hidden'));
+    }
+
+    function openChangePasswordModal() {
+      $('change-password-form')?.reset();
+      resetPasswordToggles();
+      $('change-password-modal')?.classList.remove('hidden');
+    }
+    function closeChangePasswordModal() {
+      $('change-password-modal')?.classList.add('hidden');
+      resetPasswordToggles();
+    }
+
+    async function handleChangePassword() {
+      const btn = $('save-change-password-btn');
+      if (!btn || btn.disabled) return;
+
+      const currentPassword = $('current-password')?.value || '';
+      const newPassword = $('new-password')?.value || '';
+      const confirmPassword = $('confirm-password')?.value || '';
+
+      if (!currentPassword) {
+        showToast('Please enter your current password.', 'error');
+        $('current-password')?.focus();
+        return;
+      }
+      if (currentPassword.length > 40) {
+        showToast('Current password cannot exceed 40 characters.', 'error');
+        return;
+      }
+      if (!newPassword) {
+        showToast('Please enter your new password.', 'error');
+        $('new-password')?.focus();
+        return;
+      }
+      if (newPassword === currentPassword) {
+        showToast('New password must be different from current password.', 'error');
+        $('new-password')?.focus();
+        return;
+      }
+      if (newPassword.length < 8) {
+        showToast('New password must be at least 8 characters.', 'error');
+        $('new-password')?.focus();
+        return;
+      }
+      if (newPassword.length > 23) {
+        showToast('New password cannot exceed 23 characters.', 'error');
+        return;
+      }
+      if (!confirmPassword) {
+        showToast('Please confirm your new password.', 'error');
+        $('confirm-password')?.focus();
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showToast('New passwords do not match.', 'error');
+        $('confirm-password')?.focus();
+        return;
+      }
+
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        showToast('Session expired. Please log in again.', 'error');
+        return;
+      }
+
+      const originalText = btn.textContent;
+      btn.textContent = 'Saving…';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/auth/change-password', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ current_password: currentPassword, new_password: newPassword })
+        });
+
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(result.error || 'Failed to change password');
+
+        showToast(result.message || 'Password changed successfully.', 'success');
+        closeChangePasswordModal();
+      } catch (err) {
+        console.error('Change password error:', err);
+        showToast(err.message || 'Failed to change password. Please check your current password.', 'error');
+      } finally {
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    /* ─── Sign Out ────────────────────────────────────── */
+    async function handleSignOut() {
+      // Stop heartbeat before logout to prevent presence re-recording race
+      if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
+      try {
+        const token = localStorage.getItem('access_token');
+        const userRaw = localStorage.getItem('user');
+        let userId = null;
+        if (userRaw) { try { userId = JSON.parse(userRaw).user_id; } catch (_) { } }
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ user_id: userId })
+        });
+      } catch (_) { }
+      // Broadcast user logout so manage-users admin tab updates instantly
+      if (window.SmartRefresh) window.SmartRefresh.notify('users', { action: 'logout' });
+      localStorage.clear();
+      sessionStorage.clear();
+      window.location.href = '../login.html';
+    }
+
+    /* ─── Page Init ───────────────────────────────────── */
+    document.addEventListener('DOMContentLoaded', () => {
+      initSession();
+
+      // Smart Auto-Refresh Subscription
+      if (window.SmartRefresh) {
+        window.SmartRefresh.subscribe(['users', 'settings'], () => {
+          if (typeof initSession === 'function') initSession();
+        });
+      }
+
+      // Bind events
+      $('btn-view-details')?.addEventListener('click', openDetailsModal);
+
+      $('btn-reapply')?.addEventListener('click', openDetailsModal);
+      $('btn-verify-email')?.addEventListener('click', handleVerifyEmail);
+      $('close-details-modal')?.addEventListener('click', closeDetailsModal);
+      $('details-modal-overlay')?.addEventListener('click', closeDetailsModal);
+      $('modal-submit-reapply')?.addEventListener('click', submitReapplication);
+      $('btn-change-password-modal')?.addEventListener('click', openChangePasswordModal);
+
+      setupIdUploadZone('front');
+      setupIdUploadZone('back');
+
+      $('close-edit-modal')?.addEventListener('click', closeEditModal);
+      $('edit-modal-overlay')?.addEventListener('click', closeEditModal);
+      $('cancel-edit-btn')?.addEventListener('click', closeEditModal);
+
+      $('save-profile-btn')?.addEventListener('click', saveProfile);
+
+      // Save profile function
+      async function saveProfile() {
+        const btn = $('save-profile-btn');
+        const originalText = btn.textContent;
+        btn.textContent = 'Saving…';
+        btn.disabled = true;
+
+        try {
+          const token = localStorage.getItem('access_token');
+          const formData = {
+            given_name: $('edit-given-name').value,
+            last_name: $('edit-last-name').value,
+            middle_name: $('edit-middle-name').value,
+            sex: $('edit-sex').value,
+            phone_number: $('edit-phone').value,
+            email: $('edit-email').value,
+            house_number: $('edit-house').value,
+            street: $('edit-street').value,
+            barangay: $('edit-barangay').value,
+          };
+
+          const res = await fetch('/api/auth/me', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify(formData)
+          });
+
+          const result = await res.json();
+          if (!res.ok) throw new Error(result.error || 'Failed to update profile');
+
+          showToast('Profile updated successfully.', 'success');
+          closeEditModal();
+
+          // Update local profile data
+          profileData = { ...profileData, ...formData };
+          populateProfile(profileData);
+        } catch (err) {
+          console.error('Save profile error:', err);
+          showToast(err.message || 'Failed to update profile. Please try again.', 'error');
+        } finally {
+          btn.textContent = originalText;
+          btn.disabled = false;
+        }
+      }
+
+      // Change password modal
+      $('close-change-password-modal')?.addEventListener('click', closeChangePasswordModal);
+      $('change-password-modal-overlay')?.addEventListener('click', closeChangePasswordModal);
+      $('cancel-change-password-btn')?.addEventListener('click', closeChangePasswordModal);
+      $('close-change-password-modal')?.addEventListener('click', closeChangePasswordModal);
+      $('change-password-modal-overlay')?.addEventListener('click', closeChangePasswordModal);
+      $('cancel-change-password-btn')?.addEventListener('click', closeChangePasswordModal);
+      $('save-change-password-btn')?.addEventListener('click', handleChangePassword);
+
+      // Mobile Sidebar sliding drawer toggle logic
+      const mobileToggle = $('mobile-sidebar-toggle');
+      const mobileClose = $('mobile-sidebar-close');
+      const sideBackdrop = $('sidebar-backdrop');
+      const appSidebar = $('app-sidebar');
+
+      if (sideBackdrop && appSidebar) {
+        const toggleMobileMenu = (open) => {
+          if (open) {
+            appSidebar.classList.add('mobile-open');
+            sideBackdrop.classList.add('show');
+          } else {
+            appSidebar.classList.remove('mobile-open');
+            sideBackdrop.classList.remove('show');
+          }
+        };
+
+        mobileToggle?.addEventListener('click', () => toggleMobileMenu(true));
+        mobileClose?.addEventListener('click', () => toggleMobileMenu(false));
+        sideBackdrop.addEventListener('click', () => toggleMobileMenu(false));
+      }
+    });
+  </script>
+
+  <script src="../../src/js/custom-select.js"></script>
+  <script src="../../src/js/smart-refresh.js"></script>
+  <script src="../../src/js/email-verify-prompt.js"></script>
+  <script src="../../src/js/email-verified-modal.js"></script>
+  <script src="../../src/js/image-lightbox.js"></script>
+  <script src="../../src/js/sidebar.js"></script>
 </body>
 
 </html>
