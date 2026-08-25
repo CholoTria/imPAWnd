@@ -247,7 +247,9 @@
       display: none !important;
     }
 
-    #details-modal-box:not([data-mode="pending"]):not([data-mode="verified"]) .id-img-view {
+    #details-modal-box[data-mode="rejected"] .id-img-view,
+    #details-modal-box[data-mode="reapply"] .id-img-view,
+    #details-modal-box[data-mode="unverified"] .id-img-view {
       display: none !important;
     }
 
@@ -808,8 +810,8 @@
                 <span id="modal-sex">—</span>
               </div>
               <div class="reapply-field-edit">
-                <select id="reapply-sex" name="sex" required
-                  class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-xs sm:text-sm text-slate-800">
+                <select id="reapply-sex" name="sex" required data-custom-select
+                  class="custom-select w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-xs sm:text-sm text-slate-800">
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
                 </select>
@@ -863,8 +865,8 @@
                 <span id="modal-barangay">—</span>
               </div>
               <div class="reapply-field-edit">
-                <select id="reapply-barangay" name="barangay" required
-                  class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-xs sm:text-sm text-slate-800">
+                <select id="reapply-barangay" name="barangay" required data-custom-select
+                  class="custom-select w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 transition-all outline-none text-xs sm:text-sm text-slate-800">
                   <option value="" disabled>Select barangay...</option>
                   <option value="Apollo">Apollo</option>
                   <option value="Bagong Paraiso">Bagong Paraiso</option>
@@ -1187,8 +1189,8 @@
             <div class="space-y-1">
               <label class="text-[10px] font-bold text-slate-500 uppercase">Barangay <span
                   class="text-rose-500">*</span></label>
-              <select id="edit-barangay" name="barangay" required
-                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 outline-none text-sm transition-all">
+              <select id="edit-barangay" name="barangay" required data-custom-select
+                class="custom-select w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-600 outline-none text-sm transition-all">
                 <option value="" disabled>Select barangay...</option>
                 <option>Apollo</option>
                 <option>Bagong Paraiso</option>
@@ -1642,15 +1644,15 @@
         if (isVerified) {
           idBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
           idBadge.innerHTML = '<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>ID Verified';
-          idBadge.onclick = () => openDetailsModal(false);
+          idBadge.onclick = null;
         } else if (isRejected) {
-          idBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200 cursor-pointer hover:bg-red-100';
+          idBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200';
           idBadge.innerHTML = '<svg class="w-3.5 h-3.5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>ID Rejected';
-          idBadge.onclick = () => openDetailsModal(true);
+          idBadge.onclick = null;
         } else {
-          idBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer hover:bg-amber-100';
+          idBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200';
           idBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>ID Pending Review';
-          idBadge.onclick = () => openDetailsModal(false);
+          idBadge.onclick = null;
         }
       }
 
@@ -1988,14 +1990,24 @@
       if (!data) return;
 
       const verif = data.verification || {};
-      const status = (data.id_status || verif.verification_status || data.verification_status || '').toLowerCase();
-      const isRejected = status === 'rejected' || forceReapply;
-      const isPendingOrVerified = (status === 'pending' || status === 'verified' || status === 'approved') && !forceReapply;
+      const status = (data.id_status || verif.verification_status || data.verification_status || '').toLowerCase().trim();
+
+      // Reapplication / Edit mode is ONLY active when forceReapply is explicitly true (e.g. clicking Reapply ID button)
+      const isEditing = forceReapply === true;
+
+      let mode = 'verified';
+      if (isEditing) {
+        mode = status === 'rejected' ? 'rejected' : 'reapply';
+      } else if (status === 'pending') {
+        mode = 'pending';
+      } else {
+        mode = 'verified';
+      }
 
       const modalBox = $('details-modal-box');
-      if (modalBox) modalBox.dataset.mode = isRejected ? 'rejected' : (isPendingOrVerified ? status : 'reapply');
+      if (modalBox) modalBox.dataset.mode = mode;
 
-      setText('details-modal-title', isRejected ? 'Verification Reapplication' : 'Account Details');
+      setText('details-modal-title', isEditing ? 'Verification Reapplication' : 'Account Details');
       setText('modal-given-name', data.given_name);
       setText('modal-last-name', data.last_name);
       setText('modal-middle-name', data.middle_name || '—');
@@ -2006,12 +2018,22 @@
         : '—';
       setText('modal-email', data.email);
       setText('modal-phone', formattedPhone);
-      setText('modal-house', data.house_number);
-      setText('modal-street', data.street);
-      setText('modal-barangay', data.barangay);
+      setText('modal-house', data.house_number || '—');
+      setText('modal-street', data.street || '—');
+      setText('modal-barangay', data.barangay || '—');
 
       // Populate editable fields for reapplication mode
-      const setVal = (id, val) => { const el = $(id); if (el) el.value = val || ''; };
+      const setVal = (id, val) => {
+        const el = $(id);
+        if (!el) return;
+        el.value = val || '';
+        if (el.tagName === 'SELECT') {
+          if (window.imPAWndCustomSelect && typeof window.imPAWndCustomSelect.sync === 'function') {
+            window.imPAWndCustomSelect.sync(el);
+          }
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      };
       setVal('reapply-given-name', data.given_name);
       setVal('reapply-middle-name', data.middle_name);
       setVal('reapply-last-name', data.last_name);
@@ -2019,26 +2041,26 @@
       setVal('reapply-sex', data.sex || 'Male');
       setVal('reapply-house', data.house_number);
       setVal('reapply-street', data.street);
-      setVal('reapply-barangay', data.barangay);
+      setVal('reapply-barangay', data.barangay || '');
 
-      setText('modal-id-type-text', isPendingOrVerified ? (verif.id_type || '—') : '—');
+      const idType = verif.id_type || data.id_type || '—';
+      setText('modal-id-type-text', idType);
 
-      const idTypeSelect = $('modal-id-type');
-      if (idTypeSelect && isRejected) {
-        idTypeSelect.value = verif.id_type || data.id_type || '';
-        idTypeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      if (isEditing) {
+        setVal('modal-id-type', verif.id_type || data.id_type || '');
       }
 
-      if (isRejected && verif.rejection_reason) {
+      if (isEditing && verif.rejection_reason) {
         setText('modal-rejection-reason', verif.rejection_reason);
       }
 
-      if (isPendingOrVerified) {
-        setIdImage($('modal-id-front-img'), $('modal-id-front-placeholder'), verif.id_picture_front_url);
-        setIdImage($('modal-id-back-img'), $('modal-id-back-placeholder'), verif.id_picture_back_url);
-      }
+      const frontUrl = verif.id_picture_front_url || data.id_picture_front_url || data.id_front_url;
+      const backUrl = verif.id_picture_back_url || data.id_picture_back_url || data.id_back_url;
 
-      if (isRejected) {
+      setIdImage($('modal-id-front-img'), $('modal-id-front-placeholder'), frontUrl);
+      setIdImage($('modal-id-back-img'), $('modal-id-back-placeholder'), backUrl);
+
+      if (isEditing) {
         resetIdUploadZone('front');
         resetIdUploadZone('back');
       }
@@ -2359,7 +2381,17 @@
     /* ─── Populate Edit Form ─────────────────────────── */
     function populateEditForm(data) {
       if (!data) return;
-      const setVal = (id, val) => { const el = $(id); if (el) el.value = val || ''; };
+      const setVal = (id, val) => {
+        const el = $(id);
+        if (!el) return;
+        el.value = val || '';
+        if (el.tagName === 'SELECT') {
+          if (window.imPAWndCustomSelect && typeof window.imPAWndCustomSelect.sync === 'function') {
+            window.imPAWndCustomSelect.sync(el);
+          }
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      };
       setVal('edit-given-name', data.given_name);
       setVal('edit-last-name', data.last_name);
       setVal('edit-middle-name', data.middle_name);
@@ -2446,6 +2478,10 @@
 
     /* ─── Modal Controls ─────────────────────────────── */
     async function openDetailsModal(forceReapply = false) {
+      // Synchronously render modal in target mode to prevent any flickering or delayed transition
+      populateDetailsModal(profileData, forceReapply);
+      $('details-modal')?.classList.remove('hidden');
+
       try {
         const token = localStorage.getItem('access_token');
         const statusRes = await fetch('/api/auth/status', {
@@ -2455,10 +2491,9 @@
           const statusData = await statusRes.json();
           profileData.id_status = statusData.verification?.verification_status || null;
           profileData.verification = statusData.verification || null;
+          populateDetailsModal(profileData, forceReapply);
         }
       } catch (_) { /* use cached data */ }
-      populateDetailsModal(profileData, forceReapply);
-      $('details-modal').classList.remove('hidden');
     }
     function closeDetailsModal() {
       $('details-modal').classList.add('hidden');
@@ -2627,9 +2662,15 @@
       }
 
       // Bind events
-      $('btn-view-details')?.addEventListener('click', openDetailsModal);
+      $('btn-view-details')?.addEventListener('click', (e) => {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        openDetailsModal(false);
+      });
 
-      $('btn-reapply')?.addEventListener('click', openDetailsModal);
+      $('btn-reapply')?.addEventListener('click', (e) => {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        openDetailsModal(true);
+      });
       $('btn-verify-email')?.addEventListener('click', handleVerifyEmail);
       $('close-details-modal')?.addEventListener('click', closeDetailsModal);
       $('details-modal-overlay')?.addEventListener('click', closeDetailsModal);
