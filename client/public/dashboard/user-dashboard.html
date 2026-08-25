@@ -967,7 +967,7 @@
               <div id="modal-id-front-zone"
                 class="drag-zone id-upload-zone id-img-upload mt-2 border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-blue-400 hover:bg-blue-50/20 transition-all flex flex-col items-center justify-center space-y-2 group min-h-[160px] relative">
                 <input type="file" id="modal-id-front" accept="image/*" class="hidden">
-                <input type="file" id="modal-id-front_camera" accept="image/*" capture="user" class="hidden">
+                <input type="file" id="modal-id-front_camera" accept="image/*" capture="environment" class="hidden">
                 <div class="upload-default flex flex-col items-center space-y-2.5">
                   <svg xmlns="http://www.w3.org/2000/svg"
                     class="h-8 w-8 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none"
@@ -2123,12 +2123,9 @@
           cameraStream.getTracks().forEach(track => track.stop());
         }
 
-        const isBack = targetId.includes('back');
-        const idealMode = isBack ? { ideal: 'environment' } : { ideal: 'user' };
-
         try {
           cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: idealMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
             audio: false
           });
         } catch (firstErr) {
