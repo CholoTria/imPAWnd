@@ -50,7 +50,7 @@
   }
 
   function getToken() {
-    return localStorage.getItem('access_token');
+    return sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
   }
 
   // Self-contained toast so behavior is identical across pages
@@ -116,9 +116,10 @@
       const data = await res.json();
 
       if (data.email_verified === true) {
-        const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+        const localUser = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
         localUser.email_verified = true;
-        localStorage.setItem('user', JSON.stringify(localUser));
+        if (sessionStorage.getItem('user')) sessionStorage.setItem('user', JSON.stringify(localUser));
+        if (localStorage.getItem('user')) localStorage.setItem('user', JSON.stringify(localUser));
 
         document.getElementById(MODAL_ID).classList.add('hidden');
         if (typeof showEmailVerifiedSuccessModal === 'function') {

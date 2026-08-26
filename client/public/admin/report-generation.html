@@ -740,7 +740,8 @@
 
     function handleLogout() {
       try {
-        fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } }).catch(() => {});
+        const logoutToken = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
+        fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${logoutToken}` } }).catch(() => {});
       } catch (e) {}
       localStorage.removeItem('access_token');
       localStorage.removeItem('user');

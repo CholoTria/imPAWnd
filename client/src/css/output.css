@@ -1460,6 +1460,9 @@
       border-color: color-mix(in oklab, var(--color-slate-100) 80%, transparent);
     }
   }
+  .self-center {
+    align-self: center;
+  }
   .self-end {
     align-self: flex-end;
   }

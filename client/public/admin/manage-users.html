@@ -3694,8 +3694,8 @@
     async function handleLogout() {
       if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
       try {
-        const token = localStorage.getItem('access_token');
-        const userRaw = localStorage.getItem('user');
+        const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
+        const userRaw = sessionStorage.getItem('user') || localStorage.getItem('user');
         let userId = null;
         if (userRaw) {
           try { userId = JSON.parse(userRaw).user_id; } catch (_) {}
