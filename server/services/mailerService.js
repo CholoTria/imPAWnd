@@ -119,7 +119,7 @@ function getLastMailerError() {
  * Send welcome/pending email when a resident registers
  */
 async function sendWelcomePendingEmail(email, givenName) {
-  const origin = process.env.BASE_URL || 'http://localhost:3000';
+  const origin = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
   const verifyUrl = `${origin}/api/auth/verify-email?email=${encodeURIComponent(email)}`;
 
   return sendMail({
