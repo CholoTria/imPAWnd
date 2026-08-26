@@ -1351,7 +1351,7 @@
       // Stop heartbeat before logout to prevent presence re-recording race
       if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
       try {
-        const token = localStorage.getItem('access_token');
+        const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
         await fetch('/api/auth/logout', {
           method: 'POST',
           headers: {

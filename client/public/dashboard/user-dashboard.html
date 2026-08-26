@@ -1948,7 +1948,7 @@
         verifyCooldownTimer = null;
       }
 
-      const token = localStorage.getItem('access_token');
+      const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
       const originalText = btn.textContent;
       btn.disabled = true;
       btn.textContent = 'Sending…';
@@ -2301,7 +2301,7 @@
       btn.disabled = true;
 
       try {
-        const token = localStorage.getItem('access_token');
+        const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
         const formData = new FormData();
         formData.append('given_name', givenName);
         formData.append('middle_name', middleName);
@@ -2348,8 +2348,8 @@
         }
 
         try {
-          const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
-          localStorage.setItem('user', JSON.stringify({
+          const storedUser = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
+          const updatedUserObj = {
             ...storedUser,
             name: `${givenName} ${lastName}`.trim(),
             given_name: givenName,
@@ -2361,7 +2361,9 @@
             street,
             barangay,
             id_type: idType,
-          }));
+          };
+          if (sessionStorage.getItem('user')) sessionStorage.setItem('user', JSON.stringify(updatedUserObj));
+          if (localStorage.getItem('user')) localStorage.setItem('user', JSON.stringify(updatedUserObj));
         } catch (_) { }
 
         populateProfile(profileData);
@@ -2484,7 +2486,7 @@
       $('details-modal')?.classList.remove('hidden');
 
       try {
-        const token = localStorage.getItem('access_token');
+        const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
         const statusRes = await fetch('/api/auth/status', {
           headers: { 'Authorization': 'Bearer ' + token }
         });
@@ -2592,7 +2594,7 @@
         return;
       }
 
-      const token = localStorage.getItem('access_token');
+      const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
       if (!token) {
         showToast('Session expired. Please log in again.', 'error');
         return;
@@ -2631,8 +2633,8 @@
       // Stop heartbeat before logout to prevent presence re-recording race
       if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
       try {
-        const token = localStorage.getItem('access_token');
-        const userRaw = localStorage.getItem('user');
+        const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
+        const userRaw = sessionStorage.getItem('user') || localStorage.getItem('user');
         let userId = null;
         if (userRaw) { try { userId = JSON.parse(userRaw).user_id; } catch (_) { } }
         await fetch('/api/auth/logout', {
@@ -2695,7 +2697,7 @@
         btn.disabled = true;
 
         try {
-          const token = localStorage.getItem('access_token');
+          const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
           const formData = {
             given_name: $('edit-given-name').value,
             last_name: $('edit-last-name').value,

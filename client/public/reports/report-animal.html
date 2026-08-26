@@ -1083,7 +1083,7 @@
     });
 
     // ── USER INFO FROM LOCALSTORAGE & API ───────────────
-    let userData = JSON.parse(localStorage.getItem('user') || '{}');
+    let userData = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
 
     function updateProfileAvatarUI(user) {
       if (!user) return;
@@ -1100,12 +1100,13 @@
 
     updateProfileAvatarUI(userData);
 
-    fetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('access_token') } })
+    fetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + (sessionStorage.getItem('access_token') || localStorage.getItem('access_token')) } })
       .then(res => res.json())
       .then(data => {
         if (data && data.user) {
           userData = { ...userData, ...data.user, id_verified: data.user.id_verified };
-          localStorage.setItem('user', JSON.stringify(userData));
+          if (sessionStorage.getItem('user')) sessionStorage.setItem('user', JSON.stringify(userData));
+          if (localStorage.getItem('user')) localStorage.setItem('user', JSON.stringify(userData));
           updateProfileAvatarUI(data.user);
         }
       })
@@ -1116,7 +1117,7 @@
       // Stop heartbeat before logout to prevent presence re-recording race
       if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
       try {
-        const token = localStorage.getItem('access_token');
+        const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
         await fetch('/api/auth/logout', {
           method: 'POST',
           headers: {
@@ -2259,7 +2260,7 @@
 
         const res = await fetch('/api/reports/submit', {
           method: 'POST',
-          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('access_token') },
+          headers: { 'Authorization': 'Bearer ' + (sessionStorage.getItem('access_token') || localStorage.getItem('access_token')) },
           body: formData,
         });
 
@@ -2309,7 +2310,7 @@
     });
 
     async function checkAccountAndPoundStatus() {
-      const token = localStorage.getItem('access_token');
+      const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
       if (!token) return;
 
       // 1. Check user account status & verification

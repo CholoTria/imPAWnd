@@ -880,7 +880,7 @@
       // Stop heartbeat before logout to prevent presence re-recording race
       if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
       try {
-        const token = localStorage.getItem('access_token');
+        const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
         await fetch('/api/auth/logout', {
           method: 'POST',
           headers: {
@@ -1238,10 +1238,10 @@
 
     // Load User Profile Info for Sidebar
     async function loadUserProfile() {
-      const token = localStorage.getItem('access_token');
+      const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
       if (!token) return;
 
-      const userData = JSON.parse(localStorage.getItem('user') || '{}');
+      const userData = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
       if (userData.name || userData.given_name) {
         const name = userData.name || [userData.given_name, userData.last_name].filter(Boolean).join(' ') || 'Resident';
         if ($('sidebar-user-name')) $('sidebar-user-name').textContent = name;
