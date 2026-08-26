@@ -146,7 +146,7 @@
         </div>
 
         <!-- Form Element -->
-        <form id="register-form" class="space-y-6">
+        <form id="register-form" class="space-y-6" novalidate>
 
           <!-- Section: Personal Info -->
           <div class="space-y-4">
@@ -478,7 +478,7 @@
         </button>
       </div>
       <div class="relative w-full bg-black aspect-4/3 flex items-center justify-center overflow-hidden">
-        <video id="camera-video" autoplay playsinline class="w-full h-full object-cover"></video>
+        <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
         <canvas id="camera-canvas" class="hidden"></canvas>
         <div id="camera-loading-spinner"
           class="absolute inset-0 bg-slate-950 flex flex-col items-center justify-center text-slate-400 gap-2 text-xs">

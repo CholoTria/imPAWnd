@@ -131,6 +131,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  ['given_name', 'last_name', 'middle_name'].forEach(id => {
+    const input = document.getElementById(id);
+    if (input) {
+      input.addEventListener('input', (e) => {
+        // Strip numbers from name fields
+        e.target.value = e.target.value.replace(/\d/g, '');
+      });
+    }
+  });
+
   const phoneInput = document.getElementById('phone_number');
   if (phoneInput) {
     phoneInput.addEventListener('input', (e) => {
@@ -142,6 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function showIdPreview(zone, file) {
     const preview = zone.querySelector('.id-preview');
     if (!file || !preview) return;
+    zone.classList.remove('border-rose-400', 'bg-rose-50/40');
     const reader = new FileReader();
     reader.onload = e => {
       preview.src = e.target.result;
@@ -185,6 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── Live Camera Capture Logic ──
   let cameraStream = null;
   let currentCameraTargetId = null;
+  let isCameraInitializing = false;
 
   const cameraModalOverlay = document.getElementById('camera-modal-overlay');
   const cameraVideo = document.getElementById('camera-video');
@@ -195,11 +207,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const cameraCancelBtn = document.getElementById('camera-cancel-btn');
   const cameraCaptureBtn = document.getElementById('camera-capture-btn');
 
-  let isCameraInitializing = false;
-
   window.triggerLiveCamera = async function(targetInputId, titleText, event) {
     if (event) { event.preventDefault(); event.stopPropagation(); }
-    if (isCameraInitializing || cameraStream) return;
+    if (isCameraInitializing) return;
+
     isCameraInitializing = true;
     currentCameraTargetId = targetInputId;
 
@@ -207,14 +218,27 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cameraModalOverlay) cameraModalOverlay.classList.remove('hidden');
     if (cameraSpinner) cameraSpinner.classList.remove('hidden');
 
+    // Stop previous active camera tracks if any exist
+    if (cameraStream) {
+      try {
+        cameraStream.getTracks().forEach(track => track.stop());
+      } catch (_) {}
+      cameraStream = null;
+    }
+
     try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Camera access requires HTTPS or http://localhost (Secure Context).');
+      }
+
+      const desiredFacing = targetInputId === 'id_front' ? 'user' : 'environment';
       try {
         cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          video: { facingMode: { ideal: desiredFacing } },
           audio: false
         });
       } catch (firstErr) {
-        console.warn('Environment facing mode constraint failed, falling back to generic video stream:', firstErr);
+        console.warn('Facing mode constraint failed, falling back to generic video stream:', firstErr);
         cameraStream = await navigator.mediaDevices.getUserMedia({
           video: true,
           audio: false
@@ -222,12 +246,31 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (cameraVideo) {
+        cameraVideo.muted = true;
+        cameraVideo.playsInline = true;
         cameraVideo.srcObject = cameraStream;
-        await cameraVideo.play();
+
+        // Ensure stream is playing before hiding spinner
+        await new Promise((resolve) => {
+          if (cameraVideo.readyState >= 2) {
+            resolve();
+          } else {
+            cameraVideo.onloadedmetadata = () => resolve();
+            setTimeout(resolve, 800);
+          }
+        });
+
+        try {
+          await cameraVideo.play();
+        } catch (pErr) {
+          console.warn('[triggerLiveCamera] cameraVideo.play() note:', pErr);
+        }
       }
+
       if (cameraSpinner) cameraSpinner.classList.add('hidden');
     } catch (err) {
-      console.warn('Live camera access failed completely, falling back to camera file input:', err);
+      console.error('[LiveCameraError]', err);
+      showToast('warning', 'Live Camera Fallback', `Camera could not start: ${err.message || err.name || 'Unknown error'}. Switching to file upload.`, 5000);
       closeLiveCamera();
       triggerFileUpload(targetInputId + '_camera', 'environment', event);
     } finally {
@@ -238,7 +281,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function closeLiveCamera() {
     isCameraInitializing = false;
     if (cameraStream) {
-      cameraStream.getTracks().forEach(track => track.stop());
+      try {
+        cameraStream.getTracks().forEach(track => track.stop());
+      } catch (_) {}
       cameraStream = null;
     }
     if (cameraVideo) cameraVideo.srcObject = null;
@@ -420,13 +465,49 @@ document.addEventListener('DOMContentLoaded', () => {
       const street = document.getElementById('street').value.trim();
       const barangay = document.getElementById('barangay').value;
       const idType = document.getElementById('id_type').value;
-      const idFront = document.getElementById('id_front').files[0];
-      const idBack = document.getElementById('id_back').files[0];
+      const idFront = document.getElementById('id_front')?.files?.[0] || document.getElementById('id_front_camera')?.files?.[0];
+      const idBack = document.getElementById('id_back')?.files?.[0] || document.getElementById('id_back_camera')?.files?.[0];
       const password = passwordInput.value;
 
-      // Basic field checks
-      if (!givenName || !lastName || !sex || !phoneNumber || !email || !street || !barangay || !idType || !idFront || !idBack || !password) {
-        showToast('warning', 'Missing Fields', 'Please fill in all required fields and upload both ID front and back photos.');
+      // Highlight drag zones if ID photos are missing
+      const frontZone = document.getElementById('id_front')?.closest('.drag-zone');
+      const backZone = document.getElementById('id_back')?.closest('.drag-zone');
+
+      if (!idFront && frontZone) {
+        frontZone.classList.add('border-rose-400', 'bg-rose-50/40');
+      } else if (frontZone) {
+        frontZone.classList.remove('border-rose-400', 'bg-rose-50/40');
+      }
+
+      if (!idBack && backZone) {
+        backZone.classList.add('border-rose-400', 'bg-rose-50/40');
+      } else if (backZone) {
+        backZone.classList.remove('border-rose-400', 'bg-rose-50/40');
+      }
+
+      // Enumerate missing required fields explicitly for the user
+      const missingFields = [];
+      if (!givenName) missingFields.push('First Name');
+      if (!lastName) missingFields.push('Last Name');
+      if (!sex) missingFields.push('Sex');
+      if (!phoneNumber) missingFields.push('Phone Number');
+      if (!email) missingFields.push('Email Address');
+      if (!street) missingFields.push('Street Name');
+      if (!barangay) missingFields.push('Barangay');
+      if (!idType) missingFields.push('Government ID Type');
+      if (!idFront) missingFields.push('Upload ID (Front Side)');
+      if (!idBack) missingFields.push('Upload ID (Back Side)');
+      if (!password) missingFields.push('Password');
+
+      if (missingFields.length > 0) {
+        const fieldList = missingFields.join(', ');
+        showToast('warning', 'Missing Required Details', `Please provide the following required details: ${fieldList}.`, 7000);
+        return;
+      }
+
+      // Check for numbers in names
+      if (/\d/.test(givenName) || /\d/.test(lastName) || (middleName && /\d/.test(middleName))) {
+        showToast('warning', 'Invalid Name', 'First, Last, and Middle names cannot contain numbers.');
         return;
       }
 

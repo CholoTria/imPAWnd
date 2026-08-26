@@ -26,7 +26,11 @@ async function register(req, res) {
     // ── 1. Validate required fields ────────────────────────────────────────────
     if (!given_name || !last_name || !sex || !email || !password ||
         !phone_number || !street || !barangay || !id_type) {
-      return res.status(400).json({ error: 'All fields are required.' });
+      return res.status(400).json({ error: 'All required registration fields must be provided.' });
+    }
+
+    if (/\d/.test(given_name) || /\d/.test(last_name) || (middle_name && /\d/.test(middle_name))) {
+      return res.status(400).json({ error: 'First, Last, and Middle names cannot contain numbers.' });
     }
 
     if (!req.files || !req.files.id_front || !req.files.id_back) {
