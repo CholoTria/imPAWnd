@@ -302,9 +302,9 @@ test.describe('Resident Suspension System — Comprehensive Test Suite', () => {
 
   // ── Scenario 10: Resident Profile UI shows Suspended status, banner, and modal info ──
   test('Scenario 10: Resident Profile UI displays Account Status: Suspended and suspension banner', async ({ page }) => {
-    await page.goto(`${BASE_URL}/dashboard/resident-profile.html`);
+    await page.goto(`${BASE_URL}/dashboard/user-dashboard.html`);
     await page.evaluate((token) => localStorage.setItem('access_token', token), residentToken);
-    await page.goto(`${BASE_URL}/dashboard/resident-profile.html`);
+    await page.goto(`${BASE_URL}/dashboard/user-dashboard.html`);
 
     // Verify Account Status badge in profile card
     const accBadge = page.locator('#account-status-badge');
@@ -388,9 +388,9 @@ test.describe('Resident Suspension System — Comprehensive Test Suite', () => {
   // ── Scenario 14: Restored Resident UI reflects Active status across all pages ──
   test('Scenario 14: Resident UI reflects Account Status: Active on Profile, Dashboard, and Report pages', async ({ page }) => {
     // 1. Check Profile
-    await page.goto(`${BASE_URL}/dashboard/resident-profile.html`);
+    await page.goto(`${BASE_URL}/dashboard/user-dashboard.html`);
     await page.evaluate((token) => localStorage.setItem('access_token', token), residentToken);
-    await page.goto(`${BASE_URL}/dashboard/resident-profile.html`);
+    await page.goto(`${BASE_URL}/dashboard/user-dashboard.html`);
 
     await expect(page.locator('#account-status-badge')).toContainText('Active');
     await expect(page.locator('#profile-suspension-banner')).toBeHidden();

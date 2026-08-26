@@ -60,15 +60,24 @@ async function submitReport(req, res) {
       return res.status(400).json({ error: 'Animal Type and Type of Report are required.' });
     }
 
-    // Process photo upload if exists
+    // Require photo attachment for stray animal reports
+    if (!req.file) {
+      return res.status(400).json({
+        error: 'Photo Required',
+        message: 'A photo of the stray animal is required to submit a report.'
+      });
+    }
+
+    // Process photo upload via Cloudinary
     let pictureUrl = null;
-    if (req.file) {
-      try {
-        pictureUrl = await uploadReportImage(req.file.buffer);
-      } catch (err) {
-        console.error('[submitReport] Cloudinary upload error:', err);
-        return res.status(500).json({ error: 'Failed to upload report photo.' });
-      }
+    try {
+      pictureUrl = await uploadReportImage(req.file.buffer);
+    } catch (err) {
+      console.error('[submitReport] Cloudinary upload error:', err);
+      return res.status(500).json({
+        error: 'Image Upload Failed',
+        message: 'Failed to upload report photo to Cloudinary: ' + (err.message || 'Please try again or select a different image file.')
+      });
     }
 
     // Format capitalized fields
@@ -104,7 +113,17 @@ async function submitReport(req, res) {
     let formattedLastSeen = null;
     if (last_seen) {
       const d = new Date(last_seen);
-      formattedLastSeen = !isNaN(d.getTime()) ? d.toISOString() : last_seen;
+      if (!isNaN(d.getTime())) {
+        if (d > new Date()) {
+          return res.status(400).json({
+            error: 'Invalid Last Seen Date',
+            message: 'Last seen timestamp cannot be in the future. Please select the current time or an earlier date/time.'
+          });
+        }
+        formattedLastSeen = d.toISOString();
+      } else {
+        formattedLastSeen = last_seen;
+      }
     }
 
     // Insert report record in the database

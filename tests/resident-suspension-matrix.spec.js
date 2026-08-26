@@ -360,9 +360,9 @@ test.describe('imPAWnd Resident Suspension — Full 31 Test Case Verification Su
   // ═══════════════════════════════════════════════════════════════════
 
   test('TC-15: Suspended Resident Profile displays Suspended status and reason', async ({ page }) => {
-    await page.goto(`${BASE_URL}/dashboard/resident-profile.html`);
+    await page.goto(`${BASE_URL}/dashboard/user-dashboard.html`);
     await page.evaluate((token) => localStorage.setItem('access_token', token), residentToken);
-    await page.goto(`${BASE_URL}/dashboard/resident-profile.html`);
+    await page.goto(`${BASE_URL}/dashboard/user-dashboard.html`);
 
     await expect(page.locator('#account-status-badge')).toContainText('Suspended');
     await expect(page.locator('#profile-suspension-banner')).toBeVisible();

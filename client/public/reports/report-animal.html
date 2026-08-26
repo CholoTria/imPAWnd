@@ -440,7 +440,7 @@
               <span class="font-bold">Reason:</span> <span id="suspension-alert-reason"
                 class="font-semibold text-amber-950 italic">Violation of terms</span>
             </p>
-            <p class="text-[11px] text-amber-800 mt-0.5">Please check your <a href="../dashboard/resident-profile.html"
+            <p class="text-[11px] text-amber-800 mt-0.5">Please check your <a href="../dashboard/user-dashboard.html"
                 class="underline font-bold text-amber-950 hover:text-amber-800">Profile</a> for full account status and
               suspension details.</p>
           </div>
@@ -2217,6 +2217,17 @@
         return;
       }
 
+      if (lastSeen && new Date(lastSeen) > new Date()) {
+        showToast('warning', 'Invalid Last Seen Date', 'Last seen timestamp cannot be in the future. Please select the current date/time or an earlier time.');
+        return;
+      }
+
+      const fileToUpload = selectedFile || $('photo-input')?.files?.[0] || $('photo-input-camera')?.files?.[0];
+      if (!fileToUpload) {
+        showToast('warning', 'Photo Required', 'A photo of the stray animal is required. Please attach or capture a photo before submitting.');
+        return;
+      }
+
       const desktopBtn = $('submit-btn');
       const mobileBtn = $('mobile-submit-btn');
 
@@ -2254,9 +2265,7 @@
         formData.append('barangay', barangay);
         formData.append('latitude', lat);
         formData.append('longitude', lng);
-        if (selectedFile) {
-          formData.append('photo', selectedFile);
-        }
+        formData.append('photo', fileToUpload);
 
         const res = await fetch('/api/reports/submit', {
           method: 'POST',
@@ -2265,8 +2274,11 @@
         });
 
         if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.error || err.message || 'Submission failed.');
+          const errData = await res.json().catch(() => ({}));
+          const errorTitle = errData.error || 'Submission Failed';
+          const errorMessage = errData.message || errData.error || 'Failed to submit report. Please try again.';
+          showToast('error', errorTitle, errorMessage, 8000);
+          return;
         }
 
         showToast('success', 'Report Submitted!', 'Our municipal animal control catchers have been notified.');
@@ -2438,8 +2450,23 @@
 
     checkAccountAndPoundStatus();
 
+    function syncLastSeenMaxDate() {
+      const input = $('last_seen');
+      if (!input) return;
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      input.max = `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+
     // Mobile Sidebar sliding drawer toggle logic & Popover dismissals
     document.addEventListener('DOMContentLoaded', () => {
+      syncLastSeenMaxDate();
+      $('last_seen')?.addEventListener('focus', syncLastSeenMaxDate);
+      $('last_seen')?.addEventListener('click', syncLastSeenMaxDate);
       // Click outside to dismiss all popover dropdowns
       document.addEventListener('click', (e) => {
         const bgyWrap = $('barangay-dropdown-container');
