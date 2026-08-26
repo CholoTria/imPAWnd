@@ -439,7 +439,7 @@
       if (nw===cur) { showToast('New password must differ from current.', 'error'); return; }
       if (nw.length<8) { showToast('New password must be at least 8 characters.', 'error'); return; }
       if (nw!==cn) { showToast('Passwords do not match.', 'error'); return; }
-      const token = localStorage.getItem('access_token');
+      const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
       if (!token) { showToast('Session expired.', 'error'); return; }
       const orig = btn.textContent; btn.textContent='Saving…'; btn.disabled=true;
       try {
@@ -458,8 +458,8 @@
     async function handleLogout() {
       if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
       try {
-        const token = localStorage.getItem('access_token');
-        const userRaw = localStorage.getItem('user');
+        const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
+        const userRaw = sessionStorage.getItem('user') || localStorage.getItem('user');
         let userId = null;
         if (userRaw) { try { userId = JSON.parse(userRaw).user_id; } catch (_) {} }
         await fetch('/api/auth/logout', {

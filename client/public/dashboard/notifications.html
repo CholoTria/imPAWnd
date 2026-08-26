@@ -94,7 +94,7 @@
   <script>
     (function () {
       try {
-        const u = JSON.parse(localStorage.getItem('user') || '{}');
+        const u = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
         const r = (u.role || '').toLowerCase();
         if (r === 'caretaker' || r === 'pound caretaker') {
           document.documentElement.classList.add('role-caretaker');
@@ -895,7 +895,7 @@
 
     /* ─── API: Mark Single Read ──────────────────────── */
     async function markSingleAsRead(id) {
-      const token = localStorage.getItem('access_token');
+      const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
       const target = notificationsList.find(n => n.id === id || n.notification_id === id);
 
       if (target) {
@@ -930,7 +930,7 @@
 
     /* ─── API: Mark All Read ─────────────────────────── */
     async function markAllAsRead() {
-      const token = localStorage.getItem('access_token');
+      const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
       notificationsList.forEach(n => n.unread = false);
       renderNotificationsFeed();
       triggerToast('All notifications marked as read');
@@ -1026,7 +1026,7 @@
       // Stop heartbeat before logout to prevent presence re-recording race
       if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
       try {
-        const token = localStorage.getItem('access_token');
+        const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
         await fetch('/api/auth/logout', {
           method: 'POST',
           headers: {
@@ -1045,7 +1045,7 @@
     /* ─── Synchronous Initial Role & UI Setup (Zero Flicker) ── */
     function applyUserRoleSync() {
       try {
-        const localUser = JSON.parse(localStorage.getItem('user') || '{}');
+        const localUser = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
         const roleLower = (localUser.role || '').toLowerCase();
         const fullName = [localUser.given_name, localUser.middle_name, localUser.last_name].filter(Boolean).join(' ') || localUser.name || '';
 

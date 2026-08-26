@@ -1070,7 +1070,7 @@
       // Stop heartbeat before logout to prevent presence re-recording race
       if (window.SmartRefresh) window.SmartRefresh.stopHeartbeat();
       try {
-        const token = localStorage.getItem('access_token');
+        const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
         await fetch('/api/auth/logout', {
           method: 'POST',
           headers: {
@@ -1089,7 +1089,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       // Parse User session
       try {
-        const savedUser = JSON.parse(localStorage.getItem('user'));
+        const savedUser = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || 'null');
         if (savedUser) {
           const names = document.querySelectorAll('.user-display-name');
           const roles = document.querySelectorAll('.user-display-role');
@@ -1687,7 +1687,7 @@
           }
           formData.append('photo', fileInput.files[0]);
 
-          const token = localStorage.getItem('access_token');
+          const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
           let apiUrl = '/api/profiling/animals';
           if (window.location.protocol === 'file:') {
             apiUrl = '/api/profiling/animals';
@@ -1905,7 +1905,7 @@
 
         // Persist new status & impound details to backend
         try {
-          const token = localStorage.getItem('access_token');
+          const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
           const headers = { 'Content-Type': 'application/json' };
           if (token) headers['Authorization'] = 'Bearer ' + token;
 
@@ -2114,7 +2114,7 @@
         confirmCancelImpoundBtn.innerHTML = '<span>Canceling...</span>';
 
         try {
-          const token = localStorage.getItem('access_token');
+          const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
           const headers = { 'Content-Type': 'application/json' };
           if (token) headers['Authorization'] = 'Bearer ' + token;
 
