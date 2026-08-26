@@ -2389,7 +2389,11 @@
 
       const startIdx = (verifiedPage - 1) * PAGE_SIZE;
       showEl.textContent = `Showing ${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, total)} of ${total.toLocaleString()} users`;
-      renderPagination(pagEl, verifiedPage, pages, (p) => { verifiedPage = p; fetchVerifiedUsers(); });
+      renderPagination(pagEl, verifiedPage, pages, (p) => {
+        verifiedPage = p;
+        renderSkeletonRows(document.getElementById('verified-tbody'));
+        fetchVerifiedUsers();
+      });
     }
 
     // ─── Load Verified Users (Active / Suspended) ──────────────────────────────────
@@ -2557,7 +2561,11 @@
 
       const startIdx = (requestsPage - 1) * PAGE_SIZE;
       showEl.textContent = `Showing ${total > 0 ? startIdx + 1 : 0}–${Math.min(startIdx + PAGE_SIZE, total)} of ${total.toLocaleString()} requests`;
-      renderPagination(pagEl, requestsPage, pages, (p) => { requestsPage = p; fetchVerificationRequests(); });
+      renderPagination(pagEl, requestsPage, pages, (p) => {
+        requestsPage = p;
+        renderSkeletonRows(document.getElementById('requests-tbody'), 5);
+        fetchVerificationRequests();
+      });
     }
 
     // ─── Load Verification Requests ────────────────────────────────────────────────
@@ -2617,27 +2625,89 @@
     }
 
     function renderPagination(container, current, total, onPage) {
-      let btns = '';
-      btns += `<button onclick="(${onPage.toString()})(${current > 1 ? current - 1 : 1})"
-        class="px-3 py-1.5 text-xs font-semibold rounded-lg border ${current === 1 ? 'text-slate-300 border-slate-100 cursor-not-allowed' : 'text-slate-600 border-slate-200 hover:bg-slate-50 transition-colors'}">
-        Prev
-      </button>`;
+      if (!container) return;
+      if (total <= 1) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = '';
 
-      const start = Math.max(1, current - 1);
-      const end = Math.min(total, start + 2);
-      for (let i = start; i <= end; i++) {
-        btns += `<button onclick="(${onPage.toString()})(${i})"
-          class="w-8 h-8 text-xs font-semibold rounded-lg border transition-colors ${i === current ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-500/20' : 'text-slate-600 border-slate-200 hover:bg-slate-50'}">
-          ${i}
-        </button>`;
+      // Prev Button
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = `px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${current === 1 ? 'text-slate-300 border-slate-100 cursor-not-allowed' : 'text-slate-600 border-slate-200 hover:bg-slate-50 cursor-pointer'}`;
+      prevBtn.textContent = 'Prev';
+      if (current > 1) {
+        prevBtn.addEventListener('click', () => onPage(current - 1));
+      } else {
+        prevBtn.disabled = true;
+      }
+      container.appendChild(prevBtn);
+
+      // Page Number Buttons
+      const maxVisible = 5;
+      let start = Math.max(1, current - Math.floor(maxVisible / 2));
+      let end = start + maxVisible - 1;
+      if (end > total) {
+        end = total;
+        start = Math.max(1, end - maxVisible + 1);
       }
 
-      btns += `<button onclick="(${onPage.toString()})(${current < total ? current + 1 : total})"
-        class="px-3 py-1.5 text-xs font-semibold rounded-lg border ${current === total ? 'text-slate-300 border-slate-100 cursor-not-allowed' : 'text-slate-600 border-slate-200 hover:bg-slate-50 transition-colors'}">
-        Next
-      </button>`;
+      if (start > 1) {
+        const p1 = document.createElement('button');
+        p1.type = 'button';
+        p1.className = 'w-8 h-8 text-xs font-semibold rounded-lg border transition-colors text-slate-600 border-slate-200 hover:bg-slate-50 cursor-pointer';
+        p1.textContent = '1';
+        p1.addEventListener('click', () => onPage(1));
+        container.appendChild(p1);
 
-      container.innerHTML = btns;
+        if (start > 2) {
+          const dots = document.createElement('span');
+          dots.className = 'px-1 text-xs text-slate-400 font-bold self-center';
+          dots.textContent = '…';
+          container.appendChild(dots);
+        }
+      }
+
+      for (let i = start; i <= end; i++) {
+        const numBtn = document.createElement('button');
+        numBtn.type = 'button';
+        const isActive = i === current;
+        numBtn.className = `w-8 h-8 text-xs font-semibold rounded-lg border transition-colors ${isActive ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-500/20 cursor-default' : 'text-slate-600 border-slate-200 hover:bg-slate-50 cursor-pointer'}`;
+        numBtn.textContent = String(i);
+        if (!isActive) {
+          numBtn.addEventListener('click', () => onPage(i));
+        }
+        container.appendChild(numBtn);
+      }
+
+      if (end < total) {
+        if (end < total - 1) {
+          const dots = document.createElement('span');
+          dots.className = 'px-1 text-xs text-slate-400 font-bold self-center';
+          dots.textContent = '…';
+          container.appendChild(dots);
+        }
+
+        const pLast = document.createElement('button');
+        pLast.type = 'button';
+        pLast.className = 'w-8 h-8 text-xs font-semibold rounded-lg border transition-colors text-slate-600 border-slate-200 hover:bg-slate-50 cursor-pointer';
+        pLast.textContent = String(total);
+        pLast.addEventListener('click', () => onPage(total));
+        container.appendChild(pLast);
+      }
+
+      // Next Button
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = `px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${current === total ? 'text-slate-300 border-slate-100 cursor-not-allowed' : 'text-slate-600 border-slate-200 hover:bg-slate-50 cursor-pointer'}`;
+      nextBtn.textContent = 'Next';
+      if (current < total) {
+        nextBtn.addEventListener('click', () => onPage(current + 1));
+      } else {
+        nextBtn.disabled = true;
+      }
+      container.appendChild(nextBtn);
     }
 
     // ─── Modal Controls ───────────────────────────────────────────────────────────
