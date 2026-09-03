@@ -1139,9 +1139,10 @@ async function verifyReport(req, res) {
       const { createNotificationHelper } = require('./notificationController');
       if (report && report.user_id) {
         const reportShortId = `#${String(id).slice(0, 8).toUpperCase()}`;
+        const incShortId = `#${String(incident.incident_id).slice(0, 8).toUpperCase()}`;
         await createNotificationHelper({
           title: `Status Update on Report ${reportShortId} - In-progress`,
-          body: `An admin has reviewed and verified your submission. The issue is now queued for animal control. Thank you for helping keep the community safe!`,
+          body: `An admin has reviewed and verified your submission. It has an incident ID of ${incShortId} and is queued for animal control. Thank you for helping keep the community safe!`,
           type: 'Incidents',
           sent_by: validAdminId,
           recipientUserIds: [report.user_id]

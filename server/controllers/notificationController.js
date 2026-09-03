@@ -113,6 +113,7 @@ async function getAdminNotifications(req, res) {
       if (n.sent_by || n.type === 'Events' || n.type === 'My Updates' || n.type === 'Caretaker Notifs') return false;
       const titleLower = (n.title || '').toLowerCase();
       const bodyLower = (n.body || '').toLowerCase();
+      if (titleLower.includes('status update') || bodyLower.includes('status update') || titleLower.includes('status report') || bodyLower.includes('status report')) return false;
       if (titleLower.includes('awaiting redemption') || bodyLower.includes('awaiting redemption')) return false;
       if (titleLower.includes('awaiting adoption') || bodyLower.includes('awaiting adoption')) return false;
       if (titleLower.includes('has been impounded') || bodyLower.includes('has been impounded')) return false;

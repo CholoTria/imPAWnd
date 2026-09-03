@@ -1951,7 +1951,7 @@
 
       let allIncidents = [];
       try {
-        const res = await fetch('/api/incidents?status=in-progress&limit=50', { headers: API_HEADERS });
+        const res = await fetch('/api/incidents?status=in-progress&limit=1000', { headers: API_HEADERS });
         if (res.ok) {
           const json = await res.json();
           allIncidents = Array.isArray(json) ? json : (json.incidents || []);
@@ -1977,8 +1977,8 @@
       grid.classList.remove('hidden');
       emptyDiv.classList.add('hidden');
 
-      // Slice up to 4 in-progress incidents
-      const displayIncidents = activeIncidents.slice(0, 4);
+      // Display all in-progress incidents
+      const displayIncidents = activeIncidents;
 
       displayIncidents.forEach(inc => {
         const rep = getMostRecentReport(inc);
