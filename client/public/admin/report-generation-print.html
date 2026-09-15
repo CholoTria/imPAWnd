@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,15 +10,28 @@
   <!-- Google Fonts: Inter and Times-like Serif font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Times+New+Roman&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Times+New+Roman&display=swap"
+    rel="stylesheet">
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
-    * { font-family: 'Times New Roman', Times, serif; box-sizing: border-box; }
-    body { background-color: #f1f5f9; color: #000000; margin: 0; padding: 0; }
+    * {
+      font-family: 'Times New Roman', Times, serif;
+      box-sizing: border-box;
+    }
 
-    .sans-font { font-family: Arial, Helvetica, sans-serif !important; }
+    body {
+      background-color: #f1f5f9;
+      color: #000000;
+      margin: 0;
+      padding: 0;
+    }
+
+    .sans-font {
+      font-family: Arial, Helvetica, sans-serif !important;
+    }
 
     /* Page container matching exact A4 print proportions */
     .page-container {
@@ -26,7 +40,7 @@
       padding: 12mm 15mm 15mm 15mm;
       margin: 20px auto;
       background: #ffffff;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
       position: relative;
       display: flex;
       flex-direction: column;
@@ -42,6 +56,7 @@
       margin-top: -12mm;
       margin-bottom: 12mm;
     }
+
     .letterhead img {
       width: 100%;
       height: auto;
@@ -100,14 +115,17 @@
         size: A4 portrait;
         margin: 0;
       }
+
       body {
         background: #ffffff !important;
         padding: 0 !important;
         margin: 0 !important;
       }
+
       .no-print {
         display: none !important;
       }
+
       .page-container {
         box-shadow: none !important;
         margin: 0 !important;
@@ -121,13 +139,16 @@
     }
   </style>
 </head>
+
 <body>
 
   <!-- Floating Print Toolbar -->
-  <div class="no-print fixed top-4 right-6 z-50 flex items-center space-x-3 bg-white/90 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-xl border border-slate-200">
-    <span class="text-xs font-bold text-slate-700 sans-font">Export PDF Document (10 Pages)</span>
-    <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow transition-all cursor-pointer sans-font">
-      Print / Save as PDF
+  <div
+    class="no-print fixed top-4 right-6 z-50 flex items-center space-x-3 bg-white/90 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-xl border border-slate-200">
+    <span class="text-xs font-bold text-slate-700 sans-font">Print Document</span>
+    <button onclick="window.print()"
+      class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow transition-all cursor-pointer sans-font">
+      Print
     </button>
   </div>
 
@@ -137,11 +158,11 @@
 
   <script>
     const ALL_BARANGAYS = [
-      'Apollo', 'Bagong Paraiso', 'Balut', 'Bayan', 'Calero', 
-      'Centro I', 'Centro II', 'Doña', 'Kabalutan', 'Kaparangan', 
-      'Masantol', 'Maria Fe', 'Mulawin', 'Pag-asa', 'Paking-Carbonero', 
-      'Palihan', 'Pantalan Bago', 'Pantalan Luma', 'Parang Parang', 'Puksuan', 
-      'Sibul', 'Silahis', 'Tagumpay', 'Tala', 'Talimundoc', 
+      'Apollo', 'Bagong Paraiso', 'Balut', 'Bayan', 'Calero',
+      'Centro I', 'Centro II', 'Doña', 'Kabalutan', 'Kaparangan',
+      'Masantol', 'Maria Fe', 'Mulawin', 'Pag-asa', 'Paking-Carbonero',
+      'Palihan', 'Pantalan Bago', 'Pantalan Luma', 'Parang Parang', 'Puksuan',
+      'Sibul', 'Silahis', 'Tagumpay', 'Tala', 'Talimundoc',
       'Tapulao', 'Tenejero', 'Tugatog', 'Wawa'
     ];
 
@@ -154,7 +175,7 @@
       try {
         const resp = await fetch(`/api/reports-generation/analytics?year=${year}&month=${month}&status=${status}`);
         const data = await resp.json();
-        
+
         if (data.success) {
           renderPrintDocument(data, year, month);
         } else {
@@ -544,19 +565,19 @@
       // Render exact Chart.js canvases to match reference PDF pages
       setTimeout(() => {
         // Page 1 Chart: Total Reports Horizontal Bar
-        renderRefBarChart('canvas-page1', 'y', ['Verified', 'Rejected', 'Still Pending'], 
-          [data.reports.verified, data.reports.rejected, data.reports.pending], 
+        renderRefBarChart('canvas-page1', 'y', ['Verified', 'Rejected', 'Still Pending'],
+          [data.reports.verified, data.reports.rejected, data.reports.pending],
           ['#337ab7', '#d0e1f9', '#0d47a1'], 100);
 
         const exportMonthYear = `${month} ${year}`;
 
         // Page 2 Charts: Donut & Vertical Bar
-        renderRefDonutChart('canvas-page2-donut', 
+        renderRefDonutChart('canvas-page2-donut',
           ['Surrender', 'Loitering', 'Chasing', 'Biting', 'Suspicion of Rabies'],
           [data.reports.types.surrender, data.reports.types.loitering, data.reports.types.chasing, data.reports.types.biting, data.reports.types.suspicionOfRabies],
           ['#0080ff', '#0b3c5d', '#a3c9ff', '#125488', '#1d70b8']);
 
-        renderRefBarChart('canvas-page2-bar', 'x', 
+        renderRefBarChart('canvas-page2-bar', 'x',
           data.reports.perBarangay.map(d => d.barangay),
           data.reports.perBarangay.map(d => d.count),
           '#66b3ff', 20, exportMonthYear);
@@ -637,7 +658,7 @@
       new Chart(ctx, {
         type: 'doughnut',
         data: {
-          labels: labels.map((l, i) => `${l}\n${((values[i]/total)*100).toFixed(1)}%`),
+          labels: labels.map((l, i) => `${l}\n${((values[i] / total) * 100).toFixed(1)}%`),
           datasets: [{
             data: values,
             backgroundColor: colors,
@@ -662,4 +683,5 @@
     }
   </script>
 </body>
+
 </html>
