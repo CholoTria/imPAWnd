@@ -1,11 +1,11 @@
 const { supabaseAdmin } = require('../config/supabaseAdmin');
 
 const ALL_BARANGAYS = [
-  'Apollo', 'Bagong Paraiso', 'Balut', 'Bayan', 'Calero', 
-  'Centro I', 'Centro II', 'Doña', 'Kabalutan', 'Kaparangan', 
-  'Masantol', 'Maria Fe', 'Mulawin', 'Pag-asa', 'Paking-Carbonero', 
-  'Palihan', 'Pantalan Bago', 'Pantalan Luma', 'Parang Parang', 'Puksuan', 
-  'Sibul', 'Silahis', 'Tagumpay', 'Tala', 'Talimundoc', 
+  'Apollo', 'Bagong Paraiso', 'Balut', 'Bayan', 'Calero',
+  'Centro I', 'Centro II', 'Doña', 'Kabalutan', 'Kaparangan',
+  'Masantol', 'Maria Fe', 'Mulawin', 'Pag-asa', 'Paking-Carbonero',
+  'Palihan', 'Pantalan Bago', 'Pantalan Luma', 'Parang Parang', 'Puksuan',
+  'Sibul', 'Silahis', 'Tagumpay', 'Tala', 'Talimundoc',
   'Tapulao', 'Tenejero', 'Tugatog', 'Wawa'
 ];
 
@@ -342,7 +342,7 @@ async function getAnalyticsData(req, res) {
         const statusTitle = outcome === 'adopted' ? 'Adopted' : (outcome === 'deceased' ? 'Deceased' : 'Redeemed');
 
         return {
-          claimantName: imp.claimant_name || 'Resident',
+          claimantName: imp.claimant_name || '-',
           claimantNumber: imp.claimant_number || '-',
           dogCatNo: cleanNum(imp.dog_cat_no || anim.dog_cat_no || anim.tag_no, idx + 1),
           cageNo: imp.cage_no || '1',
