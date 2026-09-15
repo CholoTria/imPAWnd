@@ -131,12 +131,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Name fields: allow Unicode letters (any language), spaces, hyphens, apostrophes only
   ['given_name', 'last_name', 'middle_name'].forEach(id => {
     const input = document.getElementById(id);
     if (input) {
       input.addEventListener('input', (e) => {
-        // Strip numbers from name fields
-        e.target.value = e.target.value.replace(/\d/g, '');
+        e.target.value = e.target.value.replace(/[^\p{L}\s\-']/gu, '');
+      });
+    }
+  });
+
+  // Address fields: allow Unicode letters, digits, and spaces — block all special characters
+  ['house_number', 'street'].forEach(id => {
+    const input = document.getElementById(id);
+    if (input) {
+      input.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/[^\p{L}\p{N}\s]/gu, '');
       });
     }
   });
@@ -144,8 +154,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const phoneInput = document.getElementById('phone_number');
   if (phoneInput) {
     phoneInput.addEventListener('input', (e) => {
-      // Remove any non-digits
-      e.target.value = e.target.value.replace(/\D/g, '');
+      // Keep digits only
+      let val = e.target.value.replace(/\D/g, '');
+      // Enforce 09 prefix
+      if (val.length >= 1 && val[0] !== '0') val = '0' + val;
+      if (val.length >= 2 && val[1] !== '9') val = val[0] + '9' + val.slice(2);
+      e.target.value = val;
     });
   }
 
@@ -505,14 +519,34 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Check for numbers in names
-      if (/\d/.test(givenName) || /\d/.test(lastName) || (middleName && /\d/.test(middleName))) {
-        showToast('warning', 'Invalid Name', 'First, Last, and Middle names cannot contain numbers.');
+      // Validate names: Unicode letters, spaces, hyphens, apostrophes only
+      const namePattern = /[^\p{L}\s\-']/u;
+      const invalidNameFields = [];
+      if (namePattern.test(givenName)) invalidNameFields.push('First Name');
+      if (namePattern.test(lastName)) invalidNameFields.push('Last Name');
+      if (middleName && namePattern.test(middleName)) invalidNameFields.push('Middle Name');
+      if (invalidNameFields.length > 0) {
+        showToast('warning', 'Invalid Characters in Name', `${invalidNameFields.join(', ')} can only contain letters, spaces, hyphens, and apostrophes.`);
+        return;
+      }
+
+      // Validate address fields: Unicode letters, digits, spaces only (no special characters)
+      const addressPattern = /[^\p{L}\p{N}\s]/u;
+      const invalidAddressFields = [];
+      if (houseNumber && addressPattern.test(houseNumber)) invalidAddressFields.push('House / Lot / Unit #');
+      if (addressPattern.test(street)) invalidAddressFields.push('Street Name');
+      if (invalidAddressFields.length > 0) {
+        showToast('warning', 'Invalid Characters in Address', `${invalidAddressFields.join(', ')} can only contain letters, numbers, and spaces.`);
         return;
       }
 
       if (phoneNumber.length !== 11) {
         showToast('warning', 'Invalid Phone Number', 'Phone number must be exactly 11 digits (e.g. 09123456789).');
+        return;
+      }
+
+      if (!phoneNumber.startsWith('09')) {
+        showToast('warning', 'Invalid Phone Number', 'Phone number must start with 09 (e.g. 09123456789).');
         return;
       }
 
