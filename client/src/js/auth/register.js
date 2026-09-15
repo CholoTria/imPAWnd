@@ -231,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
         throw new Error('Camera access requires HTTPS or http://localhost (Secure Context).');
       }
 
-      const desiredFacing = targetInputId === 'id_front' ? 'user' : 'environment';
+      const desiredFacing = 'environment';
       try {
         cameraStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: desiredFacing } },
