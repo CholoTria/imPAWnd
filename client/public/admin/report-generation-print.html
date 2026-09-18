@@ -414,129 +414,167 @@
       `;
       root.appendChild(page6);
 
-      // ─── PAGE 7: REPORTS TABLE (Photo 7 of PDF) ───
-      const page7 = document.createElement('div');
-      page7.className = 'page-container';
-      page7.innerHTML = `
-        ${generateHeaderHTML(false)}
-        <div class="mt-4 space-y-4 flex-1">
-          <h2 class="text-lg font-bold text-black uppercase mb-4">REPORTS TABLE</h2>
-          <table class="custom-table">
-            <thead>
-              <tr>
-                <th>Reporter<br>Name</th>
-                <th>Animal<br>Type</th>
-                <th>No. of<br>Animal/s</th>
-                <th>Barangay</th>
-                <th>Type of<br>Report</th>
-                <th>Status</th>
-                <th>Submitted<br>At</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${(data.tables.reportsTable && data.tables.reportsTable.length > 0) ? data.tables.reportsTable.map(row => `
-                <tr>
-                  <td>${row.reporterName}</td>
-                  <td>${row.animalType}</td>
-                  <td>${row.noOfAnimals}</td>
-                  <td>${row.barangay}</td>
-                  <td>${row.typeOfReport}</td>
-                  <td>${row.status}</td>
-                  <td style="white-space: pre-line;">${row.submittedAt}</td>
-                </tr>
-              `).join('') : `
-                <tr>
-                  <td colspan="7" style="text-align: center; padding: 18px; background-color: #ffffff; color: #64748b; font-style: italic;">No report records found for this period.</td>
-                </tr>
-              `}
-            </tbody>
-          </table>
-        </div>
+      // ─── DYNAMIC TABLE PAGES GENERATION ───
+      const ROWS_PER_PAGE = 12;
+
+      function createTablePage(title, headersHTML, rowsHTML, isContinued = false) {
+        const page = document.createElement('div');
+        page.className = 'page-container';
+        page.innerHTML = `
+          ${generateHeaderHTML(false)}
+          <div class="mt-4 space-y-4 flex-1">
+            <h2 class="text-lg font-bold text-black uppercase mb-4">${title}${isContinued ? ' (CONT.)' : ''}</h2>
+            <table class="custom-table">
+              <thead>
+                ${headersHTML}
+              </thead>
+              <tbody>
+                ${rowsHTML}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return page;
+      }
+
+      function renderTableSection(title, headersHTML, dataArray, rowRenderer, emptyColSpan, emptyMessage) {
+        if (!dataArray || dataArray.length === 0) {
+          const emptyRowHTML = `
+            <tr>
+              <td colspan="${emptyColSpan}" style="text-align: center; padding: 18px; background-color: #ffffff; color: #64748b; font-style: italic;">${emptyMessage}</td>
+            </tr>
+          `;
+          const page = createTablePage(title, headersHTML, emptyRowHTML, false);
+          root.appendChild(page);
+          return;
+        }
+
+        for (let i = 0; i < dataArray.length; i += ROWS_PER_PAGE) {
+          const chunk = dataArray.slice(i, i + ROWS_PER_PAGE);
+          const isContinued = i > 0;
+          const rowsHTML = chunk.map(rowRenderer).join('');
+          const page = createTablePage(title, headersHTML, rowsHTML, isContinued);
+          root.appendChild(page);
+        }
+      }
+
+      // 1. REPORTS TABLE
+      const reportsHeaders = `
+        <tr>
+          <th>Reporter<br>Name</th>
+          <th>Animal<br>Type</th>
+          <th>No. of<br>Animal/s</th>
+          <th>Barangay</th>
+          <th>Type of<br>Report</th>
+          <th>Status</th>
+          <th>Submitted<br>At</th>
+        </tr>
       `;
-      root.appendChild(page7);
+      renderTableSection(
+        'REPORTS TABLE',
+        reportsHeaders,
+        data.tables.reportsTable,
+        row => `
+          <tr>
+            <td>${row.reporterName}</td>
+            <td>${row.animalType}</td>
+            <td>${row.noOfAnimals}</td>
+            <td>${row.barangay}</td>
+            <td>${row.typeOfReport}</td>
+            <td>${row.status}</td>
+            <td style="white-space: pre-line;">${row.submittedAt}</td>
+          </tr>
+        `,
+        7,
+        'No report records found for this period.'
+      );
 
-      // ─── PAGE 8: INCIDENTS TABLE (Photo 8 of PDF) ───
-      const page8 = document.createElement('div');
-      page8.className = 'page-container';
-      page8.innerHTML = `
-        ${generateHeaderHTML(false)}
-        <div class="mt-4 space-y-4 flex-1">
-          <h2 class="text-lg font-bold text-black uppercase mb-4">INCIDENTS TABLE</h2>
-          <table class="custom-table">
-            <thead>
-              <tr>
-                <th>Severity</th>
-                <th>Verified At</th>
-                <th>Barangay</th>
-                <th>Status</th>
-                <th>Resolved At</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${(data.tables.incidentsTable && data.tables.incidentsTable.length > 0) ? data.tables.incidentsTable.map(row => `
-                <tr>
-                  <td>${row.severity}</td>
-                  <td>${row.verifiedAt}</td>
-                  <td>${row.barangay}</td>
-                  <td>${row.status}</td>
-                  <td>${row.resolvedAt}</td>
-                </tr>
-              `).join('') : `
-                <tr>
-                  <td colspan="5" style="text-align: center; padding: 18px; background-color: #ffffff; color: #64748b; font-style: italic;">No incident records found for this period.</td>
-                </tr>
-              `}
-            </tbody>
-          </table>
-        </div>
+      // 2. INCIDENTS TABLE
+      const incidentsHeaders = `
+        <tr>
+          <th>Severity</th>
+          <th>Verified At</th>
+          <th>Barangay</th>
+          <th>Status</th>
+          <th>Resolved At</th>
+        </tr>
       `;
+      renderTableSection(
+        'INCIDENTS TABLE',
+        incidentsHeaders,
+        data.tables.incidentsTable,
+        row => `
+          <tr>
+            <td>${row.severity}</td>
+            <td>${row.verifiedAt}</td>
+            <td>${row.barangay}</td>
+            <td>${row.status}</td>
+            <td>${row.resolvedAt}</td>
+          </tr>
+        `,
+        5,
+        'No incident records found for this period.'
+      );
 
-
-      root.appendChild(page8);
-
-      // ─── PAGE 9: IMPOUND DETAILS TABLE (Photo 9 of PDF) ───
-      const page9 = document.createElement('div');
-      page9.className = 'page-container';
-      page9.innerHTML = `
-        ${generateHeaderHTML(false)}
-        <div class="mt-4 space-y-4 flex-1">
-          <h2 class="text-lg font-bold text-black uppercase mb-4">IMPOUND DETAILS TABLE</h2>
-          <table class="custom-table">
-            <thead>
-              <tr>
-                <th>Animal Type</th>
-                <th>Breed</th>
-                <th>Dog/Cat<br>No.</th>
-                <th>Cage No.</th>
-                <th>Barangay Caught</th>
-                <th>Intake At</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${(data.tables.impoundTable && data.tables.impoundTable.length > 0) ? data.tables.impoundTable.map(row => `
-                <tr>
-                  <td>${row.animalType}</td>
-                  <td>${row.breed}</td>
-                  <td>${row.dogCatNo}</td>
-                  <td>${row.cageNo}</td>
-                  <td>${row.barangayCaught}</td>
-                  <td>${row.intakeAt}</td>
-                </tr>
-              `).join('') : `
-                <tr>
-                  <td colspan="6" style="text-align: center; padding: 18px; background-color: #ffffff; color: #64748b; font-style: italic;">No impound records found for this period.</td>
-                </tr>
-              `}
-            </tbody>
-          </table>
-        </div>
+      // 3. IMPOUND DETAILS TABLE
+      const impoundHeaders = `
+        <tr>
+          <th>Animal Type</th>
+          <th>Breed</th>
+          <th>Dog/Cat<br>No.</th>
+          <th>Cage No.</th>
+          <th>Barangay Caught</th>
+          <th>Intake At</th>
+        </tr>
       `;
-      root.appendChild(page9);
+      renderTableSection(
+        'IMPOUND DETAILS TABLE',
+        impoundHeaders,
+        data.tables.impoundTable,
+        row => `
+          <tr>
+            <td>${row.animalType}</td>
+            <td>${row.breed}</td>
+            <td>${row.dogCatNo}</td>
+            <td>${row.cageNo}</td>
+            <td>${row.barangayCaught}</td>
+            <td>${row.intakeAt}</td>
+          </tr>
+        `,
+        6,
+        'No impound records found for this period.'
+      );
 
-      // ─── PAGE 10: IMPOUND RESOLUTIONS TABLE (Photo 10 of PDF) ───
-      const page10 = document.createElement('div');
-      page10.className = 'page-container';
+      // 4. IMPOUND RESOLUTIONS TABLE
+      const resolutionHeaders = `
+        <tr>
+          <th>Claimant<br>Name</th>
+          <th>Claimant<br>Number</th>
+          <th>Dog/Cat<br>No.</th>
+          <th>Cage<br>No.</th>
+          <th>Status</th>
+          <th>Resolved At</th>
+        </tr>
+      `;
+      renderTableSection(
+        'IMPOUND RESOLUTIONS TABLE',
+        resolutionHeaders,
+        data.tables.resolutionTable,
+        row => `
+          <tr>
+            <td>${row.claimantName}</td>
+            <td>${row.claimantNumber}</td>
+            <td>${row.dogCatNo}</td>
+            <td>${row.cageNo}</td>
+            <td>${row.status}</td>
+            <td>${row.resolvedAt}</td>
+          </tr>
+        `,
+        6,
+        'No resolution records found for this period.'
+      );
 
+      // ─── ATTACH FOOTER TO THE ABSOLUTE LAST GENERATED PAGE ───
       const generatedAtStr = new Date().toLocaleString('en-US', {
         month: 'long',
         day: 'numeric',
@@ -560,43 +598,15 @@
         preparedByName = 'System Administrator';
       }
 
-      page10.innerHTML = `
-        ${generateHeaderHTML(false)}
-        <div class="mt-4 flex-1 flex flex-col justify-between">
-          <div>
-            <h2 class="text-lg font-bold text-black uppercase mb-4">IMPOUND RESOLUTIONS TABLE</h2>
-            <table class="custom-table">
-              <thead>
-                <tr>
-                  <th>Claimant<br>Name</th>
-                  <th>Claimant<br>Number</th>
-                  <th>Dog/Cat<br>No.</th>
-                  <th>Cage<br>No.</th>
-                  <th>Status</th>
-                  <th>Resolved At</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${(data.tables.resolutionTable && data.tables.resolutionTable.length > 0) ? data.tables.resolutionTable.map(row => `
-                  <tr>
-                    <td>${row.claimantName}</td>
-                    <td>${row.claimantNumber}</td>
-                    <td>${row.dogCatNo}</td>
-                    <td>${row.cageNo}</td>
-                    <td>${row.status}</td>
-                    <td>${row.resolvedAt}</td>
-                  </tr>
-                `).join('') : `
-                  <tr>
-                    <td colspan="6" style="text-align: center; padding: 18px; background-color: #ffffff; color: #64748b; font-style: italic;">No resolution records found for this period.</td>
-                  </tr>
-                `}
-              </tbody>
-            </table>
-          </div>
+      const absoluteLastPage = root.lastElementChild;
+      if (absoluteLastPage) {
+        const mainWrapper = absoluteLastPage.querySelector('.flex-1');
+        if (mainWrapper) {
+          mainWrapper.classList.add('flex', 'flex-col', 'justify-between');
 
-          <!-- Footer on the Very Last Page -->
-          <div class="mt-auto pt-6 border-t border-slate-300 sans-font text-xs text-slate-800 flex justify-between items-end pb-2">
+          const footerDiv = document.createElement('div');
+          footerDiv.className = 'mt-auto pt-6 border-t border-slate-300 sans-font text-xs text-slate-800 flex justify-between items-end pb-2';
+          footerDiv.innerHTML = `
             <div class="space-y-1.5">
               <p class="font-medium text-slate-700">Generated at: <span class="font-bold text-slate-900">${generatedAtStr}</span></p>
               <p class="font-medium text-slate-700">Prepared by: <span class="font-bold text-slate-900">${preparedByName}</span></p>
@@ -605,10 +615,10 @@
               <div class="border-b border-black mb-1 w-full"></div>
               <p class="font-bold uppercase tracking-wider text-[11px] text-slate-900">Approved by</p>
             </div>
-          </div>
-        </div>
-      `;
-      root.appendChild(page10);
+          `;
+          mainWrapper.appendChild(footerDiv);
+        }
+      }
 
       // Render exact Chart.js canvases to match reference PDF pages
       setTimeout(() => {
