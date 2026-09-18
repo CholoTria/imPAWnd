@@ -20,6 +20,8 @@
     * {
       font-family: 'Times New Roman', Times, serif;
       box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
 
     body {
@@ -80,13 +82,15 @@
     }
 
     .custom-table th {
-      background-color: #72a4d4;
+      background-color: #72a4d4 !important;
       color: #000000;
       font-weight: bold;
       padding: 10px 12px;
       text-align: left;
       border-right: 1px solid #ffffff;
       border-bottom: 1px solid #ffffff;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
 
     .custom-table th:last-child {
@@ -94,11 +98,13 @@
     }
 
     .custom-table td {
-      background-color: #9cbfe3;
+      background-color: #9cbfe3 !important;
       color: #000000;
       padding: 10px 12px;
       border-right: 1px solid #ffffff;
       border-bottom: 1px solid #ffffff;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
 
     .custom-table td:last-child {
@@ -106,7 +112,9 @@
     }
 
     .custom-table tr:nth-child(even) td {
-      background-color: #b5d1ed;
+      background-color: #b5d1ed !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
 
     /* Print media overrides */
@@ -120,6 +128,8 @@
         background: #ffffff !important;
         padding: 0 !important;
         margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
 
       .no-print {
@@ -526,38 +536,76 @@
       // ─── PAGE 10: IMPOUND RESOLUTIONS TABLE (Photo 10 of PDF) ───
       const page10 = document.createElement('div');
       page10.className = 'page-container';
+
+      const generatedAtStr = new Date().toLocaleString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      });
+
+      let preparedByName = '';
+      try {
+        const storedUser = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
+        const first = storedUser.given_name || storedUser.first_name || storedUser.name || '';
+        const middle = storedUser.middle_name ? storedUser.middle_name.trim() : '';
+        const last = storedUser.last_name || storedUser.surname || '';
+        preparedByName = [first, middle, last].filter(Boolean).join(' ');
+      } catch (e) {
+        preparedByName = '';
+      }
+      if (!preparedByName) {
+        preparedByName = 'System Administrator';
+      }
+
       page10.innerHTML = `
         ${generateHeaderHTML(false)}
-        <div class="mt-4 space-y-4 flex-1">
-          <h2 class="text-lg font-bold text-black uppercase mb-4">IMPOUND RESOLUTIONS TABLE</h2>
-          <table class="custom-table">
-            <thead>
-              <tr>
-                <th>Claimant<br>Name</th>
-                <th>Claimant<br>Number</th>
-                <th>Dog/Cat<br>No.</th>
-                <th>Cage<br>No.</th>
-                <th>Status</th>
-                <th>Resolved At</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${(data.tables.resolutionTable && data.tables.resolutionTable.length > 0) ? data.tables.resolutionTable.map(row => `
+        <div class="mt-4 flex-1 flex flex-col justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-black uppercase mb-4">IMPOUND RESOLUTIONS TABLE</h2>
+            <table class="custom-table">
+              <thead>
                 <tr>
-                  <td>${row.claimantName}</td>
-                  <td>${row.claimantNumber}</td>
-                  <td>${row.dogCatNo}</td>
-                  <td>${row.cageNo}</td>
-                  <td>${row.status}</td>
-                  <td>${row.resolvedAt}</td>
+                  <th>Claimant<br>Name</th>
+                  <th>Claimant<br>Number</th>
+                  <th>Dog/Cat<br>No.</th>
+                  <th>Cage<br>No.</th>
+                  <th>Status</th>
+                  <th>Resolved At</th>
                 </tr>
-              `).join('') : `
-                <tr>
-                  <td colspan="6" style="text-align: center; padding: 18px; background-color: #ffffff; color: #64748b; font-style: italic;">No resolution records found for this period.</td>
-                </tr>
-              `}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                ${(data.tables.resolutionTable && data.tables.resolutionTable.length > 0) ? data.tables.resolutionTable.map(row => `
+                  <tr>
+                    <td>${row.claimantName}</td>
+                    <td>${row.claimantNumber}</td>
+                    <td>${row.dogCatNo}</td>
+                    <td>${row.cageNo}</td>
+                    <td>${row.status}</td>
+                    <td>${row.resolvedAt}</td>
+                  </tr>
+                `).join('') : `
+                  <tr>
+                    <td colspan="6" style="text-align: center; padding: 18px; background-color: #ffffff; color: #64748b; font-style: italic;">No resolution records found for this period.</td>
+                  </tr>
+                `}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Footer on the Very Last Page -->
+          <div class="mt-auto pt-6 border-t border-slate-300 sans-font text-xs text-slate-800 flex justify-between items-end pb-2">
+            <div class="space-y-1.5">
+              <p class="font-medium text-slate-700">Generated at: <span class="font-bold text-slate-900">${generatedAtStr}</span></p>
+              <p class="font-medium text-slate-700">Prepared by: <span class="font-bold text-slate-900">${preparedByName}</span></p>
+            </div>
+            <div class="text-center w-64">
+              <div class="border-b border-black mb-1 w-full"></div>
+              <p class="font-bold uppercase tracking-wider text-[11px] text-slate-900">Approved by</p>
+            </div>
+          </div>
         </div>
       `;
       root.appendChild(page10);
