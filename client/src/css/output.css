@@ -1601,6 +1601,9 @@
   .border-amber-300 {
     border-color: var(--color-amber-300);
   }
+  .border-black {
+    border-color: var(--color-black);
+  }
   .border-blue-100 {
     border-color: var(--color-blue-100);
   }

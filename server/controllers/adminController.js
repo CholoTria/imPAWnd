@@ -1,6 +1,7 @@
 const { supabaseAdmin } = require('../config/supabaseAdmin');
 const { capitalizeFirst, formatCapitalizedReason } = require('../utils/textFormatter');
 const { isUserOnline } = require('../utils/presenceTracker');
+const { sendWelcomePendingEmail } = require('../services/mailerService');
 
 function formatUserFullName(user) {
   if (!user) return null;
@@ -746,6 +747,8 @@ async function createUser(req, res) {
 
     const userId = authData.user.id;
 
+    const isResidentRole = (role || '').trim().toLowerCase() === 'resident';
+
     // 2. Create profile in users table
     const { error: profileError } = await supabaseAdmin
       .from('users')
@@ -761,8 +764,8 @@ async function createUser(req, res) {
         street: street || null,
         barangay: barangay || null,
         role: role,
-        email_verified: true, // admin created is pre-verified
-        id_verified: true, // admin created is pre-verified
+        email_verified: !isResidentRole, // resident created by admin requires email verification
+        id_verified: true, // admin created is pre-verified for ID
       });
 
     if (profileError) {
@@ -770,6 +773,13 @@ async function createUser(req, res) {
       // Rollback: delete auth user if profile insertion failed
       await supabaseAdmin.auth.admin.deleteUser(userId).catch(() => {});
       return res.status(400).json({ error: profileError.message || 'Failed to save user profile.' });
+    }
+
+    // Send email verification link if account is created for a Resident
+    if (isResidentRole) {
+      sendWelcomePendingEmail(normalizedEmail, given_name).catch((mailErr) => {
+        console.error('[createUser] Welcome verification email failed:', mailErr.message);
+      });
     }
 
     // 3. Create a verification record for record-keeping
