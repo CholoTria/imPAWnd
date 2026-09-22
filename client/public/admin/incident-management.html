@@ -18,6 +18,10 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="/src/css/admin-shared.css">
   <style>
+    * {
+      font-family: 'Inter', sans-serif;
+    }
+
     /* Disable default browser focus outline box on Leaflet map borders, paths, and interactive elements */
     .leaflet-container path:focus,
     .leaflet-container svg path:focus,
@@ -1686,8 +1690,9 @@
     // Set user metadata
     try {
       const userObj = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
-      if (userObj.given_name && userObj.last_name) {
-        document.getElementById('admin-name').textContent = `${userObj.given_name} ${userObj.last_name}`;
+      const fullName = userObj.name || userObj.full_name || ([userObj.given_name, userObj.middle_name, userObj.last_name].filter(Boolean).join(' '));
+      if (fullName) {
+        document.getElementById('admin-name').textContent = fullName;
       }
       if (userObj.role) {
         document.getElementById('admin-role').textContent = userObj.role;

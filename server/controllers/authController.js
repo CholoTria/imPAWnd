@@ -249,7 +249,7 @@ async function login(req, res) {
     // ── 2. Fetch user profile from users table ─────────────────────────────────
     const { data: profile, error: profileError } = await supabaseAdmin
       .from('users')
-      .select('user_id, given_name, last_name, role, email_verified, id_verified, account_status')
+      .select('user_id, given_name, middle_name, last_name, role, email_verified, id_verified, account_status')
       .eq('user_id', data.user.id)
       .single();
 
@@ -262,13 +262,15 @@ async function login(req, res) {
     recordUserActivity(profile.user_id);
 
     // ── 4. Return session and role (Allow login; verified check will be handled in frontend) ────────────────
+    const fullName = [profile.given_name, profile.middle_name, profile.last_name].filter(Boolean).join(' ');
+
     return res.json({
       message: 'Login successful.',
       access_token: data.session.access_token,
       refresh_token: data.session.refresh_token,
       user: {
         id: profile.user_id,
-        name: `${profile.given_name} ${profile.last_name}`,
+        name: fullName,
         role: profile.role,
         email_verified: profile.email_verified,
         id_verified: profile.id_verified,

@@ -391,8 +391,9 @@
       if (userStr) {
         try {
           const u = JSON.parse(userStr);
-          if (u.given_name || u.last_name) {
-            document.getElementById('admin-name').textContent = `${u.given_name || ''} ${u.last_name || ''}`.trim();
+          const fullName = u.name || u.full_name || ([u.given_name, u.middle_name, u.last_name].filter(Boolean).join(' '));
+          if (fullName) {
+            document.getElementById('admin-name').textContent = fullName;
           }
           if (u.role) {
             const r = String(u.role).toLowerCase();

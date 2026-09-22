@@ -2673,8 +2673,9 @@
     // Load admin user metadata
     try {
       const user = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
-      if (user.given_name && user.last_name) {
-        document.getElementById('admin-name').textContent = `${user.given_name} ${user.last_name}`;
+      const fullName = user.name || user.full_name || ([user.given_name, user.middle_name, user.last_name].filter(Boolean).join(' '));
+      if (fullName) {
+        document.getElementById('admin-name').textContent = fullName;
       }
       if (user.role) {
         document.getElementById('admin-role').textContent = user.role;

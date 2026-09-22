@@ -110,11 +110,42 @@
     }
   }
 
+  // ─── Sidebar Admin User Profile Population ────────────────────────
+  function populateSidebarUserProfile() {
+    const nameEl = document.getElementById('admin-name');
+    const roleEl = document.getElementById('admin-role');
+    if (!nameEl && !roleEl) return;
+
+    try {
+      const raw = localStorage.getItem('user') || sessionStorage.getItem('user');
+      if (!raw) return;
+      const user = JSON.parse(raw);
+
+      let fullName = user.name || user.full_name || '';
+      if (!fullName) {
+        const parts = [user.given_name, user.middle_name, user.last_name].filter(Boolean);
+        fullName = parts.join(' ');
+      }
+
+      if (nameEl && fullName) {
+        nameEl.textContent = fullName;
+      }
+      if (roleEl && user.role) {
+        const r = String(user.role).toLowerCase();
+        roleEl.textContent = (r === 'administrator' || r === 'admin') ? 'Admin' : user.role;
+      }
+    } catch (err) {
+      console.warn('[populateSidebarUserProfile] Warning:', err.message);
+    }
+  }
+
   // Export globally for cross-script invocation
   window.updateSidebarNotifBadge = updateSidebarNotifBadge;
+  window.populateSidebarUserProfile = populateSidebarUserProfile;
 
   function initNotifBadgeSync() {
     initSidebar();
+    populateSidebarUserProfile();
     updateSidebarNotifBadge();
 
     // Auto-poll every 3 seconds for instant background tab updates
@@ -122,12 +153,16 @@
 
     // Auto-update when tab gains focus or visibility
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) updateSidebarNotifBadge();
+      if (!document.hidden) {
+        populateSidebarUserProfile();
+        updateSidebarNotifBadge();
+      }
     });
 
     // Auto-update on cross-tab storage changes
     window.addEventListener('storage', (e) => {
       if (!e.key || e.key === 'impawnd_notif_trigger' || e.key === 'access_token' || e.key === 'user') {
+        populateSidebarUserProfile();
         updateSidebarNotifBadge();
       }
     });
