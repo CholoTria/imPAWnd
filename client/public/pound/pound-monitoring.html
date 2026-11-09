@@ -542,11 +542,21 @@
           <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
           <h3 class="text-sm font-extrabold text-white tracking-wide">Take Live Photo</h3>
         </div>
-        <button type="button" id="close-camera-modal-btn" class="p-1 text-slate-400 hover:text-white rounded-lg transition-colors cursor-pointer">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="switch-camera-btn"
+            class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
+            title="Switch Front/Back Camera">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden sm:inline">Flip</span>
+          </button>
+          <button type="button" id="close-camera-modal-btn" class="p-1 text-slate-400 hover:text-white rounded-lg transition-colors cursor-pointer">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
       </div>
       <!-- Video Stream Viewport -->
       <div class="relative w-full bg-black aspect-4/3 flex items-center justify-center overflow-hidden">
@@ -992,11 +1002,51 @@
       // Live Camera logic
       let mediaStream = null;
       let isCameraInitializing = false;
+      let currentFacingMode = 'environment';
+
+      async function startPoundCameraStream(facing) {
+        const videoEl = document.getElementById('camera-video');
+        const loadingSpinner = document.getElementById('camera-loading-spinner');
+        if (loadingSpinner) loadingSpinner.classList.remove('hidden');
+
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(track => track.stop());
+          mediaStream = null;
+        }
+
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 960 } },
+            audio: false
+          });
+        } catch (firstErr) {
+          console.warn('Facing mode constraint failed, falling back to generic video stream:', firstErr);
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false
+          });
+        }
+
+        videoEl.srcObject = mediaStream;
+        await videoEl.play();
+        if (loadingSpinner) loadingSpinner.classList.add('hidden');
+      }
+
+      async function toggleCameraFacing() {
+        if (isCameraInitializing || !mediaStream) return;
+        isCameraInitializing = true;
+        currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+        try {
+          await startPoundCameraStream(currentFacingMode);
+        } catch (err) {
+          console.error('[ToggleCameraError]', err);
+        } finally {
+          isCameraInitializing = false;
+        }
+      }
 
       async function openLiveCamera() {
         const cameraOverlay = document.getElementById('camera-modal-overlay');
-        const videoEl = document.getElementById('camera-video');
-        const loadingSpinner = document.getElementById('camera-loading-spinner');
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           alert('Camera is not supported or permitted on this browser.');
@@ -1007,27 +1057,12 @@
         isCameraInitializing = true;
 
         if (cameraOverlay) cameraOverlay.classList.remove('hidden');
-        if (loadingSpinner) loadingSpinner.classList.remove('hidden');
 
         try {
-          try {
-            mediaStream = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
-              audio: false
-            });
-          } catch (firstErr) {
-            console.warn('Environment facing mode constraint failed, falling back to generic video stream:', firstErr);
-            mediaStream = await navigator.mediaDevices.getUserMedia({
-              video: true,
-              audio: false
-            });
-          }
-
-          videoEl.srcObject = mediaStream;
-          await videoEl.play();
-          if (loadingSpinner) loadingSpinner.classList.add('hidden');
+          await startPoundCameraStream(currentFacingMode);
         } catch (err) {
           console.error('Camera access error:', err);
+          const loadingSpinner = document.getElementById('camera-loading-spinner');
           if (loadingSpinner) loadingSpinner.classList.add('hidden');
           alert('Could not access camera. Please make sure camera permissions are allowed in your browser.');
           closeLiveCamera();
@@ -1101,9 +1136,13 @@
 
       const cameraBtn = document.getElementById('modal-proof-camera-btn');
       const cameraRetakeBtn = document.getElementById('modal-proof-retake-camera-btn');
+      const switchCameraBtn = document.getElementById('switch-camera-btn');
       const closeCameraModalBtn = document.getElementById('close-camera-modal-btn');
       const cameraCancelBtn = document.getElementById('camera-cancel-btn');
       const cameraCaptureBtn = document.getElementById('camera-capture-btn');
+
+      if (switchCameraBtn) switchCameraBtn.addEventListener('click', toggleCameraFacing);
+      if (closeCameraModalBtn) closeCameraModalBtn.addEventListener('click', closeLiveCamera);
 
       if (cameraBtn) {
         cameraBtn.addEventListener('click', (e) => {

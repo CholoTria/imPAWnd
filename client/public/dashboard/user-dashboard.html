@@ -1426,12 +1426,22 @@
           <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
           <h3 id="camera-modal-title" class="text-sm font-extrabold text-white tracking-wide">Take Live ID Photo</h3>
         </div>
-        <button type="button" id="close-camera-modal-btn" onclick="closeLiveCamera(event)"
-          class="p-1 text-slate-400 hover:text-white rounded-lg transition-colors cursor-pointer">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="switch-camera-btn" onclick="toggleCameraFacing(event)"
+            class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
+            title="Switch Front/Back Camera">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden sm:inline">Flip</span>
+          </button>
+          <button type="button" id="close-camera-modal-btn" onclick="closeLiveCamera(event)"
+            class="p-1 text-slate-400 hover:text-white rounded-lg transition-colors cursor-pointer">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
       </div>
       <div class="relative w-full bg-black aspect-4/3 flex items-center justify-center overflow-hidden min-h-[220px]">
         <video id="camera-video" autoplay playsinline class="w-full h-full object-cover"></video>
@@ -2112,6 +2122,50 @@
     let cameraStream = null;
     let currentCameraTargetId = null;
     let isCameraInitializing = false;
+    let currentFacingMode = 'environment';
+
+    async function startUserDashboardCamera(facing) {
+      const cameraVideo = $('camera-video');
+      const cameraSpinner = $('camera-loading-spinner');
+      if (cameraSpinner) cameraSpinner.classList.remove('hidden');
+
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+      } catch (firstErr) {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false
+        });
+      }
+
+      if (cameraVideo) {
+        cameraVideo.srcObject = cameraStream;
+        await cameraVideo.play();
+      }
+      if (cameraSpinner) cameraSpinner.classList.add('hidden');
+    }
+
+    window.toggleCameraFacing = async function (e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      if (isCameraInitializing || !cameraStream) return;
+      isCameraInitializing = true;
+      currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+      try {
+        await startUserDashboardCamera(currentFacingMode);
+      } catch (err) {
+        console.error('[ToggleCameraError]', err);
+      } finally {
+        isCameraInitializing = false;
+      }
+    };
 
     window.triggerFileUpload = function (inputId, captureMode, event) {
       if (event) { event.stopPropagation(); }
@@ -2135,34 +2189,10 @@
       if (labelEl) labelEl.textContent = title || 'Take Live ID Photo';
 
       const cameraModalOverlay = $('camera-modal-overlay');
-      const cameraVideo = $('camera-video');
-      const cameraSpinner = $('camera-loading-spinner');
-
       if (cameraModalOverlay) cameraModalOverlay.classList.remove('hidden');
-      if (cameraSpinner) cameraSpinner.classList.remove('hidden');
 
       try {
-        if (cameraStream) {
-          cameraStream.getTracks().forEach(track => track.stop());
-        }
-
-        try {
-          cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
-            audio: false
-          });
-        } catch (firstErr) {
-          cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: false
-          });
-        }
-
-        if (cameraVideo) {
-          cameraVideo.srcObject = cameraStream;
-          await cameraVideo.play();
-        }
-        if (cameraSpinner) cameraSpinner.classList.add('hidden');
+        await startUserDashboardCamera(currentFacingMode);
       } catch (err) {
         console.warn('[Camera] Fallback to file input:', err);
         closeLiveCamera();

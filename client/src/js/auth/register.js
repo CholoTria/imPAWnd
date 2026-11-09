@@ -131,8 +131,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Name fields: allow Unicode letters (any language), spaces, hyphens, apostrophes only
-  ['given_name', 'last_name', 'middle_name'].forEach(id => {
+  // First name: allow Unicode letters (any language), spaces, hyphens, apostrophes, and dot/period (.)
+  const givenNameInput = document.getElementById('given_name');
+  if (givenNameInput) {
+    givenNameInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/[^\p{L}\s\-'.]/gu, '');
+    });
+  }
+
+  // Last name & Middle name: allow Unicode letters (any language), spaces, hyphens, apostrophes only (no dots)
+  ['last_name', 'middle_name'].forEach(id => {
     const input = document.getElementById(id);
     if (input) {
       input.addEventListener('input', (e) => {
@@ -211,6 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let cameraStream = null;
   let currentCameraTargetId = null;
   let isCameraInitializing = false;
+  let currentFacingMode = 'environment';
 
   const cameraModalOverlay = document.getElementById('camera-modal-overlay');
   const cameraVideo = document.getElementById('camera-video');
@@ -218,8 +227,74 @@ document.addEventListener('DOMContentLoaded', () => {
   const cameraSpinner = document.getElementById('camera-loading-spinner');
   const cameraTitleEl = document.getElementById('camera-modal-title');
   const closeCameraModalBtn = document.getElementById('close-camera-modal-btn');
+  const switchCameraBtn = document.getElementById('switch-camera-btn');
   const cameraCancelBtn = document.getElementById('camera-cancel-btn');
   const cameraCaptureBtn = document.getElementById('camera-capture-btn');
+
+  async function startCameraStream(facing) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('Camera access requires HTTPS or http://localhost (Secure Context).');
+    }
+
+    if (cameraSpinner) cameraSpinner.classList.remove('hidden');
+
+    if (cameraStream) {
+      try {
+        cameraStream.getTracks().forEach(track => track.stop());
+      } catch (_) {}
+      cameraStream = null;
+    }
+
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+    } catch (firstErr) {
+      console.warn('Facing mode constraint failed, falling back to generic video stream:', firstErr);
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: false
+      });
+    }
+
+    if (cameraVideo) {
+      cameraVideo.muted = true;
+      cameraVideo.playsInline = true;
+      cameraVideo.srcObject = cameraStream;
+
+      await new Promise((resolve) => {
+        if (cameraVideo.readyState >= 2) {
+          resolve();
+        } else {
+          cameraVideo.onloadedmetadata = () => resolve();
+          setTimeout(resolve, 800);
+        }
+      });
+
+      try {
+        await cameraVideo.play();
+      } catch (pErr) {
+        console.warn('[startCameraStream] cameraVideo.play() note:', pErr);
+      }
+    }
+
+    if (cameraSpinner) cameraSpinner.classList.add('hidden');
+  }
+
+  async function toggleCameraFacing() {
+    if (isCameraInitializing || !cameraStream) return;
+    isCameraInitializing = true;
+    currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+    try {
+      await startCameraStream(currentFacingMode);
+    } catch (err) {
+      console.error('[ToggleCameraError]', err);
+      showToast('warning', 'Camera Flip Failed', `Could not switch camera: ${err.message || 'Device camera unavailable'}.`);
+    } finally {
+      isCameraInitializing = false;
+    }
+  }
 
   window.triggerLiveCamera = async function(targetInputId, titleText, event) {
     if (event) { event.preventDefault(); event.stopPropagation(); }
@@ -230,58 +305,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (cameraTitleEl) cameraTitleEl.textContent = titleText || 'Take Live ID Photo';
     if (cameraModalOverlay) cameraModalOverlay.classList.remove('hidden');
-    if (cameraSpinner) cameraSpinner.classList.remove('hidden');
-
-    // Stop previous active camera tracks if any exist
-    if (cameraStream) {
-      try {
-        cameraStream.getTracks().forEach(track => track.stop());
-      } catch (_) {}
-      cameraStream = null;
-    }
 
     try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error('Camera access requires HTTPS or http://localhost (Secure Context).');
-      }
-
-      const desiredFacing = 'environment';
-      try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: desiredFacing } },
-          audio: false
-        });
-      } catch (firstErr) {
-        console.warn('Facing mode constraint failed, falling back to generic video stream:', firstErr);
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: true,
-          audio: false
-        });
-      }
-
-      if (cameraVideo) {
-        cameraVideo.muted = true;
-        cameraVideo.playsInline = true;
-        cameraVideo.srcObject = cameraStream;
-
-        // Ensure stream is playing before hiding spinner
-        await new Promise((resolve) => {
-          if (cameraVideo.readyState >= 2) {
-            resolve();
-          } else {
-            cameraVideo.onloadedmetadata = () => resolve();
-            setTimeout(resolve, 800);
-          }
-        });
-
-        try {
-          await cameraVideo.play();
-        } catch (pErr) {
-          console.warn('[triggerLiveCamera] cameraVideo.play() note:', pErr);
-        }
-      }
-
-      if (cameraSpinner) cameraSpinner.classList.add('hidden');
+      await startCameraStream(currentFacingMode);
     } catch (err) {
       console.error('[LiveCameraError]', err);
       showToast('warning', 'Live Camera Fallback', `Camera could not start: ${err.message || err.name || 'Unknown error'}. Switching to file upload.`, 5000);
@@ -364,6 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (closeCameraModalBtn) closeCameraModalBtn.addEventListener('click', closeLiveCamera);
+  if (switchCameraBtn) switchCameraBtn.addEventListener('click', toggleCameraFacing);
   if (cameraCancelBtn) cameraCancelBtn.addEventListener('click', closeLiveCamera);
   if (cameraCaptureBtn) cameraCaptureBtn.addEventListener('click', captureCameraSnapshot);
 
@@ -478,7 +505,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const houseNumber = document.getElementById('house_number').value.trim();
       const street = document.getElementById('street').value.trim();
       const barangay = document.getElementById('barangay').value;
-      const idType = document.getElementById('id_type').value;
       const idFront = document.getElementById('id_front')?.files?.[0] || document.getElementById('id_front_camera')?.files?.[0];
       const idBack = document.getElementById('id_back')?.files?.[0] || document.getElementById('id_back_camera')?.files?.[0];
       const password = passwordInput.value;
@@ -508,7 +534,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!email) missingFields.push('Email Address');
       if (!street) missingFields.push('Street Name');
       if (!barangay) missingFields.push('Barangay');
-      if (!idType) missingFields.push('Government ID Type');
       if (!idFront) missingFields.push('Upload ID (Front Side)');
       if (!idBack) missingFields.push('Upload ID (Back Side)');
       if (!password) missingFields.push('Password');
@@ -519,14 +544,15 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Validate names: Unicode letters, spaces, hyphens, apostrophes only
+      // Validate names: Unicode letters, spaces, hyphens, apostrophes (and dot for First Name)
       const namePattern = /[^\p{L}\s\-']/u;
+      const firstNamePattern = /[^\p{L}\s\-'.]/u;
       const invalidNameFields = [];
-      if (namePattern.test(givenName)) invalidNameFields.push('First Name');
+      if (firstNamePattern.test(givenName)) invalidNameFields.push('First Name');
       if (namePattern.test(lastName)) invalidNameFields.push('Last Name');
       if (middleName && namePattern.test(middleName)) invalidNameFields.push('Middle Name');
       if (invalidNameFields.length > 0) {
-        showToast('warning', 'Invalid Characters in Name', `${invalidNameFields.join(', ')} can only contain letters, spaces, hyphens, and apostrophes.`);
+        showToast('warning', 'Invalid Characters in Name', `${invalidNameFields.join(', ')} can only contain letters, spaces, hyphens, and apostrophes (plus dot for First Name).`);
         return;
       }
 
@@ -566,7 +592,6 @@ document.addEventListener('DOMContentLoaded', () => {
       formData.append('house_number', houseNumber);
       formData.append('street', street);
       formData.append('barangay', barangay);
-      formData.append('id_type', idType);
       formData.append('id_front', idFront);
       formData.append('id_back', idBack);
       formData.append('password', password);

@@ -415,6 +415,7 @@
 
       <div class="photo-modal-actions">
         <button class="btn-secondary" onclick="closePhotoModal()">Cancel</button>
+        <button class="btn-secondary" id="flipWebcamBtn" onclick="toggleWebcamFacing()" style="display:inline-flex;align-items:center;gap:4px;">Flip Camera</button>
         <button class="btn-primary" id="captureBtn" onclick="captureWebcamPhoto()">Capture</button>
         <button class="btn-primary hidden" id="useCaptureBtn" onclick="usePhoto()">Use This Photo</button>
       </div>
@@ -535,6 +536,7 @@
   // ============================================
   let webcamStream = null;
   let capturedImageDataUrl = null;
+  let currentWebcamFacing = 'environment';
 
   function openPhotoModal() {
     if (document.getElementById('petPhotoBox').classList.contains('has-photo')) return;
@@ -554,21 +556,36 @@
     document.getElementById('webcamPane').classList.toggle('hidden', !isWebcam);
     document.getElementById('uploadPane').classList.toggle('hidden', isWebcam);
     document.getElementById('captureBtn').classList.toggle('hidden', !isWebcam);
+    const flipBtn = document.getElementById('flipWebcamBtn');
+    if (flipBtn) flipBtn.classList.toggle('hidden', !isWebcam);
 
     if (isWebcam) {
-      await startWebcam();
+      await startWebcam(currentWebcamFacing);
     } else {
       stopWebcam();
     }
   }
 
-  async function startWebcam() {
+  async function startWebcam(facing = currentWebcamFacing) {
     try {
-      webcamStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      if (webcamStream) {
+        webcamStream.getTracks().forEach(track => track.stop());
+        webcamStream = null;
+      }
+      try {
+        webcamStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facing } },
+          audio: false
+        });
+      } catch (firstErr) {
+        webcamStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      }
       const video = document.getElementById('webcamVideo');
       video.srcObject = webcamStream;
       video.classList.remove('hidden');
       document.getElementById('webcamPreview').classList.add('hidden');
+      const flipBtn = document.getElementById('flipWebcamBtn');
+      if (flipBtn) flipBtn.classList.remove('hidden');
     } catch (err) {
       const isInsecure = location.protocol !== 'https:' && location.hostname !== 'localhost';
       if (isInsecure) {
@@ -578,6 +595,11 @@
       }
       switchTab('upload');
     }
+  }
+
+  async function toggleWebcamFacing() {
+    currentWebcamFacing = currentWebcamFacing === 'environment' ? 'user' : 'environment';
+    await startWebcam(currentWebcamFacing);
   }
 
   function stopWebcam() {

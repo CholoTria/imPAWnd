@@ -25,7 +25,7 @@ async function register(req, res) {
 
     // ── 1. Validate required fields ────────────────────────────────────────────
     if (!given_name || !last_name || !sex || !email || !password ||
-        !phone_number || !street || !barangay || !id_type) {
+        !phone_number || !street || !barangay) {
       return res.status(400).json({ error: 'All required registration fields must be provided.' });
     }
 
@@ -100,7 +100,7 @@ async function register(req, res) {
       .from('verifications')
       .insert({
         user_id: userId,
-        id_type,
+        id_type: id_type || null,
         id_picture_front_url: idFrontUrl,
         id_picture_back_url: idBackUrl,
         verification_status: 'pending',
